@@ -4,7 +4,7 @@ import path from 'node:path';
 import { readLua } from './lua.mjs';
 
 export function writeExtra(ctx) {
-  const { JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile } = ctx;
+  const { JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items } = ctx;
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const load = f => (fs.existsSync(path.join(DATA, f + '.lua')) ? [...readLua(path.join(DATA, f + '.lua')).values()].filter(x => x.ja && x.ja !== '.') : []);
@@ -127,6 +127,26 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
 <div class="tw"><table class="grid mres" id="mr">${th}${fams2.map(tr).join('')}</table></div>`);
   }
 
+  // 獣使いの呼び出しペット（fetch_lsb.mjs の pets・jug＝LSB sql/pet_list.sql と sql/item_weapon.sql）
+  const pets = lsbAll.pets || null, jug = lsbAll.jug || {};
+  counts.pets = pets ? Object.keys(pets).length : 0;
+  if (pets && items) {
+    const jugOf = {}; for (const [it, p] of Object.entries(jug)) (jugOf[p] ||= []).push(Number(it));
+    const pName = s => s.replace(/\./g, '. ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+    const tm = s => (s % 3600 ? `${Math.floor(s / 60)}分` : `${s / 3600}時間`);
+    const DT = { 1: '突', 2: '斬', 3: '打', 4: '格' };
+    const ids = Object.keys(pets).map(Number).sort((a, b) => pets[a][1] - pets[b][1] || pets[a][2] - pets[b][2] || a - b);
+    const PB = [['Lv75まで（壺の装備Lv23〜75）', 'pb1', p => pets[p][1] <= 75], ['Lv76〜99（壺の装備Lv76〜96）', 'pb2', p => pets[p][1] > 75 && pets[p][1] < 99], ['Lv99から（アドゥリン以降・上限が99より上）', 'pb3', p => pets[p][1] >= 99]]
+      .map(([ja, id, f]) => [ja, id, ids.filter(f)]).filter(g => g[2].length);
+    const jugCell = p => (jugOf[p] || []).map(it => { const x = items.get(it); return x ? `<a href="${BASE}item/${it}.html">${esc(x.ja)}</a>` : `#${it}`; }).join('・') || '<span class="nl">—</span>';
+    const pRow = p => { const [n, mn, mx, t, d] = pets[p]; return `<div class="r" data-id="${p}"><div class="c-n"><b>${esc(pName(n))}</b><small>壺：${jugCell(p)}</small></div><div class="c-fx">装備Lv${mn}・ペットのLv上限${mx}・呼べる時間${tm(t)}${DT[d] ? `・攻撃は${DT[d]}` : ''}</div></div>`; };
+    page('jug-pets.html', `獣使いの呼び出しペット（${ids.length}種）`, `FF11の獣使いが「よびだす」で呼べるペット${ids.length}種の一覧。使う壺、壺の装備Lv、ペットのLvの上限、呼べる時間、攻撃の種類。`, '獣使いの呼び出しペット', `${ids.length}種`,
+      `<p class="lead">獣使いのアビリティ「よびだす」で呼べるペットです。壺（矢弾の欄に付ける物）ごとに呼べるペットが決まっています。<b>装備Lv</b>はその壺を付けられるLv、<b>ペットのLv上限</b>は呼んだペットがそれ以上には上がらないLv、<b>呼べる時間</b>は呼んでからいなくなるまでの時間です。</p>
+<p class="note">ペットの名前は、もとのデータの英語の表記です。Lvの上限（Lv99より上）はメリットポイント・装備で伸びる物があります。もとのデータは <a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/pet_list.sql と sql/item_weapon.sql です。</p>
+<nav class="bands">${PB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja.replace(/（.*/, ''))}<span>${l.length}</span></a>`).join('')}</nav>${filterBox('jp2')}
+<div class="tbl simple2" id="jp2"><div class="r h"><div class="c-n">ペット（壺）</div><div class="c-fx">Lv・時間</div></div>${PB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種</span></div>${l.map(pRow).join('')}`).join('')}</div>`);
+  }
+
   // モンストロス（種族とTP技）
   const fams = load('monstrosity').sort((a, b) => a.id - b.id);
   const msk = new Map(load('monster_skills').map(s => [s.id, s]));
@@ -146,7 +166,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
 
   const home = `<section class="box" id="more"><h2>そのほかの一覧</h2><div class="tiles">${[
     ['titles.html', '称号', counts.titles, '称'], ['mounts.html', 'マウント', counts.mounts, '騎'], ['merits.html', 'メリットポイント', counts.merits, 'メ'], ['jobpoints.html', 'ジョブポイント', counts.jp, 'JP'],
-    ['traits.html', 'ジョブ特性', counts.traits, '特'], ['buffs.html', '状態（強化・弱体）', counts.buffs, '状'], ['monster-abilities.html', 'モンスターの技', counts.mab, '技'], ...(counts.mres ? [['mob-resist.html', 'モンスターの耐性', counts.mres, '耐']] : []),['monstrosity.html', 'モンストロス', counts.mon, '魔'], ['zones.html', 'エリア', counts.zones, '地'],
+    ['traits.html', 'ジョブ特性', counts.traits, '特'], ['buffs.html', '状態（強化・弱体）', counts.buffs, '状'], ['monster-abilities.html', 'モンスターの技', counts.mab, '技'], ...(counts.mres ? [['mob-resist.html', 'モンスターの耐性', counts.mres, '耐']] : []), ...(counts.pets ? [['jug-pets.html', '獣使いの呼び出しペット', counts.pets, '獣']] : []),['monstrosity.html', 'モンストロス', counts.mon, '魔'], ['zones.html', 'エリア', counts.zones, '地'],
   ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n, ic, 'ex')).join('')}</div></section>`;
   const meritByJob = new Map(); for (const [k, [, l]] of mGroups) if (k > 10000 && k < 10100) meritByJob.set(k - 10000, l);
   const jpByJob = jGroups;

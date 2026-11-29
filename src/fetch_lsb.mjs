@@ -271,6 +271,17 @@ try {
     console.log('称号の組（クエスト・ミッションから）', Object.keys(src).length, '件・', files.length, 'ファイル');
   } catch (e) { console.log('クエスト・ミッションからの称号の組は取れず（名前の型で分ける）', e.message); }
 } catch (e) { console.log('称号の組の取り込みに失敗（分けずに出す）', e.message); }
+// 獣使いの呼び出しペット（sql/pet_list.sql・2026-11-29）：pets[ペットの番号] = [名前, 最低Lv, 最高Lv, 呼べる秒, 攻撃の種類（1突 2斬 3打 4格）]
+// 壺（矢弾の欄に付ける物）は sql/item_weapon.sql の skill 0・subskill＝ペットの番号（scripts/globals/job_utils/beastmaster.lua の getValidJugPetID で確かめた）→ jug[品番] = ペットの番号
+try {
+  out.pets = {};
+  for (const r of rows(await get('pet_list'))) { const id = Number(r[0]), t = Number(r[5]); if (t > 0) out.pets[id] = [String(r[1]), Number(r[3]), Number(r[4]), t, Number(r[7])]; }
+  out.jug = {};
+  for (const r of rows(await get('item_weapon'))) { const it = Number(r[0]), sk = Number(r[2]), sub = Number(r[3]); if (sk === 0 && out.pets[sub]) out.jug[it] = sub; }
+  const noJug = Object.keys(out.pets).filter(p => !Object.values(out.jug).includes(Number(p))).length;
+  console.log('呼び出しペット', Object.keys(out.pets).length, '壺', Object.keys(out.jug).length, '壺の無いペット', noJug);
+  if (!Object.keys(out.jug).length) { delete out.pets; delete out.jug; }
+} catch (e) { console.log('呼び出しペットの取り込みに失敗（ペットの表は出さない）', e.message); delete out.pets; delete out.jug; }
 out.trustJob = {};
 for (const r of mobPools) { const id = Number(r[0]), k = String(r[1]).toLowerCase(); if (id < 5800 || !/^[a-z0-9_-]+$/.test(k)) continue; if (!out.trustJob[k] || r[1] === k) out.trustJob[k] = [Number(r[5]), Number(r[6])]; }
 console.log('アビリティ', Object.keys(out.abil).length, 'WS', Object.keys(out.ws).length);
