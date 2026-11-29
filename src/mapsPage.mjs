@@ -65,7 +65,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
         if (nm) { const k = z + '|' + mn; if (!nmDrop.has(k)) nmDrop.set(k, new Map()); nmDrop.get(k).set(+id, it.ja); }
       }
     } }
-  // このエリアのNM（data/mobs.json の nms）と、エミネンス・レコードの「Subjugation: ◯◯」（roe）。名前は英語（日本語の名前の元が無い）
+  // このエリアのNM（data/mobs.json の nms）と、エミネンス・レコードの「Subjugation: ◯◯」（roe）。名前は英語（2026-11-29 FF11の中を調べた＝名前の表はエリアごとに英語の1種類だけで、日本語版のゲームでも英語の表記）
   const nmZ = new Map(), roeZN = new Map();
   { const { mobsData, mobName } = ctx; const mn = n => (mobName ? mobName(n) : n);
     if (mobsData && mobsData.nms) for (const [z, l] of Object.entries(mobsData.nms)) nmZ.set(+z, [...new Set(l.map(mn))]);
@@ -109,7 +109,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     const d = [...(dropZ.get(z) || new Map())].sort((a, b) => (a[1].nm - b[1].nm) || (b[1].mobs.size - a[1].mobs.size) || a[0] - b[0]);
     if (d.length) h += `<h3>このエリアで落とすアイテム <span class="cnt">${d.length}件</span></h3>${d.length > 40 ? `<p class="note">落とすモンスターの多い順に40件。</p>` : ''}<ul class="acq drops">${d.slice(0, 40).map(([id, e]) => `<li><a href="${BASE}item/${id}.html">${esc(e.ja)}</a> <small>${[...e.mobs].slice(0, 3).map(esc).join('・')}${e.mobs.size > 3 ? ` ほか${e.mobs.size - 3}` : ''}${e.nm ? '（NM）' : ''}</small></li>`).join('')}</ul>`;
     const nms = [...(nmZ.get(z) || [])].sort((a, b) => (roeZN.has(z + '|' + b) - roeZN.has(z + '|' + a)) || a.localeCompare(b));
-    if (nms.length) h += `<h3 id="nms">このエリアのNM <span class="cnt">${nms.length}件</span></h3><p class="note">名前は英語です（日本語の名前の確かな元がまだ無いため）。「エミネンス」は、エミネンス・レコードにそのNMを倒す記録（Subjugation）がある物（「ユニティ」はユニティの記録）。</p>`
+    if (nms.length) h += `<h3 id="nms">このエリアのNM <span class="cnt">${nms.length}件</span></h3><p class="note">名前はゲームの中と同じ英語の表記です。「エミネンス」は、エミネンス・レコードにそのNMを倒す記録（Subjugation）がある物（「ユニティ」はユニティの記録）。</p>`
       + `<div class="tbl simple nml"><div class="r h"><div class="c-n">NM</div><div class="c-fx">落とす物・エミネンスの報酬</div></div>${nms.map(n => { const r = roeZN.get(z + '|' + n), d = [...(nmDrop.get(z + '|' + n) || new Map())];
         const rw = r ? r.map(x => `エミネンス${x.uc ? '（ユニティ）' : ''}：${[x.sp ? `スパーク${x.sp}` : '', x.xp ? `経験値${x.xp}` : '', ...x.it.map(id => { const it = ctx.items && ctx.items.get(id); return it && it.ja ? it.ja : ''; })].filter(Boolean).join('・')}`).join('／') : '';
         return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(n)}</b>${r ? ` <span class="tag roe">エミネンス${r.every(x => x.uc) ? '（ユニティ）' : ''}</span>` : ''}</div><div class="c-fx">${d.slice(0, 8).map(([id, ja]) => `<a href="${BASE}item/${id}.html">${esc(ja)}</a>`).join('・')}${d.length > 8 ? ` ほか${d.length - 8}` : ''}${rw ? `${d.length ? '<br>' : ''}<small>${esc(rw)}</small>` : ''}${!d.length && !rw ? '—' : ''}</div></div>`; }).join('')}</div>`;
