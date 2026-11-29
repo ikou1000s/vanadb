@@ -40,6 +40,13 @@ const BLOG_COPY = path.join(DATA, 'blog_gear_index.html');
 if (fs.existsSync(BLOG_SRC)) fs.copyFileSync(BLOG_SRC, BLOG_COPY);
 const blogUses = loadBlogUses(BLOG_COPY);
 const lsb = fs.existsSync(path.join(DATA, 'lsb.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'lsb.json'), 'utf8')) : { sell: {}, flags: {}, fish: [], rods: [] };
+// 獣使いの壺のページに「この壺で呼べるペット」（fetch_lsb.mjs の jug・pets＝LSB sql/item_weapon.sql と sql/pet_list.sql）
+const jugPetHtml = id => {
+  const p = (lsb.jug || {})[id], pt = p != null && lsb.pets ? lsb.pets[p] : null; if (!pt) return '';
+  const [n, mn, mx, t, d] = pt, nm = n.replace(/\./g, '. ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+  const tm = t % 3600 ? `${Math.floor(t / 60)}分` : `${t / 3600}時間`, dt = { 1: '突', 2: '斬', 3: '打', 4: '格' }[d];
+  return `<h2>この壺で呼べるペット</h2><p>獣使いのジョブアビリティ「よびだす」で <b>${esc(nm)}</b> を呼べます（ペットのLv上限${mx}・呼べる時間${tm}${dt ? `・攻撃は${dt}` : ''}）。</p><p class="note">ほかの壺は <a href="${BASE}jug-pets.html">獣使いの呼び出しペット（全${Object.keys(lsb.pets).length}種）</a>。</p>`;
+};
 const rxTags = id => { const f = lsb.flags[id] || ''; return (f.includes('R') ? '<span class="rx rare">Rare</span>' : '') + (f.includes('E') ? '<span class="rx exc">Ex</span>' : ''); };
 const mobsData = fs.existsSync(path.join(DATA, 'mobs.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8')) : { drops: {}, steal: {} };
 const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
@@ -445,6 +452,7 @@ function writeItemPages() {
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a><a href="${bg(it.en)}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
+${jugPetHtml(id)}
 ${Object.keys(st.cond).length ? `<p class="note">※潜在能力などの条件付きの性能は、内訳と絞り込みに含めていません（上のゲーム内の文を見てください）。</p>` : ''}
 ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants)}` : ''}
 ${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="note"><a href="${lookSeries().urlOf(id)}">このシリーズの見た目（部位ごとの同じ見た目の装備）</a></p>` : ''}${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
