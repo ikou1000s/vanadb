@@ -1,9 +1,39 @@
 // オートマトンの部品（data/puppet.json・src/fetch_puppet.mjs）のアイテムのページの節
 import fs from 'node:fs';
 import path from 'node:path';
+import { readLua } from './lua.mjs';
 
 export const PUP_EL = ['火', '氷', '風', '土', '雷', '水', '光', '闇'];
 export const PUP_SLOT = ['', 'ヘッド', 'フレーム', 'アタッチメント'];
+const SC = { Light: '光', Darkness: '闇', Fusion: '核熱', Fragmentation: '分解', Distortion: '湾曲', Gravitation: '重力', Transfixion: '貫通', Compression: '収縮', Liquefaction: '溶解', Scission: '切断', Reverberation: '振動', Impaction: '衝撃', Detonation: '炸裂', Induration: '硬化' };
+
+// オートマトンの技（data/automaton.json・src/fetch_automaton.mjs。名前と連携属性は data/monster_abilities.lua）
+export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
+  const f = path.join(DATA, 'automaton.json');
+  const none = { frames: new Map(), att: new Map(), table: () => '', frameHtml: () => '', attHtml: () => '' };
+  if (!fs.existsSync(f)) return none;
+  const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+  let mab = new Map(); try { mab = readLua(path.join(DATA, 'monster_abilities.lua')); } catch { }
+  const nm = id => (mab.get(id) || {}).ja || (d.skills[id] || [])[2] || `#${id}`;
+  const sc = id => { const m = mab.get(id) || {}; return [m.skillchain_a, m.skillchain_b, m.skillchain_c].filter(Boolean).map(x => SC[x] || x).join('・') || '—'; };
+  const frames = new Map(Object.entries(d.frames).map(([k, v]) => [Number(k), v]));
+  // アタッチメントの技 → 品番（英語名で合わせる。挑発はストロボとストロボII）
+  const enOf = new Map(); for (const id of partIds) if (items.has(id)) enOf.set((items.get(id).en || '').toLowerCase(), id);
+  const att = new Map();
+  for (const [aid, key] of d.attachments || []) {
+    for (const n of key === 'provoke' ? ['strobe', 'strobe ii'] : [key.replace(/_/g, ' ')]) {
+      const id = enOf.get(n); if (id) att.set(id, [...(att.get(id) || []), aid]);
+    }
+  }
+  const skillOf = fid => fid === 8226 ? '射撃' : '格闘';
+  const sorted = fid => [...frames.get(fid)].sort((a, b) => d.skills[a][0] - d.skills[b][0] || a - b);
+  const row = (fid, id) => { const [lv, dist] = d.skills[id]; return `<li><b>${esc(nm(id))}</b>　${skillOf(fid)}スキル ${lv ? `${lv}以上` : '最初から'}・連携属性 ${sc(id)}・届く距離 ${dist}</li>`; };
+  const frameHtml = (fid, link = '') => frames.has(fid) ? `<h2>このフレームのオートマトンが使う技</h2><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul><p class="note">オートマトンはTPが1000以上たまると、${skillOf(fid)}スキルが届いている技から選んで使います（数値はLandSandBoatの値・参考）。${link}</p>` : '';
+  const attHtml = id => att.has(id) ? `<p class="note">このアタッチメントを付けると、オートマトンが技「${att.get(id).map(a => esc(nm(a))).join('・')}」を使うようになります。</p>` : '';
+  const table = iname => `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値はLandSandBoatの値・参考）。</p>`
+    + [...frames.keys()].map(fid => `<h3><a href="${BASE}item/${fid}.html">${esc(iname(fid))}</a></h3><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul>`).join('');
+  return { frames, att, frameHtml, attHtml, table };
+}
 
 export function loadPuppet(DATA) {
   const f = path.join(DATA, 'puppet.json');

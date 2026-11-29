@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { loadFurnishing, mogJa } from './furnishing.mjs';
-import { loadPuppet, PUP_EL, PUP_SLOT } from './puppet.mjs';
+import { loadPuppet, loadAutoSkills, PUP_EL, PUP_SLOT } from './puppet.mjs';
 
 const ELEMENT_JA = { 0: '火', 1: '氷', 2: '風', 3: '土', 4: '雷', 5: '水', 6: '光', 7: '闇', 15: '—' };
 const SC_JA = { Light: '光', Darkness: '闇', Fusion: '核熱', Fragmentation: '分解', Distortion: '湾曲', Gravitation: '重力', Transfixion: '貫通', Compression: '収縮', Liquefaction: '溶解', Scission: '切断', Reverberation: '振動', Impaction: '衝撃', Detonation: '炸裂', Induration: '硬化', Radiance: '極光', Umbra: '黒闇' };
@@ -21,6 +21,7 @@ export function writeMore(ctx) {
   const gardenBySeed = new Map(); for (const g of (gardenData || { garden: [] }).garden) { if (!gardenBySeed.has(g.seed)) gardenBySeed.set(g.seed, []); gardenBySeed.get(g.seed).push(g); }
   const furn = loadFurnishing(DATA);
   const pup = loadPuppet(DATA);
+  const autoSk = loadAutoSkills(DATA, items, esc, BASE, [...pup.by.keys()]);
   // ぶんどるで盗んだ時に敵に付く弱体（data/despoil.json・src/fetch_despoil.mjs）
   const despoil = new Map(); try { for (const [i, , ja] of JSON.parse(fs.readFileSync(path.join(DATA, 'despoil.json'), 'utf8')).list) despoil.set(i, ja); } catch { }
   const despoilHtml = id => despoil.has(id) ? `<h2>ぶんどるで盗むと</h2><p>シーフのジョブアビリティ「<a href="${BASE}ability/index.html">ぶんどる</a>」（レベル77・再使用5分）でこの品を盗むと、敵に<b>${esc(despoil.get(id))}</b>が付きます。ぶんどるで盗める品を持つ敵だけで、盗めなかった時は付きません。</p><p class="note">ぶんどるで弱体が付く品は ${[...despoil.keys()].filter(x => x !== id).map(x => `<a href="${BASE}item/${x}.html">${esc((items.get(x) || {}).ja || `#${x}`)}</a>`).join('・')} もあります。</p>` : '';
@@ -188,7 +189,8 @@ ${sp ? `<h2>この巻物で覚える魔法</h2><p><a class="bd cat" href="${BASE
 ${gardenBySeed.has(id) ? `<h2>栽培すると取れる物（${gardenBySeed.get(id).length}通り）</h2><p class="note">植木鉢に植えて、育つ途中で与えたクリスタルの組み合わせごとに取れる物です${gardenBySeed.get(id)[0].tree ? '（この種類は2回与えます：1回目→2回目）' : '（1回与えます）'}。「なし」は与えない時。出やすさと数は載せていません。</p><ul class="acq">${gardenBySeed.get(id).map(g => `<li><b>${esc(gardenFeed(g))}</b> ${g.items.map(ilink).join('・')}</li>`).join('')}</ul>` : ''}
 ${despoilHtml(id)}
 ${furn.html(id).replace('効き目の大きさは載せていません。</p>', `効き目の大きさは載せていません。同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">属性・ストレージ・モグハンスで探す</a>。</p>`)}
-${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}
+${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}${autoSk.attHtml(id)}
+${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}
 ${acqHtml(id) ? `<h2>入手方法</h2>${acqHtml(id)}` : ''}
 ${guildHtml(id)}
 ${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span></div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">→ NQ：${ilink(r.result)}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(ilink).join('・')}` : ''}</div></div>`).join('')}` : ''}
@@ -485,10 +487,11 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
       `FF11のからくり士のオートマトン。アタッチメント${att.length}品を属性（火〜闇）ごとに必要な容量の順で、ヘッド・フレーム${hf.length}品の属性ごとの容量も。`, `${ORIGIN}/items/automaton-element.html`)
       + `<main class="wide">${crumb(`<a href="${BASE}items/automaton.html">オートマトン</a>`, '部品を属性で探す')}<h1>オートマトンの部品を属性で探す <span class="cnt">アタッチメント${att.length}品</span></h1>
 <p class="lead">アタッチメントには属性があり、付けるとその属性の容量を使います。容量はヘッドとフレームで決まります。同じ属性のマニューバを使うと、その属性のアタッチメントの効果が強まります。属性ごとに必要な容量の小さい順に並べています（数値はLandSandBoatの値・参考）。</p>
-<nav class="bands">${byEl.map(([ja, l]) => `<a href="#el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}<a href="#hf" data-band="ヘッド・フレーム">ヘッド・フレーム<span>${hf.length}</span></a></nav>
+<nav class="bands">${byEl.map(([ja, l]) => `<a href="#el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}<a href="#hf" data-band="ヘッド・フレーム">ヘッド・フレーム<span>${hf.length}</span></a>${autoSk.frames.size ? `<a href="#ws" data-band="フレームの技">フレームの技<span>${new Set([...autoSk.frames.values()].flat()).size}</span></a>` : ''}</nav>
 <div class="tbl items" data-ck="pup">${aHead}${byEl.map(([ja, l, i]) => `<div class="band" id="el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}の属性 <span>${l.length}件</span></div>` + l.map(p => aRow(p, i)).join('')).join('')}</div>
 <h2 id="hf">ヘッド・フレームの属性ごとの容量（${hf.length}品）</h2>
 <div class="tbl items"><div class="r h"><div class="c-n">名前</div><div class="c-fx">部位・属性ごとの容量（${PUP_EL.join('・')}）</div></div>${hf.sort((a, b) => a.slot - b.slot || a.id - b.id).map(p => `<div class="r"><div class="c-n"><a href="${BASE}item/${p.id}.html">${esc(iname(p.id))}</a><small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-fx"><b class="tag">${PUP_SLOT[p.slot]}</b> ${p.el.map((n, i) => `${PUP_EL[i]}${n}`).join('　')}</div></div>`).join('')}</div>
+${autoSk.table(iname)}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   }
 
