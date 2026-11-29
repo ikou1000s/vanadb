@@ -104,6 +104,7 @@ h1 .cnt{font-size:14px;color:var(--sub);font-weight:normal;margin-left:10px}
 .tbl .r.h{background:linear-gradient(180deg,#24406f,#1b3159);color:#cfe0ff;font-size:12px;font-weight:700;border-top:0;letter-spacing:.04em}
 .tbl .band{background:linear-gradient(90deg,rgba(229,196,107,.22),rgba(229,196,107,0) 60%);color:var(--gold);font-weight:800;padding:6px 12px;font-size:14px;border-top:1px solid var(--gold2);scroll-margin-top:52px;letter-spacing:.04em}
 .tbl .band span{font-weight:normal;font-size:12px;color:var(--sub);margin-left:8px}
+.tbl .band a.gf{float:right;font-weight:normal;font-size:12px;letter-spacing:0}
 .c-n a{font-weight:700;font-size:14.5px;color:#fff}
 .c-n a:hover{color:var(--gold)}
 .c-n small{display:block;font-size:11px;color:var(--dim)}
