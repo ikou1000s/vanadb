@@ -190,7 +190,7 @@ ${gardenBySeed.has(id) ? `<h2>栽培すると取れる物（${gardenBySeed.get(i
 ${despoilHtml(id)}
 ${furn.html(id).replace('効き目の大きさは載せていません。</p>', `効き目の大きさは載せていません。同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">属性・ストレージ・モグハンスで探す</a>。</p>`)}
 ${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}${autoSk.attHtml(id)}
-${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}
+${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}${autoSk.headHtml(id, `ほかのヘッドの魔法は <a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。`)}
 ${acqHtml(id) ? `<h2>入手方法</h2>${acqHtml(id)}` : ''}
 ${guildHtml(id)}
 ${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span></div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">→ NQ：${ilink(r.result)}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(ilink).join('・')}` : ''}</div></div>`).join('')}` : ''}
@@ -487,7 +487,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
       `FF11のからくり士のオートマトン。アタッチメント${att.length}品を属性（火〜闇）ごとに必要な容量の順で、ヘッド・フレーム${hf.length}品の属性ごとの容量も。`, `${ORIGIN}/items/automaton-element.html`)
       + `<main class="wide">${crumb(`<a href="${BASE}items/automaton.html">オートマトン</a>`, '部品を属性で探す')}<h1>オートマトンの部品を属性で探す <span class="cnt">アタッチメント${att.length}品</span></h1>
 <p class="lead">アタッチメントには属性があり、付けるとその属性の容量を使います。容量はヘッドとフレームで決まります。同じ属性のマニューバを使うと、その属性のアタッチメントの効果が強まります。属性ごとに必要な容量の小さい順に並べています（数値はLandSandBoatの値・参考）。</p>
-<nav class="bands">${byEl.map(([ja, l]) => `<a href="#el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}<a href="#hf" data-band="ヘッド・フレーム">ヘッド・フレーム<span>${hf.length}</span></a>${autoSk.frames.size ? `<a href="#ws" data-band="フレームの技">フレームの技<span>${new Set([...autoSk.frames.values()].flat()).size}</span></a>` : ''}</nav>
+<nav class="bands">${byEl.map(([ja, l]) => `<a href="#el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}<a href="#hf" data-band="ヘッド・フレーム">ヘッド・フレーム<span>${hf.length}</span></a>${autoSk.heads.length ? `<a href="#sp" data-band="ヘッドの魔法">ヘッドの魔法<span>${autoSk.spCount}</span></a>` : ''}${autoSk.frames.size ? `<a href="#ws" data-band="フレームの技">フレームの技<span>${new Set([...autoSk.frames.values()].flat()).size}</span></a>` : ''}</nav>
 <div class="tbl items" data-ck="pup">${aHead}${byEl.map(([ja, l, i]) => `<div class="band" id="el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}の属性 <span>${l.length}件</span></div>` + l.map(p => aRow(p, i)).join('')).join('')}</div>
 <h2 id="hf">ヘッド・フレームの属性ごとの容量（${hf.length}品）</h2>
 <div class="tbl items"><div class="r h"><div class="c-n">名前</div><div class="c-fx">部位・属性ごとの容量（${PUP_EL.join('・')}）</div></div>${hf.sort((a, b) => a.slot - b.slot || a.id - b.id).map(p => `<div class="r"><div class="c-n"><a href="${BASE}item/${p.id}.html">${esc(iname(p.id))}</a><small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-fx"><b class="tag">${PUP_SLOT[p.slot]}</b> ${p.el.map((n, i) => `${PUP_EL[i]}${n}`).join('　')}</div></div>`).join('')}</div>

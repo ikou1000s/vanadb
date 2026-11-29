@@ -35,5 +35,16 @@ for (const m of abil.matchAll(/^INSERT INTO `automaton_abilities` VALUES \((\d+)
 }
 // 確かめ：白兵戦フレームにストリングシュレッダー（2743・技能324）、射撃戦フレームにアルキュバリスタ（1942）
 const ok = (frames[8225] || []).includes(2743) && (sk[2743] || [])[0] === 324 && (frames[8226] || []).includes(1942) && [...used].every(id => sk[id]);
-if (ok && !bad && att.length >= 8) fs.writeFileSync(path.join(DATA, 'automaton.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (sql/mob_skill_lists.sql, sql/mob_skills.sql, sql/automaton_abilities.sql)', license: 'GPL-3.0', frames, skills: sk, attachments: att }));
-console.log('オートマトンの技', used.size, '技', 'アタッチメントの技', att.length, '読めない行', bad, '確かめ', ok ? 'OK' : 'NG');
+// ヘッドごとの魔法（sql/automaton_spells.sql：魔法・必要なオートマトン魔法スキル・使えるヘッドのビット）
+// ビットは automaton_controller.cpp の heads & (1 << (head - 1))。head はヘッドの品番 8193〜8198 の下4ビット（1〜6）
+const spTxt = await get('sql/automaton_spells.sql');
+const spells = []; let spBad = 0;
+for (const line of spTxt.split('\n').filter(l => l.startsWith('INSERT INTO `automaton_spells`'))) {
+  const m = line.match(/^INSERT INTO `automaton_spells` VALUES \((\d+),(\d+),(\d+),\d+,\d+,\d+\);/);
+  if (!m || !Number(m[3])) { spBad++; continue; }
+  spells.push([Number(m[1]), Number(m[2]), Number(m[3])]);
+}
+// 確かめ：ケアル（1）は5つのヘッド（31）、ケアルV（5）は回復型ヘッドだけ（16）
+const spOk = spells.some(([i, , h]) => i === 1 && h === 31) && spells.some(([i, , h]) => i === 5 && h === 16) && spells.length >= 40;
+if (ok && !bad && att.length >= 8) fs.writeFileSync(path.join(DATA, 'automaton.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (sql/mob_skill_lists.sql, sql/mob_skills.sql, sql/automaton_abilities.sql, sql/automaton_spells.sql)', license: 'GPL-3.0', frames, skills: sk, attachments: att, spells: spOk && !spBad ? spells : [] }));
+console.log('オートマトンの技', used.size, '技', 'アタッチメントの技', att.length, '読めない行', bad, '確かめ', ok ? 'OK' : 'NG', '魔法', spells.length, '読めない行', spBad, '確かめ', spOk ? 'OK' : 'NG');

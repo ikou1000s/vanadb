@@ -10,7 +10,7 @@ const SC = { Light: '光', Darkness: '闇', Fusion: '核熱', Fragmentation: '�
 // オートマトンの技（data/automaton.json・src/fetch_automaton.mjs。名前と連携属性は data/monster_abilities.lua）
 export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
   const f = path.join(DATA, 'automaton.json');
-  const none = { frames: new Map(), att: new Map(), table: () => '', frameHtml: () => '', attHtml: () => '' };
+  const none = { frames: new Map(), att: new Map(), heads: [], spCount: 0, table: () => '', frameHtml: () => '', attHtml: () => '', headHtml: () => '' };
   if (!fs.existsSync(f)) return none;
   const d = JSON.parse(fs.readFileSync(f, 'utf8'));
   let mab = new Map(); try { mab = readLua(path.join(DATA, 'monster_abilities.lua')); } catch { }
@@ -30,9 +30,19 @@ export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
   const row = (fid, id) => { const [lv, dist] = d.skills[id]; return `<li><b>${esc(nm(id))}</b>　${skillOf(fid)}スキル ${lv ? `${lv}以上` : '最初から'}・連携属性 ${sc(id)}・届く距離 ${dist}</li>`; };
   const frameHtml = (fid, link = '') => frames.has(fid) ? `<h2>このフレームのオートマトンが使う技</h2><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul><p class="note">オートマトンはTPが1000以上たまると、${skillOf(fid)}スキルが届いている技から選んで使います（数値はLandSandBoatの値・参考）。${link}</p>` : '';
   const attHtml = id => att.has(id) ? `<p class="note">このアタッチメントを付けると、オートマトンが技「${att.get(id).map(a => esc(nm(a))).join('・')}」を使うようになります。</p>` : '';
-  const table = iname => `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値はLandSandBoatの値・参考）。</p>`
+  // ヘッドごとの魔法（d.spells＝[魔法, 必要なオートマトン魔法スキル, ヘッドのビット]。ヘッドの品番 8193〜8198 → ビット 0〜5）
+  let spl = new Map(); try { spl = readLua(path.join(DATA, 'spells.lua')); } catch { }
+  const spOf = hid => (d.spells || []).filter(([, , h]) => hid >= 8193 && hid <= 8198 && (h & (1 << (hid - 8193)))).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  const spName = id => { const s = spl.get(id); return s ? `<a href="${BASE}spell/${id}.html">${esc(s.ja)}</a>` : `#${id}`; };
+  const spRow = ([id, lv]) => `<li><b>${spName(id)}</b>　オートマトン魔法スキル ${lv ? `${lv}以上` : '最初から'}</li>`;
+  const NOTE = 'オートマトンが使う魔法はヘッドで決まり、オートマトン魔法スキルが届いている物から、そのときの状況で選んで唱えます（数値はLandSandBoatの値・参考）。';
+  const headHtml = (hid, link = '') => { const l = spOf(hid); return l.length ? `<h2>このヘッドのオートマトンが使う魔法（${l.length}件）</h2><ul class="acq">${l.map(spRow).join('')}</ul><p class="note">${NOTE}${link}</p>` : ''; };
+  const heads = [8193, 8194, 8195, 8196, 8197, 8198].filter(h => spOf(h).length);
+  const spTable = iname => heads.length ? `<h2 id="sp">ヘッドごとのオートマトンの魔法</h2><p class="lead">${NOTE}</p>`
+    + heads.map(h => `<h3><a href="${BASE}item/${h}.html">${esc(iname(h))}</a> <span class="cnt">${spOf(h).length}件</span></h3><ul class="acq">${spOf(h).map(spRow).join('')}</ul>`).join('') : '';
+  const table = iname => spTable(iname) + `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値はLandSandBoatの値・参考）。</p>`
     + [...frames.keys()].map(fid => `<h3><a href="${BASE}item/${fid}.html">${esc(iname(fid))}</a></h3><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul>`).join('');
-  return { frames, att, frameHtml, attHtml, table };
+  return { frames, att, heads, spCount: new Set((d.spells || []).map(x => x[0])).size, frameHtml, attHtml, headHtml, table };
 }
 
 export function loadPuppet(DATA) {
