@@ -24,7 +24,8 @@ for (const m of (await get('sql/zone_settings.sql')).matchAll(/^INSERT INTO `zon
 let list = [];
 for (let i = 0; i < 4; i++) { try { list = await fetch('https://api.github.com/repos/LandSandBoat/server/contents/data/zones', { headers: GH }).then(r => r.json()); break; } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 3000 * (i + 1))); } }
 const zonesDirs = Array.isArray(list) ? list.filter(x => x.type === 'dir').map(x => x.name) : [];
-const out = { drops: {}, steal: {}, zones: 0, mobs: 0 };
+// nms＝エリア番号 → NM（type に notorious）の名前の一覧。roe＝エミネンス・レコードの「Subjugation: ◯◯」（特定のNMを倒す記録）
+const out = { drops: {}, steal: {}, nms: {}, roe: [], zones: 0, mobs: 0 };
 const push = (map, id, v) => { (map[id] = map[id] || []).push(v); };
 
 async function doZone(z) {
@@ -38,7 +39,7 @@ async function doZone(z) {
     if ((m = /^  ([A-Za-z0-9_'\-]+):\s*$/.exec(line))) { mob = m[1].replace(/_/g, ' '); nm = false; inDrops = false; out.mobs++; continue; }
     if (!mob) continue;
     if ((m = /^    display_name:\s*(.+)$/.exec(line))) { mob = m[1].trim().replace(/_/g, ' '); continue; }
-    if (/^    type:.*notorious/.test(line)) { nm = true; continue; }
+    if (/^    type:.*notorious/.test(line)) { nm = true; const l = (out.nms[zid] = out.nms[zid] || []); if (!l.includes(mob)) l.push(mob); continue; }
     if (/^      drops:\s*$/.test(line)) { inDrops = true; continue; }
     if ((m = /^        - chance:\s*(\w+)/.exec(line))) { chance = m[1]; continue; }
     if (inDrops && (m = /^          item:\s*(\S+)/.exec(line))) { const id = idByKey.get(m[1].toLowerCase()); if (id) push(out.drops, id, [mob, zid, chance, nm ? 1 : 0]); continue; }
@@ -49,5 +50,22 @@ async function doZone(z) {
 for (let i = 0; i < zonesDirs.length; i += 12) await Promise.all(zonesDirs.slice(i, i + 12).map(doZone));
 // 同じ（モンスター・エリア）の重複をまとめる
 for (const k of Object.keys(out.drops)) { const seen = new Set(); out.drops[k] = out.drops[k].filter(v => { const s = v[0] + '|' + v[1]; if (seen.has(s)) return false; seen.add(s); return true; }); }
+// エミネンス・レコード（scripts/globals/roe_records.lua）の「Subjugation: ◯◯」＝そのNMを倒すと達成。
+// [記録の番号, NMの名前, [エリア番号], スパーク, 経験値, [アイテムID], ユニティなら1]。エリアは倒す相手の番号（mobID）の中の区切り（(id >> 12) & 0xFFF）から
+const roe = await get('scripts/globals/roe_records.lua');
+for (const m of roe.matchAll(/\[(\d+)\]\s*=\s*\{\s*--\s*Subjugation:\s*([^\r\n]+)\r?\n([\s\S]*?)\n    \},/g)) {
+  const body = m[3];
+  const ids = [...((body.match(/mobID\s*=\s*set\s*\{([^}]*)\}/) || [])[1] || '').matchAll(/\d+/g)].map(x => Number(x[0]));
+  // 注記つきの名前（「Jailer of Prudence is handled in mob script」）は名前だけに。番号が無い時は、NMの一覧で同じ名前のいるエリア
+  // 「Rambukk (UC)」の (UC) はユニティ（Unity Concord）の記録の印。名前から外して、最後の要素に 1 を入れる
+  const raw = m[2].trim().replace(/\s+is handled in .*$/i, '');
+  const uc = /\s*\(UC\)\s*$/.test(raw) ? 1 : 0, name = raw.replace(/\s*\(UC\)\s*$/, '');
+  let zids = [...new Set(ids.map(id => (id >> 12) & 0xFFF))];
+  if (!zids.length) zids = Object.keys(out.nms).filter(z => out.nms[z].includes(name)).map(Number);
+  const rw = (body.match(/reward\s*=\s*\{([^\n]*)\}/) || [])[1] || '';
+  const num = k => Number((rw.match(new RegExp(k + '\\s*=\\s*(\\d+)')) || [])[1] || 0);
+  const items = [...rw.matchAll(/xi\.item\.([A-Z0-9_]+)/g)].map(x => idByKey.get(x[1].toLowerCase())).filter(Boolean);
+  out.roe.push([Number(m[1]), name, zids, num('sparks'), num('exp'), items, uc]);
+}
 fs.writeFileSync(path.join(DATA, 'mobs.json'), JSON.stringify(out));
-console.log('エリア', out.zones, 'モンスター', out.mobs, 'ドロップのあるアイテム', Object.keys(out.drops).length, 'ぬすむ', Object.keys(out.steal).length);
+console.log('エリア', out.zones, 'モンスター', out.mobs, 'ドロップのあるアイテム', Object.keys(out.drops).length, 'ぬすむ', Object.keys(out.steal).length, 'NM', Object.values(out.nms).reduce((a, l) => a + l.length, 0), 'エミネンスのNM討伐', out.roe.length);

@@ -2,6 +2,8 @@
 // build.mjs の最後で writeFind(ctx) を呼ぶ。出来上がった site/item・site/spell のページの見出しから読むので、ほかの作り方に依存しない
 import fs from 'node:fs';
 import path from 'node:path';
+import { readLua } from './lua.mjs';
+import { nmSlug } from './mapsPage.mjs';
 
 export function writeFind(ctx) {
   const { SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER } = ctx;
@@ -54,6 +56,23 @@ export function writeFind(ctx) {
       }
     }
   }
+  // NM（data/mobs.json の nms・roe）。名前は英語だけ。地図のあるエリアは地図ページの「このエリアのNM」の行へ、無いエリアはエリアの一覧へ
+  // [2, URL, 名前, '', 分類の番号（NM／エミネンスのNM）, 補足（エリア名・「エミネンス」）]。補足の語でも当たるので「エミネンス」「ラテーヌ NM」で一覧にできる
+  { const mF = path.join(ctx.ROOT, 'data', 'mobs.json'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
+    if (fs.existsSync(mF)) {
+      const M = JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
+      const mn = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
+      const zja = z => { const x = Z.get(+z); return x && x.ja && x.ja !== 'unknown' ? x.ja : ''; };
+      const roe = new Map(); for (const [no, n, zs, , , , uc] of M.roe || []) for (const z of zs) { const k = z + '|' + mn(n); roe.set(k, (roe.get(k) || '') + (uc ? 'u' : 'r')); }
+      const all = new Map(); for (const [z, l] of Object.entries(M.nms || {})) for (const n of l) all.set(z + '|' + mn(n), [+z, mn(n)]);
+      for (const [no, n, zs] of M.roe || []) for (const z of zs) if (!all.has(z + '|' + mn(n))) all.set(z + '|' + mn(n), [z, mn(n)]);
+      for (const [k, [z, n]] of all) {
+        const zj = zja(z); if (!zj) continue;
+        const hasMap = fs.existsSync(path.join(SITE, 'maps', z + '.html'));
+        const isRoe = roe.has(k), uc = isRoe && roe.get(k).includes('u');
+        rows.push([2, hasMap ? `maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}` : 'zones.html', n, '', kindOf(isRoe ? 'NM（エミネンス）' : 'NM'), zj + (isRoe ? '・エミネンス' : '') + (uc ? '・ユニティ' : '')]);
+      }
+    } }
   rows.sort((a, b) => a[2].localeCompare(b[2], 'ja') || String(a[1]).localeCompare(String(b[1])));
   fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
@@ -61,7 +80,7 @@ export function writeFind(ctx) {
   fs.writeFileSync(path.join(SITE, 'find.html'), head(`名前で探す（装備・アイテム・魔法・だいじなもの・クエスト）｜${SITE_SHORT}`,
     `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション${rows.length.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな）で探せます。`, `${ORIGIN}/find.html`)
     + `<main class="wide finder"><p class="crumb"><a href="${BASE}">トップ</a> › 名前で探す</p><h1>名前で探す</h1>
-<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション ${rows.length.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。</p>
+<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション ${rows.length.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMは英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。</p>
 <form class="findbig" action="${BASE}find.html" method="get" role="search"><input id="fq" name="q" type="search" placeholder="例：モグスーツ、ニャメ、ケアル、トラバーサー石、fire crystal" autocomplete="off" autofocus><button type="submit">探す</button></form>
 <div id="fkinds" class="chips"></div>
 <p id="fcount" class="count"></p>

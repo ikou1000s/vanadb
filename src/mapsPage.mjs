@@ -13,6 +13,8 @@ const REGIONS = [
   ['アドゥリン', [['AdoulinIslands', 'アドゥリン諸島'], ['EastUlbuka', '東ウルブカ'], ['Ulbuka', 'ウルブカ']]],
   ['そのほかのエリア', [['Abyssea', 'アビセア'], ['Dynamis', 'デュナミス'], ['Escha', 'エスカ・醴泉島'], ['Abdhaljs', 'アブダルス'], ['Ships', '船・飛空艇'], ['Other', 'そのほか']]],
 ];
+// NMの行の印（地図ページの #r-nm-… と、名前で探すの索引で同じ物を使う）
+export const nmSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // 地方の対応表に無いエリア（船・アドゥリンの一部・エスカなど）
 const EXTRA = { 29: 'Riverne', 30: 'Riverne', 46: 'Ships', 47: 'Ships', 58: 'Ships', 59: 'Ships', 220: 'Ships', 221: 'Ships', 223: 'Ships', 224: 'Ships', 225: 'Ships', 226: 'Ships', 263: 'Ulbuka', 264: 'Ulbuka', 266: 'Ulbuka', 267: 'Ulbuka', 272: 'Ulbuka', 273: 'Ulbuka', 274: 'Ulbuka', 275: 'Ulbuka', 276: 'Ulbuka', 288: 'Escha', 289: 'Escha', 291: 'Escha' };
 
@@ -51,7 +53,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   const zoneSet = new Set(zones);
   const nbOf = new Map();
   { const wF = path.join(ROOT, 'src', 'world.json'); if (fs.existsSync(wF)) for (const [a, b] of JSON.parse(fs.readFileSync(wF, 'utf8')).links || []) if (a !== b) for (const [x, y] of [[a, b], [b, a]]) { if (!nbOf.has(x)) nbOf.set(x, new Set()); nbOf.get(x).add(y); } }
-  const dropZ = new Map(), mobZ = new Map();
+  const dropZ = new Map(), mobZ = new Map(), nmDrop = new Map();
   { const { items, mobsData, mobName, hasPage } = ctx;
     if (items && mobsData && mobsData.drops) for (const [id, l] of Object.entries(mobsData.drops)) {
       const it = items.get(+id); if (!it || !it.ja || it.ja === '.' || (hasPage && !hasPage(+id))) continue;
@@ -60,8 +62,14 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
         if (!mobZ.has(z)) mobZ.set(z, new Set()); mobZ.get(z).add(mn);
         if (!dropZ.has(z)) dropZ.set(z, new Map()); const d = dropZ.get(z);
         if (!d.has(+id)) d.set(+id, { ja: it.ja, mobs: new Set(), nm: true }); const e = d.get(+id); e.mobs.add(mn); if (!nm) e.nm = false;
+        if (nm) { const k = z + '|' + mn; if (!nmDrop.has(k)) nmDrop.set(k, new Map()); nmDrop.get(k).set(+id, it.ja); }
       }
     } }
+  // このエリアのNM（data/mobs.json の nms）と、エミネンス・レコードの「Subjugation: ◯◯」（roe）。名前は英語（日本語の名前の元が無い）
+  const nmZ = new Map(), roeZN = new Map();
+  { const { mobsData, mobName } = ctx; const mn = n => (mobName ? mobName(n) : n);
+    if (mobsData && mobsData.nms) for (const [z, l] of Object.entries(mobsData.nms)) nmZ.set(+z, [...new Set(l.map(mn))]);
+    if (mobsData && mobsData.roe) for (const [no, n, zs, sp, xp, it, uc] of mobsData.roe) for (const z of zs) { const k = z + '|' + mn(n); if (!roeZN.has(k)) roeZN.set(k, []); roeZN.get(k).push({ no, sp, xp, it: it || [], uc: !!uc }); const l = nmZ.get(z) || []; if (!l.includes(mn(n))) { l.push(mn(n)); nmZ.set(z, l); } } }
   const fishZ = new Map();
   { const { items, hasPage } = ctx; if (items && lsb && lsb.fish) for (const f of lsb.fish) for (const [z] of f.where || []) { const it = items.get(f.id); if (!it || !it.ja || it.ja === '.' || (hasPage && !hasPage(f.id))) continue; if (!fishZ.has(z)) fishZ.set(z, new Map()); fishZ.get(z).set(f.id, it.ja); } }
   // このエリアで受けるクエスト（data/quests.json の受ける場所＝英語のエリア名で突き合わせ）。クエストの一覧の、そのエリアの帯へリンク
@@ -100,6 +108,11 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li><a href="${BASE}maps/${x}.html">${esc(zname(x))}</a></li>`).join('')}</ul>`;
     const d = [...(dropZ.get(z) || new Map())].sort((a, b) => (a[1].nm - b[1].nm) || (b[1].mobs.size - a[1].mobs.size) || a[0] - b[0]);
     if (d.length) h += `<h3>このエリアで落とすアイテム <span class="cnt">${d.length}件</span></h3>${d.length > 40 ? `<p class="note">落とすモンスターの多い順に40件。</p>` : ''}<ul class="acq drops">${d.slice(0, 40).map(([id, e]) => `<li><a href="${BASE}item/${id}.html">${esc(e.ja)}</a> <small>${[...e.mobs].slice(0, 3).map(esc).join('・')}${e.mobs.size > 3 ? ` ほか${e.mobs.size - 3}` : ''}${e.nm ? '（NM）' : ''}</small></li>`).join('')}</ul>`;
+    const nms = [...(nmZ.get(z) || [])].sort((a, b) => (roeZN.has(z + '|' + b) - roeZN.has(z + '|' + a)) || a.localeCompare(b));
+    if (nms.length) h += `<h3 id="nms">このエリアのNM <span class="cnt">${nms.length}件</span></h3><p class="note">名前は英語です（日本語の名前の確かな元がまだ無いため）。「エミネンス」は、エミネンス・レコードにそのNMを倒す記録（Subjugation）がある物（「ユニティ」はユニティの記録）。</p>`
+      + `<div class="tbl simple nml"><div class="r h"><div class="c-n">NM</div><div class="c-fx">落とす物・エミネンスの報酬</div></div>${nms.map(n => { const r = roeZN.get(z + '|' + n), d = [...(nmDrop.get(z + '|' + n) || new Map())];
+        const rw = r ? r.map(x => `エミネンス${x.uc ? '（ユニティ）' : ''}：${[x.sp ? `スパーク${x.sp}` : '', x.xp ? `経験値${x.xp}` : '', ...x.it.map(id => { const it = ctx.items && ctx.items.get(id); return it && it.ja ? it.ja : ''; })].filter(Boolean).join('・')}`).join('／') : '';
+        return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(n)}</b>${r ? ` <span class="tag roe">エミネンス${r.every(x => x.uc) ? '（ユニティ）' : ''}</span>` : ''}</div><div class="c-fx">${d.slice(0, 8).map(([id, ja]) => `<a href="${BASE}item/${id}.html">${esc(ja)}</a>`).join('・')}${d.length > 8 ? ` ほか${d.length - 8}` : ''}${rw ? `${d.length ? '<br>' : ''}<small>${esc(rw)}</small>` : ''}${!d.length && !rw ? '—' : ''}</div></div>`; }).join('')}</div>`;
     const fi = [...(fishZ.get(z) || new Map())].sort((a, b) => a[0] - b[0]);
     if (fi.length) h += `<h3>釣れる物 <span class="cnt">${fi.length}件</span></h3><ul class="chips">${fi.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a></li>`).join('')}</ul>`;
     const sh = shopZ.get(z) || [];
