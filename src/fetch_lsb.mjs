@@ -223,6 +223,17 @@ try {
   for (const x of mobPools) { const f = spFam[Number(x[3])], L = Number(x[24]); if (f == null || !lists[L] || out.famName[f] === 'unclassified') continue; for (const s of lists[L]) (mf[s] ||= new Set()).add(f); }
   out.mabFam = Object.fromEntries(Object.entries(mf).map(([s, set]) => [s, [...set]]));
   console.log('モンスターの技の系統', Object.keys(out.mabFam).length, '件');
+  // 系統ごとの耐性（sql/mob_resistances.sql・mob_pools の resist_id）：famRes[系統] = [耐性の番号, その番号の数, 系統のモンスターの数]、mobRes[耐性の番号] = [名前, 31の数]
+  // 31の数＝斬・突・格・打・魔法全般のダメージ（1万分率）、火〜闇のダメージ8、火〜闇の耐性ランク8、麻痺・バインド・静寂・スロウ・毒・睡眠（光）・睡眠（闇）・暗闇・スタン・重力の耐性ランク10
+  try {
+    const res = {}; for (const x of rows(await get('mob_resistances'))) res[Number(x[0])] = [x[1], ...x.slice(2, 33).map(Number)];
+    const cnt = {}; for (const x of mobPools) { const f = spFam[Number(x[3])], r = Number(x[25]); if (f == null || out.famName[f] === 'unclassified' || !res[r] || r === 0) continue; const c = (cnt[f] ||= {}); c[r] = (c[r] || 0) + 1; }
+    out.famRes = {}; out.mobRes = {};
+    for (const [f, c] of Object.entries(cnt)) { const [r, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; const all = Object.values(c).reduce((s, v) => s + v, 0); out.famRes[f] = [Number(r), n, all]; out.mobRes[r] = res[r]; }
+    const bad = Object.values(out.mobRes).filter(v => v.length !== 32 || v.slice(1).some(Number.isNaN)).length;
+    console.log('系統ごとの耐性', Object.keys(out.famRes).length, '系統', Object.keys(out.mobRes).length, '種類', bad ? `読めない行 ${bad}` : '読めない行 0');
+    if (bad) { delete out.famRes; delete out.mobRes; }
+  } catch (e) { console.log('耐性の取り込みに失敗（耐性の表は出さない）', e.message); }
 } catch (e) { console.log('系統の取り込みに失敗（技の系統は出さない）', e.message); }
 // 称号の分け方：ゲームの中で称号を変えるNPC（場所）ごとの組。2か所以上に出る組（HNMの討伐）は hnm
 try {

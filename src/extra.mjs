@@ -111,6 +111,22 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   page('monster-abilities.html', `モンスターの技の一覧（${mab.length}件）`, `FF11のモンスターの技${mab.length}件（日本語名・英語名${mabFam ? '・使うモンスターの種族' : ''}）。名前${mabFam ? 'と種族' : ''}で絞り込めます。`, 'モンスターの技', `${mab.length}件`,
     `${mabFam ? `<p class="lead">「使う種族」は、その技を使うモンスターの系統です（2種類以上なら全部）。${withFam}件に付いています。NM専用・フェイス・ペット・イベントの技などは、たどれない物があり「—」です。</p>` : ''}${famPick}${filterBox('ma')}<div class="tbl simple${mabFam ? ' mab' : ''}" id="ma"><div class="r h"><div class="c-n">技</div><div class="c-fx">英語名</div>${mabFam ? '<div class="c-fam">使う種族</div>' : ''}<div class="c-x">用語辞典</div></div>${mab.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b></div><div class="c-fx">${esc(t.en)}</div>${mabFam ? `<div class="c-fam">${famsOf(t).map(f => `<span class="fam">${esc(famJa(f))}</span>`).join('') || '<span class="nl">—</span>'}</div>` : ''}<div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
 
+  // 系統ごとの耐性（fetch_lsb.mjs の famRes・mobRes＝LSB sql/mob_resistances.sql）
+  const famRes = lsbAll.famRes || null, mobRes = lsbAll.mobRes || {};
+  counts.mres = famRes ? Object.keys(famRes).length : 0;
+  if (famRes) {
+    const fams2 = Object.keys(famRes).sort((a, b) => ecoJa(a).localeCompare(ecoJa(b), 'ja') || famJa(a).localeCompare(famJa(b), 'ja'));
+    const phys = v => { const x = 1 + v / 10000; return `<td class="${v > 0 ? 'rw' : v < 0 ? 'rs1' : 'r0'}">${v ? `×${+x.toFixed(3)}` : '—'}</td>`; };
+    const rank = v => `<td class="${v >= 11 ? 'rim' : v >= 6 ? 'rs2' : v >= 1 ? 'rs1' : v <= -3 ? 'rw' : 'r0'}">${v >= 11 ? '無効' : v > 0 ? `+${v}` : v}</td>`;
+    const EL = ['火', '氷', '風', '土', '雷', '水', '光', '闇'], EF = ['麻痺', 'バインド', '静寂', 'スロウ', '毒', '睡眠（光）', '睡眠（闇）', '暗闇', 'スタン', '重力'];
+    const th = `<tr><th>系統</th><th>大分類</th>${['斬', '突', '格', '打'].map(s => `<th>${s}</th>`).join('')}${EL.map(s => `<th>${s}</th>`).join('')}${EF.map(s => `<th>${s}</th>`).join('')}</tr>`;
+    const tr = f => { const [r, n, all] = famRes[f], v = mobRes[r]; return `<tr><th>${esc(famJa(f))}${n < all ? `<small class="nl">（${all}体中${n}体）</small>` : ''}</th><td class="r0">${esc(ecoJa(f))}</td>${v.slice(1, 5).map(phys).join('')}${v.slice(14, 22).map(rank).join('')}${v.slice(22, 32).map(rank).join('')}</tr>`; };
+    page('mob-resist.html', `モンスターの系統ごとの耐性（${fams2.length}系統）`, `FF11のモンスター${fams2.length}系統の耐性の一覧。斬・突・格・打のダメージの倍率、火〜闇の属性の耐性ランク、麻痺・睡眠・スタンなど弱体の耐性ランク。`, 'モンスターの系統ごとの耐性', `${fams2.length}系統`,
+      `<p class="lead">系統（ゴブリン・スケルトンなど）ごとの耐性です。<b>斬・突・格・打</b>は受けるダメージの倍率（×1.25＝よく効く、×0.5＝半分）。<b>属性と弱体</b>は耐性ランクで、−3が最も効きやすく、数字が大きいほど効きにくく、<b>無効</b>（ランク11）は弱体が入らず精霊魔法は1/4になります。</p>
+<p class="note">同じ系統でもNMや場所で違うモンスターがいるので、系統で一番多い値を出しています（「◯体中◯体」はその割合）。吸収（ボムの火など）・個別のNMの耐性はこの表に入りません。もとのデータは <a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/mob_resistances.sql と sql/mob_pools.sql です。</p>
+<div class="tw"><table class="grid mres" id="mr">${th}${fams2.map(tr).join('')}</table></div>`);
+  }
+
   // モンストロス（種族とTP技）
   const fams = load('monstrosity').sort((a, b) => a.id - b.id);
   const msk = new Map(load('monster_skills').map(s => [s.id, s]));
@@ -130,7 +146,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
 
   const home = `<section class="box" id="more"><h2>そのほかの一覧</h2><div class="tiles">${[
     ['titles.html', '称号', counts.titles, '称'], ['mounts.html', 'マウント', counts.mounts, '騎'], ['merits.html', 'メリットポイント', counts.merits, 'メ'], ['jobpoints.html', 'ジョブポイント', counts.jp, 'JP'],
-    ['traits.html', 'ジョブ特性', counts.traits, '特'], ['buffs.html', '状態（強化・弱体）', counts.buffs, '状'], ['monster-abilities.html', 'モンスターの技', counts.mab, '技'], ['monstrosity.html', 'モンストロス', counts.mon, '魔'], ['zones.html', 'エリア', counts.zones, '地'],
+    ['traits.html', 'ジョブ特性', counts.traits, '特'], ['buffs.html', '状態（強化・弱体）', counts.buffs, '状'], ['monster-abilities.html', 'モンスターの技', counts.mab, '技'], ...(counts.mres ? [['mob-resist.html', 'モンスターの耐性', counts.mres, '耐']] : []),['monstrosity.html', 'モンストロス', counts.mon, '魔'], ['zones.html', 'エリア', counts.zones, '地'],
   ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n, ic, 'ex')).join('')}</div></section>`;
   const meritByJob = new Map(); for (const [k, [, l]] of mGroups) if (k > 10000 && k < 10100) meritByJob.set(k - 10000, l);
   const jpByJob = jGroups;

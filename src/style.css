@@ -551,3 +551,12 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .qh>p{position:absolute;z-index:20;left:0;top:24px;width:min(320px,80vw);margin:0;padding:8px 10px;border:1px solid var(--edge2);border-radius:6px;background:#13213f;color:#dbe6fb;font-size:13px;font-weight:normal;line-height:1.6;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:normal}
 @media (max-width:700px){.qh>p{position:static;width:auto;margin-top:6px}.qh[open]{display:block}}
 .mabout{margin:18px 0}.mabout ul.chips{list-style:none;margin:0 0 10px;padding:0}.mabout ul.chips li{background:rgba(255,255,255,.04);border:1px solid rgba(95,130,192,.35);border-radius:6px;padding:2px 9px;font-size:13px}.mabout .acq small{color:#b9cbea;font-size:12px}
+/* モンスターの系統ごとの耐性（mob-resist.html）：効きやすい＝青、効きにくい＝橙〜赤、無効＝灰 */
+.grid.mres th,.grid.mres td{padding:5px 8px}
+.grid.mres tr th:first-child{position:sticky;left:0;background:var(--bg,#0d1626);z-index:1}
+.grid.mres small{display:block;font-size:11px;font-weight:normal}
+.grid.mres td.r0{color:var(--sub)}
+.grid.mres td.rw{color:#8fd0ff;font-weight:800}
+.grid.mres td.rs1{color:#ffd28a}
+.grid.mres td.rs2{color:#ff9f7a;font-weight:800}
+.grid.mres td.rim{color:#ff6b6b;font-weight:800}
