@@ -10,7 +10,7 @@ const SC = { Light: '光', Darkness: '闇', Fusion: '核熱', Fragmentation: '�
 // オートマトンの技（data/automaton.json・src/fetch_automaton.mjs。名前と連携属性は data/monster_abilities.lua）
 export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
   const f = path.join(DATA, 'automaton.json');
-  const none = { frames: new Map(), att: new Map(), heads: [], spCount: 0, table: () => '', frameHtml: () => '', attHtml: () => '', headHtml: () => '' };
+  const none = { frames: new Map(), att: new Map(), heads: [], spCount: 0, table: () => '', frameHtml: () => '', attHtml: () => '', headHtml: () => '', spellHtml: () => '' };
   if (!fs.existsSync(f)) return none;
   const d = JSON.parse(fs.readFileSync(f, 'utf8'));
   let mab = new Map(); try { mab = readLua(path.join(DATA, 'monster_abilities.lua')); } catch { }
@@ -38,11 +38,17 @@ export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
   const NOTE = 'オートマトンが使う魔法はヘッドで決まり、オートマトン魔法スキルが届いている物から、そのときの状況で選んで唱えます（数値はLandSandBoatの値・参考）。';
   const headHtml = (hid, link = '') => { const l = spOf(hid); return l.length ? `<h2>このヘッドのオートマトンが使う魔法（${l.length}件）</h2><ul class="acq">${l.map(spRow).join('')}</ul><p class="note">${NOTE}${link}</p>` : ''; };
   const heads = [8193, 8194, 8195, 8196, 8197, 8198].filter(h => spOf(h).length);
+  // 魔法のページ：この魔法を唱えるヘッド（オートマトン魔法スキルの値つき）
+  const spellHtml = (sid, iname) => {
+    const r = (d.spells || []).find(([id]) => id === sid); if (!r) return '';
+    const hs = heads.filter(h => r[2] & (1 << (h - 8193))); if (!hs.length) return '';
+    return `<h2>オートマトンも唱える</h2><p>${hs.map(h => `<a class="bd cat" href="${BASE}item/${h}.html">${esc(iname(h))}</a>`).join(' ')}</p><p class="note">このヘッドを付けたオートマトンは、オートマトン魔法スキルが ${r[1] ? `${r[1]}以上` : '最初から'} でこの魔法を唱えます（数値はLandSandBoatの値・参考）。<a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。</p>`;
+  };
   const spTable = iname => heads.length ? `<h2 id="sp">ヘッドごとのオートマトンの魔法</h2><p class="lead">${NOTE}</p>`
     + heads.map(h => `<h3><a href="${BASE}item/${h}.html">${esc(iname(h))}</a> <span class="cnt">${spOf(h).length}件</span></h3><ul class="acq">${spOf(h).map(spRow).join('')}</ul>`).join('') : '';
   const table = iname => spTable(iname) + `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値はLandSandBoatの値・参考）。</p>`
     + [...frames.keys()].map(fid => `<h3><a href="${BASE}item/${fid}.html">${esc(iname(fid))}</a></h3><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul>`).join('');
-  return { frames, att, heads, spCount: new Set((d.spells || []).map(x => x[0])).size, frameHtml, attHtml, headHtml, table };
+  return { frames, att, heads, spCount: new Set((d.spells || []).map(x => x[0])).size, frameHtml, attHtml, headHtml, spellHtml, table };
 }
 
 export function loadPuppet(DATA) {
