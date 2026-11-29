@@ -88,6 +88,8 @@ try { await import('./fetch_furnishing.mjs'); } catch (e) { console.log('調度�
 try { await import('./fetch_puppet.mjs'); } catch (e) { console.log('オートマトンの部品の取り込みに失敗', e.message); }
 // ジョブポイントのギフト（使ったJPの合計で貰える効果。失敗しても止めない）
 try { await import('./fetch_jpgifts.mjs'); } catch (e) { console.log('ジョブポイントのギフトの取り込みに失敗', e.message); }
+// ぶんどるで盗んだ時に敵に付く弱体（失敗しても止めない）
+try { await import('./fetch_despoil.mjs'); } catch (e) { console.log('ぶんどるの効果の取り込みに失敗', e.message); }
 
 // ドロップ・ぬすむ（LandSandBoat・GPLv3）
 await import('./fetch_mobs.mjs');
