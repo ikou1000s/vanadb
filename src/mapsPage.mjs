@@ -206,7 +206,7 @@ ${note}</main>` + foot);
     const rja = k => (REG_JA.get(k) || [, 'そのほか'])[1];
     const order = REGIONS.flatMap(([, l]) => l.map(([k]) => k)).filter(k => worldRegs.has(k));
     const svg = (k, R) => {
-      const S = 0.11, pad = 80, IM = 84;
+      const S = 0.16, pad = 90, IM = 84;
       const xs = R.nodes.map(n => n.x), ys = R.nodes.map(n => n.y);
       const minx = Math.min(...xs), miny = Math.min(...ys);
       const X = x => (x - minx) * S + pad, Y = y => (y - miny) * S + pad;
@@ -216,7 +216,7 @@ ${note}</main>` + foot);
       const nodes = R.nodes.map(n => {
         const cx = X(n.x), cy = Y(n.y), nm = esc(zname(n.id));
         const ext = [...(R.out.get(n.id) || [])].filter(o => worldRegs.has(o));
-        const outT = ext.length ? `<a href="#w-${ext[0]}"><text x="${cx.toFixed(0)}" y="${(cy + (n.map ? IM / 2 + 27 : 31)).toFixed(0)}" class="wt wo">→${esc(ext.map(rja).join('・'))}</text></a>` : '';
+        const outT = ext.length ? `<a href="#w-${ext[0]}"><text x="${cx.toFixed(0)}" y="${(cy + (n.map ? IM / 2 + 27 : 31)).toFixed(0)}" class="wt wo">→${esc(ext.slice(0, 2).map(rja).join('・'))}${ext.length > 2 ? ` ほか${ext.length - 2}` : ''}</text></a>` : '';
         if (n.via) return `<a href="${worldRegs.has(n.via) ? `#w-${n.via}` : (n.map ? `${BASE}maps/${n.id}.html` : '#')}" class="wv"><title>${nm}（${esc(rja(n.via))}・通り道）</title><circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="11" class="wn wvc"/><text x="${cx.toFixed(0)}" y="${(cy + 24).toFixed(0)}" class="wt wdn">${nm}</text><text x="${cx.toFixed(0)}" y="${(cy + 37).toFixed(0)}" class="wt wo">（${esc(rja(n.via))}）</text></a>`;
         const body = n.map
           ? `<image href="${BASE}maps/img/${firstMap.get(n.id)}.webp" x="${(cx - IM / 2).toFixed(0)}" y="${(cy - IM / 2).toFixed(0)}" width="${IM}" height="${IM}"/><text x="${cx.toFixed(0)}" y="${(cy + IM / 2 + 13).toFixed(0)}" class="wt${n.t === 'c' ? ' wc' : ''}">${nm}</text>`
