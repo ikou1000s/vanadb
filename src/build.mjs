@@ -29,6 +29,8 @@ const ORIGIN = 'https://vanadb.com';
 const BASE = '/'; // 独自ドメインの直下に置く前提
 const VER = Date.now().toString(36); // 更新のたびに css・js を読み直させる印
 const ADSENSE = 'ca-pub-4200741999536694'; // ブログと同じAdSense（ikou1000s）
+const GA4 = 'G-EVZ5W27DWW'; // Google アナリティクス（ikou1000s・アカウント「ヴァナDB」a417697129・プロパティ vanadb.com p566218570）の測定ID。空なら入れない
+const GA4_TAG = GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}');</script>` : '';
 
 const items = readLua(path.join(DATA, 'items.lua'));
 const desc = readLua(path.join(DATA, 'item_descriptions.lua'));
@@ -234,7 +236,7 @@ const head = (title, description, canonical) => `<!DOCTYPE html>
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
 <link rel="stylesheet" href="${BASE}style.css?v=${VER}">
 <link rel="icon" href="${BASE}favicon.ico" sizes="48x48"><link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png"><link rel="manifest" href="${BASE}site.webmanifest"><meta name="theme-color" content="#14254a">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script><script src="${BASE}find.js?v=${VER}" defer></script></head><body>
+${GA4_TAG}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script><script src="${BASE}find.js?v=${VER}" defer></script></head><body>
 <header class="top"><div class="in"><a class="brand" href="${BASE}">ヴァナDB<small>FF11 データベース</small></a><span class="asof">データ ${esc(asof.date)} 時点（${esc(asof.note)}）</span><form class="hfind" action="${BASE}find.html" method="get" role="search"><span class="hf-ic" aria-hidden="true"></span><input name="q" type="search" placeholder="名前で探す（装備・アイテム・魔法・クエスト…）" autocomplete="off" aria-label="名前で探す"><button type="submit">探す</button></form></div>
 <nav class="gnav"><a class="new" href="${BASE}#new">新装備・新アイテム</a><a href="${BASE}#job">ジョブ別</a><a href="${BASE}#weapon">武器</a><a href="${BASE}#armor">防具</a><a href="${BASE}#items">アイテム</a><a href="${BASE}#synth">合成</a><a href="${BASE}#ki">だいじなもの</a><a href="${BASE}#magic">魔法</a><a href="${BASE}#ws">スキル・成長性</a><a href="${BASE}#quest">ミッション・クエスト</a><a href="${BASE}#map">地図</a><a href="${BASE}#more">そのほか</a></nav></header>`;
 const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム内の表記です。誤りに気づいたら教えてください。</p>
@@ -697,7 +699,7 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <h2>データについて</h2><p>装備の名前・性能の文は、ゲーム内の表記を有志がまとめて公開しているデータから取り込んでいます（出典とライセンスは、このサイトの作りを置いている所に書いています）。性能の内訳と絞り込みは、その文を機械で分けた物です。条件付きの性能（潜在能力など）とオーグメントは、絞り込みに含めていません。ドロップ率や使い心地のように、遊んで確かめる情報は載せていません。誤りがあれば、下のお問い合わせから教えてください。</p>
 <h2>プライバシーポリシー</h2>
 <p>当サイトは、第三者配信の広告サービス「Google アドセンス」を利用しています。広告配信事業者は、ユーザーの興味に応じた広告を表示するために Cookie を使用することがあります。Cookie を無効にする方法や Google アドセンスについては、<a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener">広告 – ポリシーと規約 – Google</a> をご覧ください。パーソナライズ広告は <a href="https://adssettings.google.com/" rel="noopener">広告設定</a> で無効にできます。</p>
-<p>当サイトは、アクセスの傾向を知るために Google のサービス（Search Console など）を利用することがあります。これらは個人を特定する情報を含みません。</p>
+<p>当サイトは、アクセスの傾向を知るために Google のアクセス解析ツール「Google アナリティクス」を利用しています。Google アナリティクスはデータの収集のために Cookie を使用します。このデータは匿名で収集されており、個人を特定するものではありません。この機能は Cookie を無効にすることで収集を拒否できます。詳しくは <a href="https://marketingplatform.google.com/about/analytics/terms/jp/" rel="noopener">Google アナリティクス利用規約</a> と <a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> をご覧ください。</p>
 <p>当サイトは、Amazon.co.jp を宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazon アソシエイト・プログラムの参加者です（姉妹ブログを含みます）。</p>
 <h2>免責事項</h2><p>掲載している情報はできる限り正確にしていますが、正しさを保証するものではありません。当サイトの情報で生じた損害について、責任を負いかねます。</p>
 <h2>お問い合わせ</h2><p>姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」の上のメニューにある「Contact」からご連絡ください。</p>
