@@ -57,7 +57,12 @@ out.look = {};
 for (const r of rows(await get('item_equipment'))) { const mid = Number(r[5]); if (mid > 0) out.look[Number(r[0])] = [mid, Number(r[8]), Number(r[9])]; }
 // アビリティ：[ジョブ, 取得Lv, 再使用の秒, 取り方の印]（印：1メリポ 2アストラルフロー中 4メインのみ 8習得 16白のグリモア 32黒のグリモア 64呼び出し 128あやつる 256召喚獣 512オートマトン）
 out.abil = {};
-for (const r of rows(await get('abilities'))) out.abil[Number(r[0])] = [Number(r[2]), Number(r[3]), Number(r[5]), Number(r[19])];
+// 5つ目は再使用の番号（recastId）。チャージ制のアビリティ（abilities_charges）と結ぶ（2026-11-29）
+for (const r of rows(await get('abilities'))) out.abil[Number(r[0])] = [Number(r[2]), Number(r[3]), Number(r[5]), Number(r[19]), Number(r[6])];
+// チャージ制：abch[再使用の番号] = [[ジョブ, 取得Lv, 最大の回数, 1回たまる秒, 短くするメリポの番号], …]（Lvの低い順）
+out.abch = {};
+for (const r of rows(await get('abilities_charges'))) (out.abch[Number(r[0])] ||= []).push([Number(r[1]), Number(r[2]), Number(r[3]), Number(r[4]), Number(r[5])]);
+for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
 // ウェポンスキル：[必要スキル値, 使えるジョブ(ビット), メインのみ, 習得が要る]（data/weapon_skills.yaml）
 {
   const JOBS = ['', 'war', 'mnk', 'whm', 'blm', 'rdm', 'thf', 'pld', 'drk', 'bst', 'brd', 'rng', 'sam', 'nin', 'drg', 'smn', 'blu', 'cor', 'pup', 'dnc', 'sch', 'geo', 'run'];

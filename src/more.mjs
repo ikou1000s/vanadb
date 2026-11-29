@@ -383,7 +383,15 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
   const abSort = (a, b) => (abLv(a) - abLv(b)) || (a.id - b.id);
   const cost = a => (a.type === 'Scholar' ? '' : a.mp_cost > 1 ? `MP ${a.mp_cost}` : a.tp_cost ? `TP ${a.tp_cost}` : ''); // 戦術魔道書はチャージ制、MP1は表の仮の値
   const abHead = (lv = true) => `<div class="r h">${lv ? '<div class="c-no">Lv</div>' : ''}<div class="c-n">名前</div><div class="c-ty">種類</div><div class="c-m">再使用</div><div class="c-m">消費</div><div class="c-x">用語辞典</div></div>`;
-  const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small></div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${x ? recastTxt(x[2]) : ''}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
+  // チャージ制（LSB abilities_charges）：最後に覚える段の回数と、1回たまる時間。段の一覧は title に
+  const chOf = x => { const l = x && x[4] && lsb.abch && lsb.abch[x[4]]; return l ? l.filter(c => c[0] === x[0]) : null; };
+  const recastCell = x => {
+    const ch = chOf(x); if (!ch || !ch.length) return x ? recastTxt(x[2]) : '';
+    const top = ch[ch.length - 1];
+    const tip = ch.map(c => `Lv${c[1]}：${c[2]}回・${recastTxt(c[3])}ごと`).join(' ／ ') + (top[4] ? '（メリポで短くなる）' : '');
+    return `<span title="${esc(tip)}">チャージ${top[2]}回<br><small>${recastTxt(top[3])}ごと${ch.length > 1 ? '（Lv' + top[1] + '）' : ''}</small></span>`;
+  };
+  const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small></div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${recastCell(x)}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
   const abTbl = (list, lv = true) => `<div class="tbl ab${lv ? '' : ' nolv'}" data-ck="ab">${abHead(lv)}${list.map(a => abRow(a, lv)).join('')}</div>`;
   // 召喚獣：契約の履行の番号の並びから
   const avatarOf = id => (id >= 512 && id <= 520 || id === 773 ? 'カーバンクル' : id >= 521 && id <= 527 || id === 780 ? 'ケット・シー' : id >= 528 && id <= 543 ? 'フェンリル'
