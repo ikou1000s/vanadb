@@ -527,6 +527,14 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .wmap a:hover image{opacity:.8}
 .wmap .wt{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#0a1428;stroke-width:3.5px}
 .wmap .wc{fill:#ffd36b}
+.wmap .wd{stroke-dasharray:6 5}
+.wmap .wn{fill:#7f8fb3;stroke:#0a1428;stroke-width:2}
+.wmap .wdn{fill:#c9d3ea;font-weight:400;font-size:11px}
+.wmap .wo{fill:#8fd3ff;font-size:11px;font-weight:400}
+.wmap a:hover .wo{text-decoration:underline}
+.wsum{margin:2px 0 6px;font-size:.92em}
+.wmap .wvc{fill:none;stroke:#8fd3ff;stroke-width:2;stroke-dasharray:3 3}
+.wmap .wv{opacity:.75}
 .rgw{align-items:flex-start}
 .rgnb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-4px 0 10px;font-size:14px}
 .rgnb a{display:inline-block;padding:4px 12px;border:1px solid currentColor;border-radius:999px;text-decoration:none;font-weight:700}

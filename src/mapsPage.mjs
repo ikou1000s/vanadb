@@ -53,6 +53,64 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   const zoneSet = new Set(zones);
   const nbOf = new Map();
   { const wF = path.join(ROOT, 'src', 'world.json'); if (fs.existsSync(wF)) for (const [a, b] of JSON.parse(fs.readFileSync(wF, 'utf8')).links || []) if (a !== b) for (const [x, y] of [[a, b], [b, a]]) { if (!nbOf.has(x)) nbOf.set(x, new Set()); nbOf.get(x).add(y); } }
+  // つながり地図（地方ごと）：src/world.json の全部の出入り口（ダンジョン・地図の無いエリアも）で、地方の中のエリアを並べて線で結ぶ
+  // 位置：屋外・街は出入り口の座標から（world.json の pos）、ダンジョンなどはつながる所の近くに置き、ばねのように少しずつ動かして重なりを減らす（毎回同じ結果）
+  const W = (() => { const f = path.join(ROOT, 'src', 'world.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { links: [], types: {}, pos: {} }; })();
+  const known = x => zoneSet.has(x) || ((Z.get(x) || {}).ja && (Z.get(x) || {}).ja !== 'unknown');
+  const worldRegs = new Map(); // 地方 → { nodes: [{id,x,y,map,t}], links: [[a,b]], out: Map(id → Set(ほかの地方)), parts: 塊の数, alone: [つながりの無い地図のあるエリア] }
+  {
+    const linked = new Set(W.links.flat());
+    const regKeys = new Set([...linked].filter(known).map(regOf));
+    for (const k of regKeys) {
+      const own = [...linked].filter(x => known(x) && regOf(x) === k).sort((a, b) => a - b);
+      const ownSet = new Set(own);
+      if (own.length < 2 || !W.links.some(([a, b]) => ownSet.has(a) && ownSet.has(b))) continue;
+      // 塊に分ける（nodes の中の線だけで）→ [塊の番号の Map, 塊の数]
+      const partsOf = nodes => { const s = new Set(nodes), nb = new Map(nodes.map(x => [x, []])); for (const [a, b] of W.links) if (s.has(a) && s.has(b)) { nb.get(a).push(b); nb.get(b).push(a); } const pid = new Map(); let n = 0; for (const x of nodes) { if (pid.has(x)) continue; const q = [x]; pid.set(x, n); while (q.length) { const a = q.pop(); for (const b of nb.get(a)) if (!pid.has(b)) { pid.set(b, n); q.push(b); } } n++; } return [pid, n]; };
+      const parts = partsOf(own)[1];
+      // 地方の中だけで分かれる時は、ほかの地方のエリア（2つまで）を通って別の塊へ行ける道を探し、その途中のエリアを「通り道」として薄く描き足す
+      const gadj = new Map(); for (const [a, b] of W.links) for (const [x, y] of [[a, b], [b, a]]) { if (!gadj.has(x)) gadj.set(x, []); gadj.get(x).push(y); }
+      const ghost = new Set();
+      for (let round = 0; round < 8; round++) {
+        const nodes = [...own, ...ghost], [pid, n] = partsOf(nodes); if (n <= 1) break;
+        const inN = new Set(nodes); let path = null;
+        for (const s of nodes) { for (const y of gadj.get(s) || []) { if (inN.has(y) || !known(y)) continue; for (const z of gadj.get(y) || []) { if (inN.has(z) && pid.get(z) !== pid.get(s)) { path = [y]; break; } if (!inN.has(z) && known(z) && z !== s) for (const v of gadj.get(z) || []) if (inN.has(v) && pid.get(v) !== pid.get(s)) { path = [y, z]; break; } if (path) break; } if (path) break; } if (path) break; }
+        if (!path) break; for (const x of path) ghost.add(x);
+      }
+      const ids = [...own, ...ghost], set = new Set(ids);
+      const ls = W.links.filter(([a, b]) => set.has(a) && set.has(b));
+      const partsAll = partsOf(ids)[1];
+      const out = new Map(); for (const [a, b] of W.links) for (const [x, y] of [[a, b], [b, a]]) if (ownSet.has(x) && !set.has(y) && known(y) && regOf(y) !== k) { if (!out.has(x)) out.set(x, new Set()); out.get(x).add(regOf(y)); }
+      const nbr = new Map(ids.map(x => [x, []])); for (const [a, b] of ls) { nbr.get(a).push(b); nbr.get(b).push(a); }
+      // 最初の位置：屋外・街は座標の塊ごとに。2つ目からの塊は、前の塊の右に並べる
+      const P = new Map(); const byComp = new Map();
+      for (const x of own) { const p = W.pos[x]; if (p) { if (!byComp.has(p[3])) byComp.set(p[3], []); byComp.get(p[3]).push(x); } }
+      let right = null;
+      for (const [, l] of [...byComp].sort((a, b) => b[1].length - a[1].length)) {
+        const xs = l.map(x => W.pos[x][0]), zs = l.map(x => -W.pos[x][1]);
+        const dx = right == null ? 0 : right + 1500 - Math.min(...xs), dy = right == null ? 0 : -Math.min(...zs);
+        for (const x of l) P.set(x, [W.pos[x][0] + dx, -W.pos[x][1] + dy]);
+        right = Math.max(...l.map(x => P.get(x)[0]));
+      }
+      // ダンジョンなど：置いた隣の近くへ（少しずつ角度を変えて）。どこにもつながらない塊は右に並べる
+      let turn = 0;
+      for (let guard = 0; P.size < ids.length && guard < 1000; guard++) {
+        let moved = false;
+        for (const x of ids) { if (P.has(x)) continue; const pl = nbr.get(x).filter(y => P.has(y)); if (!pl.length) continue; const cx = pl.reduce((a, y) => a + P.get(y)[0], 0) / pl.length, cy = pl.reduce((a, y) => a + P.get(y)[1], 0) / pl.length; const ang = (turn++ * 2.39996) % (Math.PI * 2); P.set(x, [cx + Math.cos(ang) * 900, cy + Math.sin(ang) * 900]); moved = true; }
+        if (!moved) { const x = ids.find(y => !P.has(y)); P.set(x, [(right == null ? 0 : right + 1500), 0]); right = (right == null ? 0 : right) + 1500; }
+      }
+      // ばね：線は 1000 くらいの長さに、近すぎる物は離す。屋外・街は座標の位置に弱く引き戻す
+      const home = new Map([...P].map(([x, p]) => [x, [...p]]));
+      for (let it = 0; it < 300; it++) {
+        const F = new Map(ids.map(x => [x, [0, 0]])); const t = 1 - it / 300;
+        for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = P.get(ids[i]), b = P.get(ids[j]); let dx = a[0] - b[0], dy = a[1] - b[1]; let d = Math.hypot(dx, dy) || 1; if (d < 1100) { const f = (1100 - d) / d * 0.5; F.get(ids[i])[0] += dx * f; F.get(ids[i])[1] += dy * f; F.get(ids[j])[0] -= dx * f; F.get(ids[j])[1] -= dy * f; } }
+        for (const [a0, b0] of ls) { const a = P.get(a0), b = P.get(b0); const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1; const f = (d - 1000) / d * 0.15; F.get(a0)[0] += dx * f; F.get(a0)[1] += dy * f; F.get(b0)[0] -= dx * f; F.get(b0)[1] -= dy * f; }
+        for (const x of ids) { if (W.pos[x] && home.has(x) && !ghost.has(x)) { const h0 = home.get(x), p = P.get(x); F.get(x)[0] += (h0[0] - p[0]) * 0.05; F.get(x)[1] += (h0[1] - p[1]) * 0.05; } const f = F.get(x), m = Math.hypot(f[0], f[1]), cap = 300 * t + 20; const s = m > cap ? cap / m : 1; P.get(x)[0] += f[0] * s; P.get(x)[1] += f[1] * s; }
+      }
+      const alone = (groups.get(k) || [, , []])[2].filter(x => !set.has(x));
+      worldRegs.set(k, { nodes: ids.map(x => ({ id: x, x: P.get(x)[0], y: P.get(x)[1], map: zoneSet.has(x), t: W.types[x] || 'd', via: ghost.has(x) ? regOf(x) : null })), links: ls, out, parts, partsAll, via: [...ghost], alone });
+    }
+  }
   const dropZ = new Map(), mobZ = new Map(), nmDrop = new Map();
   { const { items, mobsData, mobName, hasPage } = ctx;
     if (items && mobsData && mobsData.drops) for (const [id, l] of Object.entries(mobsData.drops)) {
@@ -102,10 +160,11 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   const wName = w => `${WEATHER_JA[w]}${WEATHER_EL[w] ? `（${WEATHER_EL[w]}）` : ''}`;
   const aboutOf = z => {
     const k = regOf(z), g = groups.get(k); let h = '';
-    const nb = [...(nbOf.get(z) || [])].filter(x => zoneSet.has(x)).sort((a, b) => zname(a).localeCompare(zname(b), 'ja'));
+    // 隣：出入り口のある隣を全部（ダンジョン・地図の無いエリアも）。地図のある所はリンク、無い所は名前だけ
+    const nb = [...(nbOf.get(z) || [])].filter(x => zoneSet.has(x) || ((Z.get(x) || {}).ja && (Z.get(x) || {}).ja !== 'unknown')).sort((a, b) => zname(a).localeCompare(zname(b), 'ja'));
     h += `<h2>このエリアについて</h2><p>${esc(zname(z))}${zen(z) ? `（${esc(zen(z))}）` : ''}は、${g ? `<a href="${BASE}maps/index.html#mg-${k}">${g[1]}</a>（${g[0]}）` : 'そのほか'}のエリアです。`
       + `${nb.length ? `出入り口でつながる隣のエリアは${nb.length}か所です。` : ''}${(mobZ.get(z) || new Set()).size ? `アイテムを落とすモンスターが${mobZ.get(z).size}種類います。` : ''}${(questZ.get(zkey(zen(z))) || []).length ? `このエリアで受けるクエストは${questZ.get(zkey(zen(z))).length}件です。` : ''}${(shopZ.get(z) || []).length ? `買い物ができるお店は${shopZ.get(z).length}店です。` : ''}${(helmZ.get(z) || []).length ? `${helmZ.get(z).map(x => HELM_JA[x.type]).join('・')}ができます。` : ''}${(() => { const e = (weatherZ.get(z) || []).filter(([w, p]) => WEATHER_EL[w] && p >= 5); return e.length ? `属性の天候は${e.slice(0, 3).map(([w]) => wName(w)).join('・')}がよく出ます。` : ''; })()}</p>`;
-    if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li><a href="${BASE}maps/${x}.html">${esc(zname(x))}</a></li>`).join('')}</ul>`;
+    if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li>${zoneSet.has(x) ? `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>` : `<span>${esc(zname(x))}</span>`}</li>`).join('')}</ul>${k && worldRegs.has(k) ? `<p class="note"><a href="${BASE}maps/world.html#w-${k}">${esc((groups.get(k) || [, k])[1])}のつながり地図</a>で、まわりのエリアとのつながりを見られます。</p>` : ''}`;
     const d = [...(dropZ.get(z) || new Map())].sort((a, b) => (a[1].nm - b[1].nm) || (b[1].mobs.size - a[1].mobs.size) || a[0] - b[0]);
     if (d.length) h += `<h3>このエリアで落とすアイテム <span class="cnt">${d.length}件</span></h3>${d.length > 40 ? `<p class="note">落とすモンスターの多い順に40件。</p>` : ''}<ul class="acq drops">${d.slice(0, 40).map(([id, e]) => `<li><a href="${BASE}item/${id}.html">${esc(e.ja)}</a> <small>${[...e.mobs].slice(0, 3).map(esc).join('・')}${e.mobs.size > 3 ? ` ほか${e.mobs.size - 3}` : ''}${e.nm ? '（NM）' : ''}</small></li>`).join('')}</ul>`;
     const nms = [...(nmZ.get(z) || [])].sort((a, b) => (roeZN.has(z + '|' + b) - roeZN.has(z + '|' + a)) || a.localeCompare(b));
@@ -140,29 +199,46 @@ ${note}</main>` + foot);
     urls.push(`${ORIGIN}/${r2}`);
   }
   // つながり地図：出入り口の座標から並べた、エリアの地図のつながり（src/world.json・tools/world で作る）
-  const worldF = path.join(ROOT, 'src', 'world.json');
   let worldN = 0;
-  if (fs.existsSync(worldF)) {
-    const W = JSON.parse(fs.readFileSync(worldF, 'utf8'));
+  if (worldRegs.size) {
     const firstMap = new Map(); for (const [n, z] of list) if (!firstMap.has(z)) firstMap.set(z, n);
-    const nameOfComp = c => { const ns = c.map(z => zname(z.id)); if (ns.some(n => /ジュノ港/.test(n))) return '中の国（三国・ジュノのまわり）'; if (ns.some(n => /〔Ｓ〕|〔S〕/.test(n))) return 'アルタナ（過去の中の国）'; if (ns.some(n => /アトルガン白門/.test(n))) return 'アトルガン'; if (ns.some(n => /西アドゥリン/.test(n))) return 'アドゥリン'; return ns.slice(0, 2).join('・') + 'のあたり'; };
-    const svg = c => {
-      const S = 0.2, pad = 70, sz = z => Math.min(150, Math.max(56, z.w * S * 0.55));
-      const minx = Math.min(...c.map(z => z.x)), maxx = Math.max(...c.map(z => z.x)), minz = Math.min(...c.map(z => z.z)), maxz = Math.max(...c.map(z => z.z));
-      const X = x => (x - minx) * S + pad, Y = z => (maxz - z) * S + pad;
-      const w = Math.round((maxx - minx) * S + pad * 2), h = Math.round((maxz - minz) * S + pad * 2 + 20);
-      const ids = new Set(c.map(z => z.id)), by = new Map(c.map(z => [z.id, z])), seen = new Set();
-      const ls = W.links.filter(([a, b]) => a !== b && ids.has(a) && ids.has(b)).filter(([a, b]) => { const k = Math.min(a, b) + '-' + Math.max(a, b); if (seen.has(k)) return false; seen.add(k); return true; });
-      return `<svg class="wmap" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${ls.map(([a, b]) => `<line x1="${X(by.get(a).x).toFixed(0)}" y1="${Y(by.get(a).z).toFixed(0)}" x2="${X(by.get(b).x).toFixed(0)}" y2="${Y(by.get(b).z).toFixed(0)}" class="wl"/>`).join('')}${c.map(z => { const q = sz(z); return `<a href="${BASE}maps/${z.id}.html"><title>${esc(zname(z.id))}</title><image href="${BASE}maps/img/${firstMap.get(z.id)}.webp" x="${(X(z.x) - q / 2).toFixed(0)}" y="${(Y(z.z) - q / 2).toFixed(0)}" width="${q.toFixed(0)}" height="${q.toFixed(0)}"/><text x="${X(z.x).toFixed(0)}" y="${(Y(z.z) + q / 2 + 13).toFixed(0)}" class="wt${z.c ? ' wc' : ''}">${esc(zname(z.id))}</text></a>`; }).join('')}</svg>`;
+    const REG_JA = new Map(REGIONS.flatMap(([era, l]) => l.map(([k, ja]) => [k, [era, ja]])));
+    const rja = k => (REG_JA.get(k) || [, 'そのほか'])[1];
+    const order = REGIONS.flatMap(([, l]) => l.map(([k]) => k)).filter(k => worldRegs.has(k));
+    const svg = (k, R) => {
+      const S = 0.11, pad = 80, IM = 84;
+      const xs = R.nodes.map(n => n.x), ys = R.nodes.map(n => n.y);
+      const minx = Math.min(...xs), miny = Math.min(...ys);
+      const X = x => (x - minx) * S + pad, Y = y => (y - miny) * S + pad;
+      const w = Math.round((Math.max(...xs) - minx) * S + pad * 2), h = Math.round((Math.max(...ys) - miny) * S + pad * 2 + 30);
+      const by = new Map(R.nodes.map(n => [n.id, n]));
+      const lines = R.links.map(([a, b]) => { const p = by.get(a), q = by.get(b); return `<line x1="${X(p.x).toFixed(0)}" y1="${Y(p.y).toFixed(0)}" x2="${X(q.x).toFixed(0)}" y2="${Y(q.y).toFixed(0)}" class="wl${p.t === 'd' || q.t === 'd' ? ' wd' : ''}"/>`; }).join('');
+      const nodes = R.nodes.map(n => {
+        const cx = X(n.x), cy = Y(n.y), nm = esc(zname(n.id));
+        const ext = [...(R.out.get(n.id) || [])].filter(o => worldRegs.has(o));
+        const outT = ext.length ? `<a href="#w-${ext[0]}"><text x="${cx.toFixed(0)}" y="${(cy + (n.map ? IM / 2 + 27 : 31)).toFixed(0)}" class="wt wo">→${esc(ext.map(rja).join('・'))}</text></a>` : '';
+        if (n.via) return `<a href="${worldRegs.has(n.via) ? `#w-${n.via}` : (n.map ? `${BASE}maps/${n.id}.html` : '#')}" class="wv"><title>${nm}（${esc(rja(n.via))}・通り道）</title><circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="11" class="wn wvc"/><text x="${cx.toFixed(0)}" y="${(cy + 24).toFixed(0)}" class="wt wdn">${nm}</text><text x="${cx.toFixed(0)}" y="${(cy + 37).toFixed(0)}" class="wt wo">（${esc(rja(n.via))}）</text></a>`;
+        const body = n.map
+          ? `<image href="${BASE}maps/img/${firstMap.get(n.id)}.webp" x="${(cx - IM / 2).toFixed(0)}" y="${(cy - IM / 2).toFixed(0)}" width="${IM}" height="${IM}"/><text x="${cx.toFixed(0)}" y="${(cy + IM / 2 + 13).toFixed(0)}" class="wt${n.t === 'c' ? ' wc' : ''}">${nm}</text>`
+          : `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="9" class="wn"/><text x="${cx.toFixed(0)}" y="${(cy + 22).toFixed(0)}" class="wt wdn">${nm}</text>`;
+        return (n.map ? `<a href="${BASE}maps/${n.id}.html"><title>${nm}</title>${body}</a>` : `<g><title>${nm}（地図なし）</title>${body}</g>`) + outT;
+      }).join('');
+      return `<svg class="wmap" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${lines}${nodes}</svg>`;
     };
-    const comps = W.comps.map(c => c.filter(z => firstMap.has(z.id) && zones.includes(z.id))).filter(c => c.length >= 2);
-    { const used = new Map(); const base = nameOfComp; const names = comps.map(c => { const n = base(c); const k = (used.get(n) || 0) + 1; used.set(n, k); return k > 1 ? n + '（その' + k + '）' : n; }); const nm = new Map(comps.map((c, k) => [c, names[k]])); var nameOf2 = c => nm.get(c); }
-    worldN = comps.reduce((a, c) => a + c.length, 0);
-    fs.writeFileSync(path.join(SITE, 'maps', 'world.html'), head(`つながり地図｜エリアの地図を出入り口のつながりで並べた物｜${SITE_SHORT}`, 'FF11のエリアの地図を、出入り口の位置からおおよその場所に並べ、隣り合うエリアを線で結んだ「つながり地図」。', `${ORIGIN}/maps/world.html`)
-      + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, 'つながり地図')}<h1>つながり地図 <span class="cnt">${worldN}エリア</span></h1>
-<p class="lead">屋外と街のエリアの地図を、出入り口の座標からおおよその場所に置き、行き来できるエリアを線で結びました。大きさや細かい位置は目安です（洞窟やダンジョンを通るつながりは入れていないので、塊が分かれている所があります）。絵を押すとそのエリアの地図へ。</p>
-<nav class="catnav"><div><span class="lbl">塊</span>${comps.map((c, k) => `<a href="#w${k}">${esc(nameOf2(c))}<span class="cnt">${c.length}</span></a>`).join('')}</div></nav>
-${comps.map((c, k) => `<h2 id="w${k}">${esc(nameOf2(c))} <span class="cnt">${c.length}エリア</span></h2><div class="wbox">${svg(c)}</div>`).join('\n')}
+    const ownN = R => R.nodes.filter(n => !n.via).length;
+    worldN = [...worldRegs.values()].reduce((a, R) => a + ownN(R), 0);
+    const secs = order.map(k => { const R = worldRegs.get(k), [era] = REG_JA.get(k) || ['']; const others = [...new Set([...R.out.values()].flatMap(s => [...s]))].filter(o => worldRegs.has(o));
+      const viaT = R.via.length ? `（${R.via.map(x => `${esc(zname(x))}（${esc(rja(regOf(x)))}）`).join('・')}を通る所があります。丸と薄い字で描いています）` : '';
+      const sum = R.partsAll === 1 ? `この地方のエリアは、出入り口で全部つながっています${viaT}。` : `出入り口のつながりだけでは${R.partsAll}つの塊に分かれます${viaT}。扉・テレポ・船など、出入り口のデータに無い行き方でつながる所です。`;
+      return `<h2 id="w-${k}">${esc(rja(k))} <small class="era">${esc(era)}</small> <span class="cnt">${ownN(R)}エリア</span></h2>`
+        + `<p class="wsum">${sum}${others.length ? ` ほかの地方へ：${others.map(o => `<a href="#w-${o}">${esc(rja(o))}</a>`).join('・')}` : ''}</p>`
+        + `<div class="wbox">${svg(k, R)}</div>`
+        + (R.alone.length ? `<p class="note">出入り口のデータに無いエリア（階段・昇降機・テレポで行く所や、バトルフィールドなど）：${R.alone.map(x => `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>`).join('・')}</p>` : ''); });
+    fs.writeFileSync(path.join(SITE, 'maps', 'world.html'), head(`つながり地図｜地方ごとに、エリアを出入り口のつながりで並べた物｜${SITE_SHORT}`, 'FF11のエリアを地方ごとに、ダンジョンも含めた全部の出入り口のつながりで線で結んだ「つながり地図」。ほかの地方へ出る所も分かります。', `${ORIGIN}/maps/world.html`)
+      + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, 'つながり地図')}<h1>つながり地図 <span class="cnt">${worldRegs.size}地方・${worldN}エリア</span></h1>
+<p class="lead">地方ごとに、洞窟・塔などのダンジョンも含めた全部の出入り口のつながりを線で結びました。屋外と街は出入り口の座標からおおよその場所に置き、ダンジョンはつながる所の近くに置いています（位置と大きさは目安）。点線はダンジョンを通るつながり、丸は地図の無いエリア、「→◯◯」はほかの地方へ出る所です。絵を押すとそのエリアの地図へ。</p>
+<nav class="catnav"><div><span class="lbl">地方</span>${order.map(k => `<a href="#w-${k}">${esc(rja(k))}<span class="cnt">${ownN(worldRegs.get(k))}</span></a>`).join('')}</div></nav>
+${secs.join('\n')}
 <p class="note">© SQUARE ENIX CO., LTD.</p></main>` + foot);
     urls.push(`${ORIGIN}/maps/world.html`);
   }
