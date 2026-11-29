@@ -260,7 +260,7 @@ function writeLooks() {
     gs.sort((a, b) => b.length - a.length || a[0].it.ja.localeCompare(b[0].it.ja, 'ja'));
     return [c, gs];
   }).filter(([, gs]) => gs.length);
-  const nav = cur => `<nav class="catnav"><div><span class="lbl">防具</span>${perCat.filter(([c]) => c[3] !== 'weapon').map(([c]) => c[0] === cur ? `<b>${esc(c[1])}</b>` : `<a href="${BASE}looks/${c[0]}.html">${esc(c[1])}</a>`).join('')}</div><div><span class="lbl">武器</span>${perCat.filter(([c]) => c[3] === 'weapon').map(([c]) => c[0] === cur ? `<b>${esc(c[1])}</b>` : `<a href="${BASE}looks/${c[0]}.html">${esc(c[1])}</a>`).join('')}</div></nav>`;
+  const nav = cur => `<nav class="catnav"><div><span class="lbl">シリーズ</span>${LS_PAGES.map(([k, ja]) => `<a href="${BASE}looks/series-${k}.html">${ja}</a>`).join('')}</div><div><span class="lbl">防具</span>${perCat.filter(([c]) => c[3] !== 'weapon').map(([c]) => c[0] === cur ? `<b>${esc(c[1])}</b>` : `<a href="${BASE}looks/${c[0]}.html">${esc(c[1])}</a>`).join('')}</div><div><span class="lbl">武器</span>${perCat.filter(([c]) => c[3] === 'weapon').map(([c]) => c[0] === cur ? `<b>${esc(c[1])}</b>` : `<a href="${BASE}looks/${c[0]}.html">${esc(c[1])}</a>`).join('')}</div></nav>`;
   for (const [c, gs] of perCat) {
     const multi = gs.filter(l => l.length >= 2), single = gs.filter(l => l.length === 1);
     const card = l => { const cv = coverOf(l[0].id); return `<div class="look" data-q="${esc(l.map(e => e.it.ja + ' ' + (e.it.en || '')).join(' ').toLowerCase())}"><h3>${esc(l[0].it.ja)}の見た目 <span class="cnt">${l.length}件</span>${cv.length ? ` <span class="bd cover">${esc(cv.join('・'))}も覆う</span>` : ''}</h3><p>${l.map(e => `<a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a><small>Lv${e.it.level}${e.it.item_level ? '・IL' + e.it.item_level : ''}${raceNames(e.it.races) ? '・' + esc(raceNames(e.it.races)) : ''}</small>`).join('　')}</p></div>`; };
@@ -280,6 +280,78 @@ ${single.length ? `<h2>この見た目は1件だけ <span class="cnt">${single.l
   }
   const total = [...groups.values()].filter(l => l.length >= 2).length;
   return { home: tile(`${BASE}looks/head.html`, '見た目で探す', total, '見', 'ex'), urls: pages, count: total };
+}
+
+// 見た目をシリーズで探す（画像なし）：防具5部位を、シリーズ（一式）ごとに部位を並べ、同じ見た目の装備をまとめる。見た目が全部同じシリーズは1枚に
+// 2026-11-29 ボス「グラフィックは怪しいな。装備のシリーズ毎に仕分けと、同じ見た目の装備を纏めるようにしようか。前に言ってたDBの画像が無い版みたいな感じで」（Addness a770b654）
+// シリーズ＝英語名の頭の語（'s を外す。Fighter's Mask → Fighter）が同じで、5部位のうち3部位以上ある物
+const LS_SLOTS = [['head', '頭'], ['body', '胴'], ['hands', '両手'], ['legs', '両脚'], ['feet', '両足']];
+const LS_PAGES = [['il', 'IL100〜119', b => b <= 3], ['lv91', 'Lv91〜99', b => b === 4 || b === 5], ['lv71', 'Lv71〜90', b => b >= 6 && b <= 8], ['lv41', 'Lv41〜70', b => b >= 9 && b <= 11], ['lv1', 'Lv1〜40', b => b >= 12]];
+let LS_MEMO = null;
+function lookSeries() {
+  if (LS_MEMO) return LS_MEMO;
+  const groups = lookGroups();
+  const slotOf = e => { const k = lookKey(e.id); const s = k.split('|')[0]; return LS_SLOTS.some(([x]) => x === s) ? s : ''; };
+  // 英語は略さない名前（enl＝academic's mortarboard）の頭の語。無ければ短い名前（en）。日本語の名前はゲームの中でも略した表記（ＡＧマスク）なので、名前の頭で呼ぶ
+  const word = e => { const w = (((e.it.enl || e.it.en || '').split(' ')[0]) || '').replace(/['’]s$/i, '').replace(/[^A-Za-z0-9\-]/g, ''); return w ? w[0].toUpperCase() + w.slice(1) : ''; };
+  const by = new Map();
+  for (const e of equip) { const s = slotOf(e); const w = word(e); if (!s || w.length < 3) continue; const k = w.toLowerCase(); if (!by.has(k)) by.set(k, { w, list: [] }); by.get(k).list.push(e); }
+  const base = j => j.replace(/[+＋][0-9０-９]+$/, '').replace(/[（(].*$/, '');
+  // 名前：半分以上の装備に共通する、いちばん長い頭の文字（2文字以上）
+  const prefix = l => { const ns = [...new Set(l.map(e => base(e.it.ja)))]; const need = Math.ceil(ns.length / 2); let best = ''; for (const n of ns) for (let L = n.length; L >= 2; L--) { if (L <= best.length) break; const p = n.slice(0, L); if (ns.filter(x => x.startsWith(p)).length >= need) { best = p; break; } } return best.replace(/[・\s]+$/, ''); };
+  let ser = [...by.values()].filter(s => new Set(s.list.map(slotOf)).size >= 3).map(s => {
+    const looks = new Set(s.list.map(e => lookKey(e.id)));
+    const p = prefix(s.list);
+    const top = s.list.reduce((a, e) => Math.min(a, bandOf(e.it)), 99);
+    const maxLv = Math.max(...s.list.map(e => e.it.level)), maxIl = Math.max(...s.list.map(e => e.it.item_level || 0));
+    return { w: s.w, id: 's-' + s.w.toLowerCase(), name: p.length >= 2 ? p : base(s.list[0].it.ja) + 'など', list: s.list, sig: [...looks].sort().join(','), looks, top, maxLv, maxIl };
+  });
+  // 見た目が全部同じシリーズ（部位と見た目の組が同じ）は1枚にまとめる
+  const bySig = new Map(); for (const s of ser) { if (!bySig.has(s.sig)) bySig.set(s.sig, []); bySig.get(s.sig).push(s); }
+  const cards = [...bySig.values()].map(l => { l.sort((a, b) => a.top - b.top || b.list.length - a.list.length); return { main: l[0], same: l.slice(1), top: Math.min(...l.map(s => s.top)) }; });
+  const inCard = new Map(); for (const c of cards) for (const s of [c.main, ...c.same]) for (const e of s.list) inCard.set(e.id, c);
+  // 部位ごとの行：そのシリーズの装備（段階違いはまとめず並べる）と、同じ見た目のほかの装備
+  for (const c of cards) {
+    const all = [c.main, ...c.same].flatMap(s => s.list), mine = new Set(all.map(e => e.id));
+    c.rows = LS_SLOTS.map(([s, ja]) => {
+      const es = all.filter(e => slotOf(e) === s).sort((a, b) => (b.it.item_level || 0) - (a.it.item_level || 0) || b.it.level - a.it.level || a.it.ja.localeCompare(b.it.ja, 'ja'));
+      const lks = [...new Set(es.map(e => lookKey(e.id)))];
+      const other = lks.flatMap(k => (groups.get(k) || []).filter(o => !mine.has(o.id)));
+      return { s, ja, es, other };
+    }).filter(r => r.es.length);
+    c.page = LS_PAGES.find(([, , t]) => t(c.top)) || LS_PAGES[LS_PAGES.length - 1];
+  }
+  cards.sort((a, b) => a.top - b.top || b.main.maxIl - a.main.maxIl || b.main.maxLv - a.main.maxLv || a.main.name.localeCompare(b.main.name, 'ja'));
+  LS_MEMO = { cards, inCard, urlOf: id => { const c = inCard.get(id); return c ? `${BASE}looks/series-${c.page[0]}.html#${c.main.id}` : ''; } };
+  return LS_MEMO;
+}
+function writeLookSeries() {
+  const { cards } = lookSeries();
+  const pages = [];
+  const nav = cur => `<nav class="catnav"><div><span class="lbl">シリーズ</span>${LS_PAGES.map(([k, ja]) => k === cur ? `<b>${ja}</b>` : `<a href="${BASE}looks/series-${k}.html">${ja}</a>`).join('')}</div><div><span class="lbl">部位ごと</span>${LS_SLOTS.map(([s, ja]) => `<a href="${BASE}looks/${s}.html">${ja}</a>`).join('')}</div></nav>`;
+  const lk = e => `<a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a><small>${e.it.item_level ? 'IL' + e.it.item_level : 'Lv' + e.it.level}${raceNames(e.it.races) ? '・' + esc(raceNames(e.it.races)) : ''}</small>`;
+  const card = c => {
+    const names = [c.main, ...c.same];
+    const q = names.flatMap(s => s.list).map(e => e.it.ja + ' ' + (e.it.en || '')).join(' ').toLowerCase() + ' ' + names.map(s => s.name + ' ' + s.w).join(' ').toLowerCase();
+    return `<div class="look lser" id="${c.main.id}" data-q="${esc(q)}"><h3>${esc(c.main.name)}一式 <small>${esc(c.main.w)}</small> <span class="cnt">${c.main.maxIl ? 'IL' + c.main.maxIl : 'Lv' + c.main.maxLv}</span></h3>`
+      + (c.same.length ? `<p class="lsame">見た目が全部同じシリーズ：${c.same.map(s => `<b>${esc(s.name)}一式</b><small>${esc(s.w)}</small>`).join('・')}</p>` : '')
+      + `<dl class="lrows">${c.rows.map(r => `<dt>${r.ja}</dt><dd>${r.es.map(lk).join('　')}${r.other.length ? `<div class="loth">同じ見た目：${r.other.slice(0, 6).map(lk).join('　')}${r.other.length > 6 ? ` <span class="cnt">ほか${r.other.length - 6}件</span>` : ''}</div>` : ''}</dd>`).join('')}</dl></div>`;
+  };
+  for (const [k, ja] of LS_PAGES) {
+    const cs = cards.filter(c => c.page[0] === k);
+    const url = `${ORIGIN}/looks/series-${k}.html`; pages.push(url);
+    fs.writeFileSync(path.join(SITE, 'looks', `series-${k}.html`), head(`見た目をシリーズで探す（${ja}）｜防具の一式と同じ見た目の装備｜${SITE_SHORT}`,
+      `FF11の防具（頭・胴・両手・両脚・両足）を、シリーズ（一式）ごとに部位を並べ、同じ見た目の装備をまとめた一覧（${ja}・${cs.length}シリーズ）。見た目の固定（ロックスタイル）選びに。`, url)
+      + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}looks/head.html">見た目で探す</a> › シリーズ（${ja}）</p><h1>見た目をシリーズで探す <span class="cnt">${ja}・${cs.length}シリーズ</span></h1>
+<p class="lead">防具を、シリーズ（一式）ごとに頭・胴・両手・両脚・両足の順に並べ、その部位と同じ見た目になるほかの装備を下に添えています。見た目が全部同じシリーズは1つにまとめました。画像は載せていません。帯は、シリーズの中でいちばん高いレベル・ILで分けています。</p>
+${nav(k)}
+<div class="row"><input id="lq" type="search" placeholder="シリーズや装備の名前で絞る（日本語・英語）"> <span id="lc" class="cnt"></span></div>
+<div id="looks">${cs.map(card).join('')}</div>
+<p class="note">シリーズは英語名の頭の語が同じで、5部位のうち3部位以上ある物です（例：Fighter's Mask → Fighter）。見た目は、有志が公開しているデータの装備ごとのモデル番号が同じ部位で同じ物を「同じ見た目」としています（参考）。種族専用の装備は、それぞれの種族の体での見た目です。</p>
+<script>(function(){var q=document.getElementById('lq'),c=document.getElementById('lc'),cards=[].slice.call(document.querySelectorAll('.look'));function f(){var v=q.value.trim().toLowerCase(),n=0;cards.forEach(function(d){var ok=!v||d.getAttribute('data-q').indexOf(v)>=0;d.hidden=!ok;if(ok)n++;});c.textContent=v?n+'シリーズ':'';}q.addEventListener('input',f);if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.classList.add('me');}})();</script>
+</main>` + foot);
+  }
+  return { urls: pages, count: cards.length, home: tile(`${BASE}looks/series-il.html`, '見た目をシリーズで', cards.length, '式', 'ex') };
 }
 
 // 1装備1ページ（一覧の表の部品を使うので、ファイルの最後で呼ぶ）
@@ -375,8 +447,8 @@ ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
 ${Object.keys(st.cond).length ? `<p class="note">※潜在能力などの条件付きの性能は、内訳と絞り込みに含めていません（上のゲーム内の文を見てください）。</p>` : ''}
 ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants)}` : ''}
-${seriesOk ? `<h2>同じシリーズ</h2>${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
-${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。見た目の固定（ロックスタイル）選びに。${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
+${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="note"><a href="${lookSeries().urlOf(id)}">このシリーズの見た目（部位ごとの同じ見た目の装備）</a></p>` : ''}${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
+${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。見た目の固定（ロックスタイル）選びに。${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}${lookSeries().urlOf(id) ? ` ／ <a href="${lookSeries().urlOf(id)}">シリーズで見る</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
 ${au.pageHtml.get(id) || ''}
 <h2>入手方法</h2>${acqHtml(id)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
 ${guildHtml(id)}
@@ -580,6 +652,8 @@ const gu = writeGuild({ items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, 
 console.log('ギルドの納品', gu.count);
 const lk = writeLooks();
 console.log('見た目で探す', lk.count, '通り', lk.urls.length, 'ページ');
+const ls = writeLookSeries();
+console.log('見た目をシリーズで', ls.count, 'シリーズ', ls.urls.length, 'ページ');
 fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・武器・ジョブごとの一覧と性能で探す（最新のバージョンアップまで）`,
   `FF11の装備${equip.length.toLocaleString()}件を、部位・武器の種類・ジョブごとの一覧で見比べ、ヘイストやファストキャストなどの性能でも探せるデータベース。バージョンアップごとの新装備も毎日自動で更新（${asof.note}）。`, `${ORIGIN}/`)
   + `<main class="wide home">
@@ -603,7 +677,7 @@ ${homeSec(more.home, 'magic')}
 ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n || 0, ic, 'w')).join('')}</div></section>
 ${qs2.home}
 ${mp.home}
-${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + au.home + lk.home + '</div></section>')}
+${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + au.home + lk.home + ls.home + '</div></section>')}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
 
@@ -631,7 +705,7 @@ console.log('名前で探す', fd.count);
 // 検索エンジン向け
 fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 fs.writeFileSync(path.join(SITE, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + [`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...fd.urls, ...equip.map(e => `${ORIGIN}/item/${e.id}.html`)].map(u => `<url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
+  + [`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...equip.map(e => `${ORIGIN}/item/${e.id}.html`)].map(u => `<url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
 fs.writeFileSync(path.join(SITE, '.nojekyll'), '');
 
 console.log(`装備 ${equip.length}件 / 性能の種類 ${STATS.length}（ペット ${petCount.size}） / データ ${asof.date}`);
