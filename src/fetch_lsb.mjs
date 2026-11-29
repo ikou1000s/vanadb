@@ -48,6 +48,9 @@ for (const r of rows(await get('fishing_rod'))) out.rods.push({ id: Number(r[0])
 // 青魔法：セットポイント・特性の種類・連携属性（番号：1貫通 2収縮 3溶解 4切断 5振動 6炸裂 7硬化 8衝撃 9重力 10湾曲 11核熱 12分解 13光 14闇）
 out.blue = {};
 for (const r of rows(await get('blue_spell_list'))) out.blue[Number(r[0])] = { sp: Number(r[2]), cat: Number(r[3]), sc: [Number(r[5]), Number(r[6]), Number(r[7])].filter(Boolean) };
+// 青魔法をセットすると上がる能力（sql/blue_spell_mods.sql・2026-11-29）：魔法ID → [[modid, 値]]。modid 2 HP 5 MP 8 STR 9 DEX 10 VIT 11 AGI 12 INT 13 MND 14 CHR、0 は能力なし
+out.blueMods = {};
+for (const r of rows(await get('blue_spell_mods'))) { const id = Number(r[0]), m = Number(r[1]), v = Number(r[2]); if (!m || !v) continue; (out.blueMods[id] ||= []).push([m, v]); }
 out.blueTraits = {}; // 特性の種類 → [必要ポイント, 特性ID]
 for (const r of rows(await get('blue_traits'))) { const c = Number(r[0]); if (!out.blueTraits[c]) out.blueTraits[c] = []; out.blueTraits[c].push([Number(r[1]), Number(r[2])]); }
 // ギルドの納品（ギルド・アイテム・ランク・ポイント・上限・日替わりの型）
