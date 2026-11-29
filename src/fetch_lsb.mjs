@@ -156,8 +156,29 @@ for (const r of rows(await get('abilities'))) out.abil[Number(r[0])] = [Number(r
 }
 // ジョブ特性：[特性ID, ジョブ, Lv, ランク, メリポの番号]（同じ組は1つに）
 {
+  // 2026-11-26 に LSB が sql/traits.sql を data/traits.yaml に移した（Migrate traits to YAML）。
+  // 特性ごとに id・merit（メリポの名前→ data/merits.yaml の id）・jobs（ジョブ → ランク: Lv か {level: Lv, content: …}）
+  const JOBS = ['', 'war', 'mnk', 'whm', 'blm', 'rdm', 'thf', 'pld', 'drk', 'bst', 'brd', 'rng', 'sam', 'nin', 'drg', 'smn', 'blu', 'cor', 'pup', 'dnc', 'sch', 'geo', 'run'];
+  const RAWB = 'https://raw.githubusercontent.com/LandSandBoat/server/base/';
+  const txt = async f => { const r = await retry(() => fetch(RAWB + f)); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
+  const meritId = {}; { let name = null; for (const l of (await txt('data/merits.yaml')).split(/\r?\n/)) { let m; if ((m = l.match(/^\s{8}([a-z0-9_]+):\s*$/))) name = m[1]; else if (name && (m = l.match(/^\s{10}id:\s*(0x[0-9a-fA-F]+|\d+)/))) { meritId[name] = Number(m[1]); name = null; } } }
   const seen = new Set(); out.traits = [];
-  for (const r of rows(await get('traits'))) { const k = [r[0], r[2], r[3], r[4]].join(':'); if (seen.has(k)) continue; seen.add(k); out.traits.push([Number(r[0]), Number(r[2]), Number(r[3]), Number(r[4]), Number(r[8])]); }
+  let tid = 0, merit = 0, mode = '', job = 0;
+  for (const l of (await txt('data/traits.yaml')).split(/\r?\n/)) {
+    let m;
+    if ((m = l.match(/^  ([a-z0-9_]+):\s*$/))) { tid = 0; merit = 0; mode = ''; job = 0; continue; }
+    if ((m = l.match(/^    id:\s*(\d+)/))) { tid = Number(m[1]); continue; }
+    if ((m = l.match(/^    merit:\s*([a-z0-9_]+)/))) { merit = meritId[m[1]] || 0; if (!merit) throw new Error('メリポの番号が見つからない ' + m[1]); continue; }
+    if ((m = l.match(/^    ([a-z_]+):\s*$/))) { mode = m[1]; continue; }
+    if (mode !== 'jobs' || !tid) continue;
+    if ((m = l.match(/^      ([a-z]{3}):\s*$/))) { job = JOBS.indexOf(m[1]); continue; }
+    if (job > 0 && (m = l.match(/^        (\d+):\s*(?:(\d+)|\{\s*level:\s*(\d+))/))) {
+      const rank = Number(m[1]), lv = Number(m[2] || m[3]);
+      const k = [tid, job, lv, rank].join(':'); if (seen.has(k)) continue; seen.add(k);
+      out.traits.push([tid, job, lv, rank, merit]);
+    }
+  }
+  if (out.traits.length < 300) throw new Error('ジョブ特性が少なすぎる ' + out.traits.length);
 }
 // フェイスのジョブ：mob_pools の呼び出し用の型（小文字の名前）→ [メイン, サポート]
 // 錬成：素材・フュエル（火氷風土雷水光闇）・できる物
