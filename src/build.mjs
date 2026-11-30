@@ -793,6 +793,33 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     + names.map(n => `<sitemap><loc>${ORIGIN}/${n}</loc></sitemap>`).join('\n') + '\n</sitemapindex>\n');
   console.log('サイトマップ', all.length, '件 /', names.length, 'ファイル:', [...groups].map(([k, v]) => `${k} ${v.length}`).join('・'));
 }
+// パンくずの構造化データ（BreadcrumbList）：画面の <p class="crumb"> から作り、</head> の前に入れる（検索結果にサイト内の階層を出すため・12/1）
+// 途中のリンクの無い段（例「ジョブ別」）は飛ばす。最後の段はそのページ（canonical）。
+{
+  const unent = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);
+  let n = 0;
+  for (const f of walk(SITE)) {
+    const h = fs.readFileSync(f, 'utf8');
+    if (h.includes('"BreadcrumbList"')) continue;
+    const cm = h.match(/<p class="crumb">([\s\S]*?)<\/p>/); const can = (h.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+    if (!cm || !can) continue;
+    const parts = cm[1].split(' › ');
+    const list = [];
+    parts.forEach((p, i) => {
+      const a = p.match(/<a href="([^"]+)">([\s\S]*?)<\/a>/);
+      const name = unent(a ? a[2] : p);
+      if (!name) return;
+      if (i === parts.length - 1) list.push({ name, item: can });
+      else if (a) list.push({ name, item: new URL(a[1], can).href });
+    });
+    if (list.length < 2) continue;
+    const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.item })) };
+    fs.writeFileSync(f, h.replace('</head>', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`));
+    n++;
+  }
+  console.log('パンくずの構造化データ', n, 'ページ');
+}
 fs.writeFileSync(path.join(SITE, '.nojekyll'), '');
 
 console.log(`装備 ${equip.length}件 / 性能の種類 ${STATS.length}（ペット ${petCount.size}） / データ ${asof.date}`);
