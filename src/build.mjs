@@ -220,11 +220,14 @@ const bandOf = it => {
 
 
 // 一覧用のデータ（短い配列で軽くする）
-// [id, 名前, Lv, IL, ジョブ, 部位, 武器の種類, D, 隔, 性能(番号:値,…), ペット性能あり, 条件付きあり, 英名]
+// [id, 名前, Lv, IL, ジョブ, 部位, 武器の種類, D, 隔, 性能(番号:値,…), ペット性能の種類(ビット), 条件付きあり, 英名]
+// ペット性能の種類：1＝ペット（種類を書かない物）・2＝召喚獣・4＝オートマトン・8＝飛竜・16＝羅盤
+const PET_BIT = { 召喚獣: 2, オートマトン: 4, 飛竜: 8, 羅盤: 16 };
+const petBits = pet => Object.keys(pet).reduce((a, k) => a | (PET_BIT[(/^(召喚獣|オートマトン|飛竜|羅盤)の/.exec(k) || [])[1]] || 1), 0);
 const rows = equip.map(({ id, it, st, skill }) => [
   id, it.ja, it.level, it.item_level || 0, it.jobs || 0, it.slots, skill, it.damage || 0, it.delay || 0,
   Object.entries(st.main).filter(([k]) => statIdx.has(k)).map(([k, v]) => statIdx.get(k) + ':' + v).join(','),
-  Object.keys(st.pet).length ? 1 : 0, Object.keys(st.cond).length ? 1 : 0, it.en,
+  petBits(st.pet), Object.keys(st.cond).length ? 1 : 0, it.en,
   catOf.get(id) ? ALL_CATS.indexOf(catOf.get(id)) : -1,
 ]);
 const meta = {
@@ -645,6 +648,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
  <div class="row"><label>並び</label><select id="dir"><option value="desc">大きい順</option><option value="asc">小さい順</option></select></div>
  <div class="row"><label>装備Lv<details class="qh"><summary title="説明">？</summary><p>装備できるレベルの範囲です。99と打てばLv99の装備だけになります。「IL装備だけ」はアイテムレベル（IL）の付いた物だけに絞ります。</p></details></label><input id="lvmin" type="number" min="1" max="99" value="1">〜<input id="lvmax" type="number" min="1" max="99" value="99">
   <label class="ck"><input id="il" type="checkbox">IL装備だけ</label><label class="ck"><input id="alljob" type="checkbox">全ジョブ装備できる物だけ</label></div>
+ <div class="row"><label>ペット<details class="qh"><summary title="説明">？</summary><p>ペットの性能（召喚獣:魔攻+5 のような物）が付いた装備に絞ります。「ペット（種類なし）」は説明文に「ペット:」とだけ書いてある物（獣使いの呼び出しペットなど、どのペットにも効く物）です。</p></details></label><select id="pet"><option value="">（絞らない）</option><option value="31">ペットの性能あり（全部）</option><option value="2">召喚獣</option><option value="4">オートマトン</option><option value="8">飛竜</option><option value="16">羅盤（風水）</option><option value="1">ペット（種類なし）</option></select></div>
  <div class="row"><label>名前</label><input id="q" type="search" placeholder="名前の一部（日本語・英語）"></div>
 </div>
 <p id="count" class="count"></p>

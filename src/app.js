@@ -20,7 +20,7 @@
     jobs: new Set((params.get('job') || '').split(',').filter(Boolean)),
     cats: new Set([...(params.get('cat') || '').split(',').filter(Boolean), ...fromOld]),
     stat: params.get('stat') || '', dir: params.get('dir') || '',
-    lvmin: Number(params.get('lvmin') || 1), lvmax: Number(params.get('lvmax') || 99), il: params.get('il') === '1', all: params.get('all') === '1', q: params.get('q') || '',
+    lvmin: Number(params.get('lvmin') || 1), lvmax: Number(params.get('lvmax') || 99), pet: Number(params.get('pet') || 0), il: params.get('il') === '1', all: params.get('all') === '1', q: params.get('q') || '',
   };
 
   // 選択肢（ジョブ・防具・武器はボタン）
@@ -74,7 +74,7 @@
   statBtns.forEach((b, k) => b.classList.toggle('on', k === state.stat));
   if (!statBtns.has(state.stat)) sel.value = state.stat;
   $('dir').value = state.dir || (state.stat && STATS[state.stat][2] ? 'asc' : 'desc');
-  $('lvmin').value = state.lvmin; $('lvmax').value = state.lvmax; $('il').checked = state.il; $('alljob').checked = state.all; $('q').value = state.q;
+  $('lvmin').value = state.lvmin; $('lvmax').value = state.lvmax; $('il').checked = state.il; $('alljob').checked = state.all; $('q').value = state.q; $('pet').value = state.pet ? String(state.pet) : '';
 
   function chip(box, label, title, set, val) {
     const b = document.createElement('button');
@@ -82,7 +82,7 @@
     b.onclick = () => { set.has(val) ? set.delete(val) : set.add(val); b.classList.toggle('on'); render(true); };
     box.append(b);
   }
-  for (const id of ['dir', 'lvmin', 'lvmax', 'il', 'alljob', 'q']) $(id).addEventListener(id === 'q' ? 'input' : 'change', () => render(true));
+  for (const id of ['dir', 'lvmin', 'lvmax', 'il', 'alljob', 'q', 'pet']) $(id).addEventListener(id === 'q' ? 'input' : 'change', () => render(true));
 
   let shown = 0, result = [];
   const jobCells = m => {
@@ -93,14 +93,14 @@
 
   function render(reset) {
     state.dir = $('dir').value; state.il = $('il').checked; state.all = $('alljob').checked; state.q = $('q').value.trim();
-    state.lvmin = Number($('lvmin').value) || 1; state.lvmax = Number($('lvmax').value) || 99;
+    state.lvmin = Number($('lvmin').value) || 1; state.lvmax = Number($('lvmax').value) || 99; state.pet = Number($('pet').value) || 0;
     const jm = [...state.jobs].reduce((a, j) => a | (1 << Number(j)), 0);
     const q = state.q.toLowerCase();
     const sk = state.stat;
     result = items.filter(it =>
       (!jm || it.jobs & jm) && (!state.cats.size || state.cats.has(it.cat)) &&
       it.lv >= state.lvmin && it.lv <= state.lvmax && (!state.il || it.il) && (!state.all || (it.jobs & ALLJ) === ALLJ) &&
-      (!q || it.name.includes(state.q) || it.en.toLowerCase().includes(q)) && (sk === '' || sk in it.st));
+      (!q || it.name.includes(state.q) || it.en.toLowerCase().includes(q)) && (sk === '' || sk in it.st) && (!state.pet || it.pet & state.pet));
     const asc = state.dir === 'asc';
     result.sort(sk === '' ? (a, b) => b.il - a.il || b.lv - a.lv || b.id - a.id
       : (a, b) => (asc ? a.st[sk] - b.st[sk] : b.st[sk] - a.st[sk]) || b.il - a.il || b.lv - a.lv);
@@ -126,8 +126,10 @@
     }).join(' ');
     return `<div class="r${sk !== '' ? ' hasv' : ''}"><div class="c-n"><a href="item/${it.id}.html">${esc(it.name)}</a><small>${esc(it.en)}</small></div>`
       + `<div class="c-lv">${it.lv}</div><div class="c-il">${it.il || ''}</div><div class="c-df">${esc(catJa.get(it.cat) || '')}${it.dmg ? `<br>D${it.dmg} 隔${it.delay}` : ''}</div>`
-      + `<div class="c-jb">${jobCells(it.jobs)}</div>${v}<div class="c-fx">${esc(st)}${it.pet ? ' <b class="tag">ペットの性能あり</b>' : ''}${it.cond ? ' <b class="tag">条件付きの性能あり</b>' : ''}</div></div>`;
+      + `<div class="c-jb">${jobCells(it.jobs)}</div>${v}<div class="c-fx">${esc(st)}${it.pet ? ' <b class="tag">' + petTag(it.pet) + 'の性能あり</b>' : ''}${it.cond ? ' <b class="tag">条件付きの性能あり</b>' : ''}</div></div>`;
   }
+  const PET_JA = [[1, 'ペット'], [2, '召喚獣'], [4, 'オートマトン'], [8, '飛竜'], [16, '羅盤']];
+  const petTag = m => PET_JA.filter(([b]) => m & b).map(([, ja]) => ja).join('・');
   const fmt = v => (v > 0 ? '+' : '') + v;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -141,6 +143,7 @@
     if (state.il) p.set('il', '1');
     if (state.all) p.set('all', '1');
     if (state.q) p.set('q', state.q);
+    if (state.pet) p.set('pet', state.pet);
     history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
   }
   render(true);
