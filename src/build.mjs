@@ -618,6 +618,10 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
   const blog = BLOG_JOB[j.ens] ? `<p>このジョブの装備セットと選んだ理由は、姉妹ブログの <a href="https://ff11ikou.blog.fc2.com/blog-entry-${BLOG_JOB[j.ens]}.html">${esc(j.ja)}の装備の記事</a> にまとめています。</p>` : '';
   // 獣使いだけ：呼び出しペットの一覧へ（extra.mjs の jug-pets.html）
   const jugNote = j.ens === 'BST' && lsb.pets && Object.keys(lsb.pets).length ? `<p>「よびだす」で呼べるペットと使う壺は <a href="${BASE}jug-pets.html">獣使いの呼び出しペット（全${Object.keys(lsb.pets).length}種）</a> にまとめています。</p>` : '';
+  // ペットを使うジョブ：ペットの性能が付いた装備の一覧へ（search.html の ?pet=。ビットは petBits と同じ）
+  const PET_JOB = { BST: [1, 'ペット（種類なし）'], SMN: [2, '召喚獣'], PUP: [4, 'オートマトン'], DRG: [8, '飛竜'], GEO: [16, '羅盤'] }[j.ens];
+  const petN = PET_JOB ? mine.filter(e => petBits(e.st.pet) & PET_JOB[0]).length : 0;
+  const petNote = petN ? `<p>${PET_JOB[1]}の性能が付いた装備（${petN}件）は <a href="${BASE}search.html?${qs({ job: j.id, pet: PET_JOB[0] })}">性能で探す（${PET_JOB[1]}で絞った一覧）</a> で見られます。</p>` : '';
   const url = `${ORIGIN}/job/${j.ens.toLowerCase()}.html`;
   jobPages.push(url);
   fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}｜装備・アビリティ・魔法・WS・ジョブ特性・メリポ｜${SITE_SHORT}`,
@@ -626,6 +630,7 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
 ${jobNav(j, more, ex)}
 ${blog}
 ${jugNote}
+${petNote}
 <h2 id="jb-eq">装備 <span class="cnt">${mine.length.toLocaleString()}件（IL119 ${il119}件）</span></h2>
 <div class="tw"><table class="grid"><tr><th>一覧</th><th>件数</th>${stats.map(k => `<th>${esc(k.replace(/%$/, ''))}</th>`).join('')}</tr>
 ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a>${rk(key) ? `<span class="rk" title="${esc(j.ja)}の${esc(ja)}スキルの段位">${rk(key)}</span>` : ''}</th><td>${l.length}</td>${stats.map(k => `<td>${cell(key, l, k)}</td>`).join('')}</tr>`).join('\n')}</table></div>
