@@ -155,12 +155,15 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
       .sort((a, b) => (items.get(a).level || 0) - (items.get(b).level || 0) || items.get(a).ja.localeCompare(items.get(b).ja, 'ja'));
     const LB = latent.GROUPS.map(([k, ja], i) => [ja, `lt${i + 1}`, ids.filter(id => latent.group(lt[id][0][0]) === k)]).filter(g => g[2].length);
     const hasPage = id => fs.existsSync(path.join(SITE, 'item', `${id}.html`));
+    // ジョブで絞る（装備できるジョブ＝items の jobs のビット。list.js の .jfilter と data-j で動く）
+    const ltUsed = JOB_LIST.filter(j => ids.some(id => (items.get(id).jobs || 0) & (1 << Number(j.id))));
+    const ltJobs = ltUsed.length > 1 ? `<div class="jfilter"><span class="lbl">ジョブで絞る：</span><button type="button" data-job="" class="on">すべて</button>${ltUsed.map(j => `<button type="button" data-job="${j.id}" title="${esc(j.ja)}">${esc(j.jas)}</button>`).join('')}</div>` : '';
     const dsc = id => { const d = desc && desc.get(id); return d && d.ja ? d.ja.replace(/\n/g, ' ') : ''; };
-    const lRow = id => { const it = items.get(id); return `<div class="r" data-id="${id}"><div class="c-n">${hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : `<b>${esc(it.ja)}</b>`}<small>${esc(it.en)}${it.level ? `・Lv${it.level}` : ''}</small></div><div class="c-fx"><b>${esc(latent.conds(id).join('／'))}</b>${dsc(id) ? `<br><small>${esc(dsc(id))}</small>` : ''}</div></div>`; };
+    const lRow = id => { const it = items.get(id); return `<div class="r" data-id="${id}" data-j="${it.jobs || 0}"><div class="c-n">${hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : `<b>${esc(it.ja)}</b>`}<small>${esc(it.en)}${it.level ? `・Lv${it.level}` : ''}</small></div><div class="c-fx"><b>${esc(latent.conds(id).join('／'))}</b>${dsc(id) ? `<br><small>${esc(dsc(id))}</small>` : ''}</div></div>`; };
     page('latent.html', `条件つきで効く装備・潜在能力の条件（${ids.length}品）`, `FF11の潜在能力などで、条件がそろった時だけ能力が働く装備${ids.length}品の一覧。HP・TP・サポートジョブ・曜日・天候・場所など、ゲーム内の説明文に書かれていない条件も分かります。`, '条件つきで効く装備（潜在能力など）', `${ids.length}品`,
       `<p class="lead">潜在能力などで、<b>条件がそろった時だけ</b>能力が働く装備です。ゲーム内の説明文は「潜在能力:命中+5」のように条件を書かない物が多いので、働く条件を太字で添えました。下の小さな字はゲーム内の説明文です。</p>
 <p class="note">「TPが1000未満」は今のTP（0〜3000）の数え方です。条件が2つ以上ある装備は「／」で並べ、分け方は1つ目の条件で決めています。もとのデータは <a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/item_latents.sql で、本物のゲームと違う所が残っていることがあります。</p>
-<nav class="bands">${LB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>${filterBox('ltn')}
+<nav class="bands">${LB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>${ltJobs}<div class="row"><label>名前・条件</label><input type="search" class="tfilter" data-for="ltn" placeholder="名前や条件の一部で絞る（例：曜日・サポ・TP）"></div>
 <div class="tbl simple2" id="ltn"><div class="r h"><div class="c-n">装備</div><div class="c-fx">働く条件／ゲーム内の説明文</div></div>${LB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}品</span></div>${l.map(lRow).join('')}`).join('')}</div>`);
   }
 
