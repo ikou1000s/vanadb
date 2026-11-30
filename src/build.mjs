@@ -740,8 +740,33 @@ console.log('名前で探す', fd.count);
 
 // 検索エンジン向け
 fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
-fs.writeFileSync(path.join(SITE, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + [`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...equip.map(e => `${ORIGIN}/item/${e.id}.html`)].map(u => `<url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
+// サイトマップは種類ごとに分け、sitemap.xml はその索引（Search Console で種類ごとの登録率を見るため・12/1）
+{
+  const gearUrls = equip.map(e => `${ORIGIN}/item/${e.id}.html`);
+  const gearSet = new Set(gearUrls);
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])];
+  const groups = new Map();
+  for (const u of all) {
+    const rel = u.slice(ORIGIN.length + 1);
+    const seg = rel.includes('/') ? rel.split('/')[0] : 'pages';
+    const key = seg === 'item' ? (gearSet.has(u) ? 'item-gear' : 'item-other') : seg.replace(/[^a-z0-9-]/gi, '_');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(u);
+  }
+  for (const f of fs.readdirSync(SITE)) if (/^sitemap-.+\.xml$/.test(f)) fs.unlinkSync(path.join(SITE, f));
+  const names = [];
+  for (const [key, urls] of [...groups].sort((a, b) => a[0].localeCompare(b[0]))) {
+    for (let i = 0; i < urls.length; i += 45000) {
+      const name = `sitemap-${key}${i ? '-' + (i / 45000 + 1) : ''}.xml`;
+      fs.writeFileSync(path.join(SITE, name), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + urls.slice(i, i + 45000).map(u => `<url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
+      names.push(name);
+    }
+  }
+  fs.writeFileSync(path.join(SITE, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + names.map(n => `<sitemap><loc>${ORIGIN}/${n}</loc></sitemap>`).join('\n') + '\n</sitemapindex>\n');
+  console.log('サイトマップ', all.length, '件 /', names.length, 'ファイル:', [...groups].map(([k, v]) => `${k} ${v.length}`).join('・'));
+}
 fs.writeFileSync(path.join(SITE, '.nojekyll'), '');
 
 console.log(`装備 ${equip.length}件 / 性能の種類 ${STATS.length}（ペット ${petCount.size}） / データ ${asof.date}`);
