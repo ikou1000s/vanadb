@@ -4,7 +4,7 @@ import path from 'node:path';
 import { readLua } from './lua.mjs';
 
 export function writeExtra(ctx) {
-  const { JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items } = ctx;
+  const { JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent } = ctx;
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const load = f => (fs.existsSync(path.join(DATA, f + '.lua')) ? [...readLua(path.join(DATA, f + '.lua')).values()].filter(x => x.ja && x.ja !== '.') : []);
@@ -147,6 +147,23 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
 <div class="tbl simple2" id="jp2"><div class="r h"><div class="c-n">ペット（壺）</div><div class="c-fx">Lv・時間</div></div>${PB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種</span></div>${l.map(pRow).join('')}`).join('')}</div>`);
   }
 
+  // 条件つきで効く装備（fetch_lsb.mjs の latent＝LSB sql/item_latents.sql、条件の日本語は src/latent.mjs）。効果はゲーム内の説明文をそのまま添える
+  const lt = lsbAll.latent || null;
+  counts.latent = lt && items && latent ? Object.keys(lt).filter(i => items.get(Number(i))).length : 0;
+  if (counts.latent) {
+    const ids = Object.keys(lt).map(Number).filter(i => items.get(i))
+      .sort((a, b) => (items.get(a).level || 0) - (items.get(b).level || 0) || items.get(a).ja.localeCompare(items.get(b).ja, 'ja'));
+    const LB = latent.GROUPS.map(([k, ja], i) => [ja, `lt${i + 1}`, ids.filter(id => latent.group(lt[id][0][0]) === k)]).filter(g => g[2].length);
+    const hasPage = id => fs.existsSync(path.join(SITE, 'item', `${id}.html`));
+    const dsc = id => { const d = desc && desc.get(id); return d && d.ja ? d.ja.replace(/\n/g, ' ') : ''; };
+    const lRow = id => { const it = items.get(id); return `<div class="r" data-id="${id}"><div class="c-n">${hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : `<b>${esc(it.ja)}</b>`}<small>${esc(it.en)}${it.level ? `・Lv${it.level}` : ''}</small></div><div class="c-fx"><b>${esc(latent.conds(id).join('／'))}</b>${dsc(id) ? `<br><small>${esc(dsc(id))}</small>` : ''}</div></div>`; };
+    page('latent.html', `条件つきで効く装備・潜在能力の条件（${ids.length}品）`, `FF11の潜在能力などで、条件がそろった時だけ能力が働く装備${ids.length}品の一覧。HP・TP・サポートジョブ・曜日・天候・場所など、ゲーム内の説明文に書かれていない条件も分かります。`, '条件つきで効く装備（潜在能力など）', `${ids.length}品`,
+      `<p class="lead">潜在能力などで、<b>条件がそろった時だけ</b>能力が働く装備です。ゲーム内の説明文は「潜在能力:命中+5」のように条件を書かない物が多いので、働く条件を太字で添えました。下の小さな字はゲーム内の説明文です。</p>
+<p class="note">「TPが1000未満」は今のTP（0〜3000）の数え方です。条件が2つ以上ある装備は「／」で並べ、分け方は1つ目の条件で決めています。もとのデータは <a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/item_latents.sql で、本物のゲームと違う所が残っていることがあります。</p>
+<nav class="bands">${LB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>${filterBox('ltn')}
+<div class="tbl simple2" id="ltn"><div class="r h"><div class="c-n">装備</div><div class="c-fx">働く条件／ゲーム内の説明文</div></div>${LB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}品</span></div>${l.map(lRow).join('')}`).join('')}</div>`);
+  }
+
   // モンストロス（種族とTP技）
   const fams = load('monstrosity').sort((a, b) => a.id - b.id);
   const msk = new Map(load('monster_skills').map(s => [s.id, s]));
@@ -166,7 +183,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
 
   const home = `<section class="box" id="more"><h2>そのほかの一覧</h2><div class="tiles">${[
     ['titles.html', '称号', counts.titles, '称'], ['mounts.html', 'マウント', counts.mounts, '騎'], ['merits.html', 'メリットポイント', counts.merits, 'メ'], ['jobpoints.html', 'ジョブポイント', counts.jp, 'JP'],
-    ['traits.html', 'ジョブ特性', counts.traits, '特'], ['buffs.html', '状態（強化・弱体）', counts.buffs, '状'], ['monster-abilities.html', 'モンスターの技', counts.mab, '技'], ...(counts.mres ? [['mob-resist.html', 'モンスターの耐性', counts.mres, '耐']] : []), ...(counts.pets ? [['jug-pets.html', '獣使いの呼び出しペット', counts.pets, '獣']] : []),['monstrosity.html', 'モンストロス', counts.mon, '魔'], ['zones.html', 'エリア', counts.zones, '地'],
+    ['traits.html', 'ジョブ特性', counts.traits, '特'], ['buffs.html', '状態（強化・弱体）', counts.buffs, '状'], ['monster-abilities.html', 'モンスターの技', counts.mab, '技'], ...(counts.mres ? [['mob-resist.html', 'モンスターの耐性', counts.mres, '耐']] : []), ...(counts.pets ? [['jug-pets.html', '獣使いの呼び出しペット', counts.pets, '獣']] : []), ...(counts.latent ? [['latent.html', '条件つきで効く装備', counts.latent, '潜']] : []),['monstrosity.html', 'モンストロス', counts.mon, '魔'], ['zones.html', 'エリア', counts.zones, '地'],
   ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n, ic, 'ex')).join('')}</div></section>`;
   const meritByJob = new Map(); for (const [k, [, l]] of mGroups) if (k > 10000 && k < 10100) meritByJob.set(k - 10000, l);
   const jpByJob = jGroups;

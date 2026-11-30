@@ -19,6 +19,7 @@ import { writeCommands } from './commands.mjs';
 import { writeAscend } from './ascend.mjs';
 import { writeSynergy } from './synergy.mjs';
 import { giftSection } from './jpgifts.mjs';
+import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -48,6 +49,17 @@ const jugPetHtml = id => {
   const [n, mn, mx, t, d] = pt, nm = n.replace(/\./g, '. ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
   const tm = t % 3600 ? `${Math.floor(t / 60)}分` : `${t / 3600}時間`, dt = { 1: '突', 2: '斬', 3: '打', 4: '格' }[d];
   return `<h2>この壺で呼べるペット</h2><p>獣使いのジョブアビリティ「よびだす」で <b>${esc(nm)}</b> を呼べます（ペットのLv上限${mx}・呼べる時間${tm}${dt ? `・攻撃は${dt}` : ''}）。</p><p class="note">ほかの壺は <a href="${BASE}jug-pets.html">獣使いの呼び出しペット（全${Object.keys(lsb.pets).length}種）</a>。</p>`;
+};
+// 潜在能力などの効く条件（fetch_lsb.mjs の latent＝LSB sql/item_latents.sql、日本語は src/latent.mjs）
+const buffsW = fs.existsSync(path.join(DATA, 'buffs.lua')) ? readLua(path.join(DATA, 'buffs.lua')) : new Map();
+const latentCtx = {
+  job: x => (jobs.get(x) || {}).ja, zone: x => (zonesW.get(x) || {}).ja, buff: x => (buffsW.get(x) || {}).ja, item: x => (items.get(x) || {}).ja,
+  pet: x => (lsb.pets && lsb.pets[x] ? lsb.pets[x][0].replace(/([a-z])([A-Z])/g, '$1 $2') : ''),
+};
+const latentConds = id => ((lsb.latent || {})[id] || []).map(([l, ps]) => latentText(l, ps, latentCtx));
+const latentHtml = id => {
+  const c = latentConds(id); if (!c.length) return '';
+  return `<h2>効く条件（潜在能力など）</h2><p>この装備の一部の能力は、次の条件の時だけ働きます。</p><ul>${c.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">ゲーム内の説明文は条件を書かない物が多いので、<a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/item_latents.sql から足しています。ほかの装備は <a href="${BASE}latent.html">条件つきで効く装備（全${Object.keys(lsb.latent).length}品）</a>。</p>`;
 };
 const rxTags = id => { const f = lsb.flags[id] || ''; return (f.includes('R') ? '<span class="rx rare">Rare</span>' : '') + (f.includes('E') ? '<span class="rx exc">Ex</span>' : ''); };
 const mobsData = fs.existsSync(path.join(DATA, 'mobs.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8')) : { drops: {}, steal: {} };
@@ -455,6 +467,7 @@ function writeItemPages() {
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
 ${jugPetHtml(id)}
+${latentHtml(id)}
 ${Object.keys(st.cond).length ? `<p class="note">※潜在能力などの条件付きの性能は、内訳と絞り込みに含めていません（上のゲーム内の文を見てください）。</p>` : ''}
 ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants)}` : ''}
 ${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="note"><a href="${lookSeries().urlOf(id)}">このシリーズの見た目（部位ごとの同じ見た目の装備）</a></p>` : ''}${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
@@ -647,7 +660,7 @@ const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, O
 console.log('装備以外', JSON.stringify(more.counts));
 const qs2 = writeQuests({ items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile });
 console.log('クエスト・ミッション', JSON.stringify(qs2.counts));
-const ex = writeExtra({ JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items });
+const ex = writeExtra({ JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent: { conds: latentConds, group: latentGroup, GROUPS: LATENT_GROUPS } });
 const mp = writeMaps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, items, mobsData, mobName, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('地図', mp.count);
 const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), trustCount: more.counts.trust });

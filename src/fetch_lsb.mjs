@@ -282,6 +282,18 @@ try {
   console.log('呼び出しペット', Object.keys(out.pets).length, '壺', Object.keys(out.jug).length, '壺の無いペット', noJug);
   if (!Object.keys(out.jug).length) { delete out.pets; delete out.jug; }
 } catch (e) { console.log('呼び出しペットの取り込みに失敗（ペットの表は出さない）', e.message); delete out.pets; delete out.jug; }
+// 潜在能力などの効く条件（sql/item_latents.sql・2026-12-01）：latent[品番] = [[条件の番号, [値…]]]。効果の中身はゲームの説明文に任せ、条件だけを持つ（番号の意味は src/latent.mjs）
+try {
+  const lt = {};
+  for (const r of rows(await get('item_latents'))) {
+    const it = Number(r[0]), lid = Number(r[3]), p = Number(r[4]);
+    const a = (lt[it] ||= []); let e = a.find(x => x[0] === lid); if (!e) a.push((e = [lid, []]));
+    if (!e[1].includes(p)) e[1].push(p);
+  }
+  for (const a of Object.values(lt)) for (const e of a) e[1].sort((x, y) => x - y);
+  console.log('潜在能力の条件', Object.keys(lt).length, '品');
+  if (Object.keys(lt).length > 300) out.latent = lt;
+} catch (e) { console.log('潜在能力の取り込みに失敗（条件は出さない）', e.message); }
 out.trustJob = {};
 for (const r of mobPools) { const id = Number(r[0]), k = String(r[1]).toLowerCase(); if (id < 5800 || !/^[a-z0-9_-]+$/.test(k)) continue; if (!out.trustJob[k] || r[1] === k) out.trustJob[k] = [Number(r[5]), Number(r[6])]; }
 console.log('アビリティ', Object.keys(out.abil).length, 'WS', Object.keys(out.ws).length);
