@@ -731,7 +731,19 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <h2>お問い合わせ</h2><p>姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」の上のメニューにある「Contact」からご連絡ください。</p>
 <h2>著作権</h2><p>FINAL FANTASY XI © SQUARE ENIX CO., LTD. All Rights Reserved. 記載されている会社名・製品名・システム名などは、各社の商標または登録商標です。</p>
 </main>` + foot);
-fs.writeFileSync(path.join(SITE, 'ads.txt'), `google.com, ${ADSENSE.replace('ca-', '')}, DIRECT, f08c47fec0942fa0
+// 見つからないページ（GitHub Pages はどのURLでもこの 404.html を返す）。検索から来て消えたURLを踏んだ人を、名前で探す・一覧へ戻す（12/1）
+// 中身の無いページに広告を出さないよう AdSense の読み込みは外し、検索にも載せない
+fs.writeFileSync(path.join(SITE, '404.html'), head(`ページが見つかりません｜${SITE_SHORT}`, 'お探しのページは見つかりませんでした。名前で探すか、一覧からたどってください。', '')
+  .replace(/<script async src="https:\/\/pagead2[^>]*><\/script>/, '').replace('<head>', '<head>\n<meta name="robots" content="noindex">')
+  + `<main class="item"><h1>ページが見つかりません</h1>
+<p>お探しのページ（<code id="nf-path"></code>）は見つかりませんでした。URLが変わったか、データの更新で無くなった可能性があります。</p>
+<h2>名前で探す</h2>
+<form action="${BASE}find.html" method="get" role="search"><input name="q" type="search" placeholder="装備・アイテム・魔法・クエストの名前" aria-label="名前で探す" style="width:min(100%,22em)"> <button type="submit">探す</button></form>
+<h2>一覧からたどる</h2>
+<ul><li><a href="${BASE}">トップ（部位・武器・ジョブごとの一覧）</a></li><li><a href="${BASE}search.html">性能で探す（ヘイスト・ファストキャストなど）</a></li><li><a href="${BASE}new.html">新装備・新アイテム</a></li><li><a href="${BASE}#quest">ミッション・クエスト</a></li><li><a href="${BASE}#map">地図</a></li></ul>
+<script>document.getElementById('nf-path').textContent=decodeURIComponent(location.pathname);</script>
+</main>` + foot);
+fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-', '')}, DIRECT, f08c47fec0942fa0
 `);
 
 writeItemPages();
