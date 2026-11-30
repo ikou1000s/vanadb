@@ -116,6 +116,20 @@ const acqHtml = id => {
   if (dl.length || steal.length) h += '<p class="note">ドロップ・ぬすむは有志が公開しているデータから。モンスター名は英語、出やすさは目安です。</p>';
   return h;
 };
+// 検索結果の説明文（meta description）用の、入手方法の短い要約（例「入手：お店（120ギル〜・3店）・Goblin Thugほか5種のドロップ。」）
+const acqText = id => {
+  const p = [];
+  const shops = shopOf.get(id) || [];
+  if (shops.length) p.push('お店（' + Math.min(...shops.map(x => x[2])).toLocaleString() + 'ギル〜・' + shops.length + '店）');
+  const qs = rewardOf.get(id) || [];
+  if (qs.length) p.push('クエスト「' + qs[0][2] + '」' + (qs.length > 1 ? 'ほか' + (qs.length - 1) + '件' : '') + 'の報酬');
+  const ms = [...new Set((mobsData.drops[id] || []).map(([m]) => mobName(m)))];
+  if (ms.length) p.push(ms[0] + (ms.length > 1 ? 'ほか' + (ms.length - 1) + '種' : '') + 'のドロップ');
+  if ((mobsData.steal[id] || []).length) p.push('ぬすむ');
+  if ((helmOf.get(id) || []).length) p.push('採集');
+  if (gardenOf.get(id)) p.push('栽培');
+  return p.length ? '入手：' + p.join('・') + '。' : '';
+};
 const asof = JSON.parse(fs.readFileSync(path.join(DATA, 'asof.json'), 'utf8'));
 
 // 部位（Windower の slots のビット）→ 日本語。左右は1つにまとめる
@@ -668,7 +682,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
 const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足', neck: '首', waist: '腰', back: '背', ear: '耳', ring: '指', shield: '盾', h2h: '拳', dagger: '短', sword: '剣', gsword: '大', axe: '斧', gaxe: '鉞', scythe: '鎌', polearm: '槍', katana: '刀', gkatana: '太', club: '棍', staff: '杖', archery: '弓', marksmanship: '銃', throwing: '投', wind: '笛', string: '琴', handbell: '鈴', fishing: '竿', ammo: '矢', grip: '握' };
 const tile = (href, label, n, ic, cls = '') => `<a class="tile ${cls}" href="${href}"><span class="ic">${esc(ic)}</span><span><b>${esc(label)}</b><span class="n">${n.toLocaleString()}件</span></span></a>`;
 const synthAll = fs.existsSync(path.join(DATA, 'synth.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'synth.json'), 'utf8')) : [];
-const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, acqHtml, gardenData, gardenFeed, guildHtml });
+const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, acqHtml, acqText, gardenData, gardenFeed, guildHtml });
 console.log('装備以外', JSON.stringify(more.counts));
 const qs2 = writeQuests({ items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile });
 console.log('クエスト・ミッション', JSON.stringify(qs2.counts));
