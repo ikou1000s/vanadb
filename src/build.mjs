@@ -3,6 +3,7 @@
 // データの取り込み: node src/fetch.mjs
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { readLua } from './lua.mjs';
 import { loadBlogUses } from './blog.mjs';
@@ -780,13 +781,44 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(u);
   }
+  // 最終更新日（lastmod）：ページ本文（<main>）の指紋を前回の公開分（ORIGIN/lastmod.json）と比べ、変わったページだけ今日の日付にする（12/1）。
+  // 毎日の作り直しで全ページが今日にならないよう、本文以外（head・広告・?v=）は比べない。前回分が読めない時（接続の失敗）は lastmod を付けない。
+  const lastmod = new Map();
+  {
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    let prev = null;
+    try {
+      const r = await fetch(`${ORIGIN}/lastmod.json?x=${Date.now()}`, { signal: AbortSignal.timeout(30000) });
+      if (r.ok) prev = await r.json();
+      else if (r.status === 404) prev = {};
+    } catch (e) { console.log('前回の lastmod.json が読めない（今回は lastmod を付けない）:', e.message); }
+    if (prev) {
+      const out = {};
+      let changed = 0;
+      for (const u of all) {
+        const rel = u.slice(ORIGIN.length + 1) || 'index.html';
+        const f = path.join(SITE, rel);
+        if (!fs.existsSync(f)) continue;
+        const h = fs.readFileSync(f, 'utf8');
+        const main = (h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] ?? h.replace(/<head>[\s\S]*?<\/head>/, '');
+        const fp = crypto.createHash('sha1').update(main.replace(/\?v=[\w.-]+/g, '').replace(/\s+/g, ' ')).digest('base64').slice(0, 12);
+        const p = prev[rel];
+        const d = p && p[0] === fp ? p[1] : today;
+        if (!p || p[0] !== fp) changed++;
+        out[rel] = [fp, d];
+        lastmod.set(u, d);
+      }
+      fs.writeFileSync(path.join(SITE, 'lastmod.json'), JSON.stringify(out));
+      console.log('lastmod：今日変わったページ', changed, '/', lastmod.size);
+    }
+  }
   for (const f of fs.readdirSync(SITE)) if (/^sitemap-.+\.xml$/.test(f)) fs.unlinkSync(path.join(SITE, f));
   const names = [];
   for (const [key, urls] of [...groups].sort((a, b) => a[0].localeCompare(b[0]))) {
     for (let i = 0; i < urls.length; i += 45000) {
       const name = `sitemap-${key}${i ? '-' + (i / 45000 + 1) : ''}.xml`;
       fs.writeFileSync(path.join(SITE, name), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + urls.slice(i, i + 45000).map(u => `<url><loc>${u}</loc></url>`).join('\n') + '\n</urlset>\n');
+        + urls.slice(i, i + 45000).map(u => `<url><loc>${u}</loc>${lastmod.has(u) ? `<lastmod>${lastmod.get(u)}</lastmod>` : ''}</url>`).join('\n') + '\n</urlset>\n');
       names.push(name);
     }
   }
