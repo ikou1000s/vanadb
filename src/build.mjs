@@ -136,17 +136,18 @@ const jobNames = mask => {
 const raceNames = mask => (mask === ALL_RACES ? '' : RACE_JA.filter((_, i) => i && mask & (1 << i)).join('・'));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// 性能の文を分解する。最初は「ふだんの性能」、「ペット:」の後はペット、それ以外の「◯◯:」の後は条件付き（潜在能力など）
+// 性能の文を分解する。最初は「ふだんの性能」、「ペット:」「召喚獣:」「オートマトン:」「飛竜:」「羅盤:」の後はペット
+// （ペット以外は「召喚獣の魔攻」のように誰の性能かを付ける）、それ以外の「◯◯:」の後は条件付き（潜在能力など）
 function parseStats(text) {
   const main = {}, pet = {}, cond = {};
-  let state = main;
+  let state = main, petTag = '';
   const def = /^防(\d+)/.exec(text);
   if (def) main['防'] = Number(def[1]);
-  const re = /(ペット[:：])|([^\s:：+\-＋（）()\[\]「」]+?(?:（[^）]*）)?[:：])|([^\s\n+\-:：＋"「」（）()\[\]]+?)([+\-＋]\d+)(%?)/g;
+  const re = /(ペット|召喚獣|オートマトン|飛竜|羅盤)[:：]|([^\s:：+\-＋（）()\[\]「」]+?(?:（[^）]*）)?[:：])|([^\s\n+\-:：＋"「」（）()\[\]]+?)([+\-＋]\d+)(%?)/g;
   for (const m of text.matchAll(re)) {
-    if (m[1]) { state = pet; continue; }
-    if (m[2]) { if (state === main) state = cond; continue; }
-    const key = m[3] + (m[5] ? '%' : '');
+    if (m[1]) { state = pet; petTag = m[1] === 'ペット' ? '' : m[1]; continue; }
+    if (m[2]) { state = cond; petTag = ''; continue; } // ペットの後の「アフターマス:」「ユニティランク:」なども条件付きへ
+    const key = (state === pet && petTag ? petTag + 'の' : '') + m[3] + (m[5] ? '%' : '');
     const val = Number(m[4].replace('＋', '+'));
     if (key === '防') continue;
     if (!(key in state)) state[key] = val; // 同じ物が2回ある時は先の値
