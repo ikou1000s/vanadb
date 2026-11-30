@@ -744,7 +744,21 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
 {
   const gearUrls = equip.map(e => `${ORIGIN}/item/${e.id}.html`);
   const gearSet = new Set(gearUrls);
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])];
+  // 薄いページは検索から外す（noindex,follow・サイトマップからも外す。ページとサイト内リンクは残す・12/1 c2475b1b ②）
+  // 基準：装備以外の item で、本文（main の字）700字未満・入手方法なし・「同じ分類の近いアイテム」以外の節が無い
+  const thinSet = new Set();
+  for (const u of more.urls) {
+    const m = u.match(/\/item\/(\d+)\.html$/); if (!m || gearSet.has(u)) continue;
+    const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
+    const h = fs.readFileSync(f, 'utf8');
+    const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+    const secs = [...h.matchAll(/<h2>([^<]*)/g)].map(x => x[1]).filter(x => !x.startsWith('同じ分類'));
+    if (body.length >= 700 || secs.length) continue;
+    fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">'));
+    thinSet.add(u);
+  }
+  console.log('検索から外した薄いページ', thinSet.size);
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);
