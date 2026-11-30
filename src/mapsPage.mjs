@@ -187,11 +187,12 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (same.length) h += `<h3>${esc(g[1])}のほかのエリア <span class="cnt">${same.length}件</span></h3><ul class="chips">${same.map(x => `<li><a href="${BASE}maps/${x}.html">${esc(zname(x))}</a> <small>${byZone.get(x).length}枚</small></li>`).join('')}</ul>`;
     return `<section class="mabout">${h}</section>`;
   };
-  // エリアごと
+  // エリアごと（同じ日本語名のエリア＝飛空艇航路4つなどは、題名に英語名を足して見分ける）
+  const znCount = new Map(); for (const z of zones) znCount.set(zname(z), (znCount.get(zname(z)) || 0) + 1);
   for (const z of zones) {
     const l = byZone.get(z).sort((a, b) => a[1] - b[1]);
     const r2 = `maps/${z}.html`;
-    fs.writeFileSync(path.join(SITE, r2), head(`${zname(z)}の地図｜${SITE_SHORT}`, `FF11 ${zname(z)}（${zen(z)}）のゲーム内の地図${l.length > 1 ? `${l.length}枚` : ''}。`, `${ORIGIN}/${r2}`)
+    fs.writeFileSync(path.join(SITE, r2), head(`${zname(z)}${znCount.get(zname(z)) > 1 && zen(z) ? `（${zen(z)}）` : ''}の地図｜${SITE_SHORT}`, `FF11 ${zname(z)}（${zen(z)}）のゲーム内の地図${l.length > 1 ? `${l.length}枚` : ''}。`, `${ORIGIN}/${r2}`)
       + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, esc(zname(z)))}<h1>${esc(zname(z))} <span class="cnt">${esc(zen(z))}</span></h1>
 <div class="maps">${l.map(([n], i) => `<figure><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" alt="${esc(zname(z))}の地図${l.length > 1 ? ' ' + (i + 1) : ''}"></a>${l.length > 1 ? `<figcaption>地図 ${i + 1} / ${l.length}</figcaption>` : ''}</figure>`).join('')}</div>
 ${aboutOf(z)}
