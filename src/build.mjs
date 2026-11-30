@@ -599,6 +599,8 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
     return n ? `<a href="${BASE}search.html?${qs(p)}">${n}</a>` : '<span class="nl">—</span>';
   };
   const blog = BLOG_JOB[j.ens] ? `<p>このジョブの装備セットと選んだ理由は、姉妹ブログの <a href="https://ff11ikou.blog.fc2.com/blog-entry-${BLOG_JOB[j.ens]}.html">${esc(j.ja)}の装備の記事</a> にまとめています。</p>` : '';
+  // 獣使いだけ：呼び出しペットの一覧へ（extra.mjs の jug-pets.html）
+  const jugNote = j.ens === 'BST' && lsb.pets && Object.keys(lsb.pets).length ? `<p>「よびだす」で呼べるペットと使う壺は <a href="${BASE}jug-pets.html">獣使いの呼び出しペット（全${Object.keys(lsb.pets).length}種）</a> にまとめています。</p>` : '';
   const url = `${ORIGIN}/job/${j.ens.toLowerCase()}.html`;
   jobPages.push(url);
   fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}｜装備・アビリティ・魔法・WS・ジョブ特性・メリポ｜${SITE_SHORT}`,
@@ -606,6 +608,7 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ジョブ別 › ${esc(j.ja)}</p><h1>${esc(j.ja)}</h1>
 ${jobNav(j, more, ex)}
 ${blog}
+${jugNote}
 <h2 id="jb-eq">装備 <span class="cnt">${mine.length.toLocaleString()}件（IL119 ${il119}件）</span></h2>
 <div class="tw"><table class="grid"><tr><th>一覧</th><th>件数</th>${stats.map(k => `<th>${esc(k.replace(/%$/, ''))}</th>`).join('')}</tr>
 ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a>${rk(key) ? `<span class="rk" title="${esc(j.ja)}の${esc(ja)}スキルの段位">${rk(key)}</span>` : ''}</th><td>${l.length}</td>${stats.map(k => `<td>${cell(key, l, k)}</td>`).join('')}</tr>`).join('\n')}</table></div>
