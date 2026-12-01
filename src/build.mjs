@@ -68,6 +68,10 @@ const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(D
 const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
 const mobName = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
+// ドロップの並びを固定する（12/1）：mobs.json の並びは取り込みの度に入れ替わり、毎日の作り直しで約320ページが「変わった」扱い（lastmod が進む）になっていた。
+// 出やすい順 → エリアの番号 → 敵の名前 の順に並べる
+{ const CR = Object.keys(CHANCE_JA); const r = c => { const i = CR.indexOf(c); return i < 0 ? CR.length : i; };
+  for (const l of Object.values(mobsData.drops || {})) l.sort((a, b) => r(a[2]) - r(b[2]) || Number(a[1]) - Number(b[1]) || (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0) || (a[3] ? 1 : 0) - (b[3] ? 1 : 0)); }
 const questsData = fs.existsSync(path.join(DATA, 'quests.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'quests.json'), 'utf8')) : { quests: [] };
 const rewardOf = new Map();
 {
