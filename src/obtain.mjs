@@ -25,12 +25,31 @@ const HEAD = {
   'notes': 'メモ', 'prime weapon tempering': 'プライム武器の鍛錬', 'other': 'そのほか', 'assault points': 'アサルトの戦績', 'limbus rewards': 'リンバス', 'battle trophies': '戦利品', 'gold sturdy pyxis': '頑丈な箱（金）', 'wildskeeper reive': 'ワイルドキーパー・レイヴ', 'garrison': '駐屯軍（ガリスン）',
   'skcnm': 'SKCNM', 'voidwatch notorious monsters': 'ヴォイドウォッチ', 'moblin maze mongers': 'メイズモンガー', 'alluvion skirmish': 'アルビオン・スカーム', 'mellidopt wing exchange': 'メリドプトの羽根の交換', 'merchant': 'お店', 'quest rewards': 'クエスト', 'mission rewards': 'ミッション',
 };
+// 説明の文の訳：名前・テンプレート・数字を穴にした「型」ごとの日本語（src/obtain_ja.json）
+// ジョブ名も穴に（「Enter 〜 as Monk」など、ジョブだけが違う文を1つの型に）。訳の表を作る道具（tools/obtain/tpl.mjs）と同じ決まり
+const JOB_EN = ['Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard', 'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer'];
+const JOB_JA = ['戦士', 'モンク', '白魔道士', '黒魔道士', '赤魔道士', 'シーフ', 'ナイト', '暗黒騎士', '獣使い', '吟遊詩人', '狩人', '侍', '忍者', '竜騎士', '召喚士', '青魔道士', 'コルセア', 'からくり士', '踊り子', '学者', '風水士', '魔導剣士'];
+const JRE = new RegExp('\\b(' + JOB_EN.join('|') + ')\\b', 'g');
+const clean = l => l.replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
+const toTpl = l => {
+  const N = [], T = [], D = [], J = [];
+  let s = clean(l);
+  s = s.replace(/\[\[[^\]]*\]\]/g, m => { N.push(m); return '\u0001N' + N.length + '\u0002'; });
+  s = s.replace(/\{\{[^}]*\}\}/g, m => { T.push(m); return '\u0001T' + T.length + '\u0002'; });
+  s = s.replace(JRE, m => { J.push(m); return '\u0001J' + J.length + '\u0002'; });
+  s = s.replace(/\d[\d,.]*/g, (m, off, str) => { if (/[NTJ]/.test(str[off - 1])) return m; D.push(m); return '\u0001D' + D.length + '\u0002'; });
+  s = s.replace(/\u0001([NTJD]\d+)\u0002/g, '{$1}').replace(/\s+/g, ' ').trim();
+  return [s, { N, T, D, J }];
+};
 const EL = { fire: '火', ice: '氷', wind: '風', earth: '土', lightning: '雷', thunder: '雷', water: '水', light: '光', dark: '闇' };
 
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   const f = path.join(ROOT, 'src', 'obtain.json');
   const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  const trF = path.join(ROOT, 'src', 'obtain_ja.json');
+  const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};
+  let trHit = 0, trAll = 0;
   const low = s => String(s || '').trim().toLowerCase();
   const itemBy = new Map(); for (const it of items.values()) for (const k of [it.en, it.enl, (it.enl || '').replace(/^[a-z]+(?: [a-z]+)? of /, '')]) if (k && !itemBy.has(low(k))) itemBy.set(low(k), it.id);
   const Z = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
@@ -80,14 +99,20 @@ export function makeObtain(ctx) {
         flush(); rows.push(l);
       }
       flush();
-      const items_ = rows.map(l => line(l.replace(/^[*#:]+\s*/, ''))).filter(Boolean).slice(0, 30);
+      const ja = raw => {
+        const [t, p] = toTpl(raw); const j = TR[t];
+        if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
+        if (!j) return line(raw);
+        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : line(v); });
+      };
+      const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(Boolean).slice(0, 30);
       if (!items_.length && !hd) return '';
       return `${hd ? `<h4>${esc(head(hd))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
-    const note = `<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から。地名・アイテム名などは日本語にしています。説明の文は元の英語のままです。</p>`;
+    const note = `<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から。名前と、よく出る説明の文は日本語にしています（訳が無い文は英語のままです）。</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body}${note}`;
   };
   const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && head(h)).filter(Boolean))] : []; };
-  return { html, kinds, count: Object.keys(data).length };
+  return { html, kinds, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
 }

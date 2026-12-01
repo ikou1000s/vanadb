@@ -7,3 +7,9 @@ FFXIclopedia（CC BY-SA 3.0）の各アイテムのページの「How to Obtain�
     node tools/obtain/fetch.mjs data/items.lua src/obtain.json items retry    # 見つからなかった物を「piece of 〜」などを外した名前で探し直す
 
 2026-12-01：21,322件（装備15,061件＋装備以外6,261件）。ページには src/obtain.mjs が日本語の名前に置き換えて出す。
+
+## 説明の文の日本語（src/obtain_ja.json）
+
+英語の文を「型」（名前 {N1}・テンプレート {T1}・ジョブ名 {J1}・数字 {D1} を穴にした形）にして、型ごとの日本語を src/obtain_ja.json に持つ。
+2026-12-01：558の型で、ページに出る英語の文の約7割が日本語になる。
+訳の無い型を多い順に見るには、tools/obtain/count.mjs（obtain.json と訳を読む）を使う。型の作り方は src/obtain.mjs の toTpl と tools/obtain/tpl.mjs で同じにしておく。

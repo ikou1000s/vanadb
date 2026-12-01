@@ -778,6 +778,7 @@ fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-'
 writeItemPages();
 const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER });
 console.log('名前で探す', fd.count);
+if (_obt) console.log('入手方法の訳', _obt.trStat().join(' / '));
 
 // 検索エンジン向け
 fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
