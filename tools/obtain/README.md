@@ -12,4 +12,5 @@ FFXIclopedia（CC BY-SA 3.0）の各アイテムのページの「How to Obtain�
 
 英語の文を「型」（名前 {N1}・テンプレート {T1}・ジョブ名 {J1}・数字 {D1} を穴にした形）にして、型ごとの日本語を src/obtain_ja.json に持つ。
 2026-12-01：558の型で、ページに出る英語の文の約7割が日本語になる。
+2026-12-01 夜：793の型（3回以上出る型と、2回出る短い型の一部）。組み立ての記録「入手方法の訳」で 7,711→8,147 / 12,418。訳さずに残した物＝日本語名に自信の無い固有名（Surged Walk・fracture・plasm など）と、釣りの言い伝えの長い文。
 訳の無い型を多い順に見るには、tools/obtain/count.mjs（obtain.json と訳を読む）を使う。型の作り方は src/obtain.mjs の toTpl と tools/obtain/tpl.mjs で同じにしておく。
