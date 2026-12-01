@@ -21,7 +21,7 @@ const JA = {
   'weapon skill damage': 'ウェポンスキルのダメージ', 'weapon skill damage bonus': 'ウェポンスキルのダメージ',
   'true shot effect': 'トゥルーショットの効果', 'dead aim effect': 'デッドエイムの効果', 'velocity shot effect': 'ベロシティショットの効果', 'snapshot effect': 'スナップショットの効果',
   'barrage effect': '乱れ撃ちの効果', 'reduced ammunition consumption': '矢弾を減らさない率', 'quick draw delay': 'クイックドローの再使用時間の短縮',
-  'fencer effect': 'フェンサーの効果', 'enhances fencer effect': 'フェンサーの効果', 'double attack effect': 'ダブルアタック率', 'triple attack chance': 'トリプルアタック率', 'triple attack bonus': 'トリプルアタック率',
+  'fencer effect': 'フェンサーの効果', 'enhances fencer effect': 'フェンサーの効果', 'double attack effect': 'ダブルアタック率', 'double attack chance': 'ダブルアタック率', 'healing magic cast time': '回復魔法の詠唱時間の短縮', 'familiar attribute bonus': 'ペットの能力値', 'conserve tp effect': 'コンサーブTPの効果', 'zanshin chance': '残心の効果', 'hasso and seigan effect': '八双・星眼の効果', "avatar's favor effect": '神獣の加護の効果', 'triple attack chance': 'トリプルアタック率', 'triple attack bonus': 'トリプルアタック率',
   'counter effect': 'カウンター率', 'counter damage': 'カウンターのダメージ', 'martial arts effect': 'マーシャルアーツの効果', 'dual wield effect': '二刀流の効果',
   'subtle blow effect': 'モクシャ', 'subtle blow effect bonus': 'モクシャ', 'store tp effect': 'ストアTPの効果', 'conserve tp effect bonus': 'コンサーブTPの効果',
   'zanshin effect': '残心の効果', 'zanshin effect bonus': '残心の効果', 'zanshin chance bonus': '残心の効果', 'third eye effect': '心眼の効果',
