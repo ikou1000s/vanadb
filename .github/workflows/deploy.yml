@@ -24,6 +24,7 @@ jobs:
       - run: node src/fetch.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: node src/guard.mjs
       - run: node src/build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,41 @@
+// 取り込みの後・組み立ての前の歯止め（2026-12-01 常駐）
+// 各取り込みは、元の形が変わって読めない時にデータを書かずに進む。そのまま組み立てると、その節だけ黙って消えたサイトが公開される
+// （11/30 の traits・12/1 のジョブポイントのギフトで実際に起きた）。
+// LandSandBoat（元の形が変わったらコードを直す必要がある物）が欠けたら、ここで止めて公開しない＝前の日のサイトがそのまま残り、
+// GitHub の作成記録が失敗になって気づける。外のウィキ（錬成）は一時的な失敗が多いので、警告だけにして止めない。
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA = path.join(ROOT, 'data');
+
+// [ファイル, 何のデータか, 止めるか]
+const NEED = [
+  ['items.lua', 'アイテム（Windower）', true],
+  ['lsb.json', '売値・釣り・特性など（LSB）', true],
+  ['mobs.json', 'ドロップ・ぬすむ（LSB）', true],
+  ['quests.json', 'クエスト', true],
+  ['synth.json', '合成', true],
+  ['aug.json', 'オーグメント（LSB）', true],
+  ['shops.json', 'お店（LSB）', true],
+  ['helm.json', '採集（LSB）', true],
+  ['weather.json', '天候（LSB）', true],
+  ['garden.json', '栽培（LSB）', true],
+  ['guildpoints.json', 'ギルドポイント（LSB）', true],
+  ['furnishing.json', '調度品（LSB）', true],
+  ['puppet.json', 'オートマトンの部品（LSB）', true],
+  ['automaton.json', 'オートマトンの技（LSB）', true],
+  ['jpgifts.json', 'ジョブポイントのギフト（LSB）', true],
+  ['despoil.json', 'ぶんどるの効果（LSB）', true],
+  ['synergy.json', '錬成（FFXIclopedia）', false],
+];
+
+const miss = NEED.filter(([f]) => !fs.existsSync(path.join(DATA, f)) || fs.statSync(path.join(DATA, f)).size < 100);
+for (const [f, what, stop] of miss) console.log(`${stop ? '::error::' : '::warning::'}取り込めなかったデータ：${what}（data/${f}）`);
+const stops = miss.filter(x => x[2]);
+if (stops.length) {
+  console.log(`止めた：${stops.length}件のデータが欠けている＝公開すると節が消えるので、前の日のサイトのまま残す。上の取り込みの記録（「◯◯の取り込みに失敗」「確かめNG」）を見て、元の置き場・形の変化に合わせて直す。`);
+  process.exit(1);
+}
+console.log(`歯止め：データ ${NEED.length - miss.length}/${NEED.length} 件そろった${miss.length ? '（警告のみ：' + miss.map(x => x[1]).join('・') + '）' : ''}`);
