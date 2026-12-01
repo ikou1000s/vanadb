@@ -16,7 +16,7 @@ const HEAD = {
   'reforged artifact armor': 'AF（リフォージ）', 'reforged relic armor': 'レリック装束（リフォージ）', 'reforged empyrean armor': 'エンピリアン装束（リフォージ）', 'reforged artifact armor +2': 'AF＋2（リフォージ）', 'reforged artifact armor +3': 'AF＋3（リフォージ）',
   'reforged relic armor +2': 'レリック装束＋2', 'reforged relic armor +3': 'レリック装束＋3', 'reforged empyrean armor +2': 'エンピリアン装束＋2', 'reforged empyrean armor +3': 'エンピリアン装束＋3',
   'login campaign': 'ログインキャンペーン', 'kupon': 'クーポン', 'gobbie mystery box': 'ゴブリンの不思議箱', 'mog garden': 'モグガーデン', 'fishing': '釣り', 'chocobo digging': 'チョコボ掘り', 'helm': '採集',
-  'battlefield': 'バトルフィールド', 'bcnm': 'BCNM', 'ksnm': 'KSNM', 'enm': 'ENM', 'hennetiel': 'ヘンネ', 'delve': 'メナス', 'master trials': 'マスタートライアル', 'ambuscade armor': 'アンバスケード装束',
+  'battlefield': 'バトルフィールド', 'bcnm': 'BCNM', 'ksnm': 'KSNM', 'enm': 'ENM', 'hennetiel': 'ヘンネ', 'delve': 'メナスインスペクター', 'master trials': 'マスタートライアル', 'ambuscade armor': 'アンバスケード装束',
   'auction house': '競売', 'bazaar': 'バザー', 'trade': 'トレード', 'exchange': '交換', 'conquest points': '個人戦績', 'imperial standing': '軍票', 'allied notes': '戦績', 'bayld': 'ベヤルド', 'gallimaufry': 'ガリモーフリ',
   'dropped by': 'ドロップ', 'trial of the magians': '魔法試練', 'merchants': 'お店', 'guild merchants': 'ギルドのお店', 'special event': 'イベント', 'special events': 'イベント', 'dealer moogle': 'ディーラーモーグリ',
   'abjuration': '呪物（アブジュレーション）', 'ambuscade rewards': 'アンバスケード', "aurix's relic reforging service": 'レリックの強化（Aurix）', 'unity concord wanted battles': 'ユニティ・ウォンテッド', 'walk of echoes': 'ウォークオブエコーズ', 'domain points exchange': 'ドメインポイントの交換',
@@ -56,11 +56,13 @@ export function makeObtain(ctx) {
   const zoneBy = new Map(); for (const z of Z.values()) if (z.en && z.ja && z.ja !== 'unknown') zoneBy.set(low(z.en), z);
   const KI = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();
   const kiBy = new Map(); for (const k of KI.values()) if (k.en && k.ja) kiBy.set(low(k.en), k.ja);
-  const zoneHtml = (name, grid) => { const z = zoneBy.get(low(name)); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
+  // ウィキの「Yorcia Weald (U)」は地名の表では「Yorcia Weald [U]」
+  const zget = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(u\)$/, ' [u]'));
+  const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
   const linkHtml = (target, text) => {
     const t = target.replace(/#.*$/, '').replace(/_/g, ' ').trim();
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
-    const z = zoneBy.get(low(t)); if (z) return zoneHtml(t);
+    const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
     const h = HEAD[low(t)]; if (h) return esc(h);
     return esc(text || t);
@@ -73,6 +75,9 @@ export function makeObtain(ctx) {
     h = h.replace(/\{\{Price\|([\d,]+)[^}]*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString() + 'ギル');
     h = h.replace(/\{\{Element\|([A-Za-z]+)[^}]*\}\}/gi, (m, e) => EL[low(e)] || e);
     h = h.replace(/\{\{Cl\|([^|}]+)(?:\|([^|}]+))?\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&'), b || a) + '\u0001');
+    // NM の名前（{{NM|Wopket}}）と品の名前（{{IIn|Bronzite}}）は消さずに出す（12/2まで消えていた）
+    h = h.replace(/\{\{NM\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
+    h = h.replace(/\{\{IIn\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b) + '\u0001');
     h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"), b) + '\u0001');
     h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'''|''/g, '').replace(/\s*-\s*$/, '');
     return h.replace(/\u0000|\u0001/g, '').replace(/\s+/g, ' ').trim();
