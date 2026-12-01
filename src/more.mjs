@@ -169,6 +169,16 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   for (const [id, c] of itemCatOf) { if (!(items.get(id) || {}).ja) continue; if (!catIds.has(c)) catIds.set(c, []); catIds.get(c).push(id); }
   for (const l of catIds.values()) l.sort((a, b) => a - b);
   const nearOf = (id, c) => { const l = catIds.get(c) || [], i = l.indexOf(id); if (i < 0) return []; return l.slice(Math.max(0, i - 6), i).concat(l.slice(i + 1, i + 7)); };
+  // 検索結果の説明文（meta description）用：作り方・使い道・調度品の属性の短い要約（説明が短いページを補う）
+  const MOG_EL_T = ['', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
+  const infoText = (id, made, uses) => {
+    const p = [];
+    if (made.length) { const m = Object.entries(made[0].skills).sort((a, b) => b[1] - a[1])[0]; if (m) p.push(`合成：${m[0]}${m[1]}${made.length > 1 ? `ほか${made.length - 1}通り` : ''}。`); }
+    if (uses.length) p.push(`${iname(uses[0])}${uses.length > 1 ? `ほか${uses.length - 1}品` : ''}の材料。`);
+    const f = furn.by.get(id);
+    if (f && MOG_EL_T[f.el] && f.aura > 0) { const e = mogJa(f.mog); p.push(`${MOG_EL_T[f.el]}の属性${f.aura}${f.storage ? `・ストレージ+${f.storage}` : ''}${e ? `・${e}` : ''}。`); }
+    return p.join('');
+  };
   for (const [id, c] of itemCatOf) {
     const it = items.get(id), d = ((desc.get(id) || {}).ja || '').trim();
     const near = nearOf(id, c);
@@ -178,7 +188,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
     const uses = [...(usedIn.get(id) || [])].filter(x => items.get(x));
     const sp = c === 'scroll' ? scrollSpell.get((it.en || '').replace(/^scroll of /i, '').toLowerCase()) : null;
     write(`item/${id}.html`, head(`${it.ja}${tTag}｜${cj[1]}｜${SITE_SHORT}`,
-      [...(`${it.ja}${tTag}（${cj[1]}）の説明${acqText(id) ? '・入手方法' : ''}${made.length ? '・作り方' : ''}${uses.length ? '・使い道（作れる物）' : ''}。` + acqText(id) + d.replace(/\n/g, ' ').slice(0, 80))].slice(0, 160).join(''), `${ORIGIN}/item/${id}.html`)
+      [...(`${it.ja}${tTag}（${cj[1]}）の説明${acqText(id) ? '・入手方法' : ''}${made.length ? '・作り方' : ''}${uses.length ? '・使い道（作れる物）' : ''}。` + acqText(id) + d.replace(/\n/g, ' ').slice(0, 80) + infoText(id, made, uses))].slice(0, 160).join(''), `${ORIGIN}/item/${id}.html`)
       + `<main class="item">${crumb(`<a href="${BASE}items/${c}.html">${esc(cj[1])}</a>`, esc(it.ja))}
 <section class="ihead"><div class="nm"><h1>${esc(it.ja)}</h1><small>${esc(it.en)}</small></div>
 <div class="badges"><a class="bd cat" href="${BASE}items/${c}.html">${esc(cj[1])}</a>${it.stack > 1 ? `<span class="bd">スタック ${it.stack}</span>` : '<span class="bd">スタックなし</span>'}${rxBadges(id)}</div></section>
