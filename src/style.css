@@ -566,3 +566,9 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .grid.mres td.rs1{color:#ffd28a}
 .grid.mres td.rs2{color:#ff9f7a;font-weight:800}
 .grid.mres td.rim{color:#ff6b6b;font-weight:800}
+
+/* 外のウィキの入手方法 */
+.acq.wk li{line-height:1.6}
+main.item h4{font-size:13.5px;color:var(--gold);margin:10px 0 4px}
+details.wkobt{margin:10px 0;border:1px solid var(--edge);border-radius:8px;padding:6px 12px;background:rgba(255,255,255,.02)}
+details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
