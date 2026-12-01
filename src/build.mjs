@@ -164,6 +164,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 // 性能の文を分解する。最初は「ふだんの性能」、「ペット:」「召喚獣:」「オートマトン:」「飛竜:」「羅盤:」の後はペット
 // （ペット以外は「召喚獣の魔攻」のように誰の性能かを付ける）、それ以外の「◯◯:」の後は条件付き（潜在能力など）
 function parseStats(text) {
+  // 「詠唱中断率10%ダウン」「移動速度8%アップ」は数字が名前の途中にあり読めないので、「詠唱中断率-10%」「移動速度+8%」の形に直してから読む
+  text = text.replace(/(召喚魔法の)?詠唱中断率(\d+)%ダウン/g, (_, p, n) => (p || '') + '詠唱中断率-' + n + '%')
+    .replace(/移動速度(\d+)%アップ/g, '移動速度+$1%');
   const main = {}, pet = {}, cond = {};
   let state = main, petTag = '';
   const def = /^防(\d+)/.exec(text);
@@ -200,7 +203,7 @@ const petCount = new Map();
 for (const e of equip) for (const k of Object.keys(e.st.pet)) petCount.set(k, (petCount.get(k) || 0) + 1);
 
 // 低い方が良い性能（並べ替えの既定を小さい順にする）
-const LOWER_BETTER = /^(被.*ダメージ|敵対心|.*詠唱時間|.*使用間隔|召喚獣維持費|.*再詠唱間隔|隔)/;
+const LOWER_BETTER = /^(被.*ダメージ|敵対心|.*詠唱時間|.*詠唱中断率|.*使用間隔|召喚獣維持費|.*再詠唱間隔|隔)/;
 
 fs.rmSync(SITE, { recursive: true, force: true });
 fs.mkdirSync(path.join(SITE, 'item'), { recursive: true });
