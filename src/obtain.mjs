@@ -26,6 +26,11 @@ const HEAD = {
   // 合成の種類・ギルドポイント・クルオ（値段の行「150,000 Smithing Guild Points」などに出る。12/3）
   'guild points': 'ギルドポイント', 'cruor': 'クルオ', 'smithing': '鍛冶', 'goldsmithing': '彫金', 'woodworking': '木工', 'clothcraft': '裁縫',
   'leathercraft': '革細工', 'bonecraft': '骨細工', 'alchemy': '錬金術', 'cooking': '調理',
+  // 見出しに英語のまま残っていた種類（12/3。サイトの他の表と同じ言い方：採掘・伐採・収穫・発掘・潮干狩り・ぶんどる）
+  'dynamis-divergence': 'デュナミス-ダイバージェンス', 'mining': '採掘', 'logging': '伐採', 'harvesting': '収穫', 'excavating': '発掘', 'excavation': '発掘', 'clamming': '潮干狩り',
+  'sold by': 'お店', 'contained in': '中から出る', 'dispensed from': '出てくる所', 'dispensed by': '出てくる所', 'despoiled from': 'ぶんどる', 'besieged': 'ビシージ', 'seasonal events': '季節のイベント', 'seasonal event': '季節のイベント',
+  'mini-quest': 'ミニクエスト', 'historical background': '名前の由来', 'derivations': '名前の由来', 'cruor points': 'クルオ', 'treasure caskets': '宝箱（トレジャーキャスケット）', 'chocobuck exchange centers': 'チョコボレースの交換所（VCS）',
+  'high-tier mission battlefield': '高難度ミッションバトル', 'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'salvage upgrade': 'サルベージ装備の強化', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'skirmish armor upgrades': 'スカーム装備の強化',
   'skcnm': 'SKCNM', 'voidwatch notorious monsters': 'ヴォイドウォッチ', 'moblin maze mongers': 'メイズモンガー', 'alluvion skirmish': 'アルビオン・スカーム', 'mellidopt wing exchange': 'メリドプトの羽根の交換', 'merchant': 'お店', 'quest rewards': 'クエスト', 'mission rewards': 'ミッション',
 };
 // 説明の文の訳：名前・テンプレート・数字を穴にした「型」ごとの日本語（src/obtain_ja.json）
