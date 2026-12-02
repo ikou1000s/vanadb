@@ -35,6 +35,9 @@ const HEAD = {
   // サイト内で言い方が決まっている物（12/3。栽培＝栽培の表、カンパニエ＝上の campaign、エスカッション・インカージョン・クラフターポイント＝obtain_ja.json の訳）
   'gardening': '栽培', 'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'campaign union': 'カンパニエ・ユニオン', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション',
   'crafter points': 'クラフターポイント', 'incursion': 'インカージョン', 'data mining': 'データ解析',
+  // 公式の日本語を FF11用語辞典（wiki.ffo.jp）で確かめた物（12/3。宝探し＝公式名「宝探し」・用語辞典の記事名読みに The Chocobo Hot and Cold Game）
+  'monster rearing': 'モンスター飼育', 'green thumb moogle': 'グリーンサム・モーグリ', 'the chocobo hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し',
+  'sinister reign': 'シニスターレイン', 'ballista': 'バリスタ', 'dominion ops': 'ドミニオンオプス', 'dominion op': 'ドミニオンオプス',
 };
 // 説明の文の訳：名前・テンプレート・数字を穴にした「型」ごとの日本語（src/obtain_ja.json）
 // ジョブ名も穴に（「Enter 〜 as Monk」など、ジョブだけが違う文を1つの型に）。訳の表を作る道具（tools/obtain/tpl.mjs）と同じ決まり
@@ -78,7 +81,8 @@ export function makeObtain(ctx) {
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
-    const h = HEAD[low(t)]; if (h) return esc(h);
+    // 見せる文字が文の一部になっているリンク（[[Monster Rearing#Parting|parting with a monster]]）は文字のまま（12/3。ほかは今までどおり訳で出す）
+    const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
     return esc(text || t);
   };
   // 1行の書き方（ウィキの記法）を HTML に
