@@ -18,7 +18,7 @@ const HEAD = {
   'login campaign': 'ログインキャンペーン', 'kupon': 'クーポン', 'gobbie mystery box': 'ゴブリンの不思議箱', 'mog garden': 'モグガーデン', 'fishing': '釣り', 'chocobo digging': 'チョコボ掘り', 'helm': '採集',
   'battlefield': 'バトルフィールド', 'bcnm': 'BCNM', 'ksnm': 'KSNM', 'enm': 'ENM', 'hennetiel': 'ヘンネ', 'delve': 'メナスインスペクター', 'master trials': 'マスタートライアル', 'ambuscade armor': 'アンバスケード装束',
   'auction house': '競売', 'bazaar': 'バザー', 'trade': 'トレード', 'exchange': '交換', 'conquest points': '個人戦績', 'imperial standing': '軍票', 'allied notes': '戦績', 'bayld': 'ベヤルド', 'gallimaufry': 'ガリモーフリ',
-  'dropped by': 'ドロップ', 'trial of the magians': '魔法試練', 'merchants': 'お店', 'guild merchants': 'ギルドのお店', 'special event': 'イベント', 'special events': 'イベント', 'dealer moogle': 'ディーラーモーグリ',
+  'dropped by': 'ドロップ', 'trial of the magians': '魔法試練', 'merchants': 'お店', 'guild merchants': 'ギルドのお店', 'special event': 'イベント', 'special events': 'イベント', 'dealer moogle': 'ディーラーモーグリ', 'guild merchant': 'ギルドのお店', 'contests': 'コンテスト', 'contest': 'コンテスト', 'community event': 'コミュニティイベント', 'community events': 'コミュニティイベント',
   'abjuration': '呪物（アブジュレーション）', 'ambuscade rewards': 'アンバスケード', "aurix's relic reforging service": 'レリックの強化（Aurix）', 'unity concord wanted battles': 'ユニティ・ウォンテッド', 'walk of echoes': 'ウォークオブエコーズ', 'domain points exchange': 'ドメインポイントの交換',
   'reforged relic armor +4': 'レリック装束＋4', 'reforged artifact armor +4': 'AF＋4', 'reforged empyrean armor +1': 'エンピリアン装束＋1', 'reforged relic armor +1': 'レリック装束＋1', 'reforged artifact armor +1': 'AF＋1', 'meeble burrows': 'ミーブル・バローズ', 'tenshodo coffer': '天晶堂の箱',
   'nyzul isle uncharted area survey': 'ナイズル島（未踏査区域）', 'festive moogle': 'フェスティブモーグリ', "peacekeepers' coalition": '傭兵（平和維持の連合）', 'repeat login campaigns': 'ログインキャンペーン', 'repeat login campaign': 'ログインキャンペーン', 'curio vendor moogle': 'よろず屋モーグリ', 'legion': 'レギオン',
@@ -75,6 +75,8 @@ export function makeObtain(ctx) {
   };
   // 1行の書き方（ウィキの記法）を HTML に
   const line = s => {
+    // ほかの言語のウィキへのリンク（[[de:…]]・閉じの欠けた [[ja:…]）、空の [[]]、改行の <br>、途中で切れた [[… は出さない（12/3まで文字のまま出ていた）
+    s = s.replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
     let h = esc(s.replace(/&nbsp;/gi, ' ')); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
     h = h.replace(/\{\{KeyItem\}\}\s*/gi, 'だいじなもの');
     h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, z, g) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), g) + '\u0001');
@@ -87,10 +89,13 @@ export function makeObtain(ctx) {
     h = h.replace(/\{\{NM\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
     h = h.replace(/\{\{IIn\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b) + '\u0001');
     h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"), b) + '\u0001');
-    h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'''|''/g, '').replace(/\s*-\s*$/, '');
+    // 名前の無い外のリンク（[http://forum…]）はURLが文字のまま出ていた（12/3まで）→ 出さない
+    h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\s*\[https?:[^\s\]]+\]/g, '').replace(/\s*\(?\[https?:\S*$/, '').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'{2,}/g, '').replace(/\s*-\s*$/, '');
     return h.replace(/\u0000|\u0001/g, '').replace(/\s+/g, ' ').trim();
   };
-  const head = s => { const t = s.replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '').trim(); return HEAD[low(t)] || t; };
+  const head = s => { const t = s.replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
+    // 見出しの飾り（{{Gil Icon|h3}}）と閉じ方の崩れた記法（[[Curio Vendor Moogle}}・{Cl|…}}）が文字のまま出ていた（12/3まで）
+    .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); return HEAD[low(t)] || t; };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
