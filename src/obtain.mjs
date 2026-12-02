@@ -32,6 +32,9 @@ const HEAD = {
   'mini-quest': 'ミニクエスト', 'historical background': '名前の由来', 'derivations': '名前の由来', 'cruor points': 'クルオ', 'treasure caskets': '宝箱（トレジャーキャスケット）', 'chocobuck exchange centers': 'チョコボレースの交換所（VCS）',
   'high-tier mission battlefield': '高難度ミッションバトル', 'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'salvage upgrade': 'サルベージ装備の強化', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'skirmish armor upgrades': 'スカーム装備の強化',
   'skcnm': 'SKCNM', 'voidwatch notorious monsters': 'ヴォイドウォッチ', 'moblin maze mongers': 'メイズモンガー', 'alluvion skirmish': 'アルビオン・スカーム', 'mellidopt wing exchange': 'メリドプトの羽根の交換', 'merchant': 'お店', 'quest rewards': 'クエスト', 'mission rewards': 'ミッション',
+  // サイト内で言い方が決まっている物（12/3。栽培＝栽培の表、カンパニエ＝上の campaign、エスカッション・インカージョン・クラフターポイント＝obtain_ja.json の訳）
+  'gardening': '栽培', 'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'campaign union': 'カンパニエ・ユニオン', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション',
+  'crafter points': 'クラフターポイント', 'incursion': 'インカージョン', 'data mining': 'データ解析',
 };
 // 説明の文の訳：名前・テンプレート・数字を穴にした「型」ごとの日本語（src/obtain_ja.json）
 // ジョブ名も穴に（「Enter 〜 as Monk」など、ジョブだけが違う文を1つの型に）。訳の表を作る道具（tools/obtain/tpl.mjs）と同じ決まり
