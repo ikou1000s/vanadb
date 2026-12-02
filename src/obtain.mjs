@@ -134,7 +134,16 @@ export function makeObtain(ctx) {
       const ja = raw => {
         // 末尾に注記の記法（{{…}}）が付くと訳の表に引けなかった（12/3まで）→ 末尾の {T最後} を外して引き直す
         let [t, p] = toTpl(raw); let j = TR[t];
-        if (!j && p.T.length && t.endsWith('{T' + p.T.length + '}')) { const u = t.slice(0, -('{T' + p.T.length + '}').length).trimEnd(); if (TR[u]) { t = u; j = TR[u]; } }
+        // 先頭の注記（{{Temp|nc}}）も同じ。外した分だけ {T} の番号を詰める
+        if (!j && p.T.length) {
+          const nT = p.T.length, endT = '{T' + nT + '}';
+          for (const [lead, trail] of [[0, 1], [1, 0], [1, 1]]) {
+            if (lead && !t.startsWith('{T1}')) continue; if (trail && !t.endsWith(endT)) continue; if (lead && trail && nT < 2) continue;
+            if ((lead && line(p.T[0])) || (trail && line(p.T[nT - 1]))) continue; // 表に何か出る記法（{{KeyItem}}＝だいじなもの など）は外さない
+            let u = t; if (trail) u = u.slice(0, -endT.length).trimEnd(); if (lead) u = u.slice(4).trimStart().replace(/\{T(\d+)\}/g, (m, n) => '{T' + (n - 1) + '}');
+            if (TR[u]) { t = u; j = TR[u]; if (lead) p = { ...p, T: p.T.slice(1) }; break; }
+          }
+        }
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
         if (!j) return line(raw);
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : line(v); }); // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
