@@ -781,7 +781,10 @@ fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-'
 writeItemPages();
 const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER });
 console.log('名前で探す', fd.count);
-if (_obt) console.log('入手方法の訳', _obt.trStat().join(' / '));
+{ // 装備のページ（build）と装備以外のページ（more）で別々に数えている
+  const a = _obt ? _obt.trStat() : [0, 0], b = more.obtStat ? more.obtStat() : [0, 0];
+  console.log('入手方法の訳', `${a[0] + b[0]} / ${a[1] + b[1]}`, `（装備 ${a[0]} / ${a[1]}・装備以外 ${b[0]} / ${b[1]}）`);
+}
 
 // 検索エンジン向け
 fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
