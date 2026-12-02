@@ -23,6 +23,9 @@ const HEAD = {
   'reforged relic armor +4': 'レリック装束＋4', 'reforged artifact armor +4': 'AF＋4', 'reforged empyrean armor +1': 'エンピリアン装束＋1', 'reforged relic armor +1': 'レリック装束＋1', 'reforged artifact armor +1': 'AF＋1', 'meeble burrows': 'ミーブル・バローズ', 'tenshodo coffer': '天晶堂の箱',
   'nyzul isle uncharted area survey': 'ナイズル島（未踏査区域）', 'festive moogle': 'フェスティブモーグリ', "peacekeepers' coalition": '傭兵（平和維持の連合）', 'repeat login campaigns': 'ログインキャンペーン', 'repeat login campaign': 'ログインキャンペーン', 'curio vendor moogle': 'よろず屋モーグリ', 'legion': 'レギオン',
   'notes': 'メモ', 'prime weapon tempering': 'プライム武器の鍛錬', 'other': 'そのほか', 'assault points': 'アサルトの戦績', 'limbus rewards': 'リンバス', 'battle trophies': '戦利品', 'gold sturdy pyxis': '頑丈な箱（金）', 'wildskeeper reive': 'ワイルドキーパー・レイヴ', 'garrison': '駐屯軍（ガリスン）',
+  // 合成の種類・ギルドポイント・クルオ（値段の行「150,000 Smithing Guild Points」などに出る。12/3）
+  'guild points': 'ギルドポイント', 'cruor': 'クルオ', 'smithing': '鍛冶', 'goldsmithing': '彫金', 'woodworking': '木工', 'clothcraft': '裁縫',
+  'leathercraft': '革細工', 'bonecraft': '骨細工', 'alchemy': '錬金術', 'cooking': '調理',
   'skcnm': 'SKCNM', 'voidwatch notorious monsters': 'ヴォイドウォッチ', 'moblin maze mongers': 'メイズモンガー', 'alluvion skirmish': 'アルビオン・スカーム', 'mellidopt wing exchange': 'メリドプトの羽根の交換', 'merchant': 'お店', 'quest rewards': 'クエスト', 'mission rewards': 'ミッション',
 };
 // 説明の文の訳：名前・テンプレート・数字を穴にした「型」ごとの日本語（src/obtain_ja.json）
@@ -60,7 +63,10 @@ export function makeObtain(ctx) {
   const zget = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(u\)$/, ' [u]'));
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
   const linkHtml = (target, text) => {
-    const t = target.replace(/#.*$/, '').replace(/_/g, ' ').trim();
+    // [[:category:Smithing|Smithing]] も名前で引く。見せる文字が違う物（[[:Category:Einherjar|Einherjar Merchant]]）は今までどおり文字のまま
+    const isCat = /^:\s*category:/i.test(target);
+    const t = target.replace(/#.*$/, '').replace(/_/g, ' ').replace(/^:\s*category:\s*/i, '').trim();
+    if (isCat && text && low(text) !== low(t)) return esc(text);
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
