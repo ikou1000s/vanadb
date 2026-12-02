@@ -2,7 +2,7 @@
 // obtain.mjs の toTpl と同じ決まり（変える時は両方）
 export const JOB_EN = ['Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard', 'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer'];
 const JRE = new RegExp('\\b(' + JOB_EN.join('|') + ')\\b', 'g');
-export const clean = l => l.replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
+export const clean = l => l.replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/&nbsp;/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
 export const toTpl = l => {
   const N = [], T = [], D = [], J = [];
   let s = clean(l);

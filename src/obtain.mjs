@@ -30,7 +30,7 @@ const HEAD = {
 const JOB_EN = ['Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard', 'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer'];
 const JOB_JA = ['戦士', 'モンク', '白魔道士', '黒魔道士', '赤魔道士', 'シーフ', 'ナイト', '暗黒騎士', '獣使い', '吟遊詩人', '狩人', '侍', '忍者', '竜騎士', '召喚士', '青魔道士', 'コルセア', 'からくり士', '踊り子', '学者', '風水士', '魔導剣士'];
 const JRE = new RegExp('\\b(' + JOB_EN.join('|') + ')\\b', 'g');
-const clean = l => l.replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
+const clean = l => l.replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/&nbsp;/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
 const toTpl = l => {
   const N = [], T = [], D = [], J = [];
   let s = clean(l);
@@ -69,7 +69,7 @@ export function makeObtain(ctx) {
   };
   // 1行の書き方（ウィキの記法）を HTML に
   const line = s => {
-    let h = esc(s);
+    let h = esc(s.replace(/&nbsp;/gi, ' ')); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
     h = h.replace(/\{\{KeyItem\}\}\s*/gi, 'だいじなもの');
     h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, z, g) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), g) + '\u0001');
     h = h.replace(/\{\{Price\|([\d,]+)[^}]*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString() + 'ギル');
@@ -97,6 +97,7 @@ export function makeObtain(ctx) {
         l = l.replace(/^[*#:]+\s*(?=\{\||\||!)/, '');
         if (/^\{\||^\|\}|^!/.test(l)) { if (/^\|\}/.test(l)) flush(); continue; }
         if (/^\|-/.test(l)) { flush(); continue; }
+        if (/^<\/?(includeonly|noinclude|onlyinclude)>\s*$|<section (begin|end)=/i.test(l)) continue; // ウィキの部品が文字のまま出ていた（12/3まで）
         if (/^\|/.test(l)) {
           for (const c of l.slice(1).split('||')) { const parts = c.split('|'); const v = parts.length > 1 && /=/.test(parts[0]) && !/\[\[|\{\{/.test(parts[0]) ? parts.slice(1).join('|') : c; if (v.trim()) cur.push(v.trim()); }
           continue;
@@ -108,7 +109,7 @@ export function makeObtain(ctx) {
         const [t, p] = toTpl(raw); const j = TR[t];
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
         if (!j) return line(raw);
-        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : line(v); });
+        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : line(v); });
       };
       const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(Boolean).slice(0, 30);
       if (!items_.length && !hd) return '';
