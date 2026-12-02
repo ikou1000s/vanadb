@@ -132,7 +132,9 @@ export function makeObtain(ctx) {
       }
       flush();
       const ja = raw => {
-        const [t, p] = toTpl(raw); const j = TR[t];
+        // 末尾に注記の記法（{{…}}）が付くと訳の表に引けなかった（12/3まで）→ 末尾の {T最後} を外して引き直す
+        let [t, p] = toTpl(raw); let j = TR[t];
+        if (!j && p.T.length && t.endsWith('{T' + p.T.length + '}')) { const u = t.slice(0, -('{T' + p.T.length + '}').length).trimEnd(); if (TR[u]) { t = u; j = TR[u]; } }
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
         if (!j) return line(raw);
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : line(v); }); // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
