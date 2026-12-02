@@ -106,6 +106,7 @@ export function makeObtain(ctx) {
         if (/^\{\||^\|\}|^!/.test(l)) { if (/^\|\}/.test(l)) flush(); continue; }
         if (/^\|-/.test(l)) { flush(); continue; }
         if (/^<\/?(includeonly|noinclude|onlyinclude)>\s*$|<section (begin|end)=/i.test(l)) continue; // ウィキの部品が文字のまま出ていた（12/3まで）
+        if (/^\s*\[\[[a-z]{2}(-[a-z]+)?:[^\]]*\]\]\s*$/i.test(l)) continue; // ほかの言語のウィキへのリンク（[[de:Spannfeder]]）が「de:Spannfeder」と出ていた（12/3まで）
         if (/^\|/.test(l)) {
           for (const c of l.slice(1).split('||')) { const parts = c.split('|'); const v = parts.length > 1 && /=/.test(parts[0]) && !/\[\[|\{\{/.test(parts[0]) ? parts.slice(1).join('|') : c; if (v.trim()) cur.push(v.trim()); }
           continue;
@@ -119,7 +120,8 @@ export function makeObtain(ctx) {
         if (!j) return line(raw);
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : line(v); }); // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
       };
-      const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(Boolean).slice(0, 30);
+      // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
+      const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
       if (!items_.length && !hd) return '';
       return `${hd ? `<h4>${esc(head(hd))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
     }).join('');
