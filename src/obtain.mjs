@@ -6,7 +6,7 @@ import { readLua } from './lua.mjs';
 
 const HEAD = {
   'odyssey': 'オデシー', 'sortie': 'ソーティ', 'ambuscade': 'アンバスケード', 'omen': 'オーメン', 'dynamis': 'デュナミス', 'dynamis - divergence': 'デュナミス-ダイバージェンス', 'dynamis divergence': 'デュナミス-ダイバージェンス',
-  'mog bonanza': 'モグボナンザ', 'high-tier mission battlefields': '高難度ミッションバトル', 'high-tier battlefields': '高難度バトル', 'unity concord': 'ユニティ', 'unity': 'ユニティ', 'unity wanted battles': 'ユニティ・ウォンテッド',
+  'mog bonanza': 'モグボナンザ', 'high-tier mission battlefields': '上位ミッションバトルフィールド', 'high-tier battlefields': '上位バトルフィールド', 'unity concord': 'ユニティ', 'unity': 'ユニティ', 'unity wanted battles': 'ユニティ・ウォンテッド',
   'sparks': 'スパークス', 'sparks of eminence': 'スパークス', 'records of eminence': 'エミネンス・レコード', 'domain invasion': 'ドメインベージョン', 'geas fete': 'ギアスフェット', 'escha': 'エスカ', 'reisenjima': '醴泉島',
   'vagary': 'ヴァガリー', 'skirmish': 'スカーム', 'voidwatch': 'ヴォイドウォッチ', 'abyssea': 'アビセア', 'assault': 'アサルト', 'salvage': 'サルベージ', 'nyzul isle': 'ナイズル島', 'nyzul isle investigation': 'ナイズル島',
   'einherjar': 'アインヘリヤル', 'limbus': 'リンバス', 'campaign': 'カンパニエ', 'wildskeeper reives': 'ワイルドキーパー・レイヴ', 'reives': 'レイヴ', 'coalition assignments': '傭兵の依頼',
@@ -30,7 +30,7 @@ const HEAD = {
   'dynamis-divergence': 'デュナミス-ダイバージェンス', 'mining': '採掘', 'logging': '伐採', 'harvesting': '収穫', 'excavating': '発掘', 'excavation': '発掘', 'clamming': '潮干狩り',
   'sold by': 'お店', 'contained in': '中から出る', 'dispensed from': '出てくる所', 'dispensed by': '出てくる所', 'despoiled from': 'ぶんどる', 'besieged': 'ビシージ', 'seasonal events': '季節のイベント', 'seasonal event': '季節のイベント',
   'mini-quest': 'ミニクエスト', 'historical background': '名前の由来', 'derivations': '名前の由来', 'cruor points': 'クルオ', 'treasure caskets': '宝箱（トレジャーキャスケット）', 'chocobuck exchange centers': 'チョコボレースの交換所（VCS）',
-  'high-tier mission battlefield': '高難度ミッションバトル', 'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'salvage upgrade': 'サルベージ装備の強化', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'skirmish armor upgrades': 'スカーム装備の強化',
+  'high-tier mission battlefield': '上位ミッションバトルフィールド', 'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'salvage upgrade': 'サルベージ装備の強化', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'skirmish armor upgrades': 'スカーム装備の強化',
   'skcnm': 'SKCNM', 'voidwatch notorious monsters': 'ヴォイドウォッチ', 'moblin maze mongers': 'メイズモンガー', 'alluvion skirmish': 'アルビオン・スカーム', 'mellidopt wing exchange': 'メリドプトの羽根の交換', 'merchant': 'お店', 'quest rewards': 'クエスト', 'mission rewards': 'ミッション',
   // サイト内で言い方が決まっている物（12/3。栽培＝栽培の表、カンパニエ＝上の campaign、エスカッション・インカージョン・クラフターポイント＝obtain_ja.json の訳）
   'gardening': '栽培', 'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'campaign union': 'カンパニエ・ユニオン', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション',
