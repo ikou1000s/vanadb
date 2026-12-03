@@ -1,6 +1,13 @@
 /* ヴァナDB：FF11 のウィンドウ（濃い青の窓・白い文字・金の差し色）に寄せた見た目 */
 /* 絞り込み（list.js）が付ける hidden を、表の行の display:grid などより強くする（12/4 ボス「まだの物だけ・チェック済みだけを押しても変わらない」） */
 [hidden]{display:none!important}
+/* 誤り・要望の窓口（report.html） */
+.rpbtn{display:inline-block;padding:10px 18px;border:1px solid var(--gold2);border-radius:6px;background:var(--win);color:var(--gold);font-weight:bold;text-decoration:none}
+.rpbtn:hover{border-color:var(--gold)}
+.tbl.reports .r{grid-template-columns:96px 64px minmax(0,1fr) 200px}
+.tbl.reports .c-n small,.tbl.reports .c-st small{display:block;color:var(--sub);margin-top:2px}
+.tbl.reports .st{font-weight:bold}.tbl.reports .st-ok{color:#8fd18f}.tbl.reports .st-no{color:var(--dim)}.tbl.reports .st-wip{color:var(--val)}
+@media (max-width:640px){.tbl.reports .r{grid-template-columns:1fr}}
 :root{
  --bg:#0a1120;--bg2:#0f1a30;
  --win:#16264a;--win2:#101d39;--edge:#3b5a92;--edge2:#5f82c0;
