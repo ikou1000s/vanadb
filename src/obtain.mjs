@@ -108,6 +108,8 @@ export function makeObtain(ctx) {
     const lk = LINK_JA[low(t)]; if (lk && (!text || low(text) === low(t))) return esc(lk);
     // 見せる文字が文の一部になっているリンク（[[Monster Rearing#Parting|parting with a monster]]）は文字のまま（12/3。ほかは今までどおり訳で出す）
     const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
+    // 下位ページへのリンクで、見せる文字が地名そのもの（[[Garrison/Xarcabard|Xarcabard]]）は地名の表で引く（12/4。駐屯軍の節で英語のまま出ていた）
+    const sub = /\/([^/]+)$/.exec(t); if (sub && text && low(sub[1]) === low(text) && zget(text)) return zoneHtml(text);
     return esc(text || t);
   };
   // 1行の書き方（ウィキの記法）を HTML に
