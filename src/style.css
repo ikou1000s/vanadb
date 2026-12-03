@@ -1,4 +1,6 @@
 /* ヴァナDB：FF11 のウィンドウ（濃い青の窓・白い文字・金の差し色）に寄せた見た目 */
+/* 絞り込み（list.js）が付ける hidden を、表の行の display:grid などより強くする（12/4 ボス「まだの物だけ・チェック済みだけを押しても変わらない」） */
+[hidden]{display:none!important}
 :root{
  --bg:#0a1120;--bg2:#0f1a30;
  --win:#16264a;--win2:#101d39;--edge:#3b5a92;--edge2:#5f82c0;
