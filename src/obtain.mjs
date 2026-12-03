@@ -37,6 +37,10 @@ const HEAD = {
   'crafter points': 'クラフターポイント', 'incursion': 'インカージョン', 'data mining': 'データ解析',
   // 見出し [[Monster Rearing#Collect Items|Collected From]]（12/4。中の行は飼育のモンスター名。操作名「アイテム採取」は用語辞典 31583）
   'collected from': 'モンスター飼育（アイテム採取）',
+  // 英語のまま残っていた見出しのうち、表の既存の言い方に揃えられる物と公式名の決まっている物（12/4。ユニティポイント＝32088、軍票・ビシージ・サルベージ・スカーム・ギルドのお店・バトルフィールドは上の言い方、蝕世のエンブリオ・チョコボ育成・モンストロス・プレッジは公式名）
+  'unity accolades': 'ユニティポイント', 'imperial standing accolades exchange': '軍票の交換', 'besieged rewards': 'ビシージ', 'salvage ii upgrade': 'サルベージII装備の強化', 'salvage ii upgrades': 'サルベージII装備の強化',
+  'skirmish weapon upgrades': 'スカーム武器の強化', 'skirmish weapon upgrade': 'スカーム武器の強化', 'relic armor upgrade': 'レリック装束の強化', 'artifact armor upgrade': 'AFの強化', 'armor exchange': '防具の交換', 'event': 'イベント', 'guild vendor': 'ギルドのお店',
+  'battlefields': 'バトルフィールド', 'enm reward exchange': 'ENMの報酬の交換', 'chocobo raising': 'チョコボ育成', 'the voracious resurgence missions': 'ミッション「蝕世のエンブリオ」', 'monstrosity': 'モンストロス・プレッジ', 'upgrading': '強化', 'prime weapon forging': 'プライム武器の作成',
   // 公式の日本語を FF11用語辞典（wiki.ffo.jp）で確かめた物（12/3。宝探し＝公式名「宝探し」・用語辞典の記事名読みに The Chocobo Hot and Cold Game）
   'monster rearing': 'モンスター飼育', 'green thumb moogle': 'グリーンサム・モーグリ', 'the chocobo hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し',
   'sinister reign': 'シニスターレイン', 'ballista': 'バリスタ', 'dominion ops': 'ドミニオンオプス', 'dominion op': 'ドミニオンオプス',
@@ -142,7 +146,9 @@ export function makeObtain(ctx) {
   };
   const head = s => { const t = s.replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
     // 見出しの飾り（{{Gil Icon|h3}}）と閉じ方の崩れた記法（[[Curio Vendor Moogle}}・{Cl|…}}）が文字のまま出ていた（12/3まで）
-    .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); return HEAD[low(t)] || t; };
+    .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); return HEAD_ONLY[low(t)] || HEAD[low(t)] || t; };
+  // 見出しの時だけ訳す物（12/4。本文のリンク [[Union]] は「カンパニエのUnionのロット」のように文の中に入り、訳すと「カンパニエのカンパニエ・ユニオン」と重なる）
+  const HEAD_ONLY = { 'union': 'カンパニエ・ユニオン' };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
