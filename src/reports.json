@@ -1,5 +1,5 @@
 {
-  "_説明": "誤り・要望の窓口（report.html）。form＝Googleフォームの回答画面のURL（…/viewform）、entry＝「どのページか」の欄の番号（entry.数字）。items＝受け付けた物（新しい順に先頭へ）。date YYYY-MM-DD・kind 誤り/要望/そのほか・page サイト内のパス（無ければ空）・summary 要点（送った人が分かる事は書かない）・status 対応済み/検討中/見送り・note 対応の中身や見送りの理由",
+  "_説明": "要望・修正・改善の窓口（report.html。12/4 ボスの言い方に）。form＝Googleフォームの回答画面のURL（…/viewform）、entry＝「どのページか」の欄の番号（entry.数字）。items＝受け付けた物（新しい順に先頭へ）。date YYYY-MM-DD・kind 要望/修正/改善/そのほか・page サイト内のパス（無ければ空）・summary 要点（送った人が分かる事は書かない）・status 対応済み/検討中/見送り・note 対応の中身や見送りの理由",
   "form": "",
   "entry": "",
   "items": []

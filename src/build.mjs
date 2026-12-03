@@ -284,7 +284,7 @@ ${canonical ? `<meta property="og:type" content="website"><meta property="og:sit
 ${GA4_TAG}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script><script src="${BASE}find.js?v=${VER}" defer></script></head><body>
 <header class="top"><div class="in"><a class="brand" href="${BASE}">ヴァナDB<small>FF11 データベース</small></a><span class="asof">データ ${esc(asof.date)} 時点（${esc(asof.note)}）</span><form class="hfind" action="${BASE}find.html" method="get" role="search"><span class="hf-ic" aria-hidden="true"></span><input name="q" type="search" placeholder="名前で探す（装備・アイテム・魔法・クエスト…）" autocomplete="off" aria-label="名前で探す"><button type="submit">探す</button></form></div>
 <nav class="gnav"><a class="new" href="${BASE}#new">新装備・新アイテム</a><a href="${BASE}#job">ジョブ別</a><a href="${BASE}#weapon">武器</a><a href="${BASE}#armor">防具</a><a href="${BASE}#items">アイテム</a><a href="${BASE}#synth">合成</a><a href="${BASE}#ki">だいじなもの</a><a href="${BASE}#magic">魔法</a><a href="${BASE}#ws">スキル・成長性</a><a href="${BASE}#quest">ミッション・クエスト</a><a href="${BASE}#map">地図</a><a href="${BASE}#more">そのほか</a></nav></header>`;
-const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム内の表記です。誤りに気づいた時や、ほしい機能があれば <a href="${BASE}report.html">誤り・要望を送る</a></p>
+const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム内の表記です。直してほしい所や、ほしい機能があれば <a href="${BASE}report.html">要望・修正・改善を送る</a></p>
 <p>姉妹サイト：<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>（ジョブ別の装備セットと選んだ理由）</p>
 <p><a href="${BASE}about.html">このサイトについて・プライバシーポリシー・お問い合わせ</a></p>
 <p class="cr">FINAL FANTASY XI © SQUARE ENIX CO., LTD. All Rights Reserved. このサイトは個人のファンサイトで、株式会社スクウェア・エニックスとは関係ありません。</p></footer></body></html>`;
@@ -760,7 +760,7 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <p>当サイトは、アクセスの傾向を知るために Google のアクセス解析ツール「Google アナリティクス」を利用しています。Google アナリティクスはデータの収集のために Cookie を使用します。このデータは匿名で収集されており、個人を特定するものではありません。この機能は Cookie を無効にすることで収集を拒否できます。詳しくは <a href="https://marketingplatform.google.com/about/analytics/terms/jp/" rel="noopener">Google アナリティクス利用規約</a> と <a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> をご覧ください。</p>
 <p>当サイトは、Amazon.co.jp を宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazon アソシエイト・プログラムの参加者です（姉妹ブログを含みます）。</p>
 <h2>免責事項</h2><p>掲載している情報はできる限り正確にしていますが、正しさを保証するものではありません。当サイトの情報で生じた損害について、責任を負いかねます。</p>
-<h2>お問い合わせ</h2><p>データの誤りや、ほしい機能・ページの要望は「<a href="${BASE}report.html">誤り・要望を送る</a>」からどうぞ（名前なしで送れます。受け付けた物と対応は同じページで見られます）。それ以外のご連絡は、姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」の上のメニューにある「Contact」からお願いします。</p>
+<h2>お問い合わせ</h2><p>ほしい機能・ページの要望、データの修正、使いにくい所の改善は「<a href="${BASE}report.html">要望・修正・改善を送る</a>」からどうぞ（名前なしで送れます。受け付けた物と対応は同じページで見られます）。それ以外のご連絡は、姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」の上のメニューにある「Contact」からお願いします。</p>
 <h2>著作権</h2><p>FINAL FANTASY XI © SQUARE ENIX CO., LTD. All Rights Reserved. 記載されている会社名・製品名・システム名などは、各社の商標または登録商標です。</p>
 </main>` + foot);
 // 誤り・要望の窓口と、受け付けた物の一覧（12/4 ボス「不具合報告や問い合わせ用のページ…要望も含めてな」。src/reports.json・Addness da4b2e9c）
@@ -773,9 +773,10 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
     ? `<p><a class="rpbtn" id="rpgo" href="${esc(R.form)}" rel="noopener" target="_blank">フォームを開いて送る</a></p><p class="note" id="rpfrom" hidden></p>
 <script>(function(){var p=new URLSearchParams(location.search).get('p')||'';try{var r=document.referrer;if(!p&&r&&new URL(r).origin===location.origin&&!/\\/report\\.html/.test(r))p=new URL(r).pathname;}catch(e){}if(!p)return;var a=document.getElementById('rpgo'),u=new URL(a.href);${R.entry ? `u.searchParams.set('usp','pp_url');u.searchParams.set(${JSON.stringify(R.entry)},location.origin+p);a.href=u.toString();` : ''}var f=document.getElementById('rpfrom');f.textContent='さっき見ていたページ（'+p+'）について送れます。';f.hidden=false;})();</script>`
     : `<p class="note">送る所を準備しています。急ぎの時は、姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」の上のメニューの「Contact」からどうぞ。</p>`;
-  fs.writeFileSync(path.join(SITE, 'report.html'), head(`誤り・要望を送る｜${SITE_SHORT}`, 'ヴァナDBのデータの誤りや、ほしい機能・ページの要望を送る窓口。受け付けた物と対応（対応済み・検討中・見送り）も一覧で見られます。', `${ORIGIN}/report.html`)
-    + `<main class="item"><h1>誤り・要望を送る</h1>
-<p>データの誤り（名前・性能・入手方法・地図など）や、「こんな絞り込みがほしい」「このページもほしい」という要望を、名前なしで送れます。送られた物は運営が読み、誤りは直して、要望は作るかどうかを決めて、下の一覧に載せます。</p>
+  fs.writeFileSync(path.join(SITE, 'report.html'), head(`要望・修正・改善を送る｜${SITE_SHORT}`, 'ヴァナDBへの要望（ほしい機能・ページ）、修正（データの間違い・動かない所）、改善（使いにくい所）を送る窓口。受け付けた物と対応（対応済み・検討中・見送り）も一覧で見られます。', `${ORIGIN}/report.html`)
+    + `<main class="item"><h1>要望・修正・改善を送る</h1>
+<p>次のような声を、名前なしで送れます。送られた物は運営が読み、直す・作るを決めて、下の一覧に載せます。</p>
+<ul><li><b>要望</b>：「こんな絞り込みがほしい」「このページもほしい」</li><li><b>修正</b>：名前・性能・入手方法・地図などのデータが違う、ボタンが動かない</li><li><b>改善</b>：見にくい・探しにくい・スマホで使いにくい</li></ul>
 <p class="note">送る時に分かると早い物：どのページか（このページの前に見ていたページは自動で入ります）・何が違うか・正しい情報の出典（ゲーム内の表記、公式のお知らせなど）。返事が要る場合は連絡先を書いてください（一覧には載せません）。</p>
 ${send}
 <h2>受け付けた報告・要望 <span class="cnt">${items.length}件</span></h2>
