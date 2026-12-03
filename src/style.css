@@ -550,6 +550,24 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .rgz>b{min-width:7.5em;font-size:14px}
 .rgz .chip{font-size:12.5px;padding:2px 8px;text-decoration:none}
 @media (min-width:900px){.rgw>figure{position:sticky;top:8px}}
+/* リージョンの地図の上の地方の札（src/regions/pins.json）。点が地方の場所、名前は向き（n上 s下 e右 w左）に出す */
+.rgfig{overflow-x:auto;width:512px}
+.rgpos{position:relative;width:100%}
+.rgpos>a:first-child img{width:100%}
+.rgsw{display:none}
+.pin{position:absolute;width:0;height:0;text-decoration:none;z-index:1}
+.pin .pd{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#e8c46a;border:2px solid #1b2440;box-sizing:border-box}
+.pin.pin-c .pd{background:#fff;width:12px;height:12px;left:-6px;top:-6px}
+.pin .pt{position:absolute;white-space:nowrap;font-size:11px;line-height:1;padding:3px 5px;border-radius:9px;background:rgba(14,22,44,.86);color:#fff;border:1px solid rgba(232,196,106,.8)}
+.pin.pin-c .pt{font-weight:700}
+.pin-e .pt{left:8px;top:-9px}.pin-w .pt{right:8px;top:-9px}
+.pin-n .pt{left:0;bottom:8px;transform:translateX(-50%)}.pin-s .pt{left:0;top:8px;transform:translateX(-50%)}
+.pin:hover .pt,.pin:focus-visible .pt{background:#e8c46a;color:#111;border-color:#111}
+.pin:focus-visible{outline:none}.pin:focus-visible .pd{outline:2px solid #fff;outline-offset:2px}
+.rgz:target{outline:2px solid #e8c46a;outline-offset:4px;border-radius:6px}
+.rgz{scroll-margin-top:70px}
+@media (max-width:500px){.rgpos{width:470px}.rgsw{display:block}}
+@media (max-width:560px){.pin .pt{font-size:9px;padding:2px 3px}.pin-e .pt{left:6px;top:-7px}.pin-w .pt{right:6px;top:-7px}.pin-n .pt{bottom:6px}.pin-s .pt{top:6px}.pin .pd{width:8px;height:8px;left:-4px;top:-4px}}
 .qh{display:inline-block;position:relative;margin-left:4px;vertical-align:middle}
 .qh>summary{list-style:none;cursor:pointer;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;border:1px solid var(--edge2);font-size:11px;color:#cfe0ff;background:rgba(143,193,255,.08)}
 .qh>summary::-webkit-details-marker{display:none}

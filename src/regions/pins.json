@@ -1,0 +1,28 @@
+{
+ "_about": "リージョンの地図の上に置く地方の札（x・y は絵の幅・高さに対する%、3つ目は名前を出す向き n上 s下 e右 w左）。中の国は HorizonXI の wiki（https://horizonffxi.wiki/Category:Areas）の地図の押せる場所の中心を、同じ絵の rg_middle に 512/700 で縮めて重ね、街の印・方位の印・塔の印に乗ることを目で確かめた（2026-12-03・Addness 0cb5b0e7）。使うのは位置だけで、相手の絵や文は使わない。",
+ "rg_middle": {
+  "Sandoria": [34.6, 31.6, "n"],
+  "Bastok": [43, 61.1, "s"],
+  "Windurst": [68, 64.1, "s"],
+  "Jeuno": [55.9, 39.3, "n"],
+  "Ronfaure": [34.5, 35.4, "s"],
+  "Zulkheim": [35.6, 46.4, "e"],
+  "Norvallen": [46.9, 29.9, "s"],
+  "Gustaberg": [32.9, 61.9, "w"],
+  "Derfland": [49.6, 45.3, "e"],
+  "Sarutabaruta": [68.9, 57.6, "e"],
+  "Kolshushu": [73.5, 50.9, "e"],
+  "Aragoneu": [70.3, 42.8, "s"],
+  "Fauregandi": [49.5, 25.3, "e"],
+  "Valdeaunia": [31.7, 22.3, "e"],
+  "QufimIsland": [60.9, 31.5, "e"],
+  "Litelor": [81.5, 41.2, "e"],
+  "Kuzotz": [16.6, 69.2, "e"],
+  "Vollbow": [18.4, 50.8, "e"],
+  "ElshimoLowlands": [78, 76.4, "n"],
+  "ElshimoUplands": [86.3, 76.5, "s"],
+  "Tulia": [65.5, 25.1, "e"],
+  "Movalpolos": [47.9, 57.7, "e"],
+  "TavnazianArchipelago": [14.5, 46.1, "n"]
+ }
+}
