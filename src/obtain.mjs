@@ -148,7 +148,8 @@ export function makeObtain(ctx) {
     // 見出しの飾り（{{Gil Icon|h3}}）と閉じ方の崩れた記法（[[Curio Vendor Moogle}}・{Cl|…}}）が文字のまま出ていた（12/3まで）
     .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); return HEAD_ONLY[low(t)] || HEAD[low(t)] || t; };
   // 見出しの時だけ訳す物（12/4。本文のリンク [[Union]] は「カンパニエのUnionのロット」のように文の中に入り、訳すと「カンパニエのカンパニエ・ユニオン」と重なる）
-  const HEAD_ONLY = { 'union': 'カンパニエ・ユニオン' };
+  // 12/4 用語辞典で確かめた（ヴァナ・バウト＝39684、畑＝29185、ピースキーパー・ワークス＝28155）。Curator Moogle・Geomantic Reservoir・Sturdy Pyxis は日本語版でも英語表記なのでそのまま
+  const HEAD_ONLY = { 'union': 'カンパニエ・ユニオン', "vana'bout": 'ヴァナ・バウト', 'garden furrow': 'モグガーデンの畑', "peacekeeper's coalition": 'ピースキーパー・ワークス' };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
