@@ -78,7 +78,10 @@ export function makeObtain(ctx) {
   const kiBy = new Map(); for (const k of KI.values()) if (k.en && k.ja) kiBy.set(low(k.en), k.ja);
   // ウィキの「Yorcia Weald (U)」は地名の表では「Yorcia Weald [U]」
   // 〔S〕〔D〕も同じ（「Jugner Forest (S)」「Dynamis - Windurst (D)」。12/4）
-  const zget = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(([usd])\)$/, ' [$1]'));
+  // ウィキの綴りの揺れ「Crawler's Nest」「Eldieme Necropolis」（地名の表は Crawlers' Nest・The Eldieme Necropolis）は、先頭の The とアポストロフィを除いて引く（12/4 08:3x）
+  const znorm = s => low(s).replace(/\s*\(([usd])\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, '');
+  const zoneByN = new Map(); for (const [k, z] of zoneBy) if (!zoneByN.has(znorm(k))) zoneByN.set(znorm(k), z);
+  const zget = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(([usd])\)$/, ' [$1]')) || zoneByN.get(znorm(name));
   // 「December 2025 Login Campaign」→「2025年12月ログインキャンペーン」（FF11用語辞典の記事名の書き方。12/4）
   const MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
