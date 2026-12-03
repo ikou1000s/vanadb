@@ -361,7 +361,8 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
   const wsTp = w => {
     // 2026-12-03 ボス「TPで変わらないと書いてるが基本全部変わる」：数字は LSB（wsStat）、何が変わるかは BG-Wiki から拾った src/ws_tp.json と合わせる。
     // 数字があれば数字、無ければ「TPで変わる」（量は不明）
-    const x = (lsb.wsStat && lsb.wsStat[w.id]) || {};
+    // ws_tp.json の _num はボスの指示でBG-Wikiの数字に置き換える物（短勁の防御無視など）
+    const x = { ...((lsb.wsStat && lsb.wsStat[w.id]) || {}), ...((WSTP._num && WSTP._num[w.id]) || {}) };
     const b = new Set(WSTP[w.id] || []);
     if (!Object.keys(x).length && !b.size) return '<span class="nl">—</span>';
     const t = [];
@@ -387,7 +388,7 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
 <p class="lead">武器の種類ごとに、覚えるスキル値の順です。印の意味：<span class="tag ab-qu">クエスト</span>クエストで覚える　<span class="tag ab-mp">メリポ</span>メリットポイントで覚える　<span class="tag ab-mo">メインのみ</span>サポートジョブでは使えない　<span class="tag ab-wp">武器で習得</span>エンピリアン・ミシックなどの武器でWSポイントを貯めて覚える　<span class="tag ab-wp">レリック</span><span class="tag ab-wp">専用の武器</span>その武器を持つと使える。</p>
 <nav class="catnav"><div><span class="lbl">武器</span>${wsSkills.map(s => `<a href="#${wsKey(s)}">${esc(s)}</a>`).join('')}</div></nav>
 ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkill.get(s).length}件</span></h2><div class="tbl ws" data-ck="ws"><div class="r h"><div class="c-no">スキル</div><div class="c-n">名前</div><div class="c-jb">使えるジョブ</div><div class="c-wm">修正</div><div class="c-tp">TP補正（TP1000 / 2000 / 3000）</div><div class="c-sc">連携属性</div><div class="c-x">用語辞典</div></div>${wsBySkill.get(s).sort(wsSort).map(w => { const h = wsHow(w); return `<div class="r" data-id="${w.id}"><div class="c-no">${h[0] || '—'}</div><div class="c-n"><b>${esc(w.ja)}</b>${wsTag(h)}<small>${esc(w.en)}</small></div><div class="c-jb">${jobGrid(lsb.ws && lsb.ws[w.id] ? lsb.ws[w.id][1] : 0)}</div><div class="c-wm">${wsMod(w)}</div><div class="c-tp">${wsTp(w)}</div><div class="c-sc">${scCell(w) || '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; }).join('')}</div>`).join('')}
-<p class="src">覚えるスキル値・使えるジョブ・覚え方・修正・TP補正の数字は、有志が公開しているデータから。何がTPで変わるかは、海外のFF11 wiki（BG-Wiki）の各WSの説明から拾っています。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。修正・TP補正の数字は目安です（資料によって少し違います）。「ダメージ」はダメージの倍率（fTP）、「回復」は回復量の倍率、「防御無視」は敵の防御力を無視する割合です。表に出ていない所でも、TPで変わることがあります。</p>
+<p class="src">覚えるスキル値・使えるジョブ・覚え方・修正・TP補正の数字は、有志が公開しているデータから（短勁の防御無視はBG-Wikiの数字）。何がTPで変わるかは、海外のFF11 wiki（BG-Wiki）の各WSの説明から拾っています。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。修正・TP補正の数字は目安です（資料によって少し違います）。「ダメージ」はダメージの倍率（fTP）、「回復」は回復量の倍率、「防御無視」は敵の防御力を無視する割合です。表に出ていない所でも、TPで変わることがあります。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
   // ── アビリティ（ジョブごと・覚えるレベルの順）
