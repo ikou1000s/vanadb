@@ -258,6 +258,8 @@ ${secs.join('\n')}
   ];
   // 世界地図同士の並び（西のウルブカ・中の国・東のアトルガン）。行き方は書かず、方角だけ
   const NB = { rg_middle: [['W', 'rg_west'], ['E', 'rg_east']], rg_east: [['W', 'rg_middle']], rg_west: [['E', 'rg_middle']] };
+  // ゲームに地図の無い大陸（2026-12-03 ボス「北は、ザルカバードのさらに北のゲームに出ていない大陸」）。地図の端に「地図なし」の札だけ置く
+  const NONE = { rg_middle: [['N', '北の大陸'], ['S', '南の大陸']] };
   const NATION = [['rg_san', 'Sandoria'], ['rg_bas', 'Bastok'], ['rg_win', 'Windurst'], ['rg_jun', 'Jeuno']];
   let rgN = 0;
   if (fs.existsSync(path.join(ROOT, 'src', 'regions'))) {
@@ -271,18 +273,20 @@ ${secs.join('\n')}
     const PINS = fs.existsSync(pinsF) ? JSON.parse(fs.readFileSync(pinsF, 'utf8')) : {};
     const figPins = (n, alt) => {
       const P = Object.entries(PINS[n] || {}).filter(([k]) => groups.has(k));
-      if (!P.length) return fig(n, alt);
+      const E = (NONE[n] || []).map(([d, t]) => `<span class="rgedge rgedge-${d.toLowerCase()}">${d === 'N' ? '↑ ' : '↓ '}${t}（ゲームに地図なし）</span>`).join('');
+      if (!P.length && !E) return fig(n, alt);
       const city = new Set(REGIONS[0][1].map(([k]) => k));
       return `<figure class="rgfig"><div class="rgpos"><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="lazy" alt="${esc(alt)}"></a>`
         + P.map(([k, [x, y, d]]) => `<a class="pin pin-${d || 'e'}${city.has(k) ? ' pin-c' : ''}" href="#rg-${k}" style="left:${x}%;top:${y}%"><span class="pd"></span><span class="pt">${esc(groups.get(k)[1])}</span></a>`).join('')
-        + `</div><figcaption class="rgsw">地図は横にずらせます</figcaption></figure>`;
+        + E + `</div><figcaption class="rgsw">地図は横にずらせます</figcaption></figure>`;
     };
     const secs = RG.filter(([n]) => hv.has(n)).map(([n, ttl, lead, eras], i) => {
       const ks = REGIONS.filter(([e]) => eras.includes(e)).flatMap(([e, l]) => l.map(([k]) => k)).filter(k => groups.has(k));
       rgN += ks.length;
       const nat = i === 0 ? NATION.filter(([m]) => hv.has(m)) : [];
       const nb = (NB[n] || []).filter(([, m]) => hv.has(m));
-      return `<h2 id="${n}">${ttl}</h2><p class="lead">${lead}</p>${nb.length ? `<p class="rgnb">隣の大陸：${nb.map(([d, m]) => `<a href="#${m}">${d === 'W' ? '← 西の' : '東の'}${RG.find(r => r[0] === m)[1].replace(/（.*/, '')}${d === 'E' ? ' →' : ''}</a>`).join('　')}</p>` : ''}<div class="maps rgw">${figPins(n, ttl + 'のリージョンマップ')}<div class="rgl">${ks.map(chips).join('')}</div></div>${nat.length ? `<h3>国の全体図</h3><div class="maps">${nat.map(([m, k]) => `<figure>${fig(m, (groups.get(k) || [, k])[1] + 'の全体図').replace(/^<figure>|<\/figure>$/g, '')}<figcaption><a href="${BASE}maps/index.html#mg-${k}">${(groups.get(k) || [, k])[1]}</a>の全体図</figcaption></figure>`).join('')}</div>` : ''}`;
+      const none = (NONE[n] || []).map(([d, t]) => `<span class="rgnone">${d === 'N' ? '↑ ' : '↓ '}${t}（地図なし）</span>`).join('');
+      return `<h2 id="${n}">${ttl}</h2><p class="lead">${lead}</p>${nb.length || none ? `<p class="rgnb">隣の大陸：${nb.map(([d, m]) => `<a href="#${m}">${d === 'W' ? '← 西の' : '東の'}${RG.find(r => r[0] === m)[1].replace(/（.*/, '')}${d === 'E' ? ' →' : ''}</a>`).join('　')}${none}</p>` : ''}<div class="maps rgw">${figPins(n, ttl + 'のリージョンマップ')}<div class="rgl">${ks.map(chips).join('')}</div></div>${nat.length ? `<h3>国の全体図</h3><div class="maps">${nat.map(([m, k]) => `<figure>${fig(m, (groups.get(k) || [, k])[1] + 'の全体図').replace(/^<figure>|<\/figure>$/g, '')}<figcaption><a href="${BASE}maps/index.html#mg-${k}">${(groups.get(k) || [, k])[1]}</a>の全体図</figcaption></figure>`).join('')}</div>` : ''}`;
     });
     if (secs.length) {
       fs.writeFileSync(path.join(SITE, 'maps', 'regions.html'), head(`リージョンの地図｜中の国・アトルガン・ウルブカの世界地図｜${SITE_SHORT}`, 'FF11のゲーム内のリージョンマップ（中の国・アトルガン・ウルブカ）と三国・ジュノの全体図。地方ごとに、そのエリアの地図へ行けます。', `${ORIGIN}/maps/regions.html`)

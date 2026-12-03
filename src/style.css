@@ -555,6 +555,10 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .rgpos{position:relative;width:100%}
 .rgpos>a:first-child img{width:100%}
 .rgsw{display:none}
+/* ゲームに地図の無い大陸（北・南）。押せない札。地図の端と「隣の大陸」の行に出す */
+.rgnone{display:inline-block;padding:4px 12px;border:1px dashed var(--sub);border-radius:999px;color:var(--sub);font-size:13px}
+.rgedge{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;line-height:1;padding:3px 8px;border:1px dashed #6b5a35;border-radius:9px;background:rgba(255,250,235,.85);color:#4a3d22}
+.rgedge-n{top:2.5%}.rgedge-s{bottom:2.5%}
 .pin{position:absolute;width:0;height:0;text-decoration:none;z-index:1}
 .pin .pd{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#e8c46a;border:2px solid #1b2440;box-sizing:border-box}
 .pin.pin-c .pd{background:#fff;width:12px;height:12px;left:-6px;top:-6px}
