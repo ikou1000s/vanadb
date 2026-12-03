@@ -95,11 +95,24 @@ export function makeObtain(ctx) {
     // {{formatnum:15000}} と {{question}} は消さずに数字・「？」で出す（12/3まで値段の数字が消えていた）
     h = h.replace(/\{\{formatnum:\s*([\d,.]+)\s*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString()).replace(/\{\{question\}\}/gi, '？');
     h = h.replace(/\{\{Price\|([\d,]+)[^}]*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString() + 'ギル');
+    // 通貨の値段の記法は消えていた（12/3まで。スパークス483品・よろず屋モーグリ269品など値段が出ていなかった）→ 値段で出す
+    const num = n => Number(String(n).replace(/,/g, '')).toLocaleString();
+    h = h.replace(/\{\{Sparks of Eminence\|\s*([\d,]+)\s*\}\}/gi, (m, n) => '値段：' + num(n) + 'スパークス');
+    h = h.replace(/\{\{Curio Vendor Moogle\|\s*([\d,]+)[^}]*\}\}/gi, (m, n) => '値段：' + num(n) + 'ギル');
+    h = h.replace(/\{\{Bayld\|\s*([\d,]+)\s*\}\}/gi, (m, n) => '値段：' + num(n) + 'ベヤルド');
+    h = h.replace(/\{\{CruorItem\|\s*([\d,]+)[^}]*\}\}/gi, (m, n) => '値段：' + num(n) + 'クルオ');
+    // 落とす割合（{{Drop Rate|2|56}}）は表の欄が空になっていた → 「3.6%（2/56）」
+    h = h.replace(/\{\{Drop Rate\|\s*(\d+)\s*\|\s*(\d+)\s*\}\}/gi, (m, a, b) => Number(b) ? `${(a / b * 100).toFixed(1)}%（${a}/${b}）` : `${a}/${b}`);
+    // 能力の記法（{{stat|hp|+3}}）は消えていた → 「HP+3」
+    h = h.replace(/\{\{stat\|([^|}]+)(?:\|([^|}]*))?\}\}/gi, (m, a, b) => { a = a.trim(); b = (b || '').trim(); return (/^(hp|mp|str|dex|vit|agi|int|mnd|chr|tp)$/i.test(a) ? a.toUpperCase() : a) + (!b || /^[+\-~]/.test(b) ? b : ' ' + b) + ' '; });
+    // NPC の名前（{{NPCLoc|Chayaya}}）は消えていた → 名前で出す
+    h = h.replace(/\{\{NPCLoc\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
     h = h.replace(/\{\{Element\|([A-Za-z]+)[^}]*\}\}/gi, (m, e) => EL[low(e)] || e);
     h = h.replace(/\{\{Cl\|([^|}]+)(?:\|([^|}]+))?\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&'), b || a) + '\u0001');
     // NM の名前（{{NM|Wopket}}）と品の名前（{{IIn|Bronzite}}）は消さずに出す（12/2まで消えていた）
     h = h.replace(/\{\{NM\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
-    h = h.replace(/\{\{IIn\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b) + '\u0001');
+    // {{In|Arthro's Coffer}} も {{IIn|…}} と同じ品の名前（12/3まで消えて「using an .」になっていた）
+    h = h.replace(/\{\{I?In\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b) + '\u0001');
     h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"), b) + '\u0001');
     // 名前の無い外のリンク（[http://forum…]）はURLが文字のまま出ていた（12/3まで）→ 出さない
     h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\s*\[https?:[^\s\]]+\]/g, '').replace(/\s*\(?\[https?:\S*$/, '').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'{2,}/g, '').replace(/\s*-\s*$/, '');
@@ -146,7 +159,7 @@ export function makeObtain(ctx) {
         }
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
         if (!j) return line(raw);
-        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : line(v); }); // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
+        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
       };
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
       const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
