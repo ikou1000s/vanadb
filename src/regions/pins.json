@@ -1,5 +1,5 @@
 {
- "_about": "リージョンの地図の上に置く地方の札（x・y は絵の幅・高さに対する%、3つ目は名前を出す向き n上 s下 e右 w左）。中の国は HorizonXI の wiki（https://horizonffxi.wiki/Category:Areas）の地図の押せる場所の中心を、同じ絵の rg_middle に 512/700 で縮めて重ね、街の印・方位の印・塔の印に乗ることを目で確かめた（2026-12-03・Addness 0cb5b0e7）。使うのは位置だけで、相手の絵や文は使わない。",
+ "_about": "リージョンの地図の上に置く地方の札（x・y は絵の幅・高さに対する%、3つ目は名前を出す向き n上 s下 e右 w左）。中の国は HorizonXI の wiki（https://horizonffxi.wiki/Category:Areas）の地図の押せる場所の中心を、同じ絵の rg_middle に 512/700 で縮めて重ね、街の印・方位の印・塔の印に乗ることを目で確かめた（2026-12-03・Addness 0cb5b0e7）。アトルガンは同じ wiki の Ahturhganbig.jpg（rg_east と同じ絵の700px）の地方の白い四角の印の位置を%にした（ハルブーンは画素で拾った値と一致）。使うのは位置だけで、相手の絵や文は使わない。",
  "rg_middle": {
   "Sandoria": [34.6, 31.6, "n"],
   "Bastok": [43, 61.1, "s"],
@@ -24,5 +24,12 @@
   "Tulia": [65.5, 25.1, "e"],
   "Movalpolos": [47.9, 57.7, "e"],
   "TavnazianArchipelago": [14.5, 46.1, "n"]
+ },
+ "rg_east": {
+  "Arrapago": [46.9, 28.0, "e"],
+  "Alzadaal": [50.9, 43.9, "e"],
+  "Halvung": [56.4, 55.4, "e"],
+  "WestAhtUrhgan": [73.3, 60.0, "e"],
+  "MamoolJaSavage": [53.4, 75.9, "e"]
  }
 }

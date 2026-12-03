@@ -287,7 +287,7 @@ ${secs.join('\n')}
     if (secs.length) {
       fs.writeFileSync(path.join(SITE, 'maps', 'regions.html'), head(`リージョンの地図｜中の国・アトルガン・ウルブカの世界地図｜${SITE_SHORT}`, 'FF11のゲーム内のリージョンマップ（中の国・アトルガン・ウルブカ）と三国・ジュノの全体図。地方ごとに、そのエリアの地図へ行けます。', `${ORIGIN}/maps/regions.html`)
         + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, 'リージョンの地図')}<h1>リージョンの地図 <span class="cnt">${rgN}地方</span></h1>
-<p class="lead">ゲームのメニューにあるリージョンマップ（世界地図）を、手を加えずに載せています。中の国の地図の上の札（地方の名前）を押すと、横の一覧のその地方の行へ。エリアの名前を押すと、そのエリアの地図へ。地図の上の札の位置は目安です。エリア同士の出入り口のつながりは <a href="${BASE}maps/world.html">つながり地図</a> で。</p>
+<p class="lead">ゲームのメニューにあるリージョンマップ（世界地図）を、手を加えずに載せています。中の国・アトルガンの地図の上の札（地方の名前）を押すと、横の一覧のその地方の行へ。エリアの名前を押すと、そのエリアの地図へ。地図の上の札の位置は目安です。エリア同士の出入り口のつながりは <a href="${BASE}maps/world.html">つながり地図</a> で。</p>
 <nav class="catnav"><div><span class="lbl">地図</span>${RG.filter(([n]) => hv.has(n)).map(([n, t]) => `<a href="#${n}">${t.replace(/（.*/, '')}</a>`).join('')}</div></nav>
 ${secs.join('\n')}
 <p class="note">© SQUARE ENIX CO., LTD.</p></main>` + foot);
