@@ -70,7 +70,7 @@ for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
 {
   const JOBS = ['', 'war', 'mnk', 'whm', 'blm', 'rdm', 'thf', 'pld', 'drk', 'bst', 'brd', 'rng', 'sam', 'nin', 'drg', 'smn', 'blu', 'cor', 'pup', 'dnc', 'sch', 'geo', 'run'];
   const r = await fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/weapon_skills.yaml'); if (!r.ok) throw new Error('weapon_skills.yaml: ' + r.status);
-  out.ws = {}; let cur = null, on = false; const wsKeyId = {};
+  out.ws = {}; let cur = null, on = false; const wsKeyId = {}; const wsAoe = new Set();
   for (const l of (await r.text()).split(/\r?\n/)) {
     if (/^weapon_skills:/.test(l)) { on = true; continue; }
     if (!on) continue;
@@ -81,10 +81,15 @@ for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
     else if (m[1] === 'jobs') cur.jobs = m[2].replace(/[[\]]/g, '').split(',').map(x => JOBS.indexOf(x.trim())).filter(x => x > 0).reduce((a, j) => a | (1 << j), 0);
     else if (m[1] === 'main_job_only') cur.main = m[2] === 'true' ? 1 : 0;
     else if (m[1] === 'unlock') cur.un = 1;
+    else if (m[1] === 'aoe') wsAoe.add(cur.key);
   }
   for (const k of Object.keys(out.ws)) { const w = out.ws[k]; out.ws[k] = [w.lv, w.jobs, w.main, w.un]; }
   // WSの修正項目とTP補正（scripts/actions/weaponskills/<名前>.lua の params。アドゥリン以降の修正の中の値を外の値に重ねる）
   // out.wsStat[id] = { m: [[能力, 下, 上]], f: [fTP×3], c/a/k: [クリティカル/命中/攻撃力×3], d: 効果時間がTPで変わる, h: [回復×3] }
+  // 2026-12-03 ボス「TPで変わらないと書いてるが基本全部変わる」で足した：ig 防御無視の割合×3、pr 追加効果の確率%×3、am アフターマス、
+  // en 敵対心、dr 吸収量、r 範囲（1＝TPで広がる・2＝範囲攻撃だが広がるかの資料なし）
+  // 範囲がTPで広がるのは BG-Wiki に "Radius varies with TP" とある物（2026-12-03 確認。LSBは半径を固定で持つ）
+  const RADIUS_TP = new Set(['spinning_attack', 'circle_blade', 'fell_cleave', 'spinning_scythe']);
   const num = s => { s = s.trim(); if (/^-?[\d.]+$/.test(s)) return [Number(s), Number(s)];
     let m = s.match(/^(-?[\d.]+)\s*\+\s*\(?\s*player:getMerit\([^)]*\)\s*\*\s*([\d.]+)\s*\)?$/); if (m) return [Number(m[1]) + Number(m[2]), Number(m[1]) + 5 * Number(m[2])];
     m = s.match(/^\(?\s*player:getMerit\([^)]*\)\s*\*\s*([\d.]+)\s*\)?$/); if (m) return [Number(m[1]), 5 * Number(m[1])];
@@ -116,7 +121,13 @@ for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
     if (p.critVaries && tbl(p.critVaries)) st.c = tbl(p.critVaries);
     if (p.accVaries && tbl(p.accVaries)) st.a = tbl(p.accVaries);
     if (p.atkVaries && tbl(p.atkVaries)) st.k = tbl(p.atkVaries);
-    if (/duration[^\n]*\btp\b/.test(body)) st.d = 1;
+    if (/(duration|seconds)[^\n]*\btp\b/.test(body)) st.d = 1;
+    if (p.ignoredDefense && tbl(p.ignoredDefense)) st.ig = tbl(p.ignoredDefense);
+    const pr = body.match(/randomInt\(1,\s*100\)\s*<=\s*tp\s*\/\s*(\d+)/); if (pr) st.pr = [1, 2, 3].map(k => Math.min(100, Math.round(k * 1000 / Number(pr[1]))));
+    if (/aftermath\.addStatusEffect\(player,\s*tp/.test(body)) st.am = 1;
+    if (/enmityMult[^\n]*\btp\b/.test(body)) st.en = 1;
+    if (/\bdrain\b[^\n]*\btp\b|startingAnchor\s*=\s*math\.floor\(tp/.test(body)) st.dr = 1;
+    if (wsAoe.has(f)) st.r = RADIUS_TP.has(f) ? 1 : 2;
     const h = (inner.match(/fTP\(tp,\s*(\{[^}]*\})\)/) || outer.match(/fTP\(tp,\s*(\{[^}]*\})\)/) || [])[1];
     if (h && tbl(h)) st.h = tbl(h);
     if (p.multiHitfTP && /true/.test(p.multiHitfTP)) st.mh = 1;

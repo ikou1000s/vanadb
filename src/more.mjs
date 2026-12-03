@@ -352,22 +352,33 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
   // 修正項目とTP補正（lsb.wsStat[id]：m=[[能力,下,上]]、f=fTP、c=クリティカル、a=命中、k=攻撃力、d=効果時間がTPで変わる、h=回復などの倍率。値はTP1000/2000/3000）
   const n2 = x => String(+Number(x).toFixed(2));
   const varies = v => v && new Set(v).size > 1;
+  const WSTP = JSON.parse(fs.readFileSync(new URL('./ws_tp.json', import.meta.url), 'utf8'));
   const wsMod = w => {
     const x = lsb.wsStat && lsb.wsStat[w.id];
     if (!x || !x.m) return '<span class="nl">—</span>';
     return x.m.map(([s, lo, hi]) => `<span class="wm">${s}${lo === hi ? lo : `${lo}〜${hi}`}%${lo === hi ? '' : '<small>メリポ</small>'}</span>`).join('');
   };
   const wsTp = w => {
-    const x = lsb.wsStat && lsb.wsStat[w.id];
-    if (!x) return '<span class="nl">—</span>';
+    // 2026-12-03 ボス「TPで変わらないと書いてるが基本全部変わる」：数字は LSB（wsStat）、何が変わるかは BG-Wiki から拾った src/ws_tp.json と合わせる。
+    // 数字があれば数字、無ければ「TPで変わる」（量は不明）
+    const x = (lsb.wsStat && lsb.wsStat[w.id]) || {};
+    const b = new Set(WSTP[w.id] || []);
+    if (!Object.keys(x).length && !b.size) return '<span class="nl">—</span>';
     const t = [];
-    if (varies(x.f)) t.push(['ダメージ', x.f.map(n2).join(' / ')]);
-    if (varies(x.c)) t.push(['クリティカル', x.c.map(v => n2(v <= 1 ? v * 100 : v)).join(' / ') + '%']);
-    if (varies(x.a)) t.push(['命中', x.a.map(v => '+' + n2(v)).join(' / ')]);
-    if (varies(x.k)) t.push(['攻撃力', x.k.map(v => '×' + n2(v)).join(' / ')]);
-    if (x.d) t.push(['効果時間', 'TPで延びる']);
-    if (!x.f && varies(x.h)) t.push(['回復', x.h.map(v => '×' + n2(v)).join(' / ')]);
-    if (!t.length) return x.f ? '<span class="tpn">TPで変わらない</span>' : '<span class="nl">—</span>';
+    if (varies(x.f)) t.push(['ダメージ', x.f.map(n2).join(' / ')]); else if (b.has('dm')) t.push(['ダメージ', 'TPで変わる']);
+    if (varies(x.ig)) t.push(['防御無視', x.ig.map(v => n2(v * 100)).join(' / ') + '%']); else if (b.has('ig')) t.push(['防御無視', 'TPで変わる']);
+    if (varies(x.c)) t.push(['クリティカル', x.c.map(v => n2(v <= 1 ? v * 100 : v)).join(' / ') + '%']); else if (b.has('cr')) t.push(['クリティカル', 'TPで変わる']);
+    if (varies(x.a)) t.push(['命中', x.a.map(v => '+' + n2(v)).join(' / ')]); else if (b.has('ac')) t.push(['命中', 'TPで変わる']);
+    if (varies(x.k)) t.push(['攻撃力', x.k.map(v => '×' + n2(v)).join(' / ')]); else if (b.has('at')) t.push(['攻撃力', 'TPで変わる']);
+    if (x.r === 1 || b.has('ra')) t.push(['範囲', 'TPで広がる<small>量は不明</small>']);
+    if (x.pr) t.push(['追加効果', '確率 ' + x.pr.join(' / ') + '%']); else if (b.has('pr')) t.push(['追加効果', '確率がTPで変わる']);
+    if (x.d || b.has('du')) t.push(['効果時間', 'TPで延びる']);
+    if (b.has('po')) t.push(['効果の強さ', 'TPで変わる']);
+    if (!x.f && varies(x.h)) t.push(['回復', x.h.map(v => '×' + n2(v)).join(' / ')]); else if (x.dr || b.has('am')) t.push(['吸収・回復量', 'TPで増える']);
+    if (x.en || b.has('en')) t.push(['敵対心', 'TPで変わる']);
+    if (x.am || b.has('af')) t.push(['アフターマス', 'TPで変わる']);
+    if (x.r === 2 && !b.has('ra')) t.push(['範囲', 'TPで広がるかは資料なし']);
+    if (!t.length) return x.f ? '<span class="tpn">ダメージの倍率は同じ<small>ほかに変わる所は資料なし</small></span>' : '<span class="nl">—</span>';
     return t.map(([k, v]) => `<span class="tp"><i>${k}</i>${v}</span>`).join('');
   };
   const wsSort = (a, b) => { const x = wsHow(a), y = wsHow(b); return (x[3] - y[3]) || (x[0] - y[0]) || (a.id - b.id); };
@@ -376,7 +387,7 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
 <p class="lead">武器の種類ごとに、覚えるスキル値の順です。印の意味：<span class="tag ab-qu">クエスト</span>クエストで覚える　<span class="tag ab-mp">メリポ</span>メリットポイントで覚える　<span class="tag ab-mo">メインのみ</span>サポートジョブでは使えない　<span class="tag ab-wp">武器で習得</span>エンピリアン・ミシックなどの武器でWSポイントを貯めて覚える　<span class="tag ab-wp">レリック</span><span class="tag ab-wp">専用の武器</span>その武器を持つと使える。</p>
 <nav class="catnav"><div><span class="lbl">武器</span>${wsSkills.map(s => `<a href="#${wsKey(s)}">${esc(s)}</a>`).join('')}</div></nav>
 ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkill.get(s).length}件</span></h2><div class="tbl ws" data-ck="ws"><div class="r h"><div class="c-no">スキル</div><div class="c-n">名前</div><div class="c-jb">使えるジョブ</div><div class="c-wm">修正</div><div class="c-tp">TP補正（TP1000 / 2000 / 3000）</div><div class="c-sc">連携属性</div><div class="c-x">用語辞典</div></div>${wsBySkill.get(s).sort(wsSort).map(w => { const h = wsHow(w); return `<div class="r" data-id="${w.id}"><div class="c-no">${h[0] || '—'}</div><div class="c-n"><b>${esc(w.ja)}</b>${wsTag(h)}<small>${esc(w.en)}</small></div><div class="c-jb">${jobGrid(lsb.ws && lsb.ws[w.id] ? lsb.ws[w.id][1] : 0)}</div><div class="c-wm">${wsMod(w)}</div><div class="c-tp">${wsTp(w)}</div><div class="c-sc">${scCell(w) || '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; }).join('')}</div>`).join('')}
-<p class="src">覚えるスキル値・使えるジョブ・覚え方・修正・TP補正は、有志が公開しているデータから。修正・TP補正の数字は目安です（資料によって少し違います）。「ダメージ」はダメージの倍率（fTP）、「回復」は回復量の倍率です。</p>
+<p class="src">覚えるスキル値・使えるジョブ・覚え方・修正・TP補正の数字は、有志が公開しているデータから。何がTPで変わるかは、海外のFF11 wiki（BG-Wiki）の各WSの説明から拾っています。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。修正・TP補正の数字は目安です（資料によって少し違います）。「ダメージ」はダメージの倍率（fTP）、「回復」は回復量の倍率、「防御無視」は敵の防御力を無視する割合です。表に出ていない所でも、TPで変わることがあります。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
   // ── アビリティ（ジョブごと・覚えるレベルの順）
