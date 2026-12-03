@@ -89,7 +89,13 @@ export function makeObtain(ctx) {
     'uninvited guests': '招かざる影たち', 'the goblin tailor': '仕立て屋ゴブリン', 'sunshine seeker': 'サンシャインシーカー', 'scouting the ashu talif': 'アシュタリフ号威力偵察',
     'inside the belly': 'ハラキリ', 'beast from the east': '美女と野獣', 'in the name of science': '古の秘術', 'colonization reive': 'コロナイズ・レイヴ', 'lair reive': 'レイア・レイヴ',
     'requiem of sin': '罪狩りたちの鎮魂歌', 'royal painter escort': '宮廷絵師護衛指令', 'brygid the stylist returns': 'ブリジッドのファッションチェックII', 'smoke over the coast': 'スモークオンザミザレオ',
-    'moment of truth': '再会の暁', 'pond dredger': 'モグガーデンの池', 'aquatic depopulation team': 'ＭＭＭ水産課' };
+    'moment of truth': '再会の暁', 'pond dredger': 'モグガーデンの池', 'aquatic depopulation team': 'ＭＭＭ水産課',
+    // 上位ミッションバトルフィールド（★）の部屋名（12/4）：用語辞典の「★…/★英語名」の記事（37664・37676・37687・40166・37718・39386）か、
+    // ★の無い元のミッションの記事の英語名で引き、「★日本語名」が 30383 上位ミッションバトルフィールドの表にある物だけ
+    '★the shadow lord': '★ランク5ミッション', "★the warrior's path": '★武士道とは', '★legacy of the lost': '★亡国の遺産', "★return to delkfutt's tower": '★デルクフの塔再び',
+    '★the celestial nexus': '★宿星の座', '★one to be feared': '★畏れよ、我を', '★puppet in peril': '★少女の傀儡', '★a stygian pact': '★修羅の道',
+    '★champion of the dawn': '★暁よりの使者、再び', '★divine interference': '★白き神', '★the savage': '★猛き者たちよ', '★the wyrm god': '★神竜', '★head wind': '★向かい風',
+    '★ode of life bestowing': '★天よ聴け　魂の返歌', '★maiden of the dusk': '★翼もつ女神', '★maiden of dusk': '★翼もつ女神',"★the orb's radiance": '★勾玉の輝き', '★divine might': '★神威' };
   const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン' };
   const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
