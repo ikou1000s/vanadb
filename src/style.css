@@ -555,6 +555,8 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .rgpos{position:relative;width:100%}
 .rgpos>a:first-child img{width:100%}
 .rgsw{display:none}
+.pin.pin-q .pt{border-style:dashed;background:rgba(14,22,44,.72)}
+.rgq{font-size:12.5px;color:var(--sub);margin-top:4px;max-width:512px}
 /* ゲームに地図の無い大陸（北・南）。押せない札。地図の端と「隣の大陸」の行に出す */
 .rgnone{display:inline-block;padding:4px 12px;border:1px dashed var(--sub);border-radius:999px;color:var(--sub);font-size:13px}
 .rgedge{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;line-height:1;padding:3px 8px;border:1px dashed #6b5a35;border-radius:9px;background:rgba(255,250,235,.85);color:#4a3d22}

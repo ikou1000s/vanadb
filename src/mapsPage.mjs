@@ -277,8 +277,10 @@ ${secs.join('\n')}
       if (!P.length && !E) return fig(n, alt);
       const city = new Set(REGIONS[0][1].map(([k]) => k));
       return `<figure class="rgfig"><div class="rgpos"><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="lazy" alt="${esc(alt)}"></a>`
-        + P.map(([k, [x, y, d]]) => `<a class="pin pin-${d || 'e'}${city.has(k) ? ' pin-c' : ''}" href="#rg-${k}" style="left:${x}%;top:${y}%"><span class="pd"></span><span class="pt">${esc(groups.get(k)[1])}</span></a>`).join('')
-        + E + `</div><figcaption class="rgsw">地図は横にずらせます</figcaption></figure>`;
+        + P.map(([k, [x, y, d, q]]) => `<a class="pin pin-${d || 'e'}${city.has(k) ? ' pin-c' : ''}${q ? ' pin-q' : ''}" href="#rg-${k}" style="left:${x}%;top:${y}%"><span class="pd"></span><span class="pt">${esc(groups.get(k)[1])}</span></a>`).join('')
+        + E + `</div><figcaption class="rgsw">地図は横にずらせます</figcaption>`
+        + (P.some(([, p]) => p[3]) ? `<figcaption class="rgq">点線の札は、地図の上の場所の出どころが見つからないため、方位の印（都の場所）と地方の並びから置いた目安です。</figcaption>` : '')
+        + `</figure>`;
     };
     const secs = RG.filter(([n]) => hv.has(n)).map(([n, ttl, lead, eras], i) => {
       const ks = REGIONS.filter(([e]) => eras.includes(e)).flatMap(([e, l]) => l.map(([k]) => k)).filter(k => groups.has(k));
@@ -291,7 +293,7 @@ ${secs.join('\n')}
     if (secs.length) {
       fs.writeFileSync(path.join(SITE, 'maps', 'regions.html'), head(`リージョンの地図｜中の国・アトルガン・ウルブカの世界地図｜${SITE_SHORT}`, 'FF11のゲーム内のリージョンマップ（中の国・アトルガン・ウルブカ）と三国・ジュノの全体図。地方ごとに、そのエリアの地図へ行けます。', `${ORIGIN}/maps/regions.html`)
         + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, 'リージョンの地図')}<h1>リージョンの地図 <span class="cnt">${rgN}地方</span></h1>
-<p class="lead">ゲームのメニューにあるリージョンマップ（世界地図）を、手を加えずに載せています。中の国・アトルガンの地図の上の札（地方の名前）を押すと、横の一覧のその地方の行へ。エリアの名前を押すと、そのエリアの地図へ。地図の上の札の位置は目安です。エリア同士の出入り口のつながりは <a href="${BASE}maps/world.html">つながり地図</a> で。</p>
+<p class="lead">ゲームのメニューにあるリージョンマップ（世界地図）を、手を加えずに載せています。地図の上の札（地方の名前）を押すと、横の一覧のその地方の行へ。エリアの名前を押すと、そのエリアの地図へ。地図の上の札の位置は目安です。エリア同士の出入り口のつながりは <a href="${BASE}maps/world.html">つながり地図</a> で。</p>
 <nav class="catnav"><div><span class="lbl">地図</span>${RG.filter(([n]) => hv.has(n)).map(([n, t]) => `<a href="#${n}">${t.replace(/（.*/, '')}</a>`).join('')}</div></nav>
 ${secs.join('\n')}
 <p class="note">© SQUARE ENIX CO., LTD.</p></main>` + foot);
