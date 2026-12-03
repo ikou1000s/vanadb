@@ -35,6 +35,8 @@ const HEAD = {
   // サイト内で言い方が決まっている物（12/3。栽培＝栽培の表、カンパニエ＝上の campaign、エスカッション・インカージョン・クラフターポイント＝obtain_ja.json の訳）
   'gardening': '栽培', 'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'campaign union': 'カンパニエ・ユニオン', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション',
   'crafter points': 'クラフターポイント', 'incursion': 'インカージョン', 'data mining': 'データ解析',
+  // 見出し [[Monster Rearing#Collect Items|Collected From]]（12/4。中の行は飼育のモンスター名。操作名「アイテム採取」は用語辞典 31583）
+  'collected from': 'モンスター飼育（アイテム採取）',
   // 公式の日本語を FF11用語辞典（wiki.ffo.jp）で確かめた物（12/3。宝探し＝公式名「宝探し」・用語辞典の記事名読みに The Chocobo Hot and Cold Game）
   'monster rearing': 'モンスター飼育', 'green thumb moogle': 'グリーンサム・モーグリ', 'the chocobo hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し',
   'sinister reign': 'シニスターレイン', 'ballista': 'バリスタ', 'dominion ops': 'ドミニオンオプス', 'dominion op': 'ドミニオンオプス',
