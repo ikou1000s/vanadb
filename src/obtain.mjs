@@ -84,6 +84,7 @@ export function makeObtain(ctx) {
   const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
   // 季節のイベント（用語辞典 6585 あますず祭り/Sunbreeze Festival・6588 星芒祭・12433 銀河祭）。「Sunbreeze Festival 2007」→「あますず祭り（2007年）」（12/4）
   // 続き（同日）：4924 練武祭/Feast of Swords・6089 ひなまつり/Doll Festival・6581 エッグハント/Egg Hunt・3737 ハロウィン（36766 の英語名 Spooktacular Harvest Festival）
+  const LINK_JA = { 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令' };
   const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン' };
   const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
@@ -98,6 +99,8 @@ export function makeObtain(ctx) {
     const c = camp(t) || evt(t); if (c) return esc(c);
     // ウィキの「Rem's Tale Chapter 4」は品名の表では「Rem's Tale Ch.4」（12/4）
     const ch = /^(.+) chapter (\d+)$/i.exec(t); const cid = ch && itemBy.get(low(`${ch[1]} Ch.${ch[2]}`)); if (cid) return linkHtml(`${ch[1]} Ch.${ch[2]}`);
+    // リンクの名前を公式・ゲーム中の言い方に（12/4。用語辞典 29188「海（モグガーデン）」：ゲーム中は「漂着物」／4815 アシュタリフ号船長暗殺指令/Targeting the Captain）
+    const lk = LINK_JA[low(t)]; if (lk && (!text || low(text) === low(t))) return esc(lk);
     // 見せる文字が文の一部になっているリンク（[[Monster Rearing#Parting|parting with a monster]]）は文字のまま（12/3。ほかは今までどおり訳で出す）
     const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
     return esc(text || t);
