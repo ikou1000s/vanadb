@@ -101,6 +101,26 @@ export function makeObtain(ctx) {
     h = h.replace(/\{\{Curio Vendor Moogle\|\s*([\d,]+)[^}]*\}\}/gi, (m, n) => '値段：' + num(n) + 'ギル');
     h = h.replace(/\{\{Bayld\|\s*([\d,]+)\s*\}\}/gi, (m, n) => '値段：' + num(n) + 'ベヤルド');
     h = h.replace(/\{\{CruorItem\|\s*([\d,]+)[^}]*\}\}/gi, (m, n) => '値段：' + num(n) + 'クルオ');
+    // 12/3まで消えていた記法（言い方は FF11用語辞典で確かめた：モンスター飼育 31583・ドミニオン札 22253・ユニティポイント 32088）
+    const un = a => a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'").trim();
+    // モンスター飼育の報酬（{{Rearing Reward|Lamb|Collect}}・476行）
+    h = h.replace(/\{\{Rearing Reward\|([^|}]+)\|\s*([a-z ]+?)\s*\}\}/gi, (m, a, b) => { const w = { collect: 'アイテム採取', c: 'アイテム採取', 'put down': 'やむなく命を絶つ', p: 'やむなく命を絶つ', both: 'アイテム採取・やむなく命を絶つ', b: 'アイテム採取・やむなく命を絶つ' }[low(b)]; return w ? `モンスター飼育（${a.trim()}）：${w}で手に入ることがある` : m; });
+    // グリーンサム・モーグリの値段とだいじなもの（{{Green Thumb Moogle|57|Buffalo calf memento}}・88行）
+    h = h.replace(/\{\{Green Thumb Moogle\|\s*([^|}]*?)\s*(?:\|\s*([^|}]*?)\s*)?\}\}/gi, (m, n, k) => {
+      const p = /^[\d,]+$/.test(n) ? num(n) + 'ギル' : '？';
+      // だいじなものの名前は引用符つきの物がある（"Sakura and the Fountain"）→ 引用符あり・なしの両方で引く
+      const kn = k ? k.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim() : '';
+      const bare = kn.replace(/^"|"$/g, '');
+      const kj = kn && !/^(\?\?\?|unknown)$/i.test(kn) ? (kiBy.get(low(kn)) || kiBy.get(low(bare)) || kiBy.get(low('"' + bare + '"')) || kiBy.get(low('\\"' + bare + '\\"')) || bare) : (kn ? '？' : '');
+      return `グリーンサム・モーグリ（モグガーデン） 値段：${p}` + (kj ? `・だいじなもの${/^『/.test(kj) ? '' : '「'}${esc(kj)}${/』$/.test(kj) ? '' : '」'}が要る` : '') + '。';
+    });
+    // ユニティ・コンコードの強化（{{Unity Concord Upgrade|元|強化後|素材|数|ポイント}}・45行）
+    h = h.replace(/\{\{Unity Concord Upgrade\|([^|}]*)\|([^|}]*)\|([^|}]*)\|([^|}]*)\|([^|}]*)\}\}/gi, (m, a, b, c, n, f) => {
+      const L = x => un(x) ? '\u0000' + linkHtml(un(x)) + '\u0001' : '？';
+      return `${L(a)}から、${L(c)}×${/^[\d,]+$/.test(n.trim()) ? num(n.trim()) : '？'}とユニティポイント${/^[\d,]+$/.test(f.trim()) ? num(f.trim()) : '？'}で${L(b)}に強化（ユニティ・コンコードのNPC）`;
+    });
+    // アビセアの Dominion Tactician でドミニオン札と交換（{{DominionItem|300|temp}}・5行）
+    h = h.replace(/\{\{DominionItem\|\s*([\d,]*)\s*(\|\s*temp\s*)?\}\}/gi, (m, n, t) => `Dominion Tactician でドミニオン札${n ? num(n) : '？'}と交換` + (t ? '（テンポラリアイテム）' : ''));
     // 落とす割合（{{Drop Rate|2|56}}）は表の欄が空になっていた → 「3.6%（2/56）」
     h = h.replace(/\{\{Drop Rate\|\s*(\d+)\s*\|\s*(\d+)\s*\}\}/gi, (m, a, b) => Number(b) ? `${(a / b * 100).toFixed(1)}%（${a}/${b}）` : `${a}/${b}`);
     // 能力の記法（{{stat|hp|+3}}）は消えていた → 「HP+3」
