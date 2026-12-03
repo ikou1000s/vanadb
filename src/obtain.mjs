@@ -82,6 +82,9 @@ export function makeObtain(ctx) {
   // 「December 2025 Login Campaign」→「2025年12月ログインキャンペーン」（FF11用語辞典の記事名の書き方。12/4）
   const MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
+  // 季節のイベント（用語辞典 6585 あますず祭り/Sunbreeze Festival・6588 星芒祭・12433 銀河祭）。「Sunbreeze Festival 2007」→「あますず祭り（2007年）」（12/4）
+  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭' };
+  const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
   const linkHtml = (target, text) => {
     // [[:category:Smithing|Smithing]] も名前で引く。見せる文字が違う物（[[:Category:Einherjar|Einherjar Merchant]]）は今までどおり文字のまま
@@ -91,7 +94,9 @@ export function makeObtain(ctx) {
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
-    const c = camp(t); if (c) return esc(c);
+    const c = camp(t) || evt(t); if (c) return esc(c);
+    // ウィキの「Rem's Tale Chapter 4」は品名の表では「Rem's Tale Ch.4」（12/4）
+    const ch = /^(.+) chapter (\d+)$/i.exec(t); const cid = ch && itemBy.get(low(`${ch[1]} Ch.${ch[2]}`)); if (cid) return linkHtml(`${ch[1]} Ch.${ch[2]}`);
     // 見せる文字が文の一部になっているリンク（[[Monster Rearing#Parting|parting with a monster]]）は文字のまま（12/3。ほかは今までどおり訳で出す）
     const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
     return esc(text || t);
