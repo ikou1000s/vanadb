@@ -98,7 +98,10 @@ export function makeObtain(ctx) {
     '★ode of life bestowing': '★天よ聴け　魂の返歌', '★maiden of the dusk': '★翼もつ女神', '★maiden of dusk': '★翼もつ女神',"★the orb's radiance": '★勾玉の輝き', '★divine might': '★神威',
     // 上位召喚獣バトルフィールド（用語辞典 33938）と上位バトルフィールド（31918）の★名、元の試練・クエスト（6091・7574・7571・7572・7573・5417・試練・改 6092・9375・11429・10707・11430・5418、5276・4606・7569・8225・4985・11508・11506）。12/4
     'trial by fire': '火の試練', '★trial by fire': '★火の試練', 'trial size trial by fire': '火の試練・改', 'trial by ice': '氷の試練', '★trial by ice': '★氷の試練', 'trial size trial by ice': '氷の試練・改', 'trial by wind': '風の試練', '★trial by wind': '★風の試練', 'trial size trial by wind': '風の試練・改', 'trial by earth': '土の試練', '★trial by earth': '★土の試練', 'trial size trial by earth': '土の試練・改', 'trial by lightning': '雷の試練', '★trial by lightning': '★雷の試練', 'trial size trial by lightning': '雷の試練・改', 'trial by water': '水の試練', '★trial by water': '★水の試練', 'trial size trial by water': '水の試練・改', 'waking the beast': '神在月', '★waking the beast': '★神在月', 'waking dreams': '笑み曲ぐ夢魔と', '★waking dreams': '★笑み曲ぐ夢魔と', 'the moonlit path': '月の導き', '★the moonlit path': '★月の導き', 'tails of woe': '地獄の尻尾', '★tails of woe': '★地獄の尻尾', 'dismemberment brigade': '八つ裂き旅団', '★dismemberment brigade': '★八つ裂き旅団', 'legion xi comitatensis': '第11軍団独立支隊', '★legion xi comitatensis': '★第11軍団独立支隊', 'grimshell shocktroopers': '鉄甲突撃隊', '★grimshell shocktroopers': '★鉄甲突撃隊' };
-  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン' };
+  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年' };
+  // 「Dominion Op 05 (Altepa)」→「ドミニオンオプス No.5～アルテパ編」（用語辞典 22607：コンプリートリストに「ドミニオンオプス No.X～○○編」で載る。12/4）。用語辞典 32580 謹賀新年/Happy New Year も上の EVT に
+  const DOM = { 'altepa': 'アルテパ', 'grauberg': 'グロウベルグ', 'uleguerand': 'ウルガラン', 'uleguerand range': 'ウルガラン' };
+  const dom = t => { const m = /^dominion op (\d+) \((.+)\)$/i.exec(String(t).trim()); const z = m && DOM[low(m[2])]; return z ? `ドミニオンオプス No.${+m[1]}～${z}編` : ''; };
   const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
   const linkHtml = (target, text) => {
@@ -111,7 +114,7 @@ export function makeObtain(ctx) {
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
-    const c = camp(t) || evt(t); if (c) return esc(c);
+    const c = camp(t) || evt(t) || dom(t); if (c) return esc(c);
     // ウィキの「Rem's Tale Chapter 4」は品名の表では「Rem's Tale Ch.4」（12/4）
     const ch = /^(.+) chapter (\d+)$/i.exec(t); const cid = ch && itemBy.get(low(`${ch[1]} Ch.${ch[2]}`)); if (cid) return linkHtml(`${ch[1]} Ch.${ch[2]}`);
     // リンクの名前を公式・ゲーム中の言い方に（12/4。用語辞典 29188「海（モグガーデン）」：ゲーム中は「漂着物」／4815 アシュタリフ号船長暗殺指令/Targeting the Captain）
