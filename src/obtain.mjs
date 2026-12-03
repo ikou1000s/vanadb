@@ -77,7 +77,11 @@ export function makeObtain(ctx) {
   const KI = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();
   const kiBy = new Map(); for (const k of KI.values()) if (k.en && k.ja) kiBy.set(low(k.en), k.ja);
   // ウィキの「Yorcia Weald (U)」は地名の表では「Yorcia Weald [U]」
-  const zget = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(u\)$/, ' [u]'));
+  // 〔S〕〔D〕も同じ（「Jugner Forest (S)」「Dynamis - Windurst (D)」。12/4）
+  const zget = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(([usd])\)$/, ' [$1]'));
+  // 「December 2025 Login Campaign」→「2025年12月ログインキャンペーン」（FF11用語辞典の記事名の書き方。12/4）
+  const MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
   const linkHtml = (target, text) => {
     // [[:category:Smithing|Smithing]] も名前で引く。見せる文字が違う物（[[:Category:Einherjar|Einherjar Merchant]]）は今までどおり文字のまま
@@ -87,6 +91,7 @@ export function makeObtain(ctx) {
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
+    const c = camp(t); if (c) return esc(c);
     // 見せる文字が文の一部になっているリンク（[[Monster Rearing#Parting|parting with a monster]]）は文字のまま（12/3。ほかは今までどおり訳で出す）
     const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
     return esc(text || t);
