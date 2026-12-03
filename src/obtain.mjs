@@ -85,12 +85,13 @@ export function makeObtain(ctx) {
   // 季節のイベント（用語辞典 6585 あますず祭り/Sunbreeze Festival・6588 星芒祭・12433 銀河祭）。「Sunbreeze Festival 2007」→「あますず祭り（2007年）」（12/4）
   // 続き（同日）：4924 練武祭/Feast of Swords・6089 ひなまつり/Doll Festival・6581 エッグハント/Egg Hunt・3737 ハロウィン（36766 の英語名 Spooktacular Harvest Festival）
   // モグガーデンの採集場所（用語辞典 29185 畑/Garden Furrow・29187 木立/Arboreal Grove・29186 鉱脈/Mineral Vein・29190 仕掛け網/Coastal Fishing Net。池と同じ言い方。12/4 08:1x）
+  // 用語辞典 10344 冒険者紹介システム/Vana'diel Adventurer Recruitment Program・36552 ダイヤルキー＃ANV・21818〜21823 トラップ強化任務I/II～アットワ編・ミザレオ編・ブンカール編/Crimson Carpet I/II（…）。12/4 08:2x
   // 続き（同日 06:3x）：用語辞典の「記事名読み …/英語名」で確かめた17語（3837・4355・32068・4814・1338・15871・3939・28105・28106・1476・4813・10241・21517・12494・29184・18532）
   const LINK_JA = { 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令',
     'uninvited guests': '招かざる影たち', 'the goblin tailor': '仕立て屋ゴブリン', 'sunshine seeker': 'サンシャインシーカー', 'scouting the ashu talif': 'アシュタリフ号威力偵察',
     'inside the belly': 'ハラキリ', 'beast from the east': '美女と野獣', 'in the name of science': '古の秘術', 'colonization reive': 'コロナイズ・レイヴ', 'lair reive': 'レイア・レイヴ',
     'requiem of sin': '罪狩りたちの鎮魂歌', 'royal painter escort': '宮廷絵師護衛指令', 'brygid the stylist returns': 'ブリジッドのファッションチェックII', 'smoke over the coast': 'スモークオンザミザレオ',
-    'moment of truth': '再会の暁', 'pond dredger': 'モグガーデンの池', 'garden furrow': 'モグガーデンの畑', 'arboreal grove': 'モグガーデンの木立', 'mineral vein': 'モグガーデンの鉱脈', 'coastal fishing net': 'モグガーデンの仕掛け網', 'aquatic depopulation team': 'ＭＭＭ水産課',
+    'moment of truth': '再会の暁', 'pond dredger': 'モグガーデンの池', 'garden furrow': 'モグガーデンの畑', 'arboreal grove': 'モグガーデンの木立', 'mineral vein': 'モグガーデンの鉱脈', 'coastal fishing net': 'モグガーデンの仕掛け網', "vana'diel adventurer recruitment program": "冒険者紹介システム", "dial key anv": "ダイヤルキー＃ANV", "crimson carpet i (attohwa)": "トラップ強化任務I～アットワ編", "crimson carpet i (misareaux)": "トラップ強化任務I～ミザレオ編", "crimson carpet i (vunkerl)": "トラップ強化任務I～ブンカール編", "crimson carpet ii (attohwa)": "トラップ強化任務II～アットワ編", "crimson carpet ii (misareaux)": "トラップ強化任務II～ミザレオ編", "crimson carpet ii (vunkerl)": "トラップ強化任務II～ブンカール編", 'aquatic depopulation team': 'ＭＭＭ水産課',
     // 上位ミッションバトルフィールド（★）の部屋名（12/4）：用語辞典の「★…/★英語名」の記事（37664・37676・37687・40166・37718・39386）か、
     // ★の無い元のミッションの記事の英語名で引き、「★日本語名」が 30383 上位ミッションバトルフィールドの表にある物だけ
     '★the shadow lord': '★ランク5ミッション', "★the warrior's path": '★武士道とは', '★legacy of the lost': '★亡国の遺産', "★return to delkfutt's tower": '★デルクフの塔再び',
