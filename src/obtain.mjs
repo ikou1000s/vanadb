@@ -214,7 +214,12 @@ export function makeObtain(ctx) {
     'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'sold by': 'お店', 'guild vendor': 'ギルドのお店', 'guild points': 'ギルドポイント', 'seasonal events': '季節のイベント', 'event': 'イベント', 'mini-quest': 'ミニクエスト',
     // 12/4 11:5x 用語辞典で確かめた（ドミニオン札＝22253・抵抗軍戦績＝21479・クーポン＝30153・フェローポイント＝15357・モグタブレット＝17442・真界＝26546・忍だすき＝8222・胴乱＝20252ほか・エスカッション＝35992・宝探し＝9173）。Dominion Tactician はNPC名で日本語版でも英語表記なのでそのまま
     'dominion notes': 'ドミニオン札', 'resistance credits': '抵抗軍戦績', 'mog kupon': 'クーポン', 'fellow points': 'フェローポイント', 'mog-tablets': 'モグタブレット', 'mog tablets': 'モグタブレット',
-    'provenance': '真界', 'toolbag': '忍だすき', 'bullet pouch': '胴乱', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション', 'hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し' };
+    'provenance': '真界', 'toolbag': '忍だすき', 'bullet pouch': '胴乱', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション', 'hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し',
+    // 12/4 22:5x 用語辞典で確かめた（マッマーズ・ワークス＝27997・チョコボサーキット＝10952・カンパニエバトル＝13928・抵抗軍の工作任務＝21479 の本文）。
+    // 「Resistance OPs」の見出しは中身がドミニオンオプスの時もある（元のウィキの書き方の揺れ）ので、両方を含む言い方に。Linkshell Distributors・Treasure Coffer は種類の説明なのでサイトの言い方に
+    // まだ残す：Legion Points・Item Recovery Service・Adventurer Campaign・Inventors' Coalition（用語辞典で引けていない）
+    "mummers' coalition": 'マッマーズ・ワークス', "mummer's coalition": 'マッマーズ・ワークス', "adoulin mummers' coalition": 'マッマーズ・ワークス', 'chocobo circuit': 'チョコボサーキット', 'campaign battle': 'カンパニエバトル',
+    'resistance ops': 'アビセアの任務（工作任務・ドミニオンオプス）', 'linkshell distributors': 'リンクシェルのお店', 'linkshell distributor': 'リンクシェルのお店', 'treasure coffer': '宝箱', 'treasure coffers': '宝箱' };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
