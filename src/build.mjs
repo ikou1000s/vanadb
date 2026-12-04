@@ -42,8 +42,8 @@ const skills = readLua(path.join(DATA, 'skills.lua'));
 // ブログの装備の逆引き：家PCでは fc2-updater の最新を data/ に写してから使う（GitHub の自動更新では data/ の写しを使う）
 const BLOG_SRC = path.join(ROOT, '..', 'fc2-updater', 'gear_index.html');
 const BLOG_COPY = path.join(DATA, 'blog_gear_index.html');
-// 12/4 fc2-updater の gear_index.html は 12/2 の作り直しでデータの形が変わった（J=[…] が無い）→ 古い形の時だけ写す。新しい形は data/ の写しのまま使う（読み方の直しは別のToDo）
-if (fs.existsSync(BLOG_SRC)) { const t = fs.readFileSync(BLOG_SRC, 'utf8'); if (t.includes('J=[')) fs.copyFileSync(BLOG_SRC, BLOG_COPY); else console.log('ブログの逆引き：fc2-updater の版が新しい形のため data/ の写しを使う'); }
+// 古い形（J=[…]）も 12/2 からの新しい形（DATA={…}）も blog.mjs が読む
+if (fs.existsSync(BLOG_SRC)) fs.copyFileSync(BLOG_SRC, BLOG_COPY);
 const blogUses = loadBlogUses(BLOG_COPY);
 const lsb = fs.existsSync(path.join(DATA, 'lsb.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'lsb.json'), 'utf8')) : { sell: {}, flags: {}, fish: [], rods: [] };
 // 獣使いの壺のページに「この壺で呼べるペット」（fetch_lsb.mjs の jug・pets＝LSB sql/item_weapon.sql と sql/pet_list.sql）

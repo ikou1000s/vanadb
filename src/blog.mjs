@@ -12,7 +12,15 @@ function arr(t, v) {
 export function loadBlogUses(file) {
   if (!fs.existsSync(file)) return new Map();
   const t = fs.readFileSync(file, 'utf8');
-  const J = arr(t, 'J'), S = arr(t, 'S'), P = arr(t, 'P'), D = arr(t, 'D');
+  let J, S, P, D;
+  // 12/2 からの新しい形：DATA={"jobs":[…],"sets":[…],"parts":[…],"items":[[名前,[符号…],ヴァナDBのID]…]}（符号の意味は古い形と同じ）
+  const k = t.indexOf('DATA={');
+  if (k >= 0) {
+    let d = 0, j = k + 5;
+    for (; j < t.length; j++) { if (t[j] === '{') d++; else if (t[j] === '}') { d--; if (!d) break; } }
+    const o = JSON.parse(t.slice(k + 5, j + 1));
+    J = o.jobs; S = o.sets; P = o.parts; D = o.items;
+  } else { J = arr(t, 'J'); S = arr(t, 'S'); P = arr(t, 'P'); D = arr(t, 'D'); }
   const map = new Map();
   for (const [name, codes] of D) {
     const uses = [];
