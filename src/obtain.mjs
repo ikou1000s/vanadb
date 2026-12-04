@@ -195,12 +195,17 @@ export function makeObtain(ctx) {
   };
   const head = s => { const t = wikiTags(s).replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
     // 見出しの飾り（{{Gil Icon|h3}}）と閉じ方の崩れた記法（[[Curio Vendor Moogle}}・{Cl|…}}）が文字のまま出ていた（12/3まで）
-    .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); const k = low(t.replace(/\s*:\s*$/, '')); return HEAD_ONLY[k] || HEAD[k] || EVT[k] || t; };
+    .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); const k = low(t.replace(/\s*:\s*$/, '')); return HEAD_ONLY[k] || HEAD[k] || EVT[k] || LINK_JA[k] || t; };
   // 12/4 10:2x 見出しの後ろの「:」（<u>Dropped By:</u>）で訳が引けていなかった → 「:」を外して引く。季節のイベント名（Starlight Celebration など）は本文と同じ EVT の訳で
   // 見出しの時だけ訳す物（12/4。本文のリンク [[Union]] は「カンパニエのUnionのロット」のように文の中に入り、訳すと「カンパニエのカンパニエ・ユニオン」と重なる）
   // 12/4 用語辞典で確かめた（ヴァナ・バウト＝39684、畑＝29185、ピースキーパー・ワークス＝28155）。Curator Moogle・Geomantic Reservoir・Sturdy Pyxis は日本語版でも英語表記なのでそのまま
   const HEAD_ONLY = { 'union': 'カンパニエ・ユニオン', "vana'bout": 'ヴァナ・バウト', 'garden furrow': 'モグガーデンの畑', "peacekeeper's coalition": 'ピースキーパー・ワークス', 'deeds of heroism': 'ディード', 'appraisal': '鑑定', 'quiver': '矢筒・箙', 'happy new year': '新年のイベント',
-    'also found in': 'ほかの入手先', 'login campaigns': 'ログインキャンペーン', 'reive': 'レイヴ', 'character creation': 'キャラクター作成時', 'treasure chest': '宝箱', 'chests/coffers': '宝箱', 'zeni notorious monsters': 'ZNM' };
+    'also found in': 'ほかの入手先', 'login campaigns': 'ログインキャンペーン', 'reive': 'レイヴ', 'character creation': 'キャラクター作成時', 'treasure chest': '宝箱', 'chests/coffers': '宝箱', 'zeni notorious monsters': 'ZNM',
+    // 12/4 10:5x 見出しに英語で残っていた物（言い方はサイトの他の表と同じ：宝箱・お店・レリック装束＋1・AF＋1・ユニティ・ウォンテッドなど。種類の説明だけの物は日本語の言い方に）
+    'chest/coffer': '宝箱', 'brown treasure casket': '宝箱（トレジャーキャスケット・茶）', 'chocobo racing': 'チョコボレース', 'special event merchants': 'イベントのお店', 'purchase': 'お店',
+    'relic weapon upgrade': 'レリックの強化', 'relic armor +1': 'レリック装束＋1', 'artifact armor +1': 'AF＋1', 'relic armor upgrades': 'レリック装束の強化', 'unity wanted notorious monsters': 'ユニティ・ウォンテッド',
+    'assault (nyzul isle uncharted area survey)': 'ナイズル島（未踏査区域）', 'furniture quest': '家具のクエスト', 'anniversary event': '周年イベント', 'item code': 'アイテムコード', 'day 1': '1日目', 'day 2': '2日目',
+    'colonization/lair reive': 'コロナイズ・レイヴ／レイア・レイヴ', 'voidwalker notorious monsters': 'ヴォイドウォーカー', 'pictologica event': 'ピクトロジカのイベント', "valentione's day": 'ヴァレンティオン・デー' };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
