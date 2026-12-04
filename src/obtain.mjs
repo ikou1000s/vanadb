@@ -50,7 +50,10 @@ const HEAD = {
 const JOB_EN = ['Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard', 'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer'];
 const JOB_JA = ['戦士', 'モンク', '白魔道士', '黒魔道士', '赤魔道士', 'シーフ', 'ナイト', '暗黒騎士', '獣使い', '吟遊詩人', '狩人', '侍', '忍者', '竜騎士', '召喚士', '青魔道士', 'コルセア', 'からくり士', '踊り子', '学者', '風水士', '魔導剣士'];
 const JRE = new RegExp('\\b(' + JOB_EN.join('|') + ')\\b', 'g');
-const clean = l => l.replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/&nbsp;/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
+// ウィキの HTML の札（<u>・<font>・<nowiki>・<ref>…</ref>・<youtube>…</youtube> など）は札ごと消す（12/4まで「&lt;u&gt;」などが文字のまま約90か所に出ていた）
+const wikiTags = s => s.replace(/<\/br\s*>/gi, ' ').replace(/<level>/gi, '？').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '').replace(/<references\s*\/?>/gi, '').replace(/<youtube[^>]*>[\s\S]*?<\/youtube>/gi, '')
+  .replace(/<\/?(nowiki|u|b|i|font|center|small|big|tt|span|includeonly|noinclude|onlyinclude|sup|sub|div|p)\b[^>]*>/gi, '');
+const clean = l => wikiTags(l).replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/&nbsp;/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
 const toTpl = l => {
   const N = [], T = [], D = [], J = [];
   let s = clean(l);
@@ -137,7 +140,7 @@ export function makeObtain(ctx) {
   // 1行の書き方（ウィキの記法）を HTML に
   const line = s => {
     // ほかの言語のウィキへのリンク（[[de:…]]・閉じの欠けた [[ja:…]）、空の [[]]、改行の <br>、途中で切れた [[… は出さない（12/3まで文字のまま出ていた）
-    s = s.replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
+    s = wikiTags(s).replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
     let h = esc(s.replace(/&nbsp;/gi, ' ')); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
     h = h.replace(/\{\{KeyItem\}\}\s*/gi, 'だいじなもの');
     h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, z, g) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), g) + '\u0001');
@@ -190,7 +193,7 @@ export function makeObtain(ctx) {
     h = h.replace(/(第\d+ウォーク)\u0001\s*(?:-\s*)?\(?\s*surged?(?:\s+walk)?\s+only\s*\)?\.?/gi, '$1\u0001（強化版のウォークだけ）').replace(/(第\d+ウォーク)\u0001\s*\(\s*surged\s*\)/gi, '$1\u0001（強化版）');
     return h.replace(/\u0000|\u0001/g, '').replace(/\s+/g, ' ').trim();
   };
-  const head = s => { const t = s.replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
+  const head = s => { const t = wikiTags(s).replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
     // 見出しの飾り（{{Gil Icon|h3}}）と閉じ方の崩れた記法（[[Curio Vendor Moogle}}・{Cl|…}}）が文字のまま出ていた（12/3まで）
     .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); return HEAD_ONLY[low(t)] || HEAD[low(t)] || t; };
   // 見出しの時だけ訳す物（12/4。本文のリンク [[Union]] は「カンパニエのUnionのロット」のように文の中に入り、訳すと「カンパニエのカンパニエ・ユニオン」と重なる）
