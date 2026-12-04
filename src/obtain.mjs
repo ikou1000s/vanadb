@@ -205,7 +205,13 @@ export function makeObtain(ctx) {
     'chest/coffer': '宝箱', 'brown treasure casket': '宝箱（トレジャーキャスケット・茶）', 'chocobo racing': 'チョコボレース', 'special event merchants': 'イベントのお店', 'purchase': 'お店',
     'relic weapon upgrade': 'レリックの強化', 'relic armor +1': 'レリック装束＋1', 'artifact armor +1': 'AF＋1', 'relic armor upgrades': 'レリック装束の強化', 'unity wanted notorious monsters': 'ユニティ・ウォンテッド',
     'assault (nyzul isle uncharted area survey)': 'ナイズル島（未踏査区域）', 'furniture quest': '家具のクエスト', 'anniversary event': '周年イベント', 'item code': 'アイテムコード', 'day 1': '1日目', 'day 2': '2日目',
-    'colonization/lair reive': 'コロナイズ・レイヴ／レイア・レイヴ', 'voidwalker notorious monsters': 'ヴォイドウォーカー', 'pictologica event': 'ピクトロジカのイベント', "valentione's day": 'ヴァレンティオン・デー' };
+    'colonization/lair reive': 'コロナイズ・レイヴ／レイア・レイヴ', 'voidwalker notorious monsters': 'ヴォイドウォーカー', 'pictologica event': 'ピクトロジカのイベント', "valentione's day": 'ヴァレンティオン・デー',
+    // 12/4 11:2x 用語辞典で確かめた（採掘＝29282・伐採＝28557・収穫＝28561・潮干狩り＝3357・ビシージ＝24797・スカーム＝31667・インカージョン＝31752・アンバスケード＝35476・クルオ＝20274・シニスターレイン＝34043・バリスタ＝9944・サルベージ＝6979・カンパニエops＝13969・デュナミス～ダイバージェンス～＝36771）。
+    // 日本語名に自信の無い物（Despoiled From・Escutcheons・Dominion Ops・Hot and Cold Game・Excavating・High-Tier Mission Battlefield など）は残す
+    'mining': '採掘', 'logging': '伐採', 'harvesting': '収穫', 'clamming': '潮干狩り', 'besieged': 'ビシージ', 'incursion': 'インカージョン', 'cruor points': 'クルオ', 'sinister reign': 'シニスターレイン', 'ballista': 'バリスタ',
+    'skirmish armor upgrades': 'スカーム（防具の強化）', 'skirmish weapon upgrades': 'スカーム（武器の強化）', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'salvage upgrade': 'サルベージ装備の強化', 'salvage ii upgrade': 'サルベージII装備の強化',
+    'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'dynamis-divergence': 'デュナミス～ダイバージェンス～', 'treasure caskets': '宝箱（トレジャーキャスケット）', 'relic armor upgrade': 'レリック装束の強化',
+    'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'sold by': 'お店', 'guild vendor': 'ギルドのお店', 'guild points': 'ギルドポイント', 'seasonal events': '季節のイベント', 'event': 'イベント', 'mini-quest': 'ミニクエスト' };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
