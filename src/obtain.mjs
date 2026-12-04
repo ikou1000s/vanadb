@@ -211,7 +211,10 @@ export function makeObtain(ctx) {
     'mining': '採掘', 'logging': '伐採', 'harvesting': '収穫', 'clamming': '潮干狩り', 'besieged': 'ビシージ', 'incursion': 'インカージョン', 'cruor points': 'クルオ', 'sinister reign': 'シニスターレイン', 'ballista': 'バリスタ',
     'skirmish armor upgrades': 'スカーム（防具の強化）', 'skirmish weapon upgrades': 'スカーム（武器の強化）', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'salvage upgrade': 'サルベージ装備の強化', 'salvage ii upgrade': 'サルベージII装備の強化',
     'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'dynamis-divergence': 'デュナミス～ダイバージェンス～', 'treasure caskets': '宝箱（トレジャーキャスケット）', 'relic armor upgrade': 'レリック装束の強化',
-    'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'sold by': 'お店', 'guild vendor': 'ギルドのお店', 'guild points': 'ギルドポイント', 'seasonal events': '季節のイベント', 'event': 'イベント', 'mini-quest': 'ミニクエスト' };
+    'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'sold by': 'お店', 'guild vendor': 'ギルドのお店', 'guild points': 'ギルドポイント', 'seasonal events': '季節のイベント', 'event': 'イベント', 'mini-quest': 'ミニクエスト',
+    // 12/4 11:5x 用語辞典で確かめた（ドミニオン札＝22253・抵抗軍戦績＝21479・クーポン＝30153・フェローポイント＝15357・モグタブレット＝17442・真界＝26546・忍だすき＝8222・胴乱＝20252ほか・エスカッション＝35992・宝探し＝9173）。Dominion Tactician はNPC名で日本語版でも英語表記なのでそのまま
+    'dominion notes': 'ドミニオン札', 'resistance credits': '抵抗軍戦績', 'mog kupon': 'クーポン', 'fellow points': 'フェローポイント', 'mog-tablets': 'モグタブレット', 'mog tablets': 'モグタブレット',
+    'provenance': '真界', 'toolbag': '忍だすき', 'bullet pouch': '胴乱', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション', 'hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し' };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
