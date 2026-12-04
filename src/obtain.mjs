@@ -114,6 +114,8 @@ export function makeObtain(ctx) {
   const linkHtml = (target, text) => {
     // [[:category:Smithing|Smithing]] も名前で引く。見せる文字が違う物（[[:Category:Einherjar|Einherjar Merchant]]）は今までどおり文字のまま
     const isCat = /^:\s*category:/i.test(target);
+    // 「Veridical Conflux 9」（ウォークオブエコーズの突入口の幽門石）→「第9ウォーク」（用語辞典 13678 ウォークオブエコーズ：第1〜第15ウォーク＝Veridical Conflux #01〜#15。12/4 09:3x）。[[Veridical Conflux #10]] の # も番号として読む
+    const vc = /^veridical conflux #?(\d+)$/i.exec(target.replace(/_/g, ' ').trim()); if (vc && +vc[1] >= 1 && +vc[1] <= 15 && (!text || low(text) === low(target.trim()))) return esc(`第${+vc[1]}ウォーク`);
     const t = target.replace(/#.*$/, '').replace(/_/g, ' ').replace(/^:\s*category:\s*/i, '').trim();
     // 「Relic Sword: Excalibur」（[[:Category:Relic Weapons#3|…]]）→「レリック：エクスカリバー」（用語辞典 21312 レリックウェポン/Relic Weapon。名前は品名の表。段階が複数あるのでリンクにしない。12/4）
     const rl = text && /^relic [a-z ]+: (.+)$/i.exec(text.trim()); const rid = rl && itemBy.get(low(rl[1])); if (rid && (items.get(rid) || {}).ja) return esc('レリック：' + items.get(rid).ja);
@@ -184,6 +186,8 @@ export function makeObtain(ctx) {
     h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\](s(?![a-z]))?/g, (m, a, b, s) => { const n = a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"); return '\u0000' + linkHtml(n, b) + '\u0001' + (s && !b && LINK_JA[low(n.replace(/_/g, ' ').trim())] ? '' : (s || '')); });
     // 名前の無い外のリンク（[http://forum…]）はURLが文字のまま出ていた（12/3まで）→ 出さない
     h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\s*\[https?:[^\s\]]+\]/g, '').replace(/\s*\(?\[https?:\S*$/, '').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'{2,}/g, '').replace(/\s*-\s*$/, '');
+    // 「第9ウォーク Surged Walk only.」などの後ろの英語の注記を、訳の文と同じ言い方に（12/4 09:3x）
+    h = h.replace(/(第\d+ウォーク)\u0001\s*(?:-\s*)?\(?\s*surged?(?:\s+walk)?\s+only\s*\)?\.?/gi, '$1\u0001（強化版のウォークだけ）').replace(/(第\d+ウォーク)\u0001\s*\(\s*surged\s*\)/gi, '$1\u0001（強化版）');
     return h.replace(/\u0000|\u0001/g, '').replace(/\s+/g, ' ').trim();
   };
   const head = s => { const t = s.replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
