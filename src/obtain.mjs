@@ -266,7 +266,7 @@ export function makeObtain(ctx) {
       return `${hd ? `<h4>${esc(head(hd))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
-    const note = `<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から。名前と、よく出る説明の文は日本語にしています（訳が無い文は英語のままです）。</p>`;
+    const note = `<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から。名前と、よく出る説明の文は日本語にしています（訳が無い文は英語のままです）。この欄は同じ CC BY-SA 3.0 で使えます。</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body}${note}`;
   };
   const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && head(h)).filter(Boolean))] : []; };
