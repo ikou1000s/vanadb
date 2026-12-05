@@ -107,7 +107,10 @@ export function makeObtain(ctx) {
     '★champion of the dawn': '★暁よりの使者、再び', '★divine interference': '★白き神', '★the savage': '★猛き者たちよ', '★the wyrm god': '★神竜', '★head wind': '★向かい風',
     '★ode of life bestowing': '★天よ聴け　魂の返歌', '★maiden of the dusk': '★翼もつ女神', '★maiden of dusk': '★翼もつ女神',"★the orb's radiance": '★勾玉の輝き', '★divine might': '★神威',
     // 上位召喚獣バトルフィールド（用語辞典 33938）と上位バトルフィールド（31918）の★名、元の試練・クエスト（6091・7574・7571・7572・7573・5417・試練・改 6092・9375・11429・10707・11430・5418、5276・4606・7569・8225・4985・11508・11506）。12/4
-    'trial by fire': '火の試練', '★trial by fire': '★火の試練', 'trial size trial by fire': '火の試練・改', 'trial by ice': '氷の試練', '★trial by ice': '★氷の試練', 'trial size trial by ice': '氷の試練・改', 'trial by wind': '風の試練', '★trial by wind': '★風の試練', 'trial size trial by wind': '風の試練・改', 'trial by earth': '土の試練', '★trial by earth': '★土の試練', 'trial size trial by earth': '土の試練・改', 'trial by lightning': '雷の試練', '★trial by lightning': '★雷の試練', 'trial size trial by lightning': '雷の試練・改', 'trial by water': '水の試練', '★trial by water': '★水の試練', 'trial size trial by water': '水の試練・改', 'waking the beast': '神在月', '★waking the beast': '★神在月', 'waking dreams': '笑み曲ぐ夢魔と', '★waking dreams': '★笑み曲ぐ夢魔と', 'the moonlit path': '月の導き', '★the moonlit path': '★月の導き', 'tails of woe': '地獄の尻尾', '★tails of woe': '★地獄の尻尾', 'dismemberment brigade': '八つ裂き旅団', '★dismemberment brigade': '★八つ裂き旅団', 'legion xi comitatensis': '第11軍団独立支隊', '★legion xi comitatensis': '★第11軍団独立支隊', 'grimshell shocktroopers': '鉄甲突撃隊', '★grimshell shocktroopers': '★鉄甲突撃隊' };
+    'trial by fire': '火の試練', '★trial by fire': '★火の試練', 'trial size trial by fire': '火の試練・改', 'trial by ice': '氷の試練', '★trial by ice': '★氷の試練', 'trial size trial by ice': '氷の試練・改', 'trial by wind': '風の試練', '★trial by wind': '★風の試練', 'trial size trial by wind': '風の試練・改', 'trial by earth': '土の試練', '★trial by earth': '★土の試練', 'trial size trial by earth': '土の試練・改', 'trial by lightning': '雷の試練', '★trial by lightning': '★雷の試練', 'trial size trial by lightning': '雷の試練・改', 'trial by water': '水の試練', '★trial by water': '★水の試練', 'trial size trial by water': '水の試練・改', 'waking the beast': '神在月', '★waking the beast': '★神在月', 'waking dreams': '笑み曲ぐ夢魔と', '★waking dreams': '★笑み曲ぐ夢魔と', 'the moonlit path': '月の導き', '★the moonlit path': '★月の導き', 'tails of woe': '地獄の尻尾', '★tails of woe': '★地獄の尻尾', 'dismemberment brigade': '八つ裂き旅団', '★dismemberment brigade': '★八つ裂き旅団', 'legion xi comitatensis': '第11軍団独立支隊', '★legion xi comitatensis': '★第11軍団独立支隊', 'grimshell shocktroopers': '鉄甲突撃隊', '★grimshell shocktroopers': '★鉄甲突撃隊',
+    // 上位バトルフィールドの★名の続き（12/5）：用語辞典の「記事名読み …/英語名」（3499 暁/Dawn・11507 特命介錯人・11049 人形工房・3936 蒼の血族・8229 天誅六人衆・11462 攻城剛力組・8224 居候妖精・8223 地竜大王・11461 ドーフェ兄弟）で確かめ、「★日本語名」が 31918・30383 の★の表にある物だけ
+    '★dawn': '★暁', '★jungle boogymen': '★特命介錯人', '★factory rejects': '★人形工房', '★kindred spirits': '★蒼の血族', '★divine punishers': '★天誅六人衆', '★demolition squad': '★攻城剛力組',
+    '★steamed sprouts': '★居候妖精', "★the worm's turn": '★地竜大王', "★brothers d'aurphe": '★ドーフェ兄弟' };
   const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年' };
   // 「Dominion Op 05 (Altepa)」→「ドミニオンオプス No.5～アルテパ編」（用語辞典 22607：コンプリートリストに「ドミニオンオプス No.X～○○編」で載る。12/4）。用語辞典 32580 謹賀新年/Happy New Year も上の EVT に
   const DOM = { 'altepa': 'アルテパ', 'grauberg': 'グロウベルグ', 'uleguerand': 'ウルガラン', 'uleguerand range': 'ウルガラン' };
@@ -135,6 +138,8 @@ export function makeObtain(ctx) {
     const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
     // 下位ページへのリンクで、見せる文字が地名そのもの（[[Garrison/Xarcabard|Xarcabard]]）は地名の表で引く（12/4。駐屯軍の節で英語のまま出ていた）
     const sub = /\/([^/]+)$/.exec(t); if (sub && text && low(sub[1]) === low(text) && zget(text)) return zoneHtml(text);
+    // 「[[Kindred Spirits II|★Kindred Spirits]]」のように、見せる文字の方が★の部屋名の物は、見せる文字で引く（12/5）
+    const lt = text && /^★/.test(text.trim()) && LINK_JA[low(text.trim())]; if (lt) return esc(lt);
     return esc(text || t);
   };
   // 1行の書き方（ウィキの記法）を HTML に
