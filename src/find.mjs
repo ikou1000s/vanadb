@@ -81,24 +81,26 @@ export function writeFind(ctx) {
       for (const f of fs.readdirSync(mD)) {
         const m = /^(\d+)\.html$/.exec(f); if (!m) continue;
         const x = Z.get(+m[1]); if (!x || !x.ja || x.ja === 'unknown') continue;
-        rows.push([2, `maps/${f}`, x.ja, x.en || '', kindOf('地図'), '']);
+        const ZA = { 73: 'サルベージ', 74: 'サルベージ', 75: 'サルベージ', 76: 'サルベージ', 69: 'アサルト', 66: 'アサルト', 63: 'アサルト', 56: 'アサルト', 55: 'アサルト', 77: 'アサルト' }; // 舞台のエリア（2026-12-07）
+        const za = [ZA[+m[1]] || '', x.ja.startsWith('デュナミス') ? 'デュナミス' : ''].filter(Boolean).join('・');
+        rows.push([2, `maps/${f}`, x.ja, [x.en || '', za].filter(Boolean).join('・'), kindOf('地図'), '']);
       }
     } }
   // サイトの中のページ（一覧・ジョブ・解説）。「ジョブポイント」「称号」「メリポ」などページの名前や呼び名で打っても0件にならないように（2026-12-07）
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
   { const ALIAS = {
       'jobpoints.html': 'JP・ジョブポ・ギフト・ジョブマスター', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
-      'trust-ascend.html': 'フェイスの強化', 'jobsets.html': 'AF・アーティファクト・AF1・AF2・AF3・レリック装束・エンピ装束・エンピリアン装束・ジョブ専用装束', 'odyssey.html': 'シェオル・Odyssey・ニャメ・サクパタ', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器', 'traits.html': '特性', 'latent.html': '潜在能力', 'mob-resist.html': '耐性・弱点',
+      'trust-ascend.html': 'フェイスの強化', 'jobsets.html': 'AF・アーティファクト・AF1・AF2・AF3・レリック装束・エンピ装束・エンピリアン装束・ジョブ専用装束', 'odyssey.html': 'シェオル・Odyssey', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器', 'latent.html': '潜在能力', 'mob-resist.html': '耐性・弱点',
       'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練',
       'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
-      'buffs.html': 'ステータス', 'jug-pets.html': '獣使い', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
+      'buffs.html': 'ステータス', 'jug-pets.html': '獣使い・ジャグペット・ジャグ・ペット', 'magic/summon.html': '召喚獣・アバター', 'mission/adoulin.html': 'アドゥリン・SoA', 'mission/cop.html': 'プロマシア・CoP', 'mission/roz.html': 'ジラート・RoZ', 'mission/toau.html': 'アトルガン・ToAU', 'mission/wotg.html': 'アルタナ・WotG', 'mission/rov.html': '星唄・RoV', 'mission/tvr.html': 'TVR', 'mission/abyssea.html': 'アビセア', 'job/geo.html': '羅盤', 'job/drg.html': '飛竜', 'job/run.html': '魔剣', 'traits.html': '特性・二刀流・トレジャーハンター・トレハン', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
       'report.html': '問い合わせ・要望・不具合', 'about.html': '運営者・プライバシーポリシー', 'maps/index.html': 'マップ',
       'ki/slips.html': 'クレームスリップ', 'items/furnishing.html': 'モグハウス・家具' };
-    const JOBS = { war: 'WAR', mnk: 'MNK', whm: 'WHM', blm: 'BLM', rdm: 'RDM', thf: 'THF', pld: 'PLD', drk: 'DRK', bst: 'BST', brd: 'BRD', rng: 'RNG', sam: 'SAM', nin: 'NIN', drg: 'DRG', smn: 'SMN', blu: 'BLU', cor: 'COR', pup: 'PUP', dnc: 'DNC', sch: 'SCH', geo: 'GEO', run: 'RUN' };
+    const JOBS = { war: 'WAR・戦', mnk: 'MNK・モ', whm: 'WHM・白', blm: 'BLM・黒', rdm: 'RDM・赤', thf: 'THF・シ', pld: 'PLD・ナ', drk: 'DRK・暗', bst: 'BST・獣', brd: 'BRD・吟', rng: 'RNG・狩', sam: 'SAM・侍', nin: 'NIN・忍', drg: 'DRG・竜', smn: 'SMN・召', blu: 'BLU・青', cor: 'COR・コ', pup: 'PUP・か', dnc: 'DNC・踊', sch: 'SCH・学', geo: 'GEO・風', run: 'RUN・剣' };
     const files = [];
     for (const f of fs.readdirSync(SITE).sort()) if (f.endsWith('.html') && !['404.html', 'find.html', 'index.html'].includes(f)) files.push(f);
     for (const d of ['ability', 'maps', 'mission', 'quest', 'ws']) if (fs.existsSync(path.join(SITE, d, 'index.html'))) files.push(d + '/index.html');
-    for (const d of ['job', 'list', 'magic', 'items', 'synth', 'looks', 'ki']) {
+    for (const d of ['job', 'list', 'magic', 'items', 'synth', 'looks', 'ki', 'mission', 'quest']) {
       const p = path.join(SITE, d); if (!fs.existsSync(p)) continue;
       for (const f of fs.readdirSync(p).sort()) if (f.endsWith('.html') && !/-\d+\.html$/.test(f)) files.push(d + '/' + f);
     }
@@ -111,6 +113,11 @@ export function writeFind(ctx) {
       const sub = [ALIAS[f] || '', job, f.startsWith('synth/') ? '合成スキル・合成レシピ' : '', rest.join('・')].filter(Boolean).join('・');
       rows.push([2, f, name, sub, kindOf('ページ'), '']);
     }
+  }
+  // 性能の名前と略語（ストアTP・DA・FC・DT・MB・トレハンなど）→ 性能で探す（search.html?stat=）。性能名は items.json の meta.stats にある物だけ（2026-12-07）
+  { const ST = [['ストアTP', 'STP'], ['ダブルアタック%', 'DA'], ['トリプルアタック%', 'TA'], ['ファストキャスト%', 'FC'], ['被ダメージ%', 'DT・被ダメ'], ['被物理ダメージ%', 'PDT'], ['被魔法ダメージ%', 'MDT'],
+      ['マジックバーストダメージ', 'MB・マジバ'], ['トレジャーハンター', 'TH・トレハン'], ['移動速度%', ''], ['ケアル回復量%', ''], ['ウェポンスキルのダメージ%', 'WSダメ'], ['連携ボーナス', ''], ['ヘイスト%', ''], ['二刀流', '']];
+    for (const [k, al] of ST) rows.push([2, 'search.html?stat=' + encodeURIComponent(k), k.replace(/%$/, '') + 'の装備（性能で探す）', [al, '性能'].filter(Boolean).join('・'), kindOf('ページ'), '']);
   }
   rows.sort((a, b) => a[2].localeCompare(b[2], 'ja') || String(a[1]).localeCompare(String(b[1])));
   fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows }));
