@@ -88,7 +88,7 @@ export function writeFind(ctx) {
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
   { const ALIAS = {
       'jobpoints.html': 'JP・ジョブポ・ギフト', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
-      'trust-ascend.html': 'フェイスの強化', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器', 'traits.html': '特性', 'latent.html': '潜在能力', 'mob-resist.html': '耐性・弱点',
+      'trust-ascend.html': 'フェイスの強化', 'odyssey.html': 'シェオル・Odyssey・ニャメ・サクパタ', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器', 'traits.html': '特性', 'latent.html': '潜在能力', 'mob-resist.html': '耐性・弱点',
       'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練',
       'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
       'buffs.html': 'ステータス', 'jug-pets.html': '獣使い', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
