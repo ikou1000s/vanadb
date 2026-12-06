@@ -37,6 +37,9 @@ const GA4 = 'G-EVZ5W27DWW'; // Google アナリティクス（ikou1000s・アカ
 const GA4_TAG = GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}');</script>` : '';
 
 const items = readLua(path.join(DATA, 'items.lua'));
+// レリック・ミシック・エンピリアンなどの武器 → その装備のページから rema.html の該当の節へ（src/rema.mjs と同じ data/rema.json）
+const remaOf = new Map();
+{ const f = path.join(DATA, 'rema.json'); if (fs.existsSync(f)) { const R = JSON.parse(fs.readFileSync(f, 'utf8')); const J = { relic: 'レリック', mythic: 'ミシック', empyrean: 'エンピリアン', ergon: 'エルゴン', prime: 'プライム' }; for (const k in J) for (const [, ids] of (R[k] || [])) for (const i of ids) remaOf.set(i, [k, J[k]]); } }
 const desc = readLua(path.join(DATA, 'item_descriptions.lua'));
 const jobs = readLua(path.join(DATA, 'jobs.lua'));
 const skills = readLua(path.join(DATA, 'skills.lua'));
@@ -516,6 +519,7 @@ ${guildHtml(id)}
 <p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${au.pageHtml.has(id) ? 'と、ほかのオーグメント（オデシーなど）' : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
 ${uses.length ? `<h2>この装備を使っているセット（姉妹ブログ）</h2><ul class="uses">${uses.map(u => `<li><a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a> <span class="k">（${esc(u.parts.join('・'))}）</span></li>`).join('')}</ul>` : ''}
 ${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
+${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（強化の段階ごと）</a></p>` : ''}
 ${sameLinks ? `<h2>同じ${cat && cat[3] === 'weapon' ? '種類' : '部位'}（${esc(kind)}）を性能の大きい順で見る</h2><p class="same">${sameLinks}</p>` : ''}
 </main>` + foot;
     fs.writeFileSync(path.join(SITE, 'item', `${id}.html`), html);
