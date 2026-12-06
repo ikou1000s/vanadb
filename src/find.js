@@ -78,6 +78,7 @@
     document.querySelectorAll('.r.me').forEach(x => x.classList.remove('me'));
     row.hidden = false; row.classList.add('me');
     setTimeout(() => row.scrollIntoView({ block: 'center' }), 50);
+    setTimeout(() => row.scrollIntoView({ block: 'center' }), 500); // 画面の外の行は後から大きさが決まる（content-visibility）ので、もう一度合わせる
   };
   window.addEventListener('hashchange', jump);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jump); else jump();
