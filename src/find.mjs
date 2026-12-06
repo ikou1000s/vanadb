@@ -87,7 +87,7 @@ export function writeFind(ctx) {
   // サイトの中のページ（一覧・ジョブ・解説）。「ジョブポイント」「称号」「メリポ」などページの名前や呼び名で打っても0件にならないように（2026-12-07）
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
   { const ALIAS = {
-      'jobpoints.html': 'JP・ジョブポ・ギフト', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
+      'jobpoints.html': 'JP・ジョブポ・ギフト・ジョブマスター', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
       'trust-ascend.html': 'フェイスの強化', 'odyssey.html': 'シェオル・Odyssey・ニャメ・サクパタ', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器', 'traits.html': '特性', 'latent.html': '潜在能力', 'mob-resist.html': '耐性・弱点',
       'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練',
       'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
@@ -108,7 +108,7 @@ export function writeFind(ctx) {
       const [name0, ...rest] = t.split('｜');
       const name = name0.replace(/（[\d,]+(?:件|項目|種|体|品|系統|種族)(?:・\d+\/\d+)?）/g, '').replace(/（\d+エリア・\d+枚）/, '').trim();
       const job = f.startsWith('job/') ? JOBS[f.slice(4, -5)] || '' : '';
-      const sub = [ALIAS[f] || '', job, rest.join('・')].filter(Boolean).join('・');
+      const sub = [ALIAS[f] || '', job, f.startsWith('synth/') ? '合成スキル・合成レシピ' : '', rest.join('・')].filter(Boolean).join('・');
       rows.push([2, f, name, sub, kindOf('ページ'), '']);
     }
   }
