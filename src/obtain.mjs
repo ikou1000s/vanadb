@@ -93,7 +93,8 @@ export function makeObtain(ctx) {
   // モグガーデンの採集場所（用語辞典 29185 畑/Garden Furrow・29187 木立/Arboreal Grove・29186 鉱脈/Mineral Vein・29190 仕掛け網/Coastal Fishing Net。池と同じ言い方。12/4 08:1x）
   // 用語辞典 10344 冒険者紹介システム/Vana'diel Adventurer Recruitment Program・36552 ダイヤルキー＃ANV・21818〜21823 トラップ強化任務I/II～アットワ編・ミザレオ編・ブンカール編/Crimson Carpet I/II（…）。12/4 08:2x
   // 続き（同日 06:3x）：用語辞典の「記事名読み …/英語名」で確かめた17語（3837・4355・32068・4814・1338・15871・3939・28105・28106・1476・4813・10241・21517・12494・29184・18532）
-  const LINK_JA = { 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令',
+  // 12/6 用語辞典で確かめた（軍団戦績＝26700「Legion Point」・インベンター・ワークス＝27999「Inventors' Coalition」）
+  const LINK_JA = { 'legion points': '軍団戦績', 'legion point': '軍団戦績', "inventors' coalition": 'インベンター・ワークス', "inventor's coalition": 'インベンター・ワークス', 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令',
     'uninvited guests': '招かざる影たち', 'the goblin tailor': '仕立て屋ゴブリン', 'sunshine seeker': 'サンシャインシーカー', 'scouting the ashu talif': 'アシュタリフ号威力偵察',
     'inside the belly': 'ハラキリ', 'beast from the east': '美女と野獣', 'in the name of science': '古の秘術', 'colonization reive': 'コロナイズ・レイヴ', 'lair reive': 'レイア・レイヴ',
     'requiem of sin': '罪狩りたちの鎮魂歌', 'royal painter escort': '宮廷絵師護衛指令', 'brygid the stylist returns': 'ブリジッドのファッションチェックII', 'smoke over the coast': 'スモークオンザミザレオ',
@@ -224,7 +225,7 @@ export function makeObtain(ctx) {
     'provenance': '真界', 'toolbag': '忍だすき', 'bullet pouch': '胴乱', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション', 'hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し',
     // 12/4 22:5x 用語辞典で確かめた（マッマーズ・ワークス＝27997・チョコボサーキット＝10952・カンパニエバトル＝13928・抵抗軍の工作任務＝21479 の本文）。
     // 「Resistance OPs」の見出しは中身がドミニオンオプスの時もある（元のウィキの書き方の揺れ）ので、両方を含む言い方に。Linkshell Distributors・Treasure Coffer は種類の説明なのでサイトの言い方に
-    // まだ残す：Legion Points・Item Recovery Service・Adventurer Campaign・Inventors' Coalition（用語辞典で引けていない）
+    // まだ残す：Item Recovery Service・Adventurer Campaign（用語辞典で引けていない）。Legion Points・Inventors' Coalition は 12/6 に LINK_JA へ
     "mummers' coalition": 'マッマーズ・ワークス', "mummer's coalition": 'マッマーズ・ワークス', "adoulin mummers' coalition": 'マッマーズ・ワークス', 'chocobo circuit': 'チョコボサーキット', 'campaign battle': 'カンパニエバトル',
     'resistance ops': 'アビセアの任務（工作任務・ドミニオンオプス）', 'linkshell distributors': 'リンクシェルのお店', 'linkshell distributor': 'リンクシェルのお店', 'treasure coffer': '宝箱', 'treasure coffers': '宝箱' };
   const html = (id, hasOwn) => {
