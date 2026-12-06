@@ -73,6 +73,34 @@ export function writeFind(ctx) {
         rows.push([2, hasMap ? `maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}` : 'zones.html', n, '', kindOf(isRoe ? 'NM（エミネンス）' : 'NM'), zj + (isRoe ? '・エミネンス' : '') + (uc ? '・ユニティ' : '')]);
       }
     } }
+  // サイトの中のページ（一覧・ジョブ・解説）。「ジョブポイント」「称号」「メリポ」などページの名前や呼び名で打っても0件にならないように（2026-12-07）
+  // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
+  { const ALIAS = {
+      'jobpoints.html': 'JP・ジョブポ・ギフト', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
+      'trust-ascend.html': 'フェイスの強化', 'traits.html': '特性', 'latent.html': '潜在能力', 'mob-resist.html': '耐性・弱点',
+      'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練',
+      'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
+      'buffs.html': 'ステータス', 'jug-pets.html': '獣使い', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
+      'report.html': '問い合わせ・要望・不具合', 'about.html': '運営者・プライバシーポリシー', 'maps/index.html': 'マップ',
+      'ki/slips.html': 'クレームスリップ', 'items/furnishing.html': 'モグハウス・家具' };
+    const JOBS = { war: 'WAR', mnk: 'MNK', whm: 'WHM', blm: 'BLM', rdm: 'RDM', thf: 'THF', pld: 'PLD', drk: 'DRK', bst: 'BST', brd: 'BRD', rng: 'RNG', sam: 'SAM', nin: 'NIN', drg: 'DRG', smn: 'SMN', blu: 'BLU', cor: 'COR', pup: 'PUP', dnc: 'DNC', sch: 'SCH', geo: 'GEO', run: 'RUN' };
+    const files = [];
+    for (const f of fs.readdirSync(SITE).sort()) if (f.endsWith('.html') && !['404.html', 'find.html', 'index.html'].includes(f)) files.push(f);
+    for (const d of ['ability', 'maps', 'mission', 'quest', 'ws']) if (fs.existsSync(path.join(SITE, d, 'index.html'))) files.push(d + '/index.html');
+    for (const d of ['job', 'list', 'magic', 'items', 'synth', 'looks', 'ki']) {
+      const p = path.join(SITE, d); if (!fs.existsSync(p)) continue;
+      for (const f of fs.readdirSync(p).sort()) if (f.endsWith('.html') && !/-\d+\.html$/.test(f)) files.push(d + '/' + f);
+    }
+    for (const f of files) {
+      const t = un(pick(fs.readFileSync(path.join(SITE, f), 'utf8'), /<title>([^<]*)<\/title>/)).replace(/｜FF11 ヴァナDB$/, '');
+      if (!t) continue;
+      const [name0, ...rest] = t.split('｜');
+      const name = name0.replace(/（[\d,]+(?:件|項目|種|体|品|系統|種族)(?:・\d+\/\d+)?）/g, '').replace(/（\d+エリア・\d+枚）/, '').trim();
+      const job = f.startsWith('job/') ? JOBS[f.slice(4, -5)] || '' : '';
+      const sub = [ALIAS[f] || '', job, rest.join('・')].filter(Boolean).join('・');
+      rows.push([2, f, name, sub, kindOf('ページ'), '']);
+    }
+  }
   rows.sort((a, b) => a[2].localeCompare(b[2], 'ja') || String(a[1]).localeCompare(String(b[1])));
   fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
@@ -80,7 +108,7 @@ export function writeFind(ctx) {
   fs.writeFileSync(path.join(SITE, 'find.html'), head(`名前で探す（装備・アイテム・魔法・だいじなもの・クエスト）｜${SITE_SHORT}`,
     `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション${rows.length.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな）で探せます。`, `${ORIGIN}/find.html`)
     + `<main class="wide finder"><p class="crumb"><a href="${BASE}">トップ</a> › 名前で探す</p><h1>名前で探す</h1>
-<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション ${rows.length.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。</p>
+<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション ${rows.length.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。このサイトの一覧・ジョブのページも名前や呼び名で出ます（例：「ジョブポイント」「メリポ」「称号」「青魔道士」）。</p>
 <form class="findbig" action="${BASE}find.html" method="get" role="search"><input id="fq" name="q" type="search" placeholder="例：モグスーツ、ニャメ、ケアル、トラバーサー石、fire crystal" autocomplete="off" autofocus><button type="submit">探す</button></form>
 <div id="fkinds" class="chips"></div>
 <p id="fcount" class="count"></p>
