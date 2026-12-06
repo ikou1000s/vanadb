@@ -73,6 +73,17 @@ export function writeFind(ctx) {
         rows.push([2, hasMap ? `maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}` : 'zones.html', n, '', kindOf(isRoe ? 'NM（エミネンス）' : 'NM'), zj + (isRoe ? '・エミネンス' : '') + (uc ? '・ユニティ' : '')]);
       }
     } }
+  // エリアの地図のページ。「南サンドリア」「ジタ」とエリアの名前で打つと、NMの行しか出ず地図のページが出なかった（2026-12-07）
+  // [2, maps/番号.html, エリアの名前, 英語の名前, 分類「地図」, '']
+  { const zF = path.join(ctx.ROOT, 'data', 'zones.lua'), mD = path.join(SITE, 'maps');
+    if (fs.existsSync(zF) && fs.existsSync(mD)) {
+      const Z = readLua(zF);
+      for (const f of fs.readdirSync(mD)) {
+        const m = /^(\d+)\.html$/.exec(f); if (!m) continue;
+        const x = Z.get(+m[1]); if (!x || !x.ja || x.ja === 'unknown') continue;
+        rows.push([2, `maps/${f}`, x.ja, x.en || '', kindOf('地図'), '']);
+      }
+    } }
   // サイトの中のページ（一覧・ジョブ・解説）。「ジョブポイント」「称号」「メリポ」などページの名前や呼び名で打っても0件にならないように（2026-12-07）
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
   { const ALIAS = {

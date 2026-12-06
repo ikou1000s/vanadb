@@ -14,7 +14,7 @@
   const url = r => BASE + (r[0] === 2 ? r[1] : (r[0] === 1 ? 'spell/' : 'item/') + r[1] + '.html');
   // 空白で区切った語をすべて含む物。分類の名前（「胴」「白魔法」など）にも当たる
   const search = (q, kindFilter) => {
-    const words = q.split(/[\s　]+/).map(norm).filter(Boolean);
+    const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(w => w.replace(/ダイナミス/g, 'デュナミス')); // 英語読みの「ダイナミス」もゲーム内の名前「デュナミス」で探す
     if (!words.length || !data) return [];
     const out = [];
     for (const r of data.rows) {
