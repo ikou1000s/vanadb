@@ -20,7 +20,7 @@ export function writeRema(ctx) {
   const R = JSON.parse(fs.readFileSync(f, 'utf8'));
   const ver = it => `${it.item_level ? 'IL' + it.item_level : 'Lv' + it.level}${it.damage ? '・D' + it.damage : ''}`;
   const vers = ids => ids.map(id => items.get(id)).filter(Boolean).sort((a, b) => (a.level - b.level) || ((a.item_level || 0) - (b.item_level || 0)) || ((a.damage || 0) - (b.damage || 0)) || (a.id - b.id))
-    .map(it => (hasPage(it.id) ? `<a href="${BASE}item/${it.id}.html">${esc(ver(it))}</a>` : `<span>${esc(ver(it))}</span>`)).join(' ');
+    .map(it => (hasPage(it.id) ? `<a style="white-space:nowrap" href="${BASE}item/${it.id}.html">${esc(ver(it))}</a>` : `<span style="white-space:nowrap">${esc(ver(it))}</span>`)).join('　');
   const nm = ([n, ids]) => { const it = items.get(ids[0]); return it && hasPage(it.id) ? `<a href="${BASE}item/${it.id}.html">${esc(n)}</a>` : `<b>${esc(n)}</b>`; };
   const row = (title, last) => { const it = items.get(last[1][last[1].length - 1]) || {}; return `<div class="r"><div class="c-n">${title}<small>${esc(it.en || '')}${it.jobs ? '・' + esc(jobNames(it.jobs)) : ''}</small></div><div class="c-fx">${vers(last[1])}</div></div>`; };
   let count = 0;
