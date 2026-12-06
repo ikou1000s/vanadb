@@ -19,6 +19,7 @@ import { makeObtain } from './obtain.mjs';
 import { writeMaps } from './mapsPage.mjs';
 import { writeCommands } from './commands.mjs';
 import { writeAscend } from './ascend.mjs';
+import { writeRema } from './rema.mjs';
 import { writeSynergy } from './synergy.mjs';
 import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
@@ -707,6 +708,7 @@ const ex = writeExtra({ JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SIT
 const mp = writeMaps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, items, mobsData, mobName, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('地図', mp.count);
 const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), trustCount: more.counts.trust });
+const rm = writeRema({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const cm = writeCommands({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, readLua, fs, path });
 writeJobPages(more, ex);
 console.log('そのほか', JSON.stringify(ex.counts));
@@ -733,7 +735,7 @@ fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・�
 <section class="box latest" id="new"><h2>最新の新装備・新アイテム <a class="all" href="${BASE}new.html">バージョンアップごとの一覧へ</a></h2>
 ${updates.slice(0, 2).map(u => updateBlock(u, false)).join('')}</section>
 <section class="box" id="job"><h2>ジョブ別</h2><div class="tiles small">${JOB_LIST.map(j => tile(`${BASE}job/${j.ens.toLowerCase()}.html`, j.ja, equip.filter(e => (e.it.jobs || 0) & (1 << j.id)).length, j.jas, 'j')).join('')}</div></section>
-<section class="box" id="weapon"><h2>武器（種類ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k]) => k).join(',')}`, '性能で探す', WEAPON_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'w hot')}${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k), ICON[k], 'w')).join('')}</div></section>
+<section class="box" id="weapon"><h2>武器（種類ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k]) => k).join(',')}`, '性能で探す', WEAPON_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'w hot')}${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k), ICON[k], 'w')).join('')}${rm.count ? tile(`${BASE}rema.html`, 'レリック・ミシック・エンピリアン', rm.count, '★', 'w') : ''}</div></section>
 <section class="box" id="armor"><h2>防具（部位ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}`, '性能で探す', ARMOR_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'hot')}${ARMOR_CATS.map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k) || 0, ICON[k])).join('')}</div>
 <div class="quick"><b>性能で探す・よく使う：</b>${QUICK.map(([label, q]) => `<a href="${BASE}search.html?${q}">${esc(label)}</a>`).join('')}</div></section>
 ${homeSec(more.home, 'items')}
@@ -827,7 +829,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     thinSet.add(u);
   }
   console.log('検索から外した薄いページ', thinSet.size);
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);
