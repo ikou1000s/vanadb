@@ -81,7 +81,7 @@ export function writeFind(ctx) {
       for (const f of fs.readdirSync(mD)) {
         const m = /^(\d+)\.html$/.exec(f); if (!m) continue;
         const x = Z.get(+m[1]); if (!x || !x.ja || x.ja === 'unknown') continue;
-        const ZA = { 73: 'サルベージ', 74: 'サルベージ', 75: 'サルベージ', 76: 'サルベージ', 69: 'アサルト', 66: 'アサルト', 63: 'アサルト', 56: 'アサルト', 55: 'アサルト', 77: 'アサルト' }; // 舞台のエリア（2026-12-07）
+        const ZA = { 73: 'サルベージの遺構', 74: 'サルベージの遺構', 75: 'サルベージの遺構', 76: 'サルベージの遺構', 69: 'アサルトの作戦領域', 66: 'アサルトの作戦領域', 63: 'アサルトの作戦領域', 56: 'アサルトの作戦領域', 55: 'アサルトの作戦領域', 77: 'アサルトの作戦領域' }; // 舞台のエリア（2026-12-07）。「アサルト」「サルベージ」ちょうどの語では contents.html の節を上に出すため、呼び名は語の一部にする（地図は語を含む物として下に出る）
         const za = [ZA[+m[1]] || '', x.ja.startsWith('デュナミス') ? 'デュナミス' : ''].filter(Boolean).join('・');
         rows.push([2, `maps/${f}`, x.ja, [x.en || '', za].filter(Boolean).join('・'), kindOf('地図'), '']);
       }
@@ -91,7 +91,7 @@ export function writeFind(ctx) {
   { const ALIAS = {
       'jobpoints.html': 'JP・ジョブポ・ギフト・ジョブマスター', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
       'trust-ascend.html': 'フェイスの強化', 'jobsets.html': 'AF・アーティファクト・AF1・AF2・AF3・レリック装束・エンピ装束・エンピリアン装束・ジョブ専用装束', 'odyssey.html': 'シェオル・Odyssey', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器', 'contents.html': 'コンテンツ・バトルコンテンツ', 'latent.html': '潜在能力', 'mob-resist.html': '耐性・弱点',
-      'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練',
+      'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練・マジアン',
       'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
       'buffs.html': 'ステータス', 'jug-pets.html': '獣使い・ジャグペット・ジャグ・ペット', 'magic/summon.html': '召喚獣・アバター', 'mission/adoulin.html': 'アドゥリン・SoA', 'mission/cop.html': 'プロマシア・CoP', 'mission/roz.html': 'ジラート・RoZ', 'mission/toau.html': 'アトルガン・ToAU', 'mission/wotg.html': 'アルタナ・WotG', 'mission/rov.html': '星唄・RoV', 'mission/tvr.html': 'TVR', 'mission/abyssea.html': 'アビセア', 'job/geo.html': '羅盤', 'job/drg.html': '飛竜', 'job/run.html': '魔剣', 'traits.html': '特性・二刀流・トレジャーハンター・トレハン', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
       'report.html': '問い合わせ・要望・不具合', 'about.html': '運営者・プライバシーポリシー', 'maps/index.html': 'マップ',
@@ -110,10 +110,14 @@ export function writeFind(ctx) {
       const [name0, ...rest] = t.split('｜');
       const name = name0.replace(/（[\d,]+(?:件|項目|種|体|品|系統|種族)(?:・\d+\/\d+)?）/g, '').replace(/（\d+エリア・\d+枚）/, '').trim();
       const job = f.startsWith('job/') ? JOBS[f.slice(4, -5)] || '' : '';
-      const sub = [ALIAS[f] || '', job, f.startsWith('synth/') ? '合成スキル・合成レシピ' : '', rest.join('・')].filter(Boolean).join('・');
-      rows.push([2, f, name, sub, kindOf('ページ'), '']);
       // 節ごとの候補：見出しに data-a（呼び名）がある節は、節の名前で1行（contents.html の「オーメン」「ソーティ」など。2026-12-07）
-      for (const m of fs.readFileSync(path.join(SITE, f), 'utf8').matchAll(/<h2 id="([^"]+)" data-a="([^"]*)">([^<]+)<\/h2>/g)) rows.push([2, `${f}#${m[1]}`, un(m[3]).trim(), [un(m[2]), name].filter(Boolean).join('・'), kindOf('ページ'), '']);
+      const secs = [...fs.readFileSync(path.join(SITE, f), 'utf8').matchAll(/<h2 id="([^"]+)" data-a="([^"]*)">([^<]+)<\/h2>/g)];
+      // 題の続きに並ぶ節の名前は、ページの行からは外す（同じ語でページの行が節の行と並び、名前の長さしだいで節より上に出るのを防ぐ。「ベガリーインスペクター」など）
+      const drop = new Set(secs.flatMap(m => un(m[3]).trim().split('・')));
+      const rs = secs.length ? rest.join('・').split('・').filter(x => !drop.has(x)).join('・') : rest.join('・');
+      const sub = [ALIAS[f] || '', job, f.startsWith('synth/') ? '合成スキル・合成レシピ' : '', rs].filter(Boolean).join('・');
+      rows.push([2, f, name, sub, kindOf('ページ'), '']);
+      for (const m of secs) rows.push([2, `${f}#${m[1]}`, un(m[3]).trim(), [un(m[2]), name].filter(Boolean).join('・'), kindOf('ページ'), '']);
     }
   }
   // 性能の名前と略語（ストアTP・DA・FC・DT・MB・トレハンなど）→ 性能で探す（search.html?stat=）。性能名は items.json の meta.stats にある物だけ（2026-12-07）

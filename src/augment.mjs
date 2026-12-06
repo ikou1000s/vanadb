@@ -1,4 +1,4 @@
-// オーグメント：固定で付く分（魔法試練の報酬）と、幅つきでランダムに付く分（アビセアの箱）→ augment.html
+// オーグメント：固定で付く分（メイジャンの試練の報酬）と、幅つきでランダムに付く分（アビセアの箱）→ augment.html
 // 元データ：LandSandBoat（GPLv3）。英語の表記を、ゲーム内の日本語の略し方に置き換える（分からない語は英語のまま残す）。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,7 +45,7 @@ export function writeAugment(ctx) {
   const ilink = id => (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(iname(id))}</a>` : esc(iname(id)));
   const augList = l => l.map(([a, , t]) => `<span class="aug" title="${esc(t)}">${esc(ja(t, a))}</span>`).join(' ');
 
-  // 魔法試練：オーグメントが付く報酬だけ。武器ごとにまとめ、試練の順に
+  // メイジャンの試練：オーグメントが付く報酬だけ。武器ごとにまとめ、試練の順に
   const tr = A.trials.filter(t => t.rew.augs.length && items.get(t.rew.id));
   const byW = new Map(); for (const t of tr) { if (!byW.has(t.rew.id)) byW.set(t.rew.id, []); byW.get(t.rew.id).push(t); }
   const weapons = [...byW].sort((a, b) => iname(a[0]).localeCompare(iname(b[0]), 'ja'));
@@ -74,7 +74,7 @@ export function writeAugment(ctx) {
       return `${ends.length > 1 ? `<h3>つながり${k + 1}（全${ch.length}段・最後は試練${end.no}）</h3>` : ''}<div class="tbl aug ip"><div class="r h"><div class="c-n">段</div><div class="c-lv">試練</div><div class="c-fx">クリアで付くオーグメント</div><div class="c-bt">持ち込む物・必要な回数</div></div>`
         + ch.map((t, i) => `<div class="r${t === end ? ' me' : ''}"><div class="c-n">${i + 1}段目${t === end ? ` ${MAX}` : ''}</div><div class="c-lv">${t.no}</div><div class="c-fx">${t.rew.augs.length ? augList(t.rew.augs) : '<span class="nl">—</span>'}</div><div class="c-bt">${t.req.id ? (t.req.id === id ? esc(iname(id)) : ilink(t.req.id)) + (t.req.augs.length ? ` <small>（${augList(t.req.augs)}）</small>` : '') : '<span class="nl">—</span>'}${t.num ? ` <small class="nl">／${t.num}回</small>` : ''}</div></div>`).join('') + '</div>';
     }).join('');
-    pageHtml.set(id, `<h2 id="aug">オーグメント（魔法試練で固定で付く）</h2><p class="note">マジアンの試練を段ごとに進めると、毎回同じ値が付きます。前の段の報酬を持ち込んで次の段へ進みます（オーグメントが付く段だけ。「必要な回数」は試練の目標の数。番号・回数は参考）。<a href="${BASE}augment.html#magian">オーグメント一覧で見る</a></p>${body}`);
+    pageHtml.set(id, `<h2 id="aug">オーグメント（メイジャンの試練で固定で付く）</h2><p class="note">メイジャンの試練を段ごとに進めると、毎回同じ値が付きます。前の段の報酬を持ち込んで次の段へ進みます（オーグメントが付く段だけ。「必要な回数」は試練の目標の数。番号・回数は参考）。<a href="${BASE}augment.html#magian">オーグメント一覧で見る</a></p>${body}`);
   }
   for (const p of px) {
     const cand = p.augs.map(x => `<div class="r"><div class="c-n"><b>${esc(ja(x[4], x[0]))}</b></div><div class="c-fx"><small class="nl">幅：${esc(range(x))}</small></div></div>`).join('');
@@ -82,12 +82,12 @@ export function writeAugment(ctx) {
   }
 
   const rel = 'augment.html';
-  const html = head(`オーグメント一覧｜魔法試練で固定で付く値・アビセアの箱の幅｜${SITE_SHORT}`,
-    `FF11のオーグメントのうち、魔法試練（マジアン）の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">魔法試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
-<p class="lead">オーグメントの中身が決まっている分を集めています。<b>固定</b>＝魔法試練（マジアンの試練）の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どちらも、付く値の<b>最大</b>だけを出しています。オデシー・ニャメなどの新しいコンテンツの分は、使ってよい公開データが無いため、まだ載せていません。</p>
+  const html = head(`オーグメント一覧｜メイジャンの試練で固定で付く値・アビセアの箱の幅｜${SITE_SHORT}`,
+    `FF11のオーグメントのうち、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
+<p class="lead">オーグメントの中身が決まっている分を集めています。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どちらも、付く値の<b>最大</b>だけを出しています。オデシー・ニャメなどの新しいコンテンツの分は、使ってよい公開データが無いため、まだ載せていません。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
-<h2 id="magian">魔法試練で固定で付く（${weapons.length}武器）</h2>
+<h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>
 <div class="tbl aug" id="mg"><div class="r h"><div class="c-n">武器</div><div class="c-lv">最後の試練</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">はじめに持ち込む物</div></div>
 ${weapons.map(([id, l]) => maxOf(l).map((t, i) => { const [n, first] = steps(t); return `<div class="r" data-id="${id}"><div class="c-n">${i ? '<span class="nl">〃</span>' : ilink(id) + `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-lv">${t.no}<small class="nl">（全${n}段）</small></div><div class="c-fx">${MAX}${augList(t.rew.augs)}</div><div class="c-bt">${first.req.id ? ilink(first.req.id) + (first.req.augs.length ? ` <small>（${augList(first.req.augs)}）</small>` : '') : '<span class="nl">—</span>'}</div></div>`; }).join('')).join('')}</div>
