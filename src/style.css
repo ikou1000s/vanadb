@@ -610,3 +610,4 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 /* 行の多い表：画面の外の行は配置の計算を後回しにする（スマホで一覧が早く出る。2026-12-07） */
 .tbl .r:not(.h){content-visibility:auto;contain-intrinsic-size:auto 44px}
 @media (max-width:760px){.tbl .r:not(.h){contain-intrinsic-size:auto 96px}}
+.look{content-visibility:auto;contain-intrinsic-size:auto 140px}
