@@ -74,6 +74,7 @@
   statBtns.forEach((b, k) => b.classList.toggle('on', k === state.stat));
   if (!statBtns.has(state.stat)) sel.value = state.stat;
   $('dir').value = state.dir || (state.stat && STATS[state.stat][2] ? 'asc' : 'desc');
+  if (!state.q && $('q').value.trim()) state.q = $('q').value.trim(); // items.json を読む前に打った字は捨てずに使う
   $('lvmin').value = state.lvmin; $('lvmax').value = state.lvmax; $('il').checked = state.il; $('alljob').checked = state.all; $('q').value = state.q; $('pet').value = state.pet ? String(state.pet) : '';
 
   function chip(box, label, title, set, val) {

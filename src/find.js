@@ -114,6 +114,16 @@
   }
 })();
 
+// 一覧の行全体を押せる：名前のリンクが1つだけの行は、行のどこを押してもそのページへ（ほかのリンク・チェック欄・字を選んだ時はそのまま）
+document.addEventListener('click', function (e) {
+  if (e.defaultPrevented || e.button !== 0) return;
+  var t = e.target; if (!t.closest || t.closest('a,button,input,select,label,summary,textarea')) return;
+  var r = t.closest('.tbl .r'); if (!r || r.classList.contains('h')) return;
+  var as = r.querySelectorAll('a'); if (as.length !== 1 || !as[0].closest('.c-n')) return;
+  if (String(window.getSelection ? getSelection() : '').trim()) return;
+  if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(as[0].href, '_blank', 'noopener'); else location.href = as[0].href;
+});
+
 // 縦に長いページで、下に進むと右下に「上へ」ボタンを出す
 (function () {
   var b = document.createElement('button');

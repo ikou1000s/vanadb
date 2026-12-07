@@ -611,3 +611,7 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 .tbl .r:not(.h){content-visibility:auto;contain-intrinsic-size:auto 44px}
 @media (max-width:760px){.tbl .r:not(.h){contain-intrinsic-size:auto 96px}}
 .look{content-visibility:auto;contain-intrinsic-size:auto 140px}
+
+/* 一覧の行全体を押せる（名前のリンクが1つだけの行。押した時の動きは find.js。2026-12-08 ノウハウ帳2節） */
+.tbl .r:not(.h):has(>.c-n>a):not(:has(>:not(.c-n) a)):not(:has(>.c-n a~a)):not(:has(>.c-n * a)){cursor:pointer;min-height:44px}
+.newitems li{padding:0}.newitems a{display:block;padding:4px 10px}
