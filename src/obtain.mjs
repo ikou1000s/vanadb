@@ -145,11 +145,16 @@ export function makeObtain(ctx) {
     const lt = text && /^★/.test(text.trim()) && LINK_JA[low(text.trim())]; if (lt) return esc(lt);
     return esc(text || t);
   };
+  // ウィキの元の文にある文字の参照（&quot; &dagger; &ndash; &lt;ft&gt; など）を字に戻してから esc する（12/8 まで17ページで「&quot;Cure&quot;」のように文字のまま出ていた）
+  const ENT = { quot: '"', apos: "'", lt: '<', gt: '>', dagger: '†', ddagger: '‡', ndash: '–', mdash: '—', hellip: '…', times: '×', deg: '°', rarr: '→', larr: '←' };
+  // 元の文で二重になっている物（&amp;quot;）もあるので2回戻す
+  const unent = s => unent1(unent1(s));
+  const unent1 = s => s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : Number(k.slice(1))) : (ENT[k.toLowerCase()] ?? m)).replace(/&amp;/gi, '&');
   // 1行の書き方（ウィキの記法）を HTML に
   const line = s => {
     // ほかの言語のウィキへのリンク（[[de:…]]・閉じの欠けた [[ja:…]）、空の [[]]、改行の <br>、途中で切れた [[… は出さない（12/3まで文字のまま出ていた）
     s = wikiTags(s).replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
-    let h = esc(s.replace(/&nbsp;/gi, ' ')); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
+    let h = esc(unent(s.replace(/&nbsp;/gi, ' '))); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
     h = h.replace(/\{\{KeyItem\}\}\s*/gi, 'だいじなもの');
     h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, z, g) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), g) + '\u0001');
     // {{formatnum:15000}} と {{question}} は消さずに数字・「？」で出す（12/3まで値段の数字が消えていた）
@@ -188,13 +193,13 @@ export function makeObtain(ctx) {
     // NPC の名前（{{NPCLoc|Chayaya}}）は消えていた → 名前で出す
     h = h.replace(/\{\{NPCLoc\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
     h = h.replace(/\{\{Element\|([A-Za-z]+)[^}]*\}\}/gi, (m, e) => EL[low(e)] || e);
-    h = h.replace(/\{\{Cl\|([^|}]+)(?:\|([^|}]+))?\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&'), b || a) + '\u0001');
+    h = h.replace(/\{\{Cl\|([^|}]+)(?:\|([^|}]+))?\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&'), unent1(b || a)) + '\u0001');
     // NM の名前（{{NM|Wopket}}）と品の名前（{{IIn|Bronzite}}）は消さずに出す（12/2まで消えていた）
     h = h.replace(/\{\{NM\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
     // {{In|Arthro's Coffer}} も {{IIn|…}} と同じ品の名前（12/3まで消えて「using an .」になっていた）
-    h = h.replace(/\{\{I?In\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b) + '\u0001');
+    h = h.replace(/\{\{I?In\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b && unent1(b)) + '\u0001');
     // 「[[Colonization Reive]]s」の複数形の s は、日本語に置き換えた名前（LINK_JA）の時だけ落とす（12/4）
-    h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\](s(?![a-z]))?/g, (m, a, b, s) => { const n = a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"); return '\u0000' + linkHtml(n, b) + '\u0001' + (s && !b && LINK_JA[low(n.replace(/_/g, ' ').trim())] ? '' : (s || '')); });
+    h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\](s(?![a-z]))?/g, (m, a, b, s) => { const n = a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"); return '\u0000' + linkHtml(n, b && unent1(b)) + '\u0001' + (s && !b && LINK_JA[low(n.replace(/_/g, ' ').trim())] ? '' : (s || '')); });
     // 名前の無い外のリンク（[http://forum…]）はURLが文字のまま出ていた（12/3まで）→ 出さない
     h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\s*\[https?:[^\s\]]+\]/g, '').replace(/\s*\(?\[https?:\S*$/, '').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'{2,}/g, '').replace(/\s*-\s*$/, '');
     // 「第9ウォーク Surged Walk only.」などの後ろの英語の注記を、訳の文と同じ言い方に（12/4 09:3x）
