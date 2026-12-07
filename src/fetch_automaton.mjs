@@ -1,5 +1,5 @@
 // オートマトンの技（フレームごとのウェポンスキルと、アタッチメントで使う技）
-// （LandSandBoat sql/mob_skill_lists.sql・sql/mob_skills.sql・sql/automaton_abilities.sql・GPLv3）→ data/automaton.json
+// （LandSandBoat sql/mob_skill_lists.sql・data/mob_skills.yaml・sql/automaton_abilities.sql・GPLv3）→ data/automaton.json
 // フレームごとの技は mob_skill_lists の Automaton_◯◯（コメントで消された行は使わない）。
 // 使えるようになる技能は mob_skills の mob_skill_param（src/map/ai/controllers/automaton_controller.cpp で
 // 射撃戦フレームは射撃スキル、ほかは格闘スキルと比べる）。届く距離は mob_skill_distance。
@@ -15,7 +15,15 @@ const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch(RA
 // フレームの名前 → フレームの品番
 const FRAME = { Harlequin: 8224, Valoredge: 8225, Sharpshot: 8226, Stormwaker: 8227 };
 
-const [lists, skills, abil] = await Promise.all([get('sql/mob_skill_lists.sql'), get('sql/mob_skills.sql'), get('sql/automaton_abilities.sql')]);
+// 12/5 LandSandBoat が sql/mob_skills.sql を data/mob_skills.yaml に移した（8ba4ac7「Move mob skills to YAML」）。12/8 の公開が guard で止まった → YAML を読む。
+// YAML の1件：「  キー:」の下に「    id: 2743」「    name: string_shredder」「    range: 15」「    param: 324」。range が無ければ 7・param が無ければ 0（SQL の頃の値と12件とも一致を確かめた）
+const [lists, skillsY, abil] = await Promise.all([get('sql/mob_skill_lists.sql'), get('data/mob_skills.yaml'), get('sql/automaton_abilities.sql')]);
+const skillRows = [];
+for (const b of skillsY.split(/\n(?=  [A-Za-z0-9_]+:\s*$)/m)) {
+  const k = /^  ([A-Za-z0-9_]+):\s*$/m.exec(b); const id = /^    id:\s*(\d+)\s*$/m.exec(b); if (!k || !id) continue;
+  const v = f => (new RegExp('^    ' + f + ':\\s*(-?[\\d.]+|\\w+)\\s*$', 'm').exec(b) || [])[1];
+  skillRows.push([Number(id[1]), v('name') || k[1], Number(v('range') ?? 7), Number(v('param') ?? 0)]);
+}
 const frames = {}; let bad = 0;
 for (const m of lists.matchAll(/^INSERT INTO `mob_skill_lists` VALUES \('Automaton_(\w+)',\d+,(\d+)\);/gm)) {
   const f = FRAME[m[1]]; if (!f) { bad++; continue; }
@@ -23,9 +31,9 @@ for (const m of lists.matchAll(/^INSERT INTO `mob_skill_lists` VALUES \('Automat
 }
 const used = new Set(Object.values(frames).flat());
 const sk = {};
-for (const m of skills.matchAll(/^INSERT INTO `mob_skills` VALUES \((\d+),\d+,'(\w+)',\d+,[\d.]+,([\d.]+),\d+,\d+,\d+,\d+,(-?\d+),/gm)) {
-  const id = Number(m[1]); if (!used.has(id)) continue;
-  sk[id] = [Number(m[4]), Number(m[3]), m[2]];
+for (const [id, name, range, param] of skillRows) {
+  if (!used.has(id)) continue;
+  sk[id] = [param, range, name];
 }
 // アタッチメントで使う技（フレームの技でない物）
 const att = [];
@@ -46,5 +54,5 @@ for (const line of spTxt.split('\n').filter(l => l.startsWith('INSERT INTO `auto
 }
 // 確かめ：ケアル（1）は5つのヘッド（31）、ケアルV（5）は回復型ヘッドだけ（16）
 const spOk = spells.some(([i, , h]) => i === 1 && h === 31) && spells.some(([i, , h]) => i === 5 && h === 16) && spells.length >= 40;
-if (ok && !bad && att.length >= 8) fs.writeFileSync(path.join(DATA, 'automaton.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (sql/mob_skill_lists.sql, sql/mob_skills.sql, sql/automaton_abilities.sql, sql/automaton_spells.sql)', license: 'GPL-3.0', frames, skills: sk, attachments: att, spells: spOk && !spBad ? spells : [] }));
+if (ok && !bad && att.length >= 8) fs.writeFileSync(path.join(DATA, 'automaton.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (sql/mob_skill_lists.sql, data/mob_skills.yaml, sql/automaton_abilities.sql, sql/automaton_spells.sql)', license: 'GPL-3.0', frames, skills: sk, attachments: att, spells: spOk && !spBad ? spells : [] }));
 console.log('オートマトンの技', used.size, '技', 'アタッチメントの技', att.length, '読めない行', bad, '確かめ', ok ? 'OK' : 'NG', '魔法', spells.length, '読めない行', spBad, '確かめ', spOk ? 'OK' : 'NG');
