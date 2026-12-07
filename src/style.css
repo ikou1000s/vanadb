@@ -129,6 +129,10 @@ h1 .cnt{font-size:14px;color:var(--sub);font-weight:normal;margin-left:10px}
 .jb i{color:#45557a;font-style:normal;border:1px solid rgba(95,130,192,.22);border-radius:3px;margin:0 1px}
 .jb.all{display:inline-block;background:rgba(143,220,154,.15);color:#a6f0b2;border:1px solid #3f9c55;border-radius:5px;padding:1px 10px;font-weight:700}
 .none{padding:14px;color:var(--sub)}
+.more-rows{display:block;width:100%;max-width:520px;margin:12px auto;min-height:44px;padding:8px 14px;border:1px solid var(--edge2);background:rgba(143,193,255,.1);color:#dbe6fb;border-radius:8px;cursor:pointer;font-family:inherit;font-size:14px;line-height:1.5}
+.more-rows:hover{background:rgba(143,193,255,.2)}
+.more-rows small{display:block;color:var(--sub);font-size:12px}
+.more-rows[hidden]{display:none}
 .nl{color:var(--sub)}
 
 /* 性能で探す */

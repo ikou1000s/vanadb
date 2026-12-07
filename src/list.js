@@ -69,6 +69,25 @@
     bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || !b.hasAttribute('data-mode')) return; mode = b.getAttribute('data-mode'); try { localStorage.setItem('vanadb:ckmode', mode); } catch (x) {} apply(); });
   }
 
+  // 長い一覧（400件超・帯なし・チェック欄なし）は、絞っていない時は先頭200件だけ出し、残りはボタンで出す
+  // （スマホで画面数百枚分の長さにしない。名前で絞ると全件から探す。#の行へ飛んで来た時は全部出す）
+  var CAP = 200, capped = [];
+  [].forEach.call(document.querySelectorAll('.tbl[id]'), function (t) {
+    if (t.hasAttribute('data-ck') || t.querySelector('.band') || t.querySelectorAll('.r:not(.h)').length <= 400) return;
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'more-rows';
+    t.parentNode.insertBefore(btn, t.nextSibling);
+    var c = { t: t, btn: btn, open: false }; capped.push(c);
+    btn.addEventListener('click', function () { c.open = true; apply(); });
+  });
+  function openFor(el) { if (!el) return; capped.forEach(function (c) { if (c.t.contains(el)) c.open = true; }); }
+  function openHash() {
+    var h = location.hash; if (!h || !capped.length) return;
+    var m = h.match(/^#r-(.+)$/), el = null;
+    try { el = m ? document.querySelector('.r[data-id="' + CSS.escape(decodeURIComponent(m[1])) + '"]') : document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) {}
+    if (el) { openFor(el); apply(); }
+  }
+  window.addEventListener('hashchange', openHash);
+
   // 名前で絞る（input.tfilter の data-for＝表の id）
   var tf = {};
   [].forEach.call(document.querySelectorAll('.tfilter'), function (inp) {
@@ -97,6 +116,15 @@
       bar.querySelector('.ckn').innerHTML = 'チェック済み <b>' + done + '</b> / ' + total + '件';
       [].forEach.call(bar.querySelectorAll('button'), function (x) { x.classList.toggle('on', x.getAttribute('data-mode') === mode); });
     }
+    capped.forEach(function (c) {
+      var filtered = !!tf[c.t.id] || !!bit, n = 0, rest = 0, all = 0;
+      [].forEach.call(c.t.querySelectorAll('.r:not(.h)'), function (r) {
+        all++; if (r.hidden) return; n++;
+        if (!c.open && !filtered && n > CAP && !r.classList.contains('me')) { r.hidden = true; rest++; shown--; }
+      });
+      c.btn.hidden = !rest;
+      if (rest) c.btn.innerHTML = '残り ' + rest.toLocaleString() + ' 件を表示（全 ' + all.toLocaleString() + ' 件）<small>上の窓で名前を入れると、全件から探します</small>';
+    });
     var none = document.querySelector('.none'); if (none) none.hidden = shown > 0;
   }
   if (box) box.addEventListener('click', function (e) {
@@ -106,4 +134,5 @@
   });
   job = new URLSearchParams(location.search).get('job') || '';
   apply();
+  openHash();
 })();
