@@ -297,6 +297,7 @@ ${GA4_TAG}<script async src="https://pagead2.googlesyndication.com/pagead/js/ads
 const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム内の表記です。直してほしい所や、ほしい機能があれば <a href="${BASE}report.html">要望・修正・改善を送る</a></p>
 <p>姉妹サイト：<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>（ジョブ別の装備セットと選んだ理由）</p>
 <p><a href="${BASE}about.html">このサイトについて・プライバシーポリシー・お問い合わせ</a></p>
+<p>役に立ったら <a href="https://ofuse.me/a16c39d3" target="_blank" rel="noopener">このサイトを応援する（OFUSE）</a></p>
 <p class="cr">FINAL FANTASY XI © SQUARE ENIX CO., LTD. All Rights Reserved. このサイトは個人のファンサイトで、株式会社スクウェア・エニックスとは関係ありません。</p></footer></body></html>`;
 
 // Rare/Ex/競売不可・NPCへの売値のバッジ（LandSandBoat の item_basic）
