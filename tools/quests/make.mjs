@@ -9,7 +9,9 @@ import { readLua } from '../../src/lua.mjs';
 
 const OUT = 'src/quests_wiki.json';
 const zones = readLua('data/zones.lua');
-const ZONE_EN = new Set([...[...zones.values()].map(z => z.en), 'Mog Garden', 'Mog House']);
+// エリア名は英数字だけで照らす（ウィキの「Southern San d'Oria (S)」＝データの「Southern San d'Oria [S]」。12/10 ボス「子と父はサンドリアSのクエストじゃないかな」）
+const zk = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const ZONE = new Map([...[...zones.values()].map(z => z.en), 'Mog Garden', 'Mog House'].filter(Boolean).map(e => [zk(e), e]));
 const API = 'https://ffxiclopedia.fandom.com/api.php';
 const H = { 'User-Agent': 'vanadb-fetch' }, UA = { 'User-Agent': 'Mozilla/5.0' };
 // 区分（ウィキの区分 → このサイトの区分）。上から順に当て、2つの区分にある物は上の区分に置く
@@ -35,7 +37,7 @@ for (const [c, key, ja] of AREAS) for (const t of await members(c)) if (!pick.ha
 console.log('Journal に無いページ', pick.size);
 
 // ── 2. ページの頭の {{Quest}} の欄
-const clean = s => (s || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\{\{KeyItem\}\}/gi, '').replace(/\{\{Location\|([^|}]+)\|([^|}]+)[^}]*\}\}/g, '$1 ($2)')
+const clean = s => (s || '').replace(/<!--[\s\S]*?-->/g, '').replace(/\{\{KeyItem\}\}/gi, '').replace(/\{\{Location\|([^|}]+)\|([^|}]+)[^}]*\}\}/gi, '$1 ($2)')
   .replace(/\{\{[^{}]*\}\}/g, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?/g, '').replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '')
   .replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').replace(/\s*,\s*(,\s*)+/g, ', ').replace(/^[\s,]+|[\s,]+$/g, '').trim();
 const field = (box, f) => { const m = new RegExp('\\|\\s*' + f + '\\s*=([\\s\\S]*?)(?=\\n\\s*\\|\\s*[a-z_ ]+\\s*=|\\n\\}\\})', 'i').exec(box); return m ? m[1] : ''; };
@@ -58,8 +60,8 @@ for (let i = 0; i < titles.length; i += 50) {
     const box = w.slice(at, w.indexOf('\n}}', at) + 3);
     // 依頼する人と場所：最初の1つ（<br> や * の前）の中のリンクのうち、エリアの名前（data/zones.lua）の物を場所、そうでない最初の物を人に
     const first = field(box, 'startnpc').split(/<br\s*\/?>|\n\s*\*|''or''/i)[0];
-    const links = [...first.matchAll(/\{\{Location\|([^|}]+)|\[\[([^\]|]+)/g)].map(m => (m[1] || m[2]).trim());
-    const zone = links.find(l => ZONE_EN.has(l)) || '', npc = links.find(l => !ZONE_EN.has(l) && !/^(File|Image):/i.test(l)) || '';
+    const links = [...first.matchAll(/\{\{Location\|([^|}]+)|\[\[([^\]|]+)/gi)].map(m => (m[1] || m[2]).trim());
+    const zone = ZONE.get(zk(links.find(l => ZONE.has(zk(l))) || '')) || '', npc = (links.find(l => !ZONE.has(zk(l)) && !/^(File|Image):/i.test(l)) || '').replace(/\s*\((S|A|U\d?)\)$/, '');
     const grid = /\b([A-Z]-\d{1,2})\b/.exec(first);
     let reward = field(box, 'reward').replace(/\{\{\{!\}\}[\s\S]*$/, '').replace(/''0 to 1 of the following:''/, '').replace(/\n\s*\*+/g, ', ');
     const rep = /^\s*yes/i.test(clean(field(box, 'repeatable')));

@@ -58,6 +58,7 @@ export function writeQuests(ctx) {
   for (const a of Q.quests) {
     const byZone = new Map();
     for (const q of a.list) { const z = zoneTxt(q.zone) || 'そのほか'; if (!byZone.has(z)) byZone.set(z, []); byZone.get(z).push(q); }
+    if (byZone.has('そのほか')) { const o = byZone.get('そのほか'); byZone.delete('そのほか'); byZone.set('そのほか', o); } // 場所の分からない物は最後に
     write(`quest/${a.key}.html`, head(`${a.ja}のクエスト一覧（${a.list.length}件）｜チェックリスト｜${SITE_SHORT}`,
       `FF11 ${a.ja}のクエスト${a.list.length}件を、場所ごとに一覧。依頼する人・条件・報酬つきで、やった物にチェックを付けて、やり忘れを確認できます。`, `${ORIGIN}/quest/${a.key}.html`)
       + `<main class="wide">${crumb(`<a href="${BASE}quest/index.html">クエスト</a>`, esc(a.ja))}<h1>${esc(a.ja)}のクエスト <span class="cnt">${a.list.length}件</span></h1>
