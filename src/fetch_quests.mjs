@@ -33,7 +33,10 @@ const parseQuests = t => {
 };
 const quests = [];
 for (const [key, ja] of QUEST_AREAS) {
-  const list = parseQuests(await get(`quests/${key}.lua`)).filter(q => !/NOT IMPLEMENTED/i.test(q.req || ''))
+  // 「NOT IMPLEMENTED on this server」は元データが想定する私設サーバーで未実装という印で、本物のゲームにはある（エミネンス・レコード、ユニティ・コンコードなど28件）。
+  // 前は外していたが、印だけ消して載せる（12/10 ボス「クエストとかもぬけがあるぽい」）
+  const list = parseQuests(await get(`quests/${key}.lua`))
+    .map(q => ({ ...q, req: String(q.req || '').replace(/NOT IMPLEMENTED on this server\s*,?\s*/i, '').trim() }))
     .map(q => ({ en: q.name, ja: tr.get(q.name) || '', zone: q.zone || '', loc: q.loc || '', npc: q.npc || '', req: q.req || '', prereq: q.prereq || '', reward: q.reward || '', rep: !!q.repeatable }));
   quests.push({ key, ja, list });
 }
