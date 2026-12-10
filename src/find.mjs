@@ -60,7 +60,7 @@ export function writeFind(ctx) {
   // [2, URL, 名前, '', 分類の番号（NM／エミネンスのNM）, 補足（エリア名・「エミネンス」）]。補足の語でも当たるので「エミネンス」「ラテーヌ NM」で一覧にできる
   { const mF = path.join(ctx.ROOT, 'data', 'mobs.json'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
     if (fs.existsSync(mF)) {
-      const M = JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
+      const M = ctx.mobsData || JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
       const mn = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
       const zja = z => { const x = Z.get(+z); return x && x.ja && x.ja !== 'unknown' ? x.ja : ''; };
       const roe = new Map(); for (const [no, n, zs, , , , uc] of M.roe || []) for (const z of zs) { const k = z + '|' + mn(n); roe.set(k, (roe.get(k) || '') + (uc ? 'u' : 'r')); }

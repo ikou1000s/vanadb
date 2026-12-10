@@ -15,6 +15,7 @@ import { writeFishing } from './fishing.mjs';
 import { writeAugment } from './augment.mjs';
 import { writeGuild } from './guild.mjs';
 import { writeFind } from './find.mjs';
+import { addWikiNms } from './wikiNms.mjs';
 import { makeObtain } from './obtain.mjs';
 import { writeMaps } from './mapsPage.mjs';
 import { writeCommands } from './commands.mjs';
@@ -79,6 +80,9 @@ const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(D
 const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
 const mobName = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
+// アドゥリン以後のNM：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
+const wikiNmAdded = addWikiNms(mobsData, { ROOT, items, zones: zonesW, mobName });
+console.log('ウィキから足したNM', wikiNmAdded);
 // ドロップの並びを固定する（12/1）：mobs.json の並びは取り込みの度に入れ替わり、毎日の作り直しで約320ページが「変わった」扱い（lastmod が進む）になっていた。
 // 出やすい順 → エリアの番号 → 敵の名前 の順に並べる
 { const CR = Object.keys(CHANCE_JA); const r = c => { const i = CR.indexOf(c); return i < 0 ? CR.length : i; };
@@ -816,7 +820,7 @@ fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-'
 `);
 
 writeItemPages();
-const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER });
+const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData });
 console.log('名前で探す', fd.count);
 { // 装備のページ（build）と装備以外のページ（more）で別々に数えている
   const a = _obt ? _obt.trStat() : [0, 0], b = more.obtStat ? more.obtStat() : [0, 0];
