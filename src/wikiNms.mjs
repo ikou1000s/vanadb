@@ -1,11 +1,13 @@
 // LandSandBoat（data/mobs.json の nms）に無い、アドゥリン以後のエリアのNMを足す（2026-12-10 ボス「詳細は最悪足りなくても、項目は全部載せる勢いに」）。
 // 元は FFXIclopedia（CC BY-SA 3.0）の Category:Notorious Monsters の各ページ（tools/nms/fetch.mjs → src/wiki_nms.json）。
-// 足すのは、エリア番号 256 以上（アドゥリン・ウルブカ・エスカ・醴泉島・オデシーなど）で、同じエリアに同じ名前のNM（エミネンスの記録を含む）が無い物だけ。
+// 足すのは、エリア番号 256 以上（アドゥリン・ウルブカ・エスカ・醴泉島など）と Sortie の〔Ｕ２〕で、同じエリアに同じ名前のNM（エミネンスの記録を含む）が無い物だけ。
 // mobsData を直す：nms[エリア] に名前を足し、nmWiki['エリア|名前'] = [落とす物のアイテム番号...] を置く（地図ページで ※印・出典の注記に使う）
 import fs from 'node:fs';
 import path from 'node:path';
 
 export const WIKI_NM_MIN_ZONE = 256;
+// 256 未満でも足すエリア：ラ・カザナル宮外郭〔Ｕ２〕（Sortie の舞台）・〔Ｕ３〕
+const EXTRA_ZONES = new Set([133, 189]);
 // ウィキの地名の書き方 → data/zones.lua の英語名
 const ZALIAS = { "outer ra'kaznar (u)": "outer ra'kaznar [u1]", "outer ra'kaznar (u1)": "outer ra'kaznar [u1]", "outer ra'kaznar (u2)": "outer ra'kaznar [u2]", "outer ra'kaznar (u3)": "outer ra'kaznar [u3]" };
 
@@ -26,7 +28,10 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   for (const [title, o] of Object.entries(W).sort((a, b) => a[0].localeCompare(b[0]))) {
     const name = title.replace(/\s*\(NM\)$/i, '').trim();
     for (const [zn, drops] of o.d) {
-      const z = zoneBy.get(znorm(zn)); if (z == null || z < WIKI_NM_MIN_ZONE) continue;
+      let z = zoneBy.get(znorm(zn));
+      // Sortie のNM（Aita・Leshonn など）はウィキでは Delve と同じ「Outer Ra'Kaznar (U)」。〔Ｕ２〕に置く
+      if (o.s && /^outer ra'kaznar \(u\d?\)$/i.test(zn.trim())) z = 133;
+      if (z == null || (z < WIKI_NM_MIN_ZONE && !EXTRA_ZONES.has(z))) continue;
       const k = z + '|' + name;
       if (!(k in mobsData.nmWiki)) {
         if ((have.get(z) || new Set()).has(nk(name))) continue;
