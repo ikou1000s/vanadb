@@ -135,4 +135,27 @@
   job = new URLSearchParams(location.search).get('job') || '';
   apply();
   openHash();
+
+  // ブラウザを閉じて開き直すと、ブラウザ自身が前の ☑ の見た目を後から戻すことがあり、
+  // 見た目は ☑ なのに行の印（done）と記録が付かず「チェック済みだけ」に出なかった（12/10 ボス）。
+  // 読み込みの後：記録 ∪ 見た目の ☑ を付けた状態にそろえる（別のタブで付けたチェックを消さないよう、外す方向には動かさない。外すのは手で外した時だけ）。
+  // 戻る/進むで戻った時（pageshow の persisted）：その間に別のタブで変わったかもしれないので、記録に合わせる。
+  function sync(fromStore) {
+    var changed = false;
+    tables.forEach(function (t) {
+      var ns = t.getAttribute('data-ck'), s = store.get(ns), dirty = false;
+      [].forEach.call(t.querySelectorAll('.r[data-id] .ckb'), function (c) {
+        var r = c.closest('.r'), id = r.getAttribute('data-id');
+        var on = fromStore ? !!s[id] : (!!s[id] || c.checked);
+        if (c.checked !== on) c.checked = on;
+        if (r.classList.contains('done') !== on) { r.classList.toggle('done', on); changed = true; }
+        if (on && !s[id]) { s[id] = 1; dirty = true; }
+      });
+      if (dirty) store.set(ns, s);
+    });
+    if (changed) apply();
+  }
+  setTimeout(function () { sync(false); }, 0);
+  window.addEventListener('load', function () { setTimeout(function () { sync(false); }, 0); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) setTimeout(function () { sync(true); }, 0); });
 })();
