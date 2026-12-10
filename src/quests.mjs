@@ -9,6 +9,18 @@ export function writeQuests(ctx) {
   if (!fs.existsSync(file)) return { home: '', urls: [], counts: { quests: 0, missions: 0 } };
   const Q = JSON.parse(fs.readFileSync(file, 'utf8'));
   fs.mkdirSync(path.join(SITE, 'data'), { recursive: true }); fs.copyFileSync(file, path.join(SITE, 'data', 'quests.json')); // GPL-3.0：使った形のデータも公開する
+  // 元データに無いクエスト（ジュノ・アビセア・アドゥリンなど）を外のウィキ FFXIclopedia（CC BY-SA 3.0）から足す（src/quests_wiki.json・tools/quests/make.mjs が作る。12/10 ボス「項目は全部載せる勢いに」）。
+  // 元データにある名前は足さない。区分が元データに無い物（アビセア・アドゥリン）は後ろに足す。足した分の行には※と出典の注記
+  const wfile = path.join(path.dirname(DATA), 'src', 'quests_wiki.json');
+  const W = fs.existsSync(wfile) ? JSON.parse(fs.readFileSync(wfile, 'utf8')) : { areas: [] };
+  if (W.areas.length) fs.copyFileSync(wfile, path.join(SITE, 'data', 'quests_wiki.json')); // CC BY-SA 3.0：足した分のデータも公開する
+  const qk = s => (s || '').replace(/\s*\((Quest|Jeuno|Abyssea)\)$/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const seen = new Set(Q.quests.flatMap(a => a.list.map(q => qk(q.en))));
+  for (const wa of W.areas) {
+    let a = Q.quests.find(x => x.key === wa.key);
+    if (!a) { a = { key: wa.key, ja: wa.ja, list: [] }; Q.quests.push(a); }
+    for (const q of wa.list) if (!seen.has(qk(q.en))) { seen.add(qk(q.en)); a.list.push({ ...q, wiki: true }); }
+  }
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const crumb = (...p) => `<p class="crumb"><a href="${BASE}">トップ</a>${p.map(x => ` › ${x}`).join('')}</p>`;
@@ -25,7 +37,9 @@ export function writeQuests(ctx) {
   const questJa = new Map(Q.quests.flatMap(a => a.list.map(q => [q.en, q.ja])));
   const zoneTxt = z => zoneJa.get(zkey(z)) || z;
   const locTxt = (zone, loc) => { const g = /\(([A-Z]-\d+)\)/.exec(loc || ''); return esc(zoneTxt(zone)) + (g ? ` <span class="grid">${g[1]}</span>` : ''); };
-  const reqTxt = r => esc(r).replace(/Lv\.?\s?(\d+)\+/g, 'Lv$1以上').replace(/\b([A-Z]{3})\b/g, (m, c) => jobByEns.get(c) || m).replace(/Fame/g, '名声').replace(/Rank/g, 'ランク');
+  // 国名（外のウィキの行は「Jeuno Fame 4」の形）
+  const NATION = [["San d'Oria", 'サンドリア'], ['Bastok', 'バストゥーク'], ['Windurst', 'ウィンダス'], ['Jeuno', 'ジュノ'], ['Adoulin', 'アドゥリン'], ['Aht Urhgan', 'アトルガン']];
+  const reqTxt = r => esc(NATION.reduce((t, [e, j]) => t.replace(new RegExp(e + '(?= Fame)', 'g'), j), r)).replace(/Lv\.?\s?(\d+)\+/g, 'Lv$1以上').replace(/\b([A-Z]{3})\b/g, (m, c) => jobByEns.get(c) || m).replace(/Fame/g, '名声').replace(/Rank/g, 'ランク');
   const rewardTxt = r => (r || '').split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
     const id = itemByEn.get(x.toLowerCase().replace(/^\d+x?\s+/, ''));
     if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>`;
@@ -38,6 +52,8 @@ export function writeQuests(ctx) {
   // ── クエスト（エリアごと・ゾーンの帯・チェック欄）
   const qTotal = Q.quests.reduce((a, b) => a + b.list.length, 0);
   const qNav = cur => `<nav class="catnav"><div><span class="lbl">クエスト</span>${Q.quests.map(a => a.key === cur ? `<b>${esc(a.ja)}</b>` : `<a href="${BASE}quest/${a.key}.html">${esc(a.ja)}</a>`).join('')}<a href="${BASE}mission/index.html">ミッション</a></div></nav>`;
+  const ffoQ = q => q.ffo ? `https://wiki.ffo.jp/html/${q.ffo}.html` : ffo(q.ja || q.en);
+  const wikiNote = n => n ? `<p class="note">※の付いたクエスト（${n}件）は、元データに無いので、外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Quests" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の区分から足した物です。日本語名は、FF11用語辞典の記事で英語名が合うことを確かめた物だけで、確かめられない物は英語のままです。場所・依頼する人は最初に受ける所の1つだけです。この部分は同じ CC BY-SA 3.0 で使えます（<a href="${BASE}data/quests_wiki.json">データ</a>）。</p>` : '';
   const credit = `<p class="note">一覧の元データ：有志が公開しているデータ（GPL-3.0・<a href="${BASE}data/quests.json">このサイトで使った形のデータ</a>）。名前・場所・依頼する人・条件・報酬だけを使い、手順の文は載せていません。手順や細かい条件は、各クエストの「用語辞典」から見てください。</p>`;
   for (const a of Q.quests) {
     const byZone = new Map();
@@ -48,8 +64,8 @@ export function writeQuests(ctx) {
 <p class="lead">やったクエストにチェックを付けると、「まだの物だけ」で残りが分かります（チェックはこのブラウザに残ります）。</p>${qNav(a.key)}
 <nav class="bands">${[...byZone].map(([z, l]) => `<a href="#${encodeURIComponent(z)}" data-band="${esc(z)}">${esc(z)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl quests" data-ck="qs"><div class="r h"><div class="c-n">クエスト</div><div class="c-loc">場所</div><div class="c-npc">依頼する人</div><div class="c-req">条件・前提</div><div class="c-rw">報酬</div><div class="c-x">用語辞典</div></div>
-${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}<small>${esc(q.en)}</small></div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}</div>` : ''}${!q.req && !q.prereq ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward ? rewardTxt(q.reward) : '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffo(q.ja || q.en)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
-${credit}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}</div>` : ''}${!q.req && !q.prereq ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward ? rewardTxt(q.reward) : '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
+${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).length)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   }
 
   // ── ミッション（ストーリーごと・チェック欄）
@@ -66,7 +82,7 @@ ${credit}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   write('mission/index.html', head(`ミッションの一覧（${mTotal}件）｜ストーリーごとのチェックリスト｜${SITE_SHORT}`, `FF11のミッション${mTotal}件をストーリーごとに。`, `${ORIGIN}/mission/index.html`)
     + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>${credit}</main>` + foot);
   write('quest/index.html', head(`クエストの一覧（${qTotal}件）｜エリアごとのチェックリスト｜${SITE_SHORT}`, `FF11のクエスト${qTotal}件をエリアごとに。やり忘れの確認に。`, `${ORIGIN}/quest/index.html`)
-    + `<main class="wide">${crumb('クエスト')}<h1>クエスト <span class="cnt">${qTotal}件</span></h1><div class="tiles">${Q.quests.map(a => tile(`${BASE}quest/${a.key}.html`, a.ja, a.list.length, a.ja[0], 'qs')).join('')}${tile(`${BASE}mission/index.html`, 'ミッション', mTotal, '任', 'ms')}</div>${credit}</main>` + foot);
+    + `<main class="wide">${crumb('クエスト')}<h1>クエスト <span class="cnt">${qTotal}件</span></h1><div class="tiles">${Q.quests.map(a => tile(`${BASE}quest/${a.key}.html`, a.ja, a.list.length, a.ja[0], 'qs')).join('')}${tile(`${BASE}mission/index.html`, 'ミッション', mTotal, '任', 'ms')}</div>${credit}${wikiNote(Q.quests.reduce((n, a) => n + a.list.filter(q => q.wiki).length, 0))}</main>` + foot);
 
   const home = `<section class="box" id="quest"><h2>ミッション・クエスト（チェックリスト）<a class="all" href="${BASE}mission/index.html">ミッションの一覧へ</a><a class="all" href="${BASE}quest/index.html">クエストの一覧へ</a></h2>
 <p class="note" style="margin:0 0 10px">やった物にチェックを付けて、やり忘れ・取り忘れを確認できます（チェックはこのブラウザに残ります）。</p>
