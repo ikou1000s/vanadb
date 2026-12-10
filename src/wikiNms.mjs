@@ -1,42 +1,65 @@
-// LandSandBoat（data/mobs.json の nms）に無い、アドゥリン以後のエリアのNMを足す（2026-12-10 ボス「詳細は最悪足りなくても、項目は全部載せる勢いに」）。
+// LandSandBoat（data/mobs.json の nms）に無いNMを足す（2026-12-10 ボス「詳細は最悪足りなくても、項目は全部載せる勢いに」）。
 // 元は FFXIclopedia（CC BY-SA 3.0）の Category:Notorious Monsters の各ページ（tools/nms/fetch.mjs → src/wiki_nms.json）。
-// 足すのは、エリア番号 256 以上（アドゥリン・ウルブカ・エスカ・醴泉島など）と Sortie の〔Ｕ２〕で、同じエリアに同じ名前のNM（エミネンスの記録を含む）が無い物だけ。
-// mobsData を直す：nms[エリア] に名前を足し、nmWiki['エリア|名前'] = [落とす物のアイテム番号...] を置く（地図ページで ※印・出典の注記に使う）
+// 12/10 はじめはアドゥリン以後（エリア番号 256 以上）と Sortie の〔Ｕ２〕だけ。同じ日に、アドゥリン以前のエリアにも広げた。
+// 足さない物：同じエリアに同じ名前のNM（エミネンスの記録・名前の後ろの「(NM)」「(Dark Knight)」のような括弧書きの違いを含む）がある物、
+//   期間限定のイベントだけで出る物（e）、今は出ない物（x）、NMが呼び出す手下（p）。
+// 中身の分類（デュナミス・カンパニエ・ビシージなど＝そのエリアに常にいるNMではない物）は札（nmWikiKind）を付けて見分ける。
+// mobsData を直す：nms[エリア] に名前を足し、nmWiki['エリア|名前'] = [落とす物のアイテム番号...]、nmWikiKind['エリア|名前'] = '札' を置く（地図ページで ※印・札・出典の注記に使う）
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const WIKI_NM_MIN_ZONE = 256;
-// 256 未満でも足すエリア：ラ・カザナル宮外郭〔Ｕ２〕（Sortie の舞台）・〔Ｕ３〕
-const EXTRA_ZONES = new Set([133, 189]);
 // ウィキの地名の書き方 → data/zones.lua の英語名
-const ZALIAS = { "outer ra'kaznar (u)": "outer ra'kaznar [u1]", "outer ra'kaznar (u1)": "outer ra'kaznar [u1]", "outer ra'kaznar (u2)": "outer ra'kaznar [u2]", "outer ra'kaznar (u3)": "outer ra'kaznar [u3]" };
+const ZALIAS = {
+  "outer ra'kaznar (u)": "outer ra'kaznar [u1]", "outer ra'kaznar (u1)": "outer ra'kaznar [u1]", "outer ra'kaznar (u2)": "outer ra'kaznar [u2]", "outer ra'kaznar (u3)": "outer ra'kaznar [u3]",
+  'nyzul isle investigation': 'nyzul isle', 'mine shaft': 'mine shaft #2716', 'bibiki bay - purgonorgo isle': 'bibiki bay',
+  'cs apollyon': 'apollyon', 'central apollyon': 'apollyon', 'ne apollyon': 'apollyon', 'nw apollyon': 'apollyon', 'se apollyon': 'apollyon', 'sw apollyon': 'apollyon',
+};
+// 形で当てる地名：アインヘリヤルの各部屋（Ortlinde's Chamber・Odin's Chamber など）＝ハザルム試験場、サルベージの「◯◯ Remnants II」＝その遺構、テメナスの各階
+const ZPAT = [[/^[a-z]+'s chamber$/, 'hazhalm testing grounds'], [/^(.+ remnants) ii$/, '$1'], [/temenos/, 'temenos'], [/apollyon/, 'apollyon']];
+// エリア自体がその中身の所（デュナミス・ナイズル島・遺構・ハザルム試験場・リンバス）は札を付けない（どれも同じになるので）
+const KIND_JA = { dyn: 'デュナミス', camp: 'カンパニエ', salv: 'サルベージ', einh: 'アインヘリヤル', meeb: 'ミーブルバローズ', vw: 'ヴォイドウォッチ', unity: 'ユニティ', quest: 'クエスト', mis: 'ミッション', fov: 'フィールド・オブ・ヴァラー', reive: 'レイヴ', legion: 'レギオン', skir: 'スカーム', delve: 'メナスインスペクター' };
+// デュナミス・サルベージ・アインヘリヤルの分類のあるページ（Chigoe・Imp・Leech のような種族のページを含む）は、その中身のエリアだけに足す。
+// ほかのエリアに書かれているのは普通のモンスターとしての生息地なので（12/10 調べ：Chigoe がロランベリー耕地〔Ｓ〕など7エリアにNMとして出てしまった）
+const KIND_ZONE = { dyn: /^dynamis/, salv: /remnants/, einh: /hazhalm/ };
+const KIND_ORDER = ['dyn', 'camp', 'salv', 'einh', 'meeb', 'vw', 'reive', 'legion', 'skir', 'delve', 'mis', 'quest', 'unity', 'fov'];
 
 export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   const f = path.join(ROOT, 'src', 'wiki_nms.json');
-  mobsData.nmWiki = {};
+  mobsData.nmWiki = {}; mobsData.nmWikiKind = {};
   if (!fs.existsSync(f) || !mobsData.nms) return 0;
   const W = JSON.parse(fs.readFileSync(f, 'utf8'));
   const low = s => String(s || '').trim().toLowerCase();
-  const znorm = s => { let k = low(s); k = ZALIAS[k] || k; return k.replace(/\s*\(([a-z]\d?)\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, ''); };
+  const znorm = s => { let k = low(s).replace(/#/g, ''); k = ZALIAS[k] || k; for (const [re, to] of ZPAT) if (re.test(k)) { k = k.replace(re, to); break; } return k.replace(/\s*\(([a-z]\d?)\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, ''); };
   const zoneBy = new Map(); for (const z of zones.values()) if (z.en && z.ja && z.ja !== 'unknown' && !zoneBy.has(znorm(z.en))) zoneBy.set(znorm(z.en), z.id);
+  const zen = id => low((zones.get(id) || {}).en);
   const itemBy = new Map(); for (const it of items.values()) if (it.ja && it.ja !== '.' && it.category !== 'Gil') for (const k of [it.en, it.enl]) if (k && !itemBy.has(low(k))) itemBy.set(low(k), it.id);
-  const nk = s => low(mobName(s)).replace(/[^a-z0-9]/g, '');
+  // 名前の突き合わせ：大文字・記号・後ろの括弧書き（(NM)・(Dark Knight)・(S) など）の違いは同じNMとみなす
+  const nk = s => low(mobName(String(s).replace(/\s*\([^)]*\)\s*$/, ''))).replace(/[^a-z0-9]/g, '');
   const have = new Map(); const add = (z, n) => { if (!have.has(+z)) have.set(+z, new Set()); have.get(+z).add(nk(n)); };
   for (const [z, l] of Object.entries(mobsData.nms)) for (const n of l) add(z, n);
   for (const [, n, zs] of mobsData.roe || []) for (const z of zs) add(z, n);
   let added = 0;
   for (const [title, o] of Object.entries(W).sort((a, b) => a[0].localeCompare(b[0]))) {
-    const name = title.replace(/\s*\(NM\)$/i, '').trim();
+    if (o.e || o.x || o.p) continue;
+    // 表に出す名前：後ろの括弧書き（ウィキがページを分けるための「(NM)」「(Monster)」など）を外す
+    const name = title.replace(/\s*\([^)]*\)\s*$/, '').trim();
     for (const [zn, drops] of o.d) {
       let z = zoneBy.get(znorm(zn));
       // Sortie のNM（Aita・Leshonn など）はウィキでは Delve と同じ「Outer Ra'Kaznar (U)」。〔Ｕ２〕に置く
       if (o.s && /^outer ra'kaznar \(u\d?\)$/i.test(zn.trim())) z = 133;
-      if (z == null || (z < WIKI_NM_MIN_ZONE && !EXTRA_ZONES.has(z))) continue;
+      if (z == null) continue;
+      if (Object.entries(KIND_ZONE).some(([c, re]) => (o.k || []).includes(c) && !re.test(zen(z)))) continue;
       const k = z + '|' + name;
       if (!(k in mobsData.nmWiki)) {
         if ((have.get(z) || new Set()).has(nk(name))) continue;
         (mobsData.nms[z] = mobsData.nms[z] || []).push(name); add(z, name); added++;
         mobsData.nmWiki[k] = [];
+        // 札：ビシージ（アルザビ）・中身の分類。エリアの名前がその中身の所（Dynamis - ◯◯ など）は付けない
+        const ze = zen(z); let kind = '';
+        if (z === 48) kind = 'ビシージ';
+        else for (const c of KIND_ORDER) if ((o.k || []).includes(c)) { kind = KIND_JA[c]; break; }
+        if ((kind === 'デュナミス' && /^dynamis/.test(ze)) || (kind === 'サルベージ' && /remnants/.test(ze)) || (kind === 'アインヘリヤル' && /hazhalm/.test(ze))) kind = '';
+        if (kind) mobsData.nmWikiKind[k] = kind;
       }
       for (const d of drops) { const id = itemBy.get(low(d)); if (id && !mobsData.nmWiki[k].includes(id)) mobsData.nmWiki[k].push(id); }
     }

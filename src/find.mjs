@@ -73,6 +73,11 @@ export function writeFind(ctx) {
         rows.push([2, hasMap ? `maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}` : 'zones.html', n, '', kindOf(isRoe ? 'NM（エミネンス）' : 'NM'), zj + (isRoe ? '・エミネンス' : '') + (uc ? '・ユニティ' : '')]);
       }
     } }
+  // オデシー「シェオル ジェール」のNM（data/odyssey_nms.json）。エリアの地図が無いので odyssey.html の「シェオル ジェールのNM」の行へ（12/10）
+  { const oF = path.join(ctx.ROOT, 'data', 'odyssey_nms.json');
+    if (fs.existsSync(oF)) { const kF = path.join(ctx.ROOT, 'data', 'key_items.lua'), K = fs.existsSync(kF) ? readLua(kF) : new Map();
+      // 日本語名（だいじなもの「ンガイの記録」の「の記録」の前）でも英語でも当たるように
+      for (const [n, ki] of JSON.parse(fs.readFileSync(oF, 'utf8')).nms) { const ja = ((K.get(ki) || {}).ja || '').replace(/の記録$/, ''); rows.push([2, `odyssey.html#r-${encodeURIComponent('nm-' + nmSlug(n))}`, ja || n, ja ? n : '', kindOf('NM'), 'シェオル ジェール（オデシー）']); } } }
   // エリアの地図のページ。「南サンドリア」「ジタ」とエリアの名前で打つと、NMの行しか出ず地図のページが出なかった（2026-12-07）
   // [2, maps/番号.html, エリアの名前, 英語の名前, 分類「地図」, '']
   { const zF = path.join(ctx.ROOT, 'data', 'zones.lua'), mD = path.join(SITE, 'maps');

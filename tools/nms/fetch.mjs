@@ -2,7 +2,8 @@
 // LandSandBoat はアドゥリン以後のNMが薄い（2026-12-10 ボス「項目は全部載せる勢いに」）。組み立ての時に、LSB に無いNMだけを足す（src/wikiNms.mjs）。
 // 量が多いので手で回す（たまに）。毎日の組み立てでは回さない。
 // 使い方：node tools/nms/fetch.mjs src/wiki_nms.json   （CACHE=ファイル を付けると本文を控えて、2回目からは取り直さずに読み直す）
-// 形：{ ページ名: { z: [エリア名(英語)...], d: [[エリア名, [落とす物の名前(英語)...]]...], s: Sortie なら1 } }
+// 形：{ ページ名: { z: [エリア名(英語)...], d: [[エリア名, [落とす物の名前(英語)...]]...], s: Sortie なら1, k: [中身の分類(下の KINDS)...], e: 期間限定のイベントなら1, x: 今は出ない（削除済み）なら1, p: NMが呼び出す手下（ペット）なら1 } }
+// 12/10 アドゥリン以前のエリアにも足すので、イベント・削除済み・手下を見分ける印（e・x・p）と、カテゴリから中身の分類（k）を足した
 import fs from 'node:fs';
 
 const [, , outF = 'src/wiki_nms.json'] = process.argv;
@@ -70,8 +71,34 @@ for (let i = 0; i < need.length; i += 50) {
   await new Promise(s => setTimeout(s, 400));
 }
 if (CACHE) fs.writeFileSync(CACHE, JSON.stringify(raw));
+// 3. 各ページのカテゴリ（テンプレートが付ける物も入るように API で）
+const cats = {};
+for (let i = 0; i < titles.length; i += 50) {
+  const part = titles.slice(i, i + 50); let cc = {};
+  for (;;) {
+    const r = await get({ action: 'query', prop: 'categories', cllimit: 'max', titles: part.join('|'), ...cc });
+    const norm = new Map(((r.query || {}).normalized || []).map(x => [x.to, x.from]));
+    for (const p of Object.values((r.query || {}).pages || {})) { const t = norm.get(p.title) || p.title; cats[t] = cats[t] || []; for (const c of p.categories || []) cats[t].push(c.title.replace(/^Category:/, '')); }
+    if (!r.continue) break; cc = r.continue;
+  }
+  await new Promise(s => setTimeout(s, 300));
+}
+// 中身の分類：カテゴリ → 印（src/wikiNms.mjs で日本語の札にする）
+const KINDS = { 'Dynamis': 'dyn', 'Campaign Battles': 'camp', 'Salvage': 'salv', 'Einherjar': 'einh', 'Meeble Burrows': 'meeb', 'Voidwatch Notorious Monsters': 'vw', 'Abyssea': 'aby', 'Unity Wanted NMs': 'unity', 'Quest Notorious Monsters': 'quest', 'Mission Notorious Monsters': 'mis', 'Fields of Valor Notorious Monsters': 'fov', 'Reive': 'reive', 'Legion': 'legion', 'Skirmish': 'skir', 'Delve': 'delve' };
+// 期間限定のイベント（季節のイベント・コラボ・キャンペーン）だけで出るNM：そのエリアに普段はいないので足さない
+const EVENT = /Special Events?\b|Seasonal Event|Harvest Festival|Harvest Moon Event|Starlight Celebration|Egg Hunt|Sunbreeze|Dragon Quest|Adventurer Appreciation Campaign|Crystal War Revisited|Vana'versary|Mysterious Gigantic|Blitz Buffalo|Blazing Buffaloes|Heroines' Holdfast|A Feast Most Dire|Moogle Treasure Camp/i;
+// 今のゲームでは出ない（削除済み）
+const REMOVED = /no longer spawns|\[\[Removed Content|Removed from the game|has been removed from the game/i;
 const out = {};
 // s：Sortie のNM（ウィキは Delve と同じ「Outer Ra'Kaznar (U)」と書くので、組み立ての時に〔Ｕ２〕へ分ける）
-for (const t of titles) if (raw[t] != null) { out[t] = parse(raw[t]); if (/\[\[Sortie[\]|#]/.test(raw[t])) out[t].s = 1; }
+for (const t of titles) if (raw[t] != null) {
+  const o = out[t] = parse(raw[t]), c = cats[t] || [];
+  if (/\[\[Sortie[\]|#]/.test(raw[t])) o.s = 1;
+  const k = [...new Set(c.map(x => KINDS[x]).filter(Boolean))]; if (k.length) o.k = k;
+  if (EVENT.test(raw[t])) o.e = 1;
+  if (REMOVED.test(raw[t]) || c.includes('Removed Content')) o.x = 1;
+  // NMが呼び出す手下（アバター・ワイバーンなど）
+  if (c.includes('Monster Pets') || c.includes('Pet Wyverns') || /'s (Avatar|Wyvern|Elemental|Vouivre|Wynav|Shard)$/i.test(t)) o.p = 1;
+}
 fs.writeFileSync(outF, JSON.stringify(out));
 console.log('NMのページ', Object.keys(out).length, 'エリアの読めた物', Object.values(out).filter(x => x.z.length).length);

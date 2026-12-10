@@ -82,7 +82,7 @@ const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(D
 const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
 const mobName = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
-// アドゥリン以後のNM：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
+// LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
 const wikiNmAdded = addWikiNms(mobsData, { ROOT, items, zones: zonesW, mobName });
 console.log('ウィキから足したNM', wikiNmAdded);
 // ドロップの並びを固定する（12/1）：mobs.json の並びは取り込みの度に入れ替わり、毎日の作り直しで約320ページが「変わった」扱い（lastmod が進む）になっていた。
