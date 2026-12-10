@@ -756,6 +756,14 @@ fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・�
 <form class="hfind big" action="${BASE}find.html" method="get" role="search"><span class="hf-ic" aria-hidden="true"></span><input name="q" type="search" placeholder="名前で探す　例：ニャメ、モグスーツ、ケアル、プロマシア" autocomplete="off" aria-label="名前で探す"><button type="submit">探す</button>
 <div class="hf-ex"><span>例：</span><a href="${BASE}find.html?q=%E3%83%8B%E3%83%A3%E3%83%A1" data-q="ニャメ">ニャメ</a><a href="${BASE}find.html?q=%E3%83%95%E3%82%A7%E3%82%A4%E3%82%B9" data-q="フェイス">フェイス</a><a href="${BASE}find.html?q=%E7%99%BD%E9%AD%94%E6%B3%95%20%E3%82%B1%E3%82%A2%E3%83%AB" data-q="白魔法 ケアル">白魔法 ケアル</a><a href="${BASE}find.html?q=%E3%83%97%E3%83%AD%E3%83%9E%E3%82%B7%E3%82%A2" data-q="プロマシア">プロマシア</a><a href="${BASE}find.html?q=%E3%83%88%E3%83%A9%E3%83%90%E3%83%BC%E3%82%B5%E3%83%BC" data-q="トラバーサー">トラバーサー</a><span class="hf-n">装備・アイテム・魔法・だいじなもの・クエストなど約3万件。ひらがな・英語でもOK</span></div></form>
 <p>装備${equip.length.toLocaleString()}件・アイテム${more.counts.items.toLocaleString()}件・だいじなもの${more.counts.ki.toLocaleString()}件・魔法${more.counts.spells}件・WS${more.counts.ws}件・アビリティ${more.counts.ab}件・クエスト${qs2.counts.quests}件・ミッション${qs2.counts.missions}件。装備は部位・武器の種類・ジョブごとに、IL・Lvの帯で並べています。装備できるジョブは22ジョブを1行で、性能はゲーム内の表記のまま。毎日、最新のデータを取り込んでいます（<b>${esc(asof.note)}</b>）。</p></section>
+<section class="box guide" id="guide"><h2>このサイトの使い方</h2>
+<ul>
+<li><b>名前がわかる時</b>：上の「名前で探す」に名前の一部を入れます。ひらがな・英語でも出ます。</li>
+<li><b>部位や武器で見比べたい時</b>：下の「防具」「武器」の一覧で、IL・Lvの帯ごとに並んだ装備を見比べます。自分のジョブで絞るなら「ジョブ別」から入るのが近道です。</li>
+<li><b>性能で選びたい時</b>：「性能で探す」で、ヘイスト・ファストキャスト・ストアTPなどの値が大きい順に並べられます。数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）の性能は入りません。</li>
+<li><b>実際のセットの組み方を知りたい時</b>：姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」のジョブ別の装備の記事に、場面ごとのセットと選んだ理由を書いています。装備のページには、その装備を使っているセットと記事へのリンクが出ます。</li>
+</ul>
+<p class="note"><b>データの元と更新</b>：名前・性能の文は、ゲーム内の表記を有志がまとめた公開データから取り込み、性能の内訳は機械で分けています。入手方法・一部のNM・クエストは外のウィキ FFXIclopedia（CC BY-SA 3.0）から足した物で、※印を付けています。毎朝5時ごろに自動で取り込み直すので、元のデータに新しい装備が入れば翌朝には並びます。ドロップ率のように遊んで確かめる情報は載せていません。くわしくは「<a href="${BASE}about.html">このサイトについて</a>」、誤りは「<a href="${BASE}report.html">要望・修正・改善を送る</a>」からどうぞ。</p></section>
 <section class="box latest" id="new"><h2>最新の新装備・新アイテム <a class="all" href="${BASE}new.html">バージョンアップごとの一覧へ</a></h2>
 ${updates.slice(0, 2).map(u => updateBlock(u, false)).join('')}</section>
 <section class="box" id="job"><h2>ジョブ別</h2><div class="tiles small">${JOB_LIST.map(j => tile(`${BASE}job/${j.ens.toLowerCase()}.html`, j.ja, equip.filter(e => (e.it.jobs || 0) & (1 << j.id)).length, j.jas, 'j')).join('')}</div></section>
