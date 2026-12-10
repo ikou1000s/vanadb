@@ -519,6 +519,7 @@ function writeItemPages() {
 <div class="badges">${cat ? `<a class="bd cat" href="${BASE}list/${cat[0]}.html">${esc(cat[1])}</a>` : ''}<span class="bd">Lv${it.level}</span>${it.item_level ? `<span class="bd il">IL${it.item_level}</span>` : ''}${it.superior_level ? `<span class="bd">Su${it.superior_level}</span>` : ''}${it.damage ? `<span class="bd">D${it.damage}／隔${it.delay}</span>` : ''}${raceNames(it.races) ? `<span class="bd">${esc(raceNames(it.races))}</span>` : ''}${cover.length ? `<span class="bd cover" title="着ている間、${esc(cover.join('・'))}の枠には装備できません">${esc(cover.join('・'))}も覆う</span>` : ''}${rxBadges(id)}</div>
 <div class="jobsrow"><span class="lbl">装備できるジョブ</span>${jobCells(it.jobs || 0)}</div></section>
 <div class="ingame">${lines || '（性能の文なし）'}</div>
+${uses.length ? `<section class="box blogsets"><h2>この装備を使っているセット（姉妹ブログ）</h2><p class="note">実際に組んでいるセットです。場面ごとの組み合わせと選んだ理由は、各記事にあります。</p><ul class="uses">${uses.map(u => `<li><a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a> <span class="k">（${esc(u.parts.join('・'))}）</span></li>`).join('')}</ul></section>` : ''}
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a><a href="${bg(it.en)}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
@@ -532,7 +533,6 @@ ${au.pageHtml.get(id) || ''}
 <h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データ（LandSandBoat）に無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
 ${guildHtml(id)}
 <p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${au.pageHtml.has(id) ? 'と、ほかのオーグメント（オデシーなど）' : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
-${uses.length ? `<h2>この装備を使っているセット（姉妹ブログ）</h2><ul class="uses">${uses.map(u => `<li><a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a> <span class="k">（${esc(u.parts.join('・'))}）</span></li>`).join('')}</ul>` : ''}
 ${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
 ${jsOf.has(id) ? `<p class="same"><a href="${BASE}jobsets.html#${jsOf.get(id)[0]}">${jsOf.get(id)[1]}の一覧（ジョブごと）</a></p>` : ''}${odyOf.has(id) ? `<p class="same"><a href="${BASE}odyssey.html">オデシー（シェオル ジェール）の装備の一覧</a></p>` : ''}${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（強化の段階ごと）</a></p>` : ''}
 ${sameLinks ? `<h2>同じ${cat && cat[3] === 'weapon' ? '種類' : '部位'}（${esc(kind)}）を性能の大きい順で見る</h2><p class="same">${sameLinks}</p>` : ''}
@@ -657,6 +657,7 @@ const jobParts = (j, more, ex) => {
 const jobNav = (j, more, ex) => `<nav class="catnav"><div><span class="lbl">見る</span><a href="#jb-eq">装備</a>${jobParts(j, more, ex).map(([id, ja, x]) => `<a href="#${id}">${ja}<span class="cnt">${x.n}</span></a>`).join('')}</div></nav>`;
 const jobMore = (j, more, ex) => jobParts(j, more, ex).map(([id, ja, x, note]) => `<h2 id="${id}">${ja} <span class="cnt">${x.n}件</span></h2>${note ? `<p class="note">${note}</p>` : ''}${x.html}`).join('\n');
 const jobPages = [];
+const nameToId = new Map(equip.map(e => [e.it.ja, e.id]));
 const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
   const mine = equip.filter(e => (e.it.jobs || 0) & (1 << j.id));
   const il119 = mine.filter(e => e.it.item_level === 119).length;
@@ -670,6 +671,16 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
     return n ? `<a href="${BASE}search.html?${qs(p)}">${n}</a>` : '<span class="nl">—</span>';
   };
   const blog = BLOG_JOB[j.ens] ? `<p>このジョブの装備セットと選んだ理由は、姉妹ブログの <a href="https://ff11ikou.blog.fc2.com/blog-entry-${BLOG_JOB[j.ens]}.html">${esc(j.ja)}の装備の記事</a> にまとめています。</p>` : '';
+  // 姉妹ブログで組んでいるセット（場面ごと）と、そのセットに入っている装備（このサイトのページへ）
+  const bsets = new Map();
+  for (const [name, us] of blogUses) for (const u of us) {
+    if (!u.job.startsWith(j.ja)) continue;
+    if (!bsets.has(u.key)) bsets.set(u.key, { job: u.job, set: u.set, url: u.url, items: [] });
+    const b = bsets.get(u.key); if (!b.items.includes(name)) b.items.push(name);
+  }
+  const blogSets = bsets.size ? `<section class="box blogsets" id="jb-blog"><h2>姉妹ブログで組んでいる${esc(j.ja)}のセット <span class="cnt">${bsets.size}セット</span></h2>
+<p class="note">装備は、場面（ウェポンスキル・魔法・待機・盾など）ごとに付け替えて使います。下は、姉妹ブログで実際に組んでいるセットと、そのセットに入っている装備です。セットの名前を押すと、組み合わせと選んだ理由の記事、装備の名前を押すと、このサイトの性能のページが開きます。</p>
+<ul class="uses">${[...bsets.values()].map(b => `<li><a href="${b.url}">${esc(b.job === j.ja ? b.set : b.job.slice(j.ja.length) + ' ' + b.set)}</a> <span class="k">${b.items.map(n => nameToId.has(n) ? `<a href="${BASE}item/${nameToId.get(n)}.html">${esc(n)}</a>` : esc(n)).join('・')}</span></li>`).join('')}</ul></section>` : '';
   // 獣使いだけ：呼び出しペットの一覧へ（extra.mjs の jug-pets.html）
   const jugNote = j.ens === 'BST' && lsb.pets && Object.keys(lsb.pets).length ? `<p>「よびだす」で呼べるペットと使う壺は <a href="${BASE}jug-pets.html">獣使いの呼び出しペット（全${Object.keys(lsb.pets).length}種）</a> にまとめています。</p>` : '';
   // ペットを使うジョブ：ペットの性能が付いた装備の一覧へ（search.html の ?pet=。ビットは petBits と同じ）
@@ -683,6 +694,7 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ジョブ別 › ${esc(j.ja)}</p><h1>${esc(j.ja)}</h1>
 ${jobNav(j, more, ex)}
 ${blog}
+${blogSets}
 ${jugNote}
 ${petNote}
 <h2 id="jb-eq">装備 <span class="cnt">${mine.length.toLocaleString()}件（IL119 ${il119}件）</span></h2>
