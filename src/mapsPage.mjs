@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
+import { mergedShops, mergedHelm, wikiShopNote, WIKI_SRC } from './wikiacq.mjs';
 
 const REGIONS = [
   ['三国・ジュノ', [['Sandoria', 'サンドリア'], ['Bastok', 'バストゥーク'], ['Windurst', 'ウィンダス'], ['Jeuno', 'ジュノ']]],
@@ -138,20 +139,22 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   const zkey = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const questZ = new Map();
   { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = JSON.parse(fs.readFileSync(qF, 'utf8')); for (const a of Q.quests || []) for (const q of a.list || []) { const k = zkey(q.zone); if (!k) continue; if (!questZ.has(k)) questZ.set(k, []); questZ.get(k).push({ ja: q.ja || q.en, key: a.key, area: a.ja, rep: q.rep }); } } }
-  // お店で買える物（data/shops.json・src/fetch_shops.mjs）。エリア番号ごとに店（NPC）を並べる
+  // お店で買える物（data/shops.json・src/fetch_shops.mjs ＋ LSB に無い分は外のウィキ＝src/wikiacq.mjs）。エリア番号ごとに店（NPC）を並べる
   const shopZ = new Map();
   // ギルドの店の品を買えるギルドの位（src/fetch_shops.mjs の RANKS の順）
   const CRAFT_RANK_JA = ['素人', '見習', '徒弟', '下級職人', '名取', '目録', '印可', '高弟', '皆伝', '師範'];
-  { const { items, hasPage } = ctx; const sF = path.join(DATA, 'shops.json'); if (items && fs.existsSync(sF)) for (const s of JSON.parse(fs.readFileSync(sF, 'utf8')).shops || []) {
-    const l = s.items.map(([id, p, r]) => { const it = items.get(id); return it && it.ja && it.ja !== '.' && (!hasPage || hasPage(id)) ? [id, it.ja, p, r] : null; }).filter(Boolean);
-    if (!l.length) continue; if (!shopZ.has(s.z)) shopZ.set(s.z, []); shopZ.get(s.z).push({ npc: s.npc, nation: s.nation, guild: !!s.guild, note: s.note || '', l });
+  { const { items, hasPage } = ctx; if (items) for (const s of mergedShops(DATA, items).shops) {
+    const l = s.items.map(([id, p, r, w, lb]) => { const it = items.get(id); return it && it.ja && it.ja !== '.' && (!hasPage || hasPage(id)) ? [id, it.ja, p, r, w, lb] : null; }).filter(Boolean);
+    // ウィキにだけある店は、品が分からなくても店として出す（項目を全部載せる）
+    if (!l.length && !(s.wiki && !s.items.length)) continue; if (!shopZ.has(s.z)) shopZ.set(s.z, []); shopZ.get(s.z).push({ npc: s.npc, nation: s.nation, guild: !!s.guild, note: wikiShopNote(s), wiki: !!s.wiki, pos: s.pos || '', l });
   } }
-  // HELM（収穫・発掘・伐採・採掘）で取れる物（data/helm.json・src/fetch_helm.mjs）。エリア番号 → [{ type, l }]
+  // HELM（収穫・発掘・伐採・採掘）で取れる物（data/helm.json・src/fetch_helm.mjs ＋ LSB に無い分は外のウィキ＝src/wikiacq.mjs）。エリア番号 → [{ type, l }]
   const HELM_JA = { HARVESTING: '収穫', EXCAVATION: '発掘', LOGGING: '伐採', MINING: '採掘', CLAMMING: '潮干狩り' };
   const helmZ = new Map();
-  { const { items, hasPage } = ctx; const hF = path.join(DATA, 'helm.json'); if (items && fs.existsSync(hF)) for (const x of JSON.parse(fs.readFileSync(hF, 'utf8')).helm || []) {
-    const l = x.items.map(id => { const it = items.get(id); return it && it.ja && it.ja !== '.' && (!hasPage || hasPage(id)) ? [id, it.ja] : null; }).filter(Boolean);
-    if (!l.length) continue; if (!helmZ.has(x.z)) helmZ.set(x.z, []); helmZ.get(x.z).push({ type: x.type, l });
+  { const { items, hasPage } = ctx; if (items) for (const x of mergedHelm(DATA, items).helm) {
+    const wi = new Set(x.wikiItems || []);
+    const l = x.items.map(id => { const it = items.get(id); return it && it.ja && it.ja !== '.' && (!hasPage || hasPage(id)) ? [id, it.ja, wi.has(id)] : null; }).filter(Boolean);
+    if (!l.length && !x.wiki) continue; if (!helmZ.has(x.z)) helmZ.set(x.z, []); helmZ.get(x.z).push({ type: x.type, l, wiki: !!x.wiki });
   } }
   // 天候の出やすさ（data/weather.json・src/fetch_weather.mjs）。エリア番号 → [[天候番号, %], ...]（多い順）
   const WEATHER_JA = ['快晴', '晴れ', '曇り', '霧', '熱波', '灼熱波', '雨', 'スコール', '砂塵', '砂嵐', '風', '暴風', '雪', '吹雪', '雷', '雷雨', 'オーロラ', '神光', '妖霧', '暗闇'];
@@ -186,9 +189,9 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     const fi = [...(fishZ.get(z) || new Map())].sort((a, b) => a[0] - b[0]);
     if (fi.length) h += `<h3>釣れる物 <span class="cnt">${fi.length}件</span></h3><ul class="chips">${fi.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a></li>`).join('')}</ul>`;
     const sh = shopZ.get(z) || [];
-    if (sh.length) { const n = sh.reduce((s, x) => s + x.l.length, 0); h += `<h3>お店で買える物 <span class="cnt">${sh.length}店・${n}件</span></h3>${sh.some(x => x.nation) ? `<p class="note">国の店の「◯位まで」は、国の順位（コンクエスト）がその順位以内の時だけ買える物です。</p>` : ''}${sh.map(x => `<h4>${esc(x.npc)}${x.nation ? ' <small>国の店</small>' : ''}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</h4><ul class="chips">${x.l.map(([id, ja, p, r]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a> <small>${p.toLocaleString()}ギル${x.nation && r && r < 3 ? `・${r}位まで` : ''}${x.guild && r && CRAFT_RANK_JA[r] ? `・${CRAFT_RANK_JA[r]}から` : ''}</small></li>`).join('')}</ul>`).join('')}`; }
+    if (sh.length) { const n = sh.reduce((s, x) => s + x.l.length, 0); h += `<h3>お店で買える物 <span class="cnt">${sh.length}店・${n}件</span></h3>${sh.some(x => x.nation) ? `<p class="note">国の店の「◯位まで」は、国の順位（コンクエスト）がその順位以内の時だけ買える物です。</p>` : ''}${sh.map(x => `<h4>${esc(x.npc)}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${x.pos ? ` <small>(${esc(x.pos)})</small>` : ''}${x.nation ? ' <small>国の店</small>' : ''}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, p, r, w, lb]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${w && !x.wiki ? '<sup class="nl">※</sup>' : ''} <small>${p ? `${p.toLocaleString()}ギル` : esc(lb || '値段は未確認')}${x.nation && r && r < 3 ? `・${r}位まで` : ''}${x.guild && r && CRAFT_RANK_JA[r] ? `・${CRAFT_RANK_JA[r]}から` : ''}</small></li>`).join('')}</ul>` : ''}`).join('')}${sh.some(x => x.wiki || x.l.some(y => y[4])) ? `<p class="note">※の付いた店・品は、元データ（LandSandBoat）に無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。値段は分かる分だけで、古い場合があります。</p>` : ''}`; }
     const hz = helmZ.get(z) || [];
-    if (hz.length) h += `<h3>採集（${(hz.every(x => x.type === 'CLAMMING') ? '潮干狩り' : hz.some(x => x.type === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM')}）で取れる物 <span class="cnt">${hz.map(x => HELM_JA[x.type]).join('・')}</span></h3>${hz.map(x => `<h4>${HELM_JA[x.type]} <small>${x.l.length}件</small></h4><ul class="chips">${x.l.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a></li>`).join('')}</ul>`).join('')}`;
+    if (hz.length) h += `<h3>採集（${(hz.every(x => x.type === 'CLAMMING') ? '潮干狩り' : hz.some(x => x.type === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM')}）で取れる物 <span class="cnt">${hz.map(x => HELM_JA[x.type]).join('・')}</span></h3>${hz.map(x => `<h4>${HELM_JA[x.type]}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''} <small>${x.l.length ? `${x.l.length}件` : '取れる物は未確認'}</small></h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, w]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${w && !x.wiki ? '<sup class="nl">※</sup>' : ''}</li>`).join('')}</ul>` : ''}`).join('')}${hz.some(x => x.wiki || x.l.some(y => y[2])) ? `<p class="note">※の付いた場所・品は、元データ（LandSandBoat）に無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。</p>` : ''}`;
     const wz = weatherZ.get(z) || [];
     if (wz.length) h += `<h3>天候の出やすさ <span class="cnt">${wz.length}種類</span></h3><p class="note">2160日（ヴァナ・ディール日）の周期の全日で、天候が選ばれる割合（ふつう50%・ときどき35%・まれ15%）を足した目安です。日によって出る天候は変わります。</p><ul class="chips">${wz.map(([w, p]) => `<li>${esc(wName(w))} <small>${p}%</small></li>`).join('')}</ul>`;
     const qs = questZ.get(zkey(zen(z))) || [];

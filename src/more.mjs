@@ -164,7 +164,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
 
   const foodById = new Map(foods.map(f => [f.i, f]));
   // アイテム1件のページ（作り方・使い道・スクロールの魔法）
-  const SK = r => Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v}</span>`).join('');
+  const SK = r => (r.wiki ? '<span class="bd" title="外のウィキから">※ウィキ</span>' : '') + Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v || '?'}</span>`).join('');
   // 同じ名前のアイテムは、題名に品番を足して区別する
   const jaCount = new Map();
   for (const [id] of itemCatOf) { const j = (items.get(id) || {}).ja; jaCount.set(j, (jaCount.get(j) || 0) + 1); }
@@ -207,7 +207,7 @@ ${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html"
 ${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}${autoSk.headHtml(id, `ほかのヘッドの魔法は <a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。`)}
 ${(acqHtml(id) || obt().html(id, false)) ? `<h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
 ${guildHtml(id)}
-${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span></div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">→ NQ：${ilink(r.result)}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(ilink).join('・')}` : ''}</div></div>`).join('')}` : ''}
+${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。${made.slice(0, 6).some(r => r.wiki) ? '「※ウィキ」のレシピは、元データ（LandSandBoat）に無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span></div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">→ NQ：${ilink(r.result)}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(ilink).join('・')}` : ''}</div></div>`).join('')}` : ''}
 ${uses.length ? `<h2>使い道（この素材で作れる物 ${uses.length}品）</h2><p class="same">${uses.sort((a, b) => iname(a).localeCompare(iname(b), 'ja')).slice(0, 120).map(x => (equipById.has(x) || itemCatOf.has(x)) ? `<a href="${BASE}item/${x}.html">${esc(iname(x))}</a>` : `<b>${esc(iname(x))}</b>`).join('')}</p>` : ''}
 ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番の前後）</h2><p class="same">${near.map(x => `<a href="${BASE}item/${x}.html">${esc(iname(x))}</a>`).join('')}</p>` : ''}
 <p class="note">ドロップ・お店・報酬などの入手方法は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>

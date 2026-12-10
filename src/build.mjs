@@ -17,6 +17,8 @@ import { writeGuild } from './guild.mjs';
 import { writeFind } from './find.mjs';
 import { addWikiNms } from './wikiNms.mjs';
 import { makeObtain } from './obtain.mjs';
+import { mergedShops, mergedHelm, WIKI_SRC } from './wikiacq.mjs';
+import { loadSynth } from './wikisynth.mjs';
 import { writeMaps } from './mapsPage.mjs';
 import { writeCommands } from './commands.mjs';
 import { writeAscend } from './ascend.mjs';
@@ -98,16 +100,18 @@ const rewardOf = new Map();
     if (!rewardOf.has(id)) rewardOf.set(id, []); rewardOf.get(id).push([a.key, a.ja, q.ja || q.en]);
   }
 }
-// お店で買える物（data/shops.json・src/fetch_shops.mjs）：アイテム番号 → [店のNPC, エリア番号, 値段, 国の店の順位]
+// お店で買える物（data/shops.json・src/fetch_shops.mjs ＋ LSB に無い分は外のウィキ＝src/wikiacq.mjs）：アイテム番号 → [店のNPC, エリア番号, 値段, 国の店の順位, 注記, ウィキから, ギル以外の値段]
 const shopOf = new Map();
 const CRAFT_RANK_JA = ['素人', '見習', '徒弟', '下級職人', '名取', '目録', '印可', '高弟', '皆伝', '師範'];
 const mapZs = new Set(fs.existsSync(path.join(ROOT, 'src', 'maps.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]) : []);
-{ const sF = path.join(DATA, 'shops.json'); if (fs.existsSync(sF)) for (const s of JSON.parse(fs.readFileSync(sF, 'utf8')).shops || []) for (const [id, p, r] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (s.region ? s.note.replace(/（.*$/, '') : s.guild ? s.note : '') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : '')]); } }
+const shopsM = mergedShops(DATA, items), helmM = mergedHelm(DATA, items);
+console.log('お店', shopsM.stats, 'HELM', helmM.stats);
+for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (s.region ? s.note.replace(/（.*$/, '') : s.guild ? s.note : '') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
 // HELM で取れる物（data/helm.json・src/fetch_helm.mjs）：アイテム番号 → [[種類, エリア番号], ...]
 const HELM_JA = { HARVESTING: '収穫', EXCAVATION: '発掘', LOGGING: '伐採', MINING: '採掘', CLAMMING: '潮干狩り' };
 const HELM_TOOL = { HARVESTING: [1020, '草刈鎌'], EXCAVATION: [605, 'つるはし'], LOGGING: [1021, 'まさかり'], MINING: [605, 'つるはし'], CLAMMING: [0, '潮干狩りセット（だいじなもの）'] };
 const helmOf = new Map();
-{ const hF = path.join(DATA, 'helm.json'); if (fs.existsSync(hF)) for (const x of JSON.parse(fs.readFileSync(hF, 'utf8')).helm || []) for (const id of x.items) { if (!helmOf.has(id)) helmOf.set(id, []); helmOf.get(id).push([x.type, x.z, (x.weight || {})[id]]); } }
+for (const x of helmM.helm) { const wi = new Set(x.wikiItems || []); for (const id of x.items) { if (!helmOf.has(id)) helmOf.set(id, []); helmOf.get(id).push([x.type, x.z, (x.weight || {})[id], wi.has(id)]); } }
 // 栽培（植木鉢）で取れる物（data/garden.json・src/fetch_garden.mjs）：アイテム番号 → Map(種 → [与えるクリスタル, ...])
 const GARDEN_EL = ['なし', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
 const gardenData = (() => { const f = path.join(DATA, 'garden.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : { garden: [] }; })();
@@ -123,15 +127,15 @@ const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
 const acqHtml = id => {
-  const shops = (shopOf.get(id) || []).slice().sort((a, b) => a[2] - b[2]);
+  const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm]) => [mobName(m), z, c, nm]);
   const seen = new Set(); const dl = drops.filter(([m, z]) => { const k = m + '|' + z; if (seen.has(k)) return false; seen.add(k); return true; });
   const steal = mobsData.steal[id] || [];
   const qs = rewardOf.get(id) || [];
   let h = '';
-  if (shops.length) h += '<h3>お店で買える <span class="cnt">' + shops.length + '店</span></h3><ul class="acq">' + shops.slice(0, 20).map(([n, z, p, r, note]) =>'<li><b>' + esc(n) + '</b> <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> ' + p.toLocaleString() + 'ギル' + (r && r < 3 ? ' <span class="nl">（国の順位' + r + '位まで）</span>' : '') + (note ? ' <span class="nl">（' + esc(note) + '）</span>' : '') + '</li>').join('') + (shops.length > 20 ? '<li class="nl">ほか' + (shops.length - 20) + '店</li>' : '') + '</ul>';
+  if (shops.length) h += '<h3>お店で買える <span class="cnt">' + shops.length + '店</span></h3><ul class="acq">' + shops.slice(0, 20).map(([n, z, p, r, note, w, lb]) =>'<li><b>' + esc(n) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> ' + (p ? p.toLocaleString() + 'ギル' : esc(lb || '値段は未確認')) + (r && r < 3 ? ' <span class="nl">（国の順位' + r + '位まで）</span>' : '') + (note ? ' <span class="nl">（' + esc(note) + '）</span>' : '') + '</li>').join('') + (shops.length > 20 ? '<li class="nl">ほか' + (shops.length - 20) + '店</li>' : '') + '</ul>' + (shops.some(x => x[5]) ? '<p class="note">※の店は、元データ（LandSandBoat）に無いため' + WIKI_SRC + 'から足した物です。値段は古い場合があります。</p>' : '');
   const hm = helmOf.get(id) || [];
-  if (hm.length) h += '<h3>採集（' + (hm.every(x => x[0] === 'CLAMMING') ? '潮干狩り' : hm.some(x => x[0] === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM') + '）で取れる <span class="cnt">' + hm.length + 'か所</span></h3><ul class="acq">' + hm.map(([t, z, w]) => '<li><b>' + HELM_JA[t] + '</b> <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> <span class="nl">（' + (HELM_TOOL[t][0] ? '<a href="' + BASE + 'item/' + HELM_TOOL[t][0] + '.html">' + HELM_TOOL[t][1] + '</a>' : HELM_TOOL[t][1]) + 'を使う' + (w ? '・バケツの重さ' + w : '') + '）</span></li>').join('') + '</ul>';
+  if (hm.length) h += '<h3>採集（' + (hm.every(x => x[0] === 'CLAMMING') ? '潮干狩り' : hm.some(x => x[0] === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM') + '）で取れる <span class="cnt">' + hm.length + 'か所</span></h3><ul class="acq">' + hm.map(([t, z, w, wk]) => '<li><b>' + HELM_JA[t] + '</b>' + (wk ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> <span class="nl">（' + (HELM_TOOL[t][0] ? '<a href="' + BASE + 'item/' + HELM_TOOL[t][0] + '.html">' + HELM_TOOL[t][1] + '</a>' : HELM_TOOL[t][1]) + 'を使う' + (w ? '・バケツの重さ' + w : '') + '）</span></li>').join('') + '</ul>' + (hm.some(x => x[3]) ? '<p class="note">※の場所は、元データ（LandSandBoat）に無いため' + WIKI_SRC + 'から足した物です。</p>' : '');
   const gd = gardenOf.get(id);
   if (gd) h += '<h3>栽培で取れる <span class="cnt">' + gd.size + '種</span></h3><ul class="acq">' + [...gd].map(([s, fs_]) => '<li><b><a href="' + BASE + 'item/' + s + '.html">' + esc((items.get(s) || {}).ja || ('#' + s)) + '</a></b> <span class="nl">（与えるクリスタル：' + (fs_.length >= gardenCombos.get(s) ? 'どれでも' : fs_.slice(0, 6).join('／') + (fs_.length > 6 ? ' ほか' + (fs_.length - 6) + '通り' : '')) + '）</span></li>').join('') + '</ul>';
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
@@ -144,7 +148,7 @@ const acqHtml = id => {
 const acqText = id => {
   const p = [];
   const shops = shopOf.get(id) || [];
-  if (shops.length) p.push('お店（' + Math.min(...shops.map(x => x[2])).toLocaleString() + 'ギル〜・' + shops.length + '店）');
+  if (shops.length) { const g = shops.map(x => x[2]).filter(Boolean); p.push('お店（' + (g.length ? Math.min(...g).toLocaleString() + 'ギル〜・' : '') + shops.length + '店）'); }
   const qs = rewardOf.get(id) || [];
   if (qs.length) p.push('クエスト「' + qs[0][2] + '」' + (qs.length > 1 ? 'ほか' + (qs.length - 1) + '件' : '') + 'の報酬');
   const ms = [...new Set((mobsData.drops[id] || []).map(([m]) => mobName(m)))];
@@ -426,7 +430,8 @@ ${nav(k)}
 // 1装備1ページ（一覧の表の部品を使うので、ファイルの最後で呼ぶ）
 function writeItemPages() {
   // 合成のレシピ（有志のサーバー再現データ LandSandBoat の synth_recipes。fetch で data/synth.json）
-  const synth = fs.existsSync(path.join(DATA, 'synth.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'synth.json'), 'utf8')) : [];
+  // ＋ LSB に無いレシピは外のウィキから（src/wikisynth.mjs・※付き）
+  const synth = loadSynth(DATA, items).synth;
   const recipesOf = new Map();
   for (const r of synth) for (const [res, q] of [[r.result, 'NQ'], ...r.hq.map((h, i) => [h, 'HQ' + (i + 1)])]) {
     if (!res) continue;
@@ -434,7 +439,7 @@ function writeItemPages() {
     if (!recipesOf.get(res).some(x => x.r === r)) recipesOf.get(res).push({ r, q });
   }
   const iname = id => (items.get(id) || {}).ja || `#${id}`;
-  const recipeHtml = ({ r, q }) => `<div class="recipe"><div class="rq">${q === 'NQ' ? '' : `<span class="bd il">${q}で出る</span>`}${Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v}</span>`).join('')}<span class="bd">${esc(iname(r.crystal))}</span></div>`
+  const recipeHtml = ({ r, q }) => `<div class="recipe"><div class="rq">${q === 'NQ' ? '' : `<span class="bd il">${q}で出る</span>`}${r.wiki ? '<span class="bd" title="外のウィキから">※ウィキ</span>' : ''}${Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v || '?'}</span>`).join('')}<span class="bd">${esc(iname(r.crystal))}</span></div>`
     + `<div class="ri">${r.ings.map(([id, n]) => `${equipById.has(id) ? `<a href="${BASE}item/${id}.html">${esc(iname(id))}</a>` : esc(iname(id))}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div>`
     + `<div class="ro">→ NQ：${esc(iname(r.result))}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(h => equipById.has(h) ? `<a href="${BASE}item/${h}.html">${esc(iname(h))}</a>` : esc(iname(h))).join('・')}` : ''}</div></div>`;
 
@@ -524,7 +529,7 @@ ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants
 ${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="note"><a href="${lookSeries().urlOf(id)}">このシリーズの見た目（部位ごとの同じ見た目の装備）</a></p>` : ''}${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
 ${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。見た目の固定（ロックスタイル）選びに。${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}${lookSeries().urlOf(id) ? ` ／ <a href="${lookSeries().urlOf(id)}">シリーズで見る</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
 ${au.pageHtml.get(id) || ''}
-<h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
+<h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データ（LandSandBoat）に無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
 ${guildHtml(id)}
 <p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${au.pageHtml.has(id) ? 'と、ほかのオーグメント（オデシーなど）' : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
 ${uses.length ? `<h2>この装備を使っているセット（姉妹ブログ）</h2><ul class="uses">${uses.map(u => `<li><a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a> <span class="k">（${esc(u.parts.join('・'))}）</span></li>`).join('')}</ul>` : ''}
@@ -713,7 +718,8 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
 // ── トップ：最新の枠 → 防具 → 武器 → ジョブ別 → 性能で探す
 const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足', neck: '首', waist: '腰', back: '背', ear: '耳', ring: '指', shield: '盾', h2h: '拳', dagger: '短', sword: '剣', gsword: '大', axe: '斧', gaxe: '鉞', scythe: '鎌', polearm: '槍', katana: '刀', gkatana: '太', club: '棍', staff: '杖', archery: '弓', marksmanship: '銃', throwing: '投', wind: '笛', string: '琴', handbell: '鈴', fishing: '竿', ammo: '矢', grip: '握' };
 const tile = (href, label, n, ic, cls = '') => `<a class="tile ${cls}" href="${href}"><span class="ic">${esc(ic)}</span><span><b>${esc(label)}</b><span class="n">${n.toLocaleString()}件</span></span></a>`;
-const synthAll = fs.existsSync(path.join(DATA, 'synth.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'synth.json'), 'utf8')) : [];
+const synthAll = loadSynth(DATA, items).synth;
+console.log('合成', loadSynth(DATA, items).stats);
 const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, acqHtml, acqText, mapZs, gardenData, gardenFeed, guildHtml });
 console.log('装備以外', JSON.stringify(more.counts));
 const qs2 = writeQuests({ items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile });
