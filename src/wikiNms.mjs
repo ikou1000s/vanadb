@@ -38,6 +38,17 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   const have = new Map(); const add = (z, n) => { if (!have.has(+z)) have.set(+z, new Set()); have.get(+z).add(nk(n)); };
   for (const [z, l] of Object.entries(mobsData.nms)) for (const n of l) add(z, n);
   for (const [, n, zs] of mobsData.roe || []) for (const z of zs) add(z, n);
+  // ウィキのドロップをアイテムのページの「ドロップ」（mobsData.drops）にも入れる（2026-12-11 常駐・Addness 62ef583c）。
+  // それまでは地図のページ用（nmWiki）だけで、LSB にもういるNMはドロップごと飛ばしていた＝ウィキにだけドロップがある品 約1,500品の入手方法が空だった。
+  // 形は LSB と同じ [敵の名前, エリア, 出やすさ, NM=1] に、5番目に 'w'（外のウィキから）。出やすさはウィキに無いので空。LSB に同じ敵・エリアがあれば足さない。
+  const lsbName = new Map(); for (const [z, l] of Object.entries(mobsData.nms)) for (const n of l) { const kk = +z + '|' + nk(n); if (!lsbName.has(kk)) lsbName.set(kk, n); }
+  mobsData.drops = mobsData.drops || {};
+  const dropHave = new Map();
+  const addDrop = (id, n, z) => {
+    if (!dropHave.has(id)) dropHave.set(id, new Set((mobsData.drops[id] || []).map(([m, zz]) => +zz + '|' + nk(m))));
+    const s = dropHave.get(id), dk = +z + '|' + nk(n); if (s.has(dk)) return; s.add(dk);
+    (mobsData.drops[id] = mobsData.drops[id] || []).push([lsbName.get(dk) || n, +z, '', 1, 'w']);
+  };
   let added = 0;
   for (const [title, o] of Object.entries(W).sort((a, b) => a[0].localeCompare(b[0]))) {
     if (o.e || o.x || o.p) continue;
@@ -50,8 +61,9 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
       if (z == null) continue;
       if (Object.entries(KIND_ZONE).some(([c, re]) => (o.k || []).includes(c) && !re.test(zen(z)))) continue;
       const k = z + '|' + name;
-      if (!(k in mobsData.nmWiki)) {
-        if ((have.get(z) || new Set()).has(nk(name))) continue;
+      // LSB（か先に足した別の書き方）にもういるNM：表には足さず、ドロップだけアイテムのページへ
+      const known = !(k in mobsData.nmWiki) && (have.get(z) || new Set()).has(nk(name));
+      if (!(k in mobsData.nmWiki) && !known) {
         (mobsData.nms[z] = mobsData.nms[z] || []).push(name); add(z, name); added++;
         mobsData.nmWiki[k] = [];
         // 札：ビシージ（アルザビ）・中身の分類。エリアの名前がその中身の所（Dynamis - ◯◯ など）は付けない
@@ -61,7 +73,11 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
         if ((kind === 'デュナミス' && /^dynamis/.test(ze)) || (kind === 'サルベージ' && /remnants/.test(ze)) || (kind === 'アインヘリヤル' && /hazhalm/.test(ze))) kind = '';
         if (kind) mobsData.nmWikiKind[k] = kind;
       }
-      for (const d of drops) { const id = itemBy.get(low(d)); if (id && !mobsData.nmWiki[k].includes(id)) mobsData.nmWiki[k].push(id); }
+      for (const d of drops) {
+        const id = itemBy.get(low(d)); if (!id) continue;
+        if (!known && !mobsData.nmWiki[k].includes(id)) mobsData.nmWiki[k].push(id);
+        addDrop(id, name, z);
+      }
     }
   }
   return added;
