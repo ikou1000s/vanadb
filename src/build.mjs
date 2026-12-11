@@ -100,6 +100,14 @@ const rewardOf = new Map();
     if (!rewardOf.has(id)) rewardOf.set(id, []); rewardOf.get(id).push([a.key, a.ja, q.ja || q.en]);
   }
 }
+// 錬成（シナジー）で作れる物：品番 → いちばん低い錬成スキル（数字が無ければ ''）。synergy.html からの片道だけで、アイテムのページに出ていなかった（2026-12-11 常駐・Addness 62ef583c。調度品のマリナーベッド・ギルドのカウンターなど約50ページの入手方法が空だった）
+const synOf = new Map();
+{
+  const f = path.join(DATA, 'synergy.json'); const sw = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
+  const idx = new Map(); for (const it of items.values()) for (const k of [it.en, it.enl, (it.enl || '').replace(/^[a-z]+(?: [a-z]+)? of /, '')]) if (k && !idx.has(k.toLowerCase())) idx.set(k.toLowerCase(), it.id);
+  for (const r of sw) { const id = idx.get(String(r.result || '').toLowerCase()); if (!id) continue; const m = /\d+/.exec(String(r.cap || '')); const c = m ? Number(m[0]) : ''; const o = synOf.get(id); if (o === undefined || (c !== '' && (o === '' || c < o))) synOf.set(id, c); }
+  for (const r of lsb.synergy || []) if (!synOf.has(r.result)) synOf.set(r.result, '');
+}
 // お店で買える物（data/shops.json・src/fetch_shops.mjs ＋ LSB に無い分は外のウィキ＝src/wikiacq.mjs）：アイテム番号 → [店のNPC, エリア番号, 値段, 国の店の順位, 注記, ウィキから, ギル以外の値段]
 const shopOf = new Map();
 const CRAFT_RANK_JA = ['素人', '見習', '徒弟', '下級職人', '名取', '目録', '印可', '高弟', '皆伝', '師範'];
@@ -138,6 +146,7 @@ const acqHtml = id => {
   if (hm.length) h += '<h3>採集（' + (hm.every(x => x[0] === 'CLAMMING') ? '潮干狩り' : hm.some(x => x[0] === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM') + '）で取れる <span class="cnt">' + hm.length + 'か所</span></h3><ul class="acq">' + hm.map(([t, z, w, wk]) => '<li><b>' + HELM_JA[t] + '</b>' + (wk ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> <span class="nl">（' + (HELM_TOOL[t][0] ? '<a href="' + BASE + 'item/' + HELM_TOOL[t][0] + '.html">' + HELM_TOOL[t][1] + '</a>' : HELM_TOOL[t][1]) + 'を使う' + (w ? '・バケツの重さ' + w : '') + '）</span></li>').join('') + '</ul>' + (hm.some(x => x[3]) ? '<p class="note">※の場所は、元データ（LandSandBoat）に無いため' + WIKI_SRC + 'から足した物です。</p>' : '');
   const gd = gardenOf.get(id);
   if (gd) h += '<h3>栽培で取れる <span class="cnt">' + gd.size + '種</span></h3><ul class="acq">' + [...gd].map(([s, fs_]) => '<li><b><a href="' + BASE + 'item/' + s + '.html">' + esc((items.get(s) || {}).ja || ('#' + s)) + '</a></b> <span class="nl">（与えるクリスタル：' + (fs_.length >= gardenCombos.get(s) ? 'どれでも' : fs_.slice(0, 6).join('／') + (fs_.length > 6 ? ' ほか' + (fs_.length - 6) + '通り' : '')) + '）</span></li>').join('') + '</ul>';
+  if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>'; }
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
   if (steal.length) h += '<h3>ぬすむ</h3><ul class="acq">' + steal.slice(0, 20).map(([m, z]) => '<li><b>' + esc(mobName(m)) + '</b> <span class="zn">' + esc(zoneJaById(z)) + '</span></li>').join('') + '</ul>';
