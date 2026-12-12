@@ -95,11 +95,16 @@ const questsData = fs.existsSync(path.join(DATA, 'quests.json')) ? JSON.parse(fs
 const rewardOf = new Map();
 {
   const byEn = new Map(); for (const [id, it] of items) if (it.en && it.category !== 'Gil') { const k = it.en.toLowerCase(); if (!byEn.has(k)) byEn.set(k, id); }
+  // 報酬は略さない英語名（enl）で書かれていることもある（2026-12-12 常駐・Addness 62ef583c）
+  for (const [id, it] of items) if (it.enl && it.category !== 'Gil') { const k = it.enl.toLowerCase(); if (!byEn.has(k)) byEn.set(k, id); }
   for (const a of questsData.quests) for (const q of a.list) for (const x of (q.reward || '').split(/\s*(?:,|\/| and )\s*/)) {
     const id = byEn.get(x.toLowerCase().replace(/^\d+x?\s+/, '')); if (!id) continue;
     if (!rewardOf.has(id)) rewardOf.set(id, []); rewardOf.get(id).push([a.key, a.ja, q.ja || q.en]);
   }
 }
+// 釣りで取れる物：品番 → {skill, where:[エリア]}（lsb.fish。acqHtml が読んでいなかった・2026-12-12 常駐・Addness 62ef583c。ワカメ・モンケオンケの入手方法が空だった）
+const fishOf = new Map();
+for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, { skill: f.skill, where: [...new Set((f.where || []).map(w => w[0]))] });
 // 錬成（シナジー）で作れる物：品番 → いちばん低い錬成スキル（数字が無ければ ''）。synergy.html からの片道だけで、アイテムのページに出ていなかった（2026-12-11 常駐・Addness 62ef583c。調度品のマリナーベッド・ギルドのカウンターなど約50ページの入手方法が空だった）
 const synOf = new Map();
 {
@@ -147,6 +152,8 @@ const acqHtml = id => {
   const gd = gardenOf.get(id);
   if (gd) h += '<h3>栽培で取れる <span class="cnt">' + gd.size + '種</span></h3><ul class="acq">' + [...gd].map(([s, fs_]) => '<li><b><a href="' + BASE + 'item/' + s + '.html">' + esc((items.get(s) || {}).ja || ('#' + s)) + '</a></b> <span class="nl">（与えるクリスタル：' + (fs_.length >= gardenCombos.get(s) ? 'どれでも' : fs_.slice(0, 6).join('／') + (fs_.length > 6 ? ' ほか' + (fs_.length - 6) + '通り' : '')) + '）</span></li>').join('') + '</ul>';
   if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>'; }
+  const fw = fishOf.get(id);
+  if (fw) h += '<h3>釣りで取れる' + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') : '<li class="nl">釣れる場所は元データに無し</li>') + '</ul><p class="note">釣りスキルの目安 ' + fw.skill + '。エサ・竿と、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
   if (steal.length) h += '<h3>ぬすむ</h3><ul class="acq">' + steal.slice(0, 20).map(([m, z]) => '<li><b>' + esc(mobName(m)) + '</b> <span class="zn">' + esc(zoneJaById(z)) + '</span></li>').join('') + '</ul>';
@@ -165,6 +172,7 @@ const acqText = id => {
   if ((mobsData.steal[id] || []).length) p.push('ぬすむ');
   if ((helmOf.get(id) || []).length) p.push('採集');
   if (gardenOf.get(id)) p.push('栽培');
+  if (fishOf.has(id)) p.push('釣り');
   return p.length ? '入手：' + p.join('・') + '。' : '';
 };
 const asof = JSON.parse(fs.readFileSync(path.join(DATA, 'asof.json'), 'utf8'));
