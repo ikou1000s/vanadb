@@ -5,8 +5,10 @@ FFXIclopedia（CC BY-SA 3.0）の各アイテムのページの「How to Obtain�
     node tools/obtain/fetch.mjs data/items.lua src/obtain.json equip          # 装備（約1万5千件）
     node tools/obtain/fetch.mjs data/items.lua src/obtain.json items          # 装備以外（前の分に足す）
     node tools/obtain/fetch.mjs data/items.lua src/obtain.json items retry    # 見つからなかった物を「piece of 〜」などを外した名前で探し直す
+    node tools/obtain/fetch.mjs data/items.lua src/obtain.json items short    # 見つからなかった物を短い英語名（Cipher: Zeid・Storage Slip など）で探し直す（equip でも同じ）
 
 2026-12-01：21,322件（装備15,061件＋装備以外6,261件）。ページには src/obtain.mjs が日本語の名前に置き換えて出す。
+2026-12-12：short で 22,856件（装備以外 +1,308・装備 +226）。薄いページの検索外し 901→331件。
 
 ## 説明の文の日本語（src/obtain_ja.json）
 

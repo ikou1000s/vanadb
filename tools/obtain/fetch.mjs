@@ -17,6 +17,10 @@ const prev = fs.existsSync(outF) ? JSON.parse(fs.readFileSync(outF, 'utf8')) : {
 const H = { 'User-Agent': 'vanadb/1.0 (+https://vanadb.com/)' };
 const out = which === 'all' ? {} : prev;
 if (retry) for (let k = list.length - 1; k >= 0; k--) if (out[list[k].id] || bare(list[k].enl) === list[k].enl) list.splice(k, 1);
+// short：前の回で見つからなかった物だけを、短い英語名（en。例 Cipher: Zeid・Storage Slip・Kupon A-AF+3）で探し直す（2026-12-12）
+const short = process.argv[5] === 'short';
+if (short) for (let k = list.length - 1; k >= 0; k--) if (out[list[k].id] || !list[k].en || title(list[k].en) === title(list[k].enl)) list.splice(k, 1);
+const nameOf = x => (short ? x.en : title(retry ? bare(x.enl) : x.enl));
 let done = 0;
 // 「How to Obtain」の節を [見出し, [行...]] に分ける（見出しの前の行は見出し '' に）
 const section = s => {
@@ -36,7 +40,7 @@ const section = s => {
   return secs.length ? secs : null;
 };
 for (let i = 0; i < list.length; i += 50) {
-  const part = list.slice(i, i + 50); const tt = part.map(x => title(retry ? bare(x.enl) : x.enl));
+  const part = list.slice(i, i + 50); const tt = part.map(nameOf);
   let r;
   for (let tries = 0; tries < 3; tries++) {
     try { r = await (await fetch('https://ffxiclopedia.fandom.com/api.php?' + new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: tt.join('|'), format: 'json' }), { headers: H })).json(); break; } catch (e) { await new Promise(res => setTimeout(res, 3000)); }
