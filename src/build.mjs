@@ -819,7 +819,25 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
   + `<main class="item"><h1>このサイトについて</h1>
 <p>ヴァナDBは、ファイナルファンタジーXI（FF11）の装備を、ジョブ・部位・性能で絞り込んで比べられる日本語のデータベースです。毎日、最新のデータを取り込んで作り直しています（今は${esc(asof.note)}）。</p>
 <h2>運営者</h2><p>FF11のブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」の運営者が、個人で運営しています。株式会社スクウェア・エニックスとは関係ありません。</p>
-<h2>データについて</h2><p>装備の名前・性能の文は、ゲーム内の表記を有志がまとめて公開しているデータから取り込んでいます（出典とライセンスは、このサイトの作りを置いている所に書いています）。性能の内訳と絞り込みは、その文を機械で分けた物です。条件付きの性能（潜在能力など）とオーグメントは、絞り込みに含めていません。アイテム・装備のページの「入手方法」の欄と錬成のレシピは、外のウィキ <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から集めた物で、名前とよく出る説明の文を機械で日本語にしています。固有の名前は、公式の日本語が確かめられた物だけを訳し、確かめられない物は英語のままにしています。ドロップ率や使い心地のように、遊んで確かめる情報は載せていません。誤りがあれば、下のお問い合わせから教えてください。</p>
+<h2>データについて</h2><p>装備の名前・性能の文は、ゲーム内の表記を有志がまとめて公開しているデータから取り込んでいます（出典と利用条件は下の「出典と利用条件」にまとめています）。性能の内訳と絞り込みは、その文を機械で分けた物です。条件付きの性能（潜在能力など）とオーグメントは、絞り込みに含めていません。アイテム・装備のページの「入手方法」の欄と錬成のレシピは、外のウィキ <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から集めた物で、名前とよく出る説明の文を機械で日本語にしています。固有の名前は、公式の日本語が確かめられた物だけを訳し、確かめられない物は英語のままにしています。ドロップ率や使い心地のように、遊んで確かめる情報は載せていません。誤りがあれば、下のお問い合わせから教えてください。</p>
+<h3 id="sources">出典と利用条件</h3><ul>
+<li>装備・アイテムの名前と性能の文：有志が公開しているゲームデータ（BSD 3-Clause）</li>
+<li>ドロップ・ぬすむ・お店・合成・採集・オーグメント・見た目が同じ装備など：有志が公開しているサーバー再現データ（GPL-3.0）。モンスター名は英語のまま、出やすさは目安です。</li>
+<li>クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬）：有志が公開している日本語のクエスト一覧データ（GPL-3.0）</li>
+<li>※印の入手方法・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
+<li>テキストコマンドの説明：公式のゲームマニュアルを手本に、自分の言葉で書いています。用語の説明の一部は FF11用語辞典を確かめて書き、ページに出典を付けています。</li>
+<li>各ページの「くわしく見る」の外のサイト（FF11用語辞典・BG Wiki・FFXIAH）は、リンクだけで中身は取り込んでいません。</li>
+</ul>
+<details><summary>名前・性能の文のデータのライセンス（BSD 3-Clause）</summary><pre style="white-space:pre-wrap;font-size:.8em">Copyright © 2014 Windower Team
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+* Neither the name of the {organization} nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre></details>
 <h2>プライバシーポリシー</h2>
 <p>当サイトは、第三者配信の広告サービス「Google アドセンス」を利用しています。広告配信事業者は、ユーザーの興味に応じた広告を表示するために Cookie を使用することがあります。Cookie を無効にする方法や Google アドセンスについては、<a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener">広告 – ポリシーと規約 – Google</a> をご覧ください。パーソナライズ広告は <a href="https://adssettings.google.com/" rel="noopener">広告設定</a> で無効にできます。</p>
 <p>当サイトは、アクセスの傾向を知るために Google のアクセス解析ツール「Google アナリティクス」を利用しています。Google アナリティクスはデータの収集のために Cookie を使用します。このデータは匿名で収集されており、個人を特定するものではありません。この機能は Cookie を無効にすることで収集を拒否できます。詳しくは <a href="https://marketingplatform.google.com/about/analytics/terms/jp/" rel="noopener">Google アナリティクス利用規約</a> と <a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> をご覧ください。</p>

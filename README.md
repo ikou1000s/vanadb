@@ -16,6 +16,19 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 画像は使わない（FF11の画像の利用条件が未確認）。オーグメントは含まない。
 - 遊んで確かめる物（ドロップ率・手応え）は載せない（ブログ・攻略サイトの役割）。
 
+## 出典と利用条件（2026-12-13 揃えた・サイトの about.html#sources と同じ中身）
+| 出どころ | 利用条件 | 使っている所 | 取り込み |
+|---|---|---|---|
+| [Windower/Resources](https://github.com/Windower/Resources) | BSD 3-Clause | 装備・アイテムの名前と性能の文 | src/fetch.mjs |
+| [LandSandBoat/server](https://github.com/LandSandBoat/server) | GPL-3.0 | ドロップ・ぬすむ・お店・合成・HELM・潮干狩り・オーグメント・見た目・Rare/Ex・売値・天気・からくり・調度品・園芸・ギルドポイント・JPギフトなど | src/fetch_lsb.mjs・fetch_mobs.mjs・fetch_shops.mjs ほか fetch_*.mjs |
+| [Tsukasa-17/Journal-FFXI-JP](https://github.com/Tsukasa-17/Journal-FFXI-JP) | GPL-3.0 | クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬） | src/fetch_quests.mjs |
+| [FFXIclopedia](https://ffxiclopedia.fandom.com/) | CC BY-SA 3.0 | ※印の入手方法・錬成・一部NM（src/wiki_nms.json）・クエストの補足・シナジー・釣り | src/wikiacq.mjs・wikisynth.mjs・fetch_synergy.mjs ほか |
+| 公式ゲームマニュアル（PlayOnline） | 取り込まない（手本） | テキストコマンドの説明は自分の言葉で書く | src/commands.mjs |
+| FF11用語辞典（wiki.ffo.jp）・BG Wiki・FFXIAH | 取り込まない（リンクだけ） | 「くわしく見る」のリンク。用語辞典は説明を書く時の確かめと出典表示だけ | — |
+
+- サイトの本文では出どころの名前を出さず「有志が公開しているデータ」と書く（ブログと同じ・ノウハウ帳 ee4c4b3d 6節）。BSD の著作権表示は記事側の折りたたみで残す。
+- 新しい出どころを足す時は、この表とサイトの about.html#sources に1行足してから公開する。
+
 ## 残り
 - 公開：GitHub ikou1000s/vanadb（公開リポジトリ）→ GitHub Actions が毎日5時に fetch＋build して GitHub Pages へ（.github/workflows/deploy.yml）。ドメイン vanadb.com（Cloudflare・ikou1000s・2027/11/26まで自動更新）。ブログの逆引きは build の時に fc2-updater から data/blog_gear_index.html に写す→変わったら commit・push すると反映
 - AdSense・Search Console の登録
