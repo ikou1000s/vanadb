@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
+import { enIndex } from './itemkey.mjs';
 
 const HEAD = {
   'odyssey': 'オデシー', 'sortie': 'ソーティ', 'ambuscade': 'アンバスケード', 'omen': 'オーメン', 'dynamis': 'デュナミス', 'dynamis - divergence': 'デュナミス-ダイバージェンス', 'dynamis divergence': 'デュナミス-ダイバージェンス',
@@ -74,7 +75,7 @@ export function makeObtain(ctx) {
   const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};
   let trHit = 0, trAll = 0;
   const low = s => String(s || '').trim().toLowerCase();
-  const itemBy = new Map(); for (const it of items.values()) for (const k of [it.en, it.enl, (it.enl || '').replace(/^[a-z]+(?: [a-z]+)? of /, '')]) if (k && !itemBy.has(low(k))) itemBy.set(low(k), it.id);
+  const itemBy = enIndex(items, low); // 〜 of 外しの取り違えを防ぐ（src/itemkey.mjs・12/13）
   const Z = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
   const zoneBy = new Map(); for (const z of Z.values()) if (z.en && z.ja && z.ja !== 'unknown') zoneBy.set(low(z.en), z);
   const KI = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();

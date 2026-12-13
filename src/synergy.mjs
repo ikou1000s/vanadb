@@ -3,6 +3,7 @@
 // 取れなかった日は、もう一つの公開データ（lsb.synergy）の分だけを出す。
 import fs from 'node:fs';
 import path from 'node:path';
+import { enIndex } from './itemkey.mjs';
 
 const FE = ['火', '氷', '風', '土', '雷', '水', '光', '闇'];
 const CRAFT = { woodworking: '木工', smithing: '鍛冶', goldsmithing: '彫金', clothcraft: '裁縫', leathercraft: '革細工', bonecraft: '骨細工', alchemy: '錬金術', cooking: '調理', fishing: '釣り' };
@@ -17,8 +18,7 @@ export function writeSynergy(ctx) {
   const f = path.join(DATA, 'synergy.json');
   const wiki = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
   // 英語名 → 品番（短い名前・長い名前・「piece of 〜」などを外した名前）
-  const idx = new Map();
-  for (const it of items.values()) for (const k of [it.en, it.enl, (it.enl || '').replace(/^[a-z]+(?: [a-z]+)? of /, '')]) if (k && !idx.has(k.toLowerCase())) idx.set(k.toLowerCase(), it.id);
+  const idx = enIndex(items, s => String(s).toLowerCase()); // 〜 of 外しの取り違えを防ぐ（src/itemkey.mjs・12/13）
   const idOf = n => idx.get(String(n || '').toLowerCase());
   const nm = (id, en) => (id ? (items.get(id) || {}).ja || en : en);
   const link = (en, id = idOf(en)) => (id && hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(nm(id, en))}</a>` : esc(nm(id, en)));

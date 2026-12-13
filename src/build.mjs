@@ -29,6 +29,7 @@ import { writeContents } from './contents.mjs';
 import { writeSynergy } from './synergy.mjs';
 import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
+import { enIndex } from './itemkey.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -109,7 +110,7 @@ for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, { skil
 const synOf = new Map();
 {
   const f = path.join(DATA, 'synergy.json'); const sw = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
-  const idx = new Map(); for (const it of items.values()) for (const k of [it.en, it.enl, (it.enl || '').replace(/^[a-z]+(?: [a-z]+)? of /, '')]) if (k && !idx.has(k.toLowerCase())) idx.set(k.toLowerCase(), it.id);
+  const idx = enIndex(items, s => String(s).toLowerCase()); // 〜 of 外しの取り違えを防ぐ（src/itemkey.mjs・12/13）
   for (const r of sw) { const id = idx.get(String(r.result || '').toLowerCase()); if (!id) continue; const m = /\d+/.exec(String(r.cap || '')); const c = m ? Number(m[0]) : ''; const o = synOf.get(id); if (o === undefined || (c !== '' && (o === '' || c < o))) synOf.set(id, c); }
   for (const r of lsb.synergy || []) if (!synOf.has(r.result)) synOf.set(r.result, '');
 }
