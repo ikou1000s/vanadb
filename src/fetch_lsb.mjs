@@ -229,7 +229,16 @@ try {
     else if ((m = /^        id:\s*(\d+)/.exec(l))) { famId = Number(m[1]); out.famName[famId] = fam; out.famEco[famId] = eco; }
     else if ((m = /^            id:\s*(\d+)/.exec(l))) spFam[Number(m[1])] = famId;
   }
-  const lists = {}; for (const x of rows(await get('mob_skill_lists'))) (lists[Number(x[1])] ||= []).push(Number(x[2]));
+  // 12/8 LandSandBoat が sql/mob_skill_lists.sql を data/mob_skill_lists.yaml に移した（4b8270f）。組の中の技はキー名なので mob_skills.yaml で番号に引く（12/13）
+  const yget = async f => { const r = await retry(() => fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/' + f)); if (!r.ok) throw new Error(f + ': ' + r.status); return r.text(); };
+  const keyId = {}; for (const b of (await yget('mob_skills.yaml')).split(/\n(?=  [A-Za-z0-9_]+:\s*$)/m)) { const k = /^  ([A-Za-z0-9_]+):\s*$/m.exec(b), id = /^    id:\s*(\d+)\b/m.exec(b); if (k && id) keyId[k[1]] = Number(id[1]); }
+  const lists = {}; let listMiss = 0;
+  for (const b of (await yget('mob_skill_lists.yaml')).split(/\n(?=  [A-Za-z0-9_]+:\s*$)/m)) {
+    const id = /^    id:\s*(\d+)\b/m.exec(b); if (!id) continue;
+    for (const m of b.matchAll(/^      - ([A-Za-z0-9_]+)\s*(?:#.*)?$/gm)) { const sid = /^\d+$/.test(m[1]) ? Number(m[1]) : keyId[m[1]]; if (sid) (lists[Number(id[1])] ||= []).push(sid); else listMiss++; }
+  }
+  console.log('技の組', Object.keys(lists).length, '組', '引けない技', listMiss);
+  if (Object.keys(lists).length < 400) throw new Error('mob_skill_lists.yaml の組が少ない ' + Object.keys(lists).length);
   const mf = {};
   for (const x of mobPools) { const f = spFam[Number(x[3])], L = Number(x[24]); if (f == null || !lists[L] || out.famName[f] === 'unclassified') continue; for (const s of lists[L]) (mf[s] ||= new Set()).add(f); }
   out.mabFam = Object.fromEntries(Object.entries(mf).map(([s, set]) => [s, [...set]]));
