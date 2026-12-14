@@ -163,6 +163,10 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
       else if (v.how === 'wea') a.push('天候で出る');
       else if (v.how === 'night') a.push('夜に出る');
       else if (v.re) a.push(esc(`倒されて約${dur(v.re)}で湧き直す`));
+      // 外のウィキのNM（※）の湧き方（tools/nms/spawn.mjs・12/15）
+      else if (v.wsp === 'lot') a.push('PH（置き換わる元の敵）が湧く時に抽選で出る');
+      else if (v.wsp === 'time') a.push(esc(v.wrt ? `時間で湧く（倒されて約${dur(v.wrt[0])}${v.wrt[1] !== v.wrt[0] ? `〜${dur(v.wrt[1])}` : ''}）` : '時間で湧く'));
+      else if (v.wsp === 'force') a.push('トリガーで出る（???に品を渡す・クエスト中など）');
       const act = [v.ag ? 'アクティブ' : '', v.lk ? 'リンク' : '', v.td ? 'スニーク・インビジを見破る' : ''].filter(Boolean);
       if (act.length) a.push(act.join('・'));
       const b = [];

@@ -84,6 +84,7 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
         const jb = jobOf(o.job); if (jb) info.job = [jb];
         const fm = famOf(o.fam); if (fm) info.fam = fm;
         if (o.ti) info.ti = o.ti;
+        if (o.sp) info.wsp = o.sp; if (o.rt) info.wrt = o.rt; // 湧き方（tools/nms/spawn.mjs・12/15）
         if (Object.keys(info).length) { mobsData.nmInfo = mobsData.nmInfo || {}; if (!mobsData.nmInfo[k]) { mobsData.nmInfo[k] = info; infoAdded++; } }
       }
       for (const d of drops) {

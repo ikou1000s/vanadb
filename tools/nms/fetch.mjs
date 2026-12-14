@@ -4,8 +4,10 @@
 // 使い方：node tools/nms/fetch.mjs src/wiki_nms.json   （CACHE=ファイル を付けると本文を控えて、2回目からは取り直さずに読み直す）
 // 形：{ ページ名: { z: [エリア名(英語)...], d: [[エリア名, [落とす物の名前(英語)...]]...], s: Sortie なら1, k: [中身の分類(下の KINDS)...], e: 期間限定のイベントなら1, x: 今は出ない（削除済み）なら1, p: NMが呼び出す手下（ペット）なら1 } }
 // 12/10 アドゥリン以前のエリアにも足すので、イベント・削除済み・手下を見分ける印（e・x・p）と、カテゴリから中身の分類（k）を足した
+// 12/15 湧き方：sp（'force'・'time'・'lot'）・rt [下, 上]（秒）＝ tools/nms/spawn.mjs
 // 12/15 NMの中身（LSB に無いNMの地図のページ用）：lv: { エリア名: [下, 上] }（表の Level の欄）、job: 'Warrior'、fam: 'Quadav'、ti: 倒すともらえる称号（英語）
 import fs from 'node:fs';
+import { spawnOf } from './spawn.mjs';
 
 const [, , outF = 'src/wiki_nms.json'] = process.argv;
 const API = 'https://ffxiclopedia.fandom.com/api.php?';
@@ -112,6 +114,7 @@ const out = {};
 for (const t of titles) if (raw[t] != null) {
   const o = out[t] = { ...parse(raw[t]), ...head(raw[t]) }, c = cats[t] || [];
   if (/\[\[Sortie[\]|#]/.test(raw[t])) o.s = 1;
+  Object.assign(o, spawnOf(raw[t])); if (!o.sp && c.some(x => /^Forced Spawn/i.test(x))) o.sp = 'force';
   const k = [...new Set(c.map(x => KINDS[x]).filter(Boolean))]; if (k.length) o.k = k;
   if (EVENT.test(raw[t])) o.e = 1;
   if (REMOVED.test(raw[t]) || c.includes('Removed Content')) o.x = 1;
