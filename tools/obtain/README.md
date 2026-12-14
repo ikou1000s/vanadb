@@ -17,3 +17,5 @@ FFXIclopedia（CC BY-SA 3.0）の各アイテムのページの「How to Obtain�
 2026-12-01 夜：793の型（3回以上出る型と、2回出る短い型の一部）。組み立ての記録「入手方法の訳」で 7,711→8,147 / 12,418。訳さずに残した物＝日本語名に自信の無い固有名（Surged Walk・fracture・plasm など）と、釣りの言い伝えの長い文。
 2026-12-02 未明：954の型（2回出る型を161足した。レベル・人数・分のバトルフィールドの条件、からくり士のお店、強化、ログインキャンペーンの月など）。8,147→8,407 / 12,418。
 訳の無い型を多い順に見るには、tools/obtain/count.mjs（obtain.json と訳を読む）を使う。型の作り方は src/obtain.mjs の toTpl と tools/obtain/tpl.mjs で同じにしておく。
+
+2026-12-15：fetch_search.mjs（ウィキの検索で名前が完全一致）で +96品、fetch_alt.mjs（品の名前から作ったページ名の候補と、Ergon Tincture・◯◯ Glyph・Temenos N-F1 などの決まった呼び名で直接引く。入手の節がもうある品は触らない）で +71品。残りの多くはウィキ側も「Information Needed」か入手の節が無い。
