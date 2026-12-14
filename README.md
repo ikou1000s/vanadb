@@ -5,6 +5,7 @@ Addness：ゴール fc1958b6-8245-4dfd-8098-173985c99f1b（FF11ブログ 5fe10d8
 ## 作り直し方（家PC）
 ```
 cd C:\Users\ケンゾウ\Desktop\Claud用\ff11-db
+npm ci               # 初回と package.json が変わった時（kuromoji：名前で探すの漢字の読み）
 node src/fetch.mjs   # Windower Resources から最新のデータを取る（data/*.lua・asof.json）
 node src/build.mjs   # site/ を作り直す（装備 約1.55万ページ＋絞り込み＋items.json）
 py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る → http://127.0.0.1:8791/
@@ -15,6 +16,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - ブログとのつなぎ：fc2-updater/gear_index.html（記事173の元）から「装備名→使っているセット」を読み、装備ページにリンクを出す（src/blog.mjs）。
 - 画像は使わない（FF11の画像の利用条件が未確認）。オーグメントは含まない。
 - 遊んで確かめる物（ドロップ率・手応え）は載せない（ブログ・攻略サイトの役割）。
+
+## 名前で探すの読み（2026-12-15〜）
+- 漢字を含む名前に、作る時に読み（カタカナ）を付けて find.json・find-x.json の各行の7つ目に入れる（src/yomi.mjs・kuromoji＝Apache-2.0、辞書 IPADIC）。ブラウザには読みの字だけ渡す
+- 誤読の直し表：**src/yomi_fix.json**（{"語": "読み（カタカナ）"}。名前の一部でも名前そのものでもよい。長い語から先に当てはめる）。足したら build し直すだけ
 
 ## 出典と利用条件（2026-12-13 揃えた・サイトの about.html#sources と同じ中身）
 | 出どころ | 利用条件 | 使っている所 | 取り込み |

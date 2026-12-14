@@ -225,15 +225,17 @@ export function writeFind(ctx) {
   rows.sort(cmp); xrows.sort(cmp);
   // 種類ごとの件数（build.mjs の歯止めに使う）
   const counts = {}; for (const r of [...rows, ...xrows]) { const k = r[0] === 0 ? '装備・アイテム' : r[0] === 1 ? '魔法' : kinds[r[4]]; counts[k] = (counts[k] || 0) + 1; } // 装備・アイテム・魔法は分類の名前が変わっても止まらないよう、まとめて数える
+  // 読み（2026-12-15）：漢字を含む名前の後ろに読み（カタカナ）を足す → r[6]。「しんせつ」で称号「親切」が出る。作り方は src/yomi.mjs・直し表は src/yomi_fix.json
+  if (ctx.yomi) for (const r of [...rows, ...xrows]) { const y = ctx.yomi(r[2]); if (y) { r[6] = y; counts['読み'] = (counts['読み'] || 0) + 1; } }
   fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length }));
   fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
   const total = rows.length + xrows.length;
 
   fs.writeFileSync(path.join(SITE, 'find.html'), head(`名前で探す（装備・アイテム・魔法・称号・クエストなどDBの全項目）｜${SITE_SHORT}`,
-    `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・NM・モンスター・お店・合成レシピなど${total.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな）で探せます。`, `${ORIGIN}/find.html`)
+    `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・NM・モンスター・お店・合成レシピなど${total.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな・漢字の読み）で探せます。`, `${ORIGIN}/find.html`)
     + `<main class="wide finder"><p class="crumb"><a href="${BASE}">トップ</a> › 名前で探す</p><h1>名前で探す</h1>
-<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・メリットポイント・ジョブポイント・状態・特性・モンスターの技・NM・モンスター・お店・合成レシピ・錬成・エリアなど、このサイトにある項目 ${total.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。このサイトの一覧・ジョブのページも名前や呼び名で出ます（例：「ジョブポイント」「メリポ」「称号」「青魔道士」）。候補がいくつもある時は全部出ます。上の分類のボタンで種類ごとに絞れます。</p>
+<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・メリットポイント・ジョブポイント・状態・特性・モンスターの技・NM・モンスター・お店・合成レシピ・錬成・エリアなど、このサイトにある項目 ${total.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。漢字の名前は読みのひらがなでも出ます（例：「しんせつ」→称号「親切」）。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。このサイトの一覧・ジョブのページも名前や呼び名で出ます（例：「ジョブポイント」「メリポ」「称号」「青魔道士」）。候補がいくつもある時は全部出ます。上の分類のボタンで種類ごとに絞れます。</p>
 <form class="findbig" action="${BASE}find.html" method="get" role="search"><input id="fq" name="q" type="search" placeholder="例：モグスーツ、ニャメ、ケアル、トラバーサー石、fire crystal" autocomplete="off" autofocus><button type="submit">探す</button></form>
 <div id="fkinds" class="chips"></div>
 <p id="fcount" class="count"></p>

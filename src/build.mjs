@@ -15,6 +15,7 @@ import { writeFishing } from './fishing.mjs';
 import { writeAugment } from './augment.mjs';
 import { writeGuild } from './guild.mjs';
 import { writeFind } from './find.mjs';
+import { makeYomi } from './yomi.mjs';
 import { addWikiNms } from './wikiNms.mjs';
 import { makeObtain } from './obtain.mjs';
 import { mergedShops, mergedHelm, WIKI_SRC } from './wikiacq.mjs';
@@ -887,7 +888,7 @@ fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-'
 `);
 
 writeItemPages();
-const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData });
+const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData, yomi: await makeYomi(ROOT) }); // yomi＝漢字の名前の読み（npm ci で kuromoji を入れておく）
 console.log('名前で探す', fd.count, Object.entries(fd.counts).map(([k, n]) => k + ' ' + n).join('・'));
 // 歯止め：名前で探すの件数が、種類ごとに src/find_min.json の線（前に数えた件数の9割）より減ったら止めて公開しない
 // （元データの形が変わって一覧が空になった・読み方がずれた時に、検索から黙って消えるのを防ぐ。2026-12-15）

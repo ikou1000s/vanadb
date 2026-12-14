@@ -1,0 +1,8 @@
+{
+  "name": "vanadb",
+  "private": true,
+  "description": "ヴァナDB（vanadb.com）を作る道具。kuromoji は名前で探すの読み（src/yomi.mjs）を作る時だけ使う",
+  "dependencies": {
+    "kuromoji": "0.1.2"
+  }
+}
