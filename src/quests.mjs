@@ -41,7 +41,15 @@ export function writeQuests(ctx) {
   const itemByEn = new Map();
   for (const [id, it] of items) if (it.en && it.ja && it.ja !== '.' && it.category !== 'Gil') { const k = it.en.toLowerCase(); if (!itemByEn.has(k)) itemByEn.set(k, id); }
   for (const [id, it] of items) if (it.enl && it.ja && it.ja !== '.' && it.category !== 'Gil') { const k = it.enl.toLowerCase(); if (!itemByEn.has(k)) itemByEn.set(k, id); }
-  const itemOf = x => { const k = x.toLowerCase().trim(); return itemByEn.get(k) || itemByEn.get(k.replace(/s$/, '')) || itemByEn.get(k.replace(/es$/, '')); };
+  // 長い英語名（enl）から量の言葉（piece of・set of・chunk of など）と「fishing」を外した名前でも引く（12/15・Mahogany Lumber→マホガニー材、Chocobo Blinkers→チョコボブリンカー、Broken Mithran Rod→折れたミスラ式釣竿）。名前が2つの品に当たる物は使わない
+  const itemByShort = new Map(), shortDup = new Set();
+  for (const [id, it] of items) if (it.enl && it.ja && it.ja !== '.' && it.category !== 'Gil') {
+    const l = it.enl.toLowerCase(), s1 = l.replace(/^[a-z]+ of (?=.)/, '');
+    for (const k of new Set([s1, s1.replace(/ fishing rod/, ' rod'), l.replace(/ fishing rod/, ' rod')])) if (k !== l && !itemByEn.has(k)) { if (itemByShort.has(k) && itemByShort.get(k) !== id) shortDup.add(k); else itemByShort.set(k, id); }
+  }
+  for (const k of shortDup) itemByShort.delete(k);
+  const itemOf1 = k => itemByEn.get(k) || itemByShort.get(k);
+  const itemOf = x => { const k = x.toLowerCase().trim(); return itemOf1(k) || itemOf1(k.replace(/s$/, '')) || itemOf1(k.replace(/es$/, '')); };
   const titles = fs.existsSync(path.join(DATA, 'titles.lua')) ? readLua(path.join(DATA, 'titles.lua')) : new Map();
   // だいじなもの（持っていく物の欄。英語名で日本語に）
   const kis = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();
@@ -86,9 +94,10 @@ export function writeQuests(ctx) {
     'success:': '成功：', 'failure:': '失敗：', 'possibly one of the following:': '次のうち1つが出ることも：', '0 to 1 of the following:': '次のうち0〜1つ：', '0 to 1 of:': '次のうち0〜1つ：', 'one of:': '次のうち1つ：', 'first iteration:': '初回：', 'further iterations:': '2回目から：', 'part i:': 'その1：', 'part ii:': 'その2：', 'at least one member:': '1人以上：', 'everyone repeating the fight:': '2回目からの全員：' }));
   const UNIT = '(?:pinch|chunk|sheet|piece|bottle|handful|slice|pot|flask|spool|lump|bag|cup|bowl|jar|vial|clump|square|set|pair|loaf|strip|bunch|bundle|stack|roll|block)(?:e?s)?\\s+of\\s+';
   const NOTE = [[/\s*\((?:optional)\)$/i, '（任意）'], [/\s*\((?:one (?:alliance )?member only)\)$/i, '（1人だけ）'],
-    [/\s*\((?:obtainable after receiving quest|received from npc|received in quest|given at end of quest)\)$/i, '（クエスト中にもらえる）']];
+    [/\s*\((?:obtainable after receiving quest|received from npc|received in quest|given at end of quest)\)$/i, '（クエスト中にもらえる）'],
+    [/\s*\(with a pickaxe\)$/i, '（つるはしで）'], [/\s*\(with a hatchet\)$/i, '（手斧で）'], [/\s*\(with a sickle\)$/i, '（鎌で）']];
   const findItem = name => { // 品 → だいじなもの の順。複数形も見る
-    const k = name.trim(); const id = itemOf(k) || itemOf(k.replace(/ies$/i, 'y'));
+    const k = name.trim().replace(/\s*\(card\)$/i, ''); const id = itemOf(k) || itemOf(k.replace(/ies$/i, 'y'));
     if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>`;
     const ki = kiByEn.get(zkey(k.replace(/\s*\((?:key item|card)\)$/i, '').replace(/^key item:\s*/i, '')));
     return ki ? `${esc(ki)}<small class="ki">（だいじなもの）</small>` : '';
@@ -100,8 +109,9 @@ export function writeQuests(ctx) {
     const pt = note && pointsTxt(x); if (pt) return esc(pt) + note;
     let m;
     if ((m = /^(.+?)\s*\((?:x?(\d+)|minimum of (\d+))\)$/i.exec(x))) { x = m[1]; n = m[2] ? `×${m[2]}` : `×${m[3]}以上`; }
+    else if ((m = /^(.+?)\s*\((\d+)\s*(?:-|to)\s*(\d+)\)$/i.exec(x))) { x = m[1]; n = `×${m[2]}〜${m[3]}`; }
     else if ((m = /^(.+?)\s*x\s*(\d+)$/i.exec(x))) { x = m[1]; n = `×${m[2]}`; }
-    else if ((m = new RegExp('^(\\d+)\\s*x?\\s+(?:' + UNIT + ')?(.+)$', 'i').exec(x))) { x = m[2]; n = `×${m[1]}`; }
+    else if ((m = new RegExp('^(\\d{1,4})\\s*x?\\s+(?:' + UNIT + ')?(.+)$', 'i').exec(x))) { x = m[2]; n = `×${m[1]}`; } // 5桁以上はウィキの書き方の崩れ（13099 High-purity Bayld）なので数にしない
     else if ((m = new RegExp('^several\\s+(?:' + UNIT + ')?(.+)$', 'i').exec(x))) { x = m[1]; n = '（いくつか）'; }
     const hit = findItem(x);
     if (hit) return hit + n + note;
