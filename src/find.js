@@ -2,9 +2,14 @@
 (() => {
   const BASE = '/';
   let data = null, loading = null;
+  const more = []; // find-x.json（称号・メリポ・状態・モンスターの技・お店・モンスター・合成レシピなど）が届いた時に出し直す先
+  const prep = d => d.rows.forEach(r => { r.k = norm(r[2]); r.e = norm(r[3]); r.s = r[0] === 2 ? norm(r[5]) : ''; r.g = r[0] === 2 && /^(ページ|地図)$/.test(d.kinds[r[4]]) ? String(r[3] || '').split('・').map(norm) : null; }); // r.s＝場所・ストーリー（クエスト・ミッション・だいじなものの分類）
   const load = () => loading || (loading = fetch(BASE + 'find.json').then(r => r.json()).then(d => {
-    d.rows.forEach(r => { r.k = norm(r[2]); r.e = norm(r[3]); r.s = r[0] === 2 ? norm(r[5]) : ''; r.g = r[0] === 2 && /^(ページ|地図)$/.test(d.kinds[r[4]]) ? String(r[3] || '').split('・').map(norm) : null; }); // r.s＝場所・ストーリー（クエスト・ミッション・だいじなものの分類）
-    return (data = d);
+    prep(d); data = d;
+    // 残りの項目は後から読んで足す（最初の結果を早く出すため。読めなくても find.json の分は使える）
+    if (d.x) fetch(BASE + 'find-x.json').then(r => r.json()).then(x => { prep(x); data.kinds = x.kinds; data.rows = data.rows.concat(x.rows); data.full = true; more.forEach(f => f()); }).catch(() => {});
+    else data.full = true;
+    return data;
   }));
   // ひらがな→カタカナ、全角英数→半角、大文字→小文字、空白・中黒などは無視
   const norm = s => (s || '').normalize('NFKC').toLowerCase()
@@ -52,6 +57,7 @@
       box.hidden = false;
     };
     const mark = () => box.querySelectorAll('a[data-i]').forEach((a, i) => a.classList.toggle('on', i === sel));
+    more.push(() => { if (!box.hidden && input.value.trim()) show(); });
     input.addEventListener('focus', () => { load(); if (input.value.trim()) show(); });
     input.addEventListener('input', show);
     input.addEventListener('keydown', e => {
@@ -70,12 +76,19 @@
     if (e.key === '/' && forms.length && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { forms[forms.length - 1].querySelector('input').focus(); e.preventDefault(); }
   });
 
+  // #n-名前：data-id の無い表（状態・特性・モンスターの技・耐性・お店）は、名前の同じ行・見出しを探す（list.js にも同じ物）
+  const rowByName = n => {
+    for (const r of document.querySelectorAll('.tbl .r:not(.h)')) { const c = r.querySelector('.c-n'), b = c && (c.querySelector('b,a,code') || c); if (b && b.textContent.trim() === n) return r; }
+    for (const h of document.querySelectorAll('h4')) { const t = h.firstChild; if (t && t.nodeType === 3 && t.textContent.trim() === n) return h; }
+    for (const th of document.querySelectorAll('tr > th:first-child')) if (th.textContent.trim() === n) return th.parentNode;
+    return null;
+  };
   // ── 一覧のページで #r-… の行へ飛んで光らせる（検索から来た時）
   const jump = () => {
-    const m = location.hash.match(/^#r-(.+)$/); if (!m) return;
-    let id; try { id = decodeURIComponent(m[1]); } catch (e) { return; }
-    const row = document.querySelector('.r[data-id="' + CSS.escape(id) + '"]'); if (!row) return;
-    document.querySelectorAll('.r.me').forEach(x => x.classList.remove('me'));
+    const m = location.hash.match(/^#([rn])-(.+)$/); if (!m) return;
+    let id; try { id = decodeURIComponent(m[2]); } catch (e) { return; }
+    const row = m[1] === 'r' ? document.querySelector('.r[data-id="' + CSS.escape(id) + '"]') : rowByName(id); if (!row) return;
+    document.querySelectorAll('.me').forEach(x => x.classList.remove('me'));
     row.hidden = false; row.classList.add('me');
     setTimeout(() => row.scrollIntoView({ block: 'center' }), 50);
     setTimeout(() => row.scrollIntoView({ block: 'center' }), 500); // 画面の外の行は後から大きさが決まる（content-visibility）ので、もう一度合わせる
@@ -99,7 +112,7 @@
       kc.innerHTML = all.length > 1 && per.size > 1 ? `<button class="chip${kind == null ? ' on' : ''}" data-k="">すべて ${all.length}</button>`
         + [...per].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<button class="chip${kind === k ? ' on' : ''}" data-k="${k}">${esc(data.kinds[k])} ${n}</button>`).join('') : '';
       const list = kind == null ? all : all.filter(r => r[4] === kind);
-      cnt.innerHTML = `「${esc(q)}」<b>${list.length.toLocaleString()}</b>件${list.length > shown ? `（上から${shown}件）` : ''}`;
+      cnt.innerHTML = `「${esc(q)}」<b>${list.length.toLocaleString()}</b>件${list.length > shown ? `（上から${shown}件）` : ''}${data.full ? '' : '<small>（称号・お店などを読み込み中…）</small>'}`;
       res.innerHTML = list.length ? '<div class="r h"><div class="c-n">名前</div><div>分類</div><div>Lv・場所など</div></div>'
         + list.slice(0, shown).map(r => `<div class="r"><div class="c-n"><a href="${url(r)}">${esc(r[2])}</a><small>${esc(r[3])}</small></div><div>${esc(data.kinds[r[4]])}</div><div>${esc(r[5] || '')}</div></div>`).join('')
         + (list.length > shown ? '<p class="more"><button id="fmore">もっと見る</button></p>' : '')
@@ -110,6 +123,7 @@
     fq.addEventListener('input', () => { kind = null; shown = 200; history.replaceState(null, '', fq.value.trim() ? '?q=' + encodeURIComponent(fq.value.trim()) : location.pathname); draw(); });
     fq.form.addEventListener('submit', e => { e.preventDefault(); });
     cnt.textContent = '読み込み中…';
+    more.push(draw);
     load().then(draw);
   }
 })();

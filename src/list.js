@@ -79,11 +79,17 @@
     var c = { t: t, btn: btn, open: false }; capped.push(c);
     btn.addEventListener('click', function () { c.open = true; apply(); });
   });
+  // #n-名前（検索から、data-id の無い表の行へ来た時）。find.js の rowByName と同じ探し方
+  function rowByName(nm) {
+    var rs = document.querySelectorAll('.tbl .r:not(.h)');
+    for (var i = 0; i < rs.length; i++) { var c = rs[i].querySelector('.c-n'), b = c && (c.querySelector('b,a,code') || c); if (b && b.textContent.trim() === nm) return rs[i]; }
+    return null;
+  }
   function openFor(el) { if (!el) return; capped.forEach(function (c) { if (c.t.contains(el)) c.open = true; }); }
   function openHash() {
     var h = location.hash; if (!h || !capped.length) return;
-    var m = h.match(/^#r-(.+)$/), el = null;
-    try { el = m ? document.querySelector('.r[data-id="' + CSS.escape(decodeURIComponent(m[1])) + '"]') : document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) {}
+    var m = h.match(/^#r-(.+)$/), n = h.match(/^#n-(.+)$/), el = null;
+    try { el = m ? document.querySelector('.r[data-id="' + CSS.escape(decodeURIComponent(m[1])) + '"]') : n ? rowByName(decodeURIComponent(n[1])) : document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) {}
     if (el) { openFor(el); apply(); }
   }
   window.addEventListener('hashchange', openHash);

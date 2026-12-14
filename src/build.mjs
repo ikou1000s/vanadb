@@ -786,7 +786,7 @@ fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・�
   + `<main class="wide home">
 <section class="hero"><h1>FF11の装備・アイテム・魔法を、一覧でざっと見比べる</h1>
 <form class="hfind big" action="${BASE}find.html" method="get" role="search"><span class="hf-ic" aria-hidden="true"></span><input name="q" type="search" placeholder="名前で探す　例：ニャメ、モグスーツ、ケアル、プロマシア" autocomplete="off" aria-label="名前で探す"><button type="submit">探す</button>
-<div class="hf-ex"><span>例：</span><a href="${BASE}find.html?q=%E3%83%8B%E3%83%A3%E3%83%A1" data-q="ニャメ">ニャメ</a><a href="${BASE}find.html?q=%E3%83%95%E3%82%A7%E3%82%A4%E3%82%B9" data-q="フェイス">フェイス</a><a href="${BASE}find.html?q=%E7%99%BD%E9%AD%94%E6%B3%95%20%E3%82%B1%E3%82%A2%E3%83%AB" data-q="白魔法 ケアル">白魔法 ケアル</a><a href="${BASE}find.html?q=%E3%83%97%E3%83%AD%E3%83%9E%E3%82%B7%E3%82%A2" data-q="プロマシア">プロマシア</a><a href="${BASE}find.html?q=%E3%83%88%E3%83%A9%E3%83%90%E3%83%BC%E3%82%B5%E3%83%BC" data-q="トラバーサー">トラバーサー</a><span class="hf-n">装備・アイテム・魔法・だいじなもの・クエストなど約3万件。ひらがな・英語でもOK</span></div></form>
+<div class="hf-ex"><span>例：</span><a href="${BASE}find.html?q=%E3%83%8B%E3%83%A3%E3%83%A1" data-q="ニャメ">ニャメ</a><a href="${BASE}find.html?q=%E3%83%95%E3%82%A7%E3%82%A4%E3%82%B9" data-q="フェイス">フェイス</a><a href="${BASE}find.html?q=%E7%99%BD%E9%AD%94%E6%B3%95%20%E3%82%B1%E3%82%A2%E3%83%AB" data-q="白魔法 ケアル">白魔法 ケアル</a><a href="${BASE}find.html?q=%E3%83%97%E3%83%AD%E3%83%9E%E3%82%B7%E3%82%A2" data-q="プロマシア">プロマシア</a><a href="${BASE}find.html?q=%E3%83%88%E3%83%A9%E3%83%90%E3%83%BC%E3%82%B5%E3%83%BC" data-q="トラバーサー">トラバーサー</a><span class="hf-n">装備・アイテム・魔法・称号・クエスト・お店・モンスターなど約5万件。ひらがな・英語でもOK</span></div></form>
 <p>装備${equip.length.toLocaleString()}件・アイテム${more.counts.items.toLocaleString()}件・だいじなもの${more.counts.ki.toLocaleString()}件・魔法${more.counts.spells}件・WS${more.counts.ws}件・アビリティ${more.counts.ab}件・クエスト${qs2.counts.quests}件・ミッション${qs2.counts.missions}件。装備は部位・武器の種類・ジョブごとに、IL・Lvの帯で並べています。装備できるジョブは22ジョブを1行で、性能はゲーム内の表記のまま。毎日、最新のデータを取り込んでいます（<b>${esc(asof.note)}</b>）。</p></section>
 <section class="box guide" id="guide"><h2>このサイトの使い方</h2>
 <ul>
@@ -888,7 +888,17 @@ fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-'
 
 writeItemPages();
 const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData });
-console.log('名前で探す', fd.count);
+console.log('名前で探す', fd.count, Object.entries(fd.counts).map(([k, n]) => k + ' ' + n).join('・'));
+// 歯止め：名前で探すの件数が、種類ごとに src/find_min.json の線（前に数えた件数の9割）より減ったら止めて公開しない
+// （元データの形が変わって一覧が空になった・読み方がずれた時に、検索から黙って消えるのを防ぐ。2026-12-15）
+{ const minF = path.join(ROOT, 'src', 'find_min.json');
+  if (fs.existsSync(minF)) {
+    const MIN = JSON.parse(fs.readFileSync(minF, 'utf8')), bad = [];
+    for (const [k, n] of Object.entries(MIN.kinds || {})) if ((fd.counts[k] || 0) < n) bad.push(`${k} ${fd.counts[k] || 0}（線 ${n}）`);
+    if (fd.count < (MIN.total || 0)) bad.push(`合計 ${fd.count}（線 ${MIN.total}）`);
+    if (bad.length) { console.error('歯止め：名前で探すの件数が減った → 公開しない：' + bad.join('、')); process.exit(1); }
+    console.log('歯止め：名前で探す 種類 ' + Object.keys(MIN.kinds || {}).length + ' とも線の上');
+  } }
 { // 装備のページ（build）と装備以外のページ（more）で別々に数えている
   const a = _obt ? _obt.trStat() : [0, 0], b = more.obtStat ? more.obtStat() : [0, 0];
   console.log('入手方法の訳', `${a[0] + b[0]} / ${a[1] + b[1]}`, `（装備 ${a[0]} / ${a[1]}・装備以外 ${b[0]} / ${b[1]}）`);

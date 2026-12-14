@@ -38,8 +38,28 @@ export function writeFind(ctx) {
     ['quest', 'クエスト', h => h.replace(/のクエスト$/, '')],
     ['mission', 'ミッション', h => h],
   ];
-  const ROW = /<div class="r" data-id="([^"]+)">(?:<div class="c-no">[^<]*<\/div>)?<div class="c-n"><b>([^<]*)<\/b>(?:\s*<span class="tag[^"]*">[^<]*<\/span>)*(?:<small>([^<]*)<\/small>)?<\/div>(?:<div class="c-fx">([^<]*)<\/div>)?/g;
   const un = s => (s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const txt = s => un((s || '').replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '')).replace(/[ \t\r\n]+/g, ' ').trim();
+  // 一覧の行（<div class="r" …>）を読む。前は1本の正規表現で読んでいて、名前の後ろに「※（外のウィキから）」の印 <sup> が付いた行を
+  // まるごと落としていた（アドゥリン・アビセアのクエストが192件中1件しか出ない等。2026-12-15 直した）。行ごとに切り出して欄を拾う形にした
+  // 返す物：{ id（data-id。無い行は null）, ja（名前の欄の最初の b・a・code）, small（名前の欄の小さい字）, fx（2つ目の欄の字）, seg（行の後ろの文字）, band（その行の帯の名前） }
+  const readRows = html => {
+    const out = []; let band = '';
+    const re = /<div class="band"[^>]*data-band="([^"]*)"|<div class="r"(?: data-id="([^"]*)")?[^>]*>/g;
+    let m;
+    while ((m = re.exec(html))) {
+      if (m[1] != null) { band = un(m[1]); continue; }
+      const seg = html.slice(m.index + m[0].length, m.index + m[0].length + 3000);
+      const cn = (seg.match(/^(?:<div class="c-(?:no|lv)">[^<]*<\/div>)?<div class="c-n">([\s\S]*?)<\/div>/) || [])[1];
+      if (cn == null) continue;
+      const nm = cn.match(/<(b|a|code)\b[^>]*>([\s\S]*?)<\/\1>/);
+      const ja = nm ? txt(nm[2]) : txt(cn.replace(/<(sup|small|span)\b[\s\S]*?<\/\1>/g, ''));
+      const fx = (seg.match(/<div class="c-fx[^"]*">([\s\S]*?)<\/div>/) || [])[1];
+      out.push({ id: m[2] == null ? null : un(m[2]), ja, small: txt((cn.match(/<small>([\s\S]*?)<\/small>/) || [])[1]), fx: txt(fx), seg, band });
+    }
+    return out;
+  };
+  const blank = s => !s || /^[＿_.．\s]*$/.test(s);
   for (const [dir, kind, sub] of LISTS) {
     const d = path.join(SITE, dir);
     if (!fs.existsSync(d)) continue;
@@ -48,11 +68,11 @@ export function writeFind(ctx) {
       if (!f.endsWith('.html') || (f === 'index.html' && (dir === 'quest' || dir === 'mission'))) continue;
       const html = fs.readFileSync(path.join(d, f), 'utf8');
       const h1 = sub(un(pick(html, /<h1>([^<]*)/).trim()));
-      for (const m of html.matchAll(ROW)) {
-        const ja = un(m[2]); if (!ja || /^[＿_.．\s]*$/.test(ja)) continue;
+      for (const r of readRows(html)) {
+        if (r.id == null || blank(r.ja)) continue;
         // 同じ名前のだいじなもの（トラバーサー石など）は1件に。クエスト・ミッションは場所ごとに別
-        const key = kind + '|' + ja + (dir === 'ki' ? '' : '|' + f); if (seen.has(key)) continue; seen.add(key);
-        rows.push([2, `${dir}/${f}#r-${encodeURIComponent(un(m[1]))}`, ja, un(m[3] || (dir === 'ki' ? m[4] : '')), kindOf(kind), h1]);
+        const key = kind + '|' + r.ja + (dir === 'ki' ? '' : '|' + f); if (seen.has(key)) continue; seen.add(key);
+        rows.push([2, `${dir}/${f}#r-${encodeURIComponent(r.id)}`, r.ja, r.small || (dir === 'ki' ? r.fx : ''), kindOf(kind), h1]);
       }
     }
   }
@@ -130,19 +150,95 @@ export function writeFind(ctx) {
       ['マジックバーストダメージ', 'MB・マジバ'], ['トレジャーハンター', 'TH・トレハン'], ['移動速度%', ''], ['ケアル回復量%', ''], ['ウェポンスキルのダメージ%', 'WSダメ'], ['連携ボーナス', ''], ['ヘイスト%', ''], ['二刀流', '']];
     for (const [k, al] of ST) rows.push([2, 'search.html?stat=' + encodeURIComponent(k), k.replace(/%$/, '') + 'の装備（性能で探す）', [al, '性能'].filter(Boolean).join('・'), kindOf('ページ'), '']);
   }
-  rows.sort((a, b) => a[2].localeCompare(b[2], 'ja') || String(a[1]).localeCompare(String(b[1])));
-  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows }));
+  // ── ここから下は「そのほかの一覧の項目」（2026-12-15 ボス「称号を検索しても出ない。DBの項目は全て検索で引っ掛かるように」）
+  // 称号・メリポ・ジョブポイント・状態・特性・モンスターの技・合成レシピ・錬成・お店・モンスターなど。別のファイル find-x.json に入れ、
+  // 窓では find.json の結果を先に出し、届いたら足して出し直す（スマホで最初の結果が遅くならないように）
+  const xrows = [];
+  // 一覧のページの行。url：'id'＝#r-data-id へ、'name'＝#n-名前 へ（data-id の無い表。find.js・list.js が名前の同じ行を探して光らせる）
+  // en：英語名の欄（small＝名前の下の小さい字・fx＝2つ目の欄）。sub：場所などの欄に出す字（band＝帯の名前）
+  const XL = [
+    ['titles.html', '称号', { en: 'fx', sub: 'band', url: 'id' }],
+    ['merits.html', 'メリットポイント', { en: 'small', sub: 'band', url: 'id' }],
+    ['jobpoints.html', 'ジョブポイント', { en: 'small', sub: 'band', url: 'id' }],
+    ['monstrosity.html', 'モンストロス', { en: 'small', url: 'id' }],
+    ['mounts.html', 'マウント', { en: 'small', url: 'id' }],
+    ['jug-pets.html', 'ジャグペット', { sub: 'small', url: 'id' }],
+    ['fishing.html', '釣り', { en: 'small', sub: 'fx', url: 'id' }],
+    ['synergy.html', '錬成', { sub: r => '錬成 ' + r.band.replace(/（.*$/, ''), url: 'id' }],
+    ['buffs.html', '状態（強化・弱体）', { en: 'fx', sub: 'band', url: 'name' }],
+    ['traits.html', 'ジョブ特性', { en: 'fx', url: 'name' }],
+    ['monster-abilities.html', 'モンスターの技', { en: 'fx', sub: r => { const f = [...r.seg.split('<div class="c-x')[0].matchAll(/<span class="fam">([^<]*)<\/span>/g)].map(x => un(x[1])); return f.slice(0, 3).join('・') + (f.length > 3 ? ` ほか${f.length - 3}` : ''); }, url: 'name' }],
+    ['commands.html', 'コマンド', { en: 'fx', url: 'name' }],
+    ['zones.html', 'エリア', { en: r => un((r.seg.match(/<div class="c-fx">([^<]*)/) || [, ''])[1]).trim(), url: 'name', skip: r => /<a href="\/maps\//.test(r.seg.split('</div>')[0]) }],
+  ];
+  for (const f of fs.readdirSync(path.join(SITE, 'synth')).filter(f => /^[a-z]+\.html$/.test(f)).sort()) XL.push(['synth/' + f, '合成レシピ', { sub: (r, h1) => h1.replace(/のレシピ$/, '') + ' ' + (r.seg.match(/^<div class="c-lv">([^<]*)/) || [, ''])[1], url: 'id' }]);
+  for (const [f, kind, o] of XL) {
+    const p = path.join(SITE, f); if (!fs.existsSync(p)) continue;
+    const html = fs.readFileSync(p, 'utf8'), h1 = un(pick(html, /<h1>([^<]*)/).trim());
+    const seen = new Set();
+    for (const r of readRows(html)) {
+      if (blank(r.ja) || r.ja === 'unknown' || r.ja === '（未使用）' || (o.skip && o.skip(r))) continue;
+      if (o.url === 'id' && r.id == null) continue;
+      const pick2 = v => typeof v === 'function' ? v(r, h1) : v === 'band' ? r.band : v ? r[v] || '' : '';
+      const en = pick2(o.en), sub = pick2(o.sub);
+      const key = r.ja + '|' + (o.url === 'id' ? r.id : ''); if (seen.has(key)) continue; seen.add(key);
+      xrows.push([2, o.url === 'id' ? `${f}#r-${encodeURIComponent(r.id)}` : `${f}#n-${encodeURIComponent(r.ja)}`, r.ja, en === r.ja ? '' : en, kindOf(kind), sub]);
+    }
+  }
+  // モンスターの系統ごとの耐性（表の行の頭 <th> が系統の名前）
+  { const p = path.join(SITE, 'mob-resist.html');
+    if (fs.existsSync(p)) { const seen = new Set();
+      for (const m of fs.readFileSync(p, 'utf8').matchAll(/<tr><th>([^<]+)<\/th><td[^>]*>([^<]*)<\/td>/g)) {
+        const n = un(m[1]).trim(); if (seen.has(n)) continue; seen.add(n);
+        xrows.push([2, `mob-resist.html#n-${encodeURIComponent(n)}`, n, '', kindOf('モンスターの系統（耐性）'), un(m[2]).trim()]);
+      } } }
+  // お店（地図のページの「お店で買える物」の店の名前。NPCの名前は英語のまま）→ 地図のページのその店へ（#n-）
+  { const mD = path.join(SITE, 'maps'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
+    if (fs.existsSync(mD)) { const Z = fs.existsSync(zF) ? readLua(zF) : new Map();
+      for (const f of fs.readdirSync(mD).sort()) {
+        const z = /^(\d+)\.html$/.exec(f); if (!z) continue;
+        const html = fs.readFileSync(path.join(mD, f), 'utf8');
+        const i = html.indexOf('<h3>お店で買える物'); if (i < 0) continue;
+        const end = html.indexOf('<h3', i + 4), part = html.slice(i, end < 0 ? undefined : end);
+        const zj = ((Z.get(+z[1]) || {}).ja || '').replace(/^unknown$/, '');
+        const seen = new Set();
+        for (const m of part.matchAll(/<h4>([^<]+)([\s\S]*?)<\/h4>/g)) {
+          const n = un(m[1]).trim(); if (!n || seen.has(n)) continue; seen.add(n);
+          const sm = [...m[2].matchAll(/<small>([^<]*)<\/small>/g)].map(x => un(x[1]).replace(/^\(([A-Z]-\d+)\)$/, '$1'));
+          xrows.push([2, `maps/${f}#n-${encodeURIComponent(n)}`, n, '', kindOf('お店'), [zj, ...sm].filter(Boolean).join('・')]);
+        }
+      } } }
+  // モンスター（ドロップの元 data/mobs.json の名前。NMは上の「NM」で出しているので外す）→ そのエリアの地図のページ（無ければエリアの一覧）
+  { const mF = path.join(ctx.ROOT, 'data', 'mobs.json'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
+    if (fs.existsSync(mF)) {
+      const M = ctx.mobsData || JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
+      const nm = new Set(); for (const [z, l] of Object.entries(M.nms || {})) for (const n of l) nm.add(z + '|' + n);
+      for (const [, n, zs] of M.roe || []) for (const z of zs) nm.add(z + '|' + n);
+      const all = new Map();
+      for (const l of Object.values(M.drops || {})) for (const [n, z] of l) { const k = z + '|' + n; if (!nm.has(k) && !all.has(k)) all.set(k, [z, n]); }
+      for (const [, [z, n]] of [...all].sort()) {
+        const zj = ((Z.get(+z) || {}).ja || '').replace(/^unknown$/, ''); if (!zj) continue;
+        xrows.push([2, fs.existsSync(path.join(SITE, 'maps', z + '.html')) ? `maps/${z}.html` : 'zones.html', n, '', kindOf('モンスター'), zj]);
+      }
+    } }
+  const cmp = (a, b) => a[2].localeCompare(b[2], 'ja') || String(a[1]).localeCompare(String(b[1]));
+  rows.sort(cmp); xrows.sort(cmp);
+  // 種類ごとの件数（build.mjs の歯止めに使う）
+  const counts = {}; for (const r of [...rows, ...xrows]) { const k = r[0] === 0 ? '装備・アイテム' : r[0] === 1 ? '魔法' : kinds[r[4]]; counts[k] = (counts[k] || 0) + 1; } // 装備・アイテム・魔法は分類の名前が変わっても止まらないよう、まとめて数える
+  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length }));
+  fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
+  const total = rows.length + xrows.length;
 
-  fs.writeFileSync(path.join(SITE, 'find.html'), head(`名前で探す（装備・アイテム・魔法・だいじなもの・クエスト）｜${SITE_SHORT}`,
-    `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション${rows.length.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな）で探せます。`, `${ORIGIN}/find.html`)
+  fs.writeFileSync(path.join(SITE, 'find.html'), head(`名前で探す（装備・アイテム・魔法・称号・クエストなどDBの全項目）｜${SITE_SHORT}`,
+    `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・NM・モンスター・お店・合成レシピなど${total.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな）で探せます。`, `${ORIGIN}/find.html`)
     + `<main class="wide finder"><p class="crumb"><a href="${BASE}">トップ</a> › 名前で探す</p><h1>名前で探す</h1>
-<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション ${rows.length.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。このサイトの一覧・ジョブのページも名前や呼び名で出ます（例：「ジョブポイント」「メリポ」「称号」「青魔道士」）。</p>
+<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・メリットポイント・ジョブポイント・状態・特性・モンスターの技・NM・モンスター・お店・合成レシピ・錬成・エリアなど、このサイトにある項目 ${total.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。このサイトの一覧・ジョブのページも名前や呼び名で出ます（例：「ジョブポイント」「メリポ」「称号」「青魔道士」）。候補がいくつもある時は全部出ます。上の分類のボタンで種類ごとに絞れます。</p>
 <form class="findbig" action="${BASE}find.html" method="get" role="search"><input id="fq" name="q" type="search" placeholder="例：モグスーツ、ニャメ、ケアル、トラバーサー石、fire crystal" autocomplete="off" autofocus><button type="submit">探す</button></form>
 <div id="fkinds" class="chips"></div>
 <p id="fcount" class="count"></p>
 <div id="fres" class="tbl find"></div>
 <noscript><p>名前で探すにはJavaScriptが要ります。</p></noscript>
 </main>` + foot);
-  return { count: rows.length, urls: [`${ORIGIN}/find.html`] };
+  return { count: total, counts, urls: [`${ORIGIN}/find.html`] };
 }
