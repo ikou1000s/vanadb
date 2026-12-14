@@ -21,6 +21,14 @@ export function writeQuests(ctx) {
     if (!a) { a = { key: wa.key, ja: wa.ja, list: [] }; Q.quests.push(a); }
     for (const q of wa.list) if (!seen.has(qk(q.en))) { seen.add(qk(q.en)); a.list.push({ ...q, wiki: true }); }
   }
+  // 各クエストの欄を外のウィキ（FFXIclopedia の {{Quest}} の欄）から補う（src/quests_fill.json・tools/quests/fill.mjs。12/15 ボス「取り敢えず情報を増やしていく」）：
+  // 持っていく物・もらえる称号・次のクエストと、元データで空だった条件・前提・報酬。補った欄には※
+  const ffile = path.join(path.dirname(DATA), 'src', 'quests_fill.json');
+  const F = fs.existsSync(ffile) ? JSON.parse(fs.readFileSync(ffile, 'utf8')).q : {};
+  if (Object.keys(F).length) fs.copyFileSync(ffile, path.join(SITE, 'data', 'quests_fill.json')); // CC BY-SA 3.0：補った分のデータも公開する
+  for (const a of Q.quests) for (const q of a.list) { const x = F[q.en]; if (!x) continue; q.fill = {};
+    for (const k of ['req', 'prereq', 'reward']) if (!q[k] && x[k]) { q[k] = x[k]; q.fill[k] = 1; }
+    for (const k of ['items', 'title', 'next']) if (x[k]) q[k] = x[k]; }
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const crumb = (...p) => `<p class="crumb"><a href="${BASE}">トップ</a>${p.map(x => ` › ${x}`).join('')}</p>`;
@@ -32,6 +40,13 @@ export function writeQuests(ctx) {
   zoneJa.set(zkey('Other Locations'), 'そのほかの場所'); zoneJa.set(zkey('Mog House'), 'モグハウス'); zoneJa.set(zkey('Multi-Nation'), '各国');
   const itemByEn = new Map();
   for (const [id, it] of items) if (it.en && it.ja && it.ja !== '.' && it.category !== 'Gil') { const k = it.en.toLowerCase(); if (!itemByEn.has(k)) itemByEn.set(k, id); }
+  for (const [id, it] of items) if (it.enl && it.ja && it.ja !== '.' && it.category !== 'Gil') { const k = it.enl.toLowerCase(); if (!itemByEn.has(k)) itemByEn.set(k, id); }
+  const itemOf = x => { const k = x.toLowerCase().trim(); return itemByEn.get(k) || itemByEn.get(k.replace(/s$/, '')) || itemByEn.get(k.replace(/es$/, '')); };
+  const titles = fs.existsSync(path.join(DATA, 'titles.lua')) ? readLua(path.join(DATA, 'titles.lua')) : new Map();
+  // だいじなもの（持っていく物の欄。英語名で日本語に）
+  const kis = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();
+  const kiByEn = new Map(); for (const k of kis.values()) if (k.en && k.ja) { const kk = zkey(k.en); if (!kiByEn.has(kk)) kiByEn.set(kk, k.ja); }
+  const titleByEn = new Map(); for (const t of titles.values()) if (t.en && t.ja && t.id) { const k = zkey(t.en); if (!titleByEn.has(k)) titleByEn.set(k, t); }
   const jobByEns = new Map(JOB_LIST.map(j => [j.ens, j.ja]));
   const jobByEn = new Map(JOB_LIST.map(j => [j.en.toLowerCase(), j.ja]));
   const questJa = new Map(Q.quests.flatMap(a => a.list.map(q => [q.en, q.ja])));
@@ -47,13 +62,28 @@ export function writeQuests(ctx) {
     const gil = /^([\d,]+)\s*gil$/i.exec(x); if (gil) return `${gil[1]}ギル`;
     return `<span class="en">${esc(x)}</span>`;
   }).join('・');
-  const prereqTxt = p => (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean).map(x => questJa.get(x) ? esc(questJa.get(x)) : `<span class="en">${esc(x)}</span>`).join('・');
+  const questKey = new Map(Q.quests.flatMap(a => a.list.map(q => [q.en, a.key])));
+  const qLink = x => questKey.has(x) ? `<a href="${BASE}quest/${questKey.get(x)}.html#r-${encodeURIComponent(questKey.get(x) + ':' + x)}">${esc(questJa.get(x) || x)}</a>` : `<span class="en">${esc(x)}</span>`;
+  const prereqTxt = p => (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean).map(qLink).join('・');
+  // 次のクエスト：ウィキの「次」と、ほかのクエストの前提にこのクエストがある物
+  const nextOf = new Map();
+  for (const a of Q.quests) for (const q of a.list) for (const p of (q.prereq || '').split(/\s*(?:,|\/)\s*/).filter(x => questKey.has(x))) { if (!nextOf.has(p)) nextOf.set(p, new Set()); nextOf.get(p).add(q.en); }
+  const nextTxt = q => { const l = new Set([...(q.next || '').split(/\s*,\s*/).filter(Boolean), ...(nextOf.get(q.en) || [])]); l.delete(q.en); return [...l].slice(0, 6).map(qLink).join('・'); };
+  const itemsTxt = r => (r || '').split(/\s*,\s*/).filter(Boolean).map(x => {
+    const m = /^(.+?)\s*(?:x\s*(\d+)|\((\d+)\))$/i.exec(x), name = m ? m[1] : x, n = m ? (m[2] || m[3]) : '';
+    const id = itemOf(name);
+    const ki = !id && kiByEn.get(zkey(name));
+    return (id ? `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>` : ki ? `${esc(ki)}<small class="ki">（だいじなもの）</small>` : `<span class="en">${esc(name)}</span>`) + (n ? `×${n}` : '');
+  }).join('・');
+  const titleTxt = r => (r || '').split(/\s*,\s*/).filter(Boolean).map(x => { const t = titleByEn.get(zkey(x)); return t ? `<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>` : `<span class="en">${esc(x)}</span>`; }).join('・');
+  const fm = (q, k) => q.fill && q.fill[k] ? '<sup class="nl" title="外のウィキから補った欄">※</sup>' : '';
 
   // ── クエスト（エリアごと・ゾーンの帯・チェック欄）
   const qTotal = Q.quests.reduce((a, b) => a + b.list.length, 0);
   const qNav = cur => `<nav class="catnav"><div><span class="lbl">クエスト</span>${Q.quests.map(a => a.key === cur ? `<b>${esc(a.ja)}</b>` : `<a href="${BASE}quest/${a.key}.html">${esc(a.ja)}</a>`).join('')}<a href="${BASE}mission/index.html">ミッション</a></div></nav>`;
   const ffoQ = q => q.ffo ? `https://wiki.ffo.jp/html/${q.ffo}.html` : ffo(q.ja || q.en);
   const wikiNote = n => n ? `<p class="note">※の付いたクエスト（${n}件）は、元データに無いので、外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Quests" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の区分から足した物です。日本語名は、FF11用語辞典の記事で英語名が合うことを確かめた物だけで、確かめられない物は英語のままです。場所・依頼する人は最初に受ける所の1つだけです。この部分は同じ CC BY-SA 3.0 で使えます（<a href="${BASE}data/quests_wiki.json">データ</a>）。</p>` : '';
+  const fillNote = n => n ? `<p class="note">※の付いた「持っていく物」「称号」と、※の付いた条件・前提・報酬（${n}件のクエスト）は、外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Quests" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各クエストの欄から補った物です（英語のままの物は、日本語名を確かめられなかった物）。この部分は同じ CC BY-SA 3.0 で使えます（<a href="${BASE}data/quests_fill.json">データ</a>）。「次」には、ほかのクエストの前提に名前がある物も入れています。</p>` : '';
   const credit = `<p class="note">一覧の元データ：有志が公開しているデータ（GPL-3.0・<a href="${BASE}data/quests.json">このサイトで使った形のデータ</a>）。名前・場所・依頼する人・条件・報酬だけを使い、手順の文は載せていません。手順や細かい条件は、各クエストの「用語辞典」から見てください。</p>`;
   for (const a of Q.quests) {
     const byZone = new Map();
@@ -65,8 +95,8 @@ export function writeQuests(ctx) {
 <p class="lead">やったクエストにチェックを付けると、「まだの物だけ」で残りが分かります（チェックはこのブラウザに残ります）。</p>${qNav(a.key)}
 <nav class="bands">${[...byZone].map(([z, l]) => `<a href="#${encodeURIComponent(z)}" data-band="${esc(z)}">${esc(z)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl quests" data-ck="qs"><div class="r h"><div class="c-n">クエスト</div><div class="c-loc">場所</div><div class="c-npc">依頼する人</div><div class="c-req">条件・前提</div><div class="c-rw">報酬</div><div class="c-x">用語辞典</div></div>
-${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}</div>` : ''}${!q.req && !q.prereq ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward ? rewardTxt(q.reward) : '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
-${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).length)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) + fm(q, 'req') : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}${fm(q, 'prereq')}</div>` : ''}${q.items ? `<div class="pre">持っていく物：${itemsTxt(q.items)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${nextTxt(q) ? `<div class="pre">次：${nextTxt(q)}</div>` : ''}${!q.req && !q.prereq && !q.items && !nextTxt(q) ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward ? rewardTxt(q.reward) + fm(q, 'reward') : ''}${q.title ? `<div class="pre">称号：${titleTxt(q.title)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${!q.reward && !q.title ? '<span class="nl">—</span>' : ''}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
+${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).length)}${fillNote(a.list.filter(q => q.fill).length)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   }
 
   // ── ミッション（ストーリーごと・チェック欄）

@@ -133,6 +133,46 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (mobsData && mobsData.nmWiki) for (const [k, ids] of Object.entries(mobsData.nmWiki)) {
       const i = k.indexOf('|'), z = +k.slice(0, i), n = mn(k.slice(i + 1)), kk = z + '|' + n; wikiNm.add(kk); if ((mobsData.nmWikiKind || {})[k]) wikiKind.set(kk, mobsData.nmWikiKind[k]);
       for (const id of ids) { const it = ctx.items && ctx.items.get(id); if (!it || !it.ja || it.ja === '.' || (ctx.hasPage && !ctx.hasPage(id))) continue; if (!nmDrop.has(kk)) nmDrop.set(kk, new Map()); nmDrop.get(kk).set(id, it.ja); } } }
+  // NMの中身（data/mobs.json の nmInfo＝LandSandBoat の data/zones/*/mobs.yaml。src/fetch_mobs.mjs・12/15）：レベル・系統・ジョブ・湧き方・感知・効かない弱体・技・魔法・称号
+  const nmInfoZN = new Map();
+  { const { mobsData, mobName } = ctx; const mn = n => (mobName ? mobName(n) : n);
+    if (mobsData && mobsData.nmInfo) for (const [k, v] of Object.entries(mobsData.nmInfo)) { const i = k.indexOf('|'), kk = +k.slice(0, i) + '|' + mn(k.slice(i + 1)); if (!nmInfoZN.has(kk)) nmInfoZN.set(kk, v); } }
+  const nmInfoHtml = (() => {
+    if (!nmInfoZN.size) return () => '';
+    const FJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_families.json'), 'utf8'));
+    const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+    const famJa = k => FJ.fam[k] || enName(k);
+    // 耐性の一覧（mob-resist.html）に行のある系統だけリンク
+    const resFam = new Set(Object.keys((lsb && lsb.famRes) || {}).map(id => ((lsb && lsb.famName) || {})[id]).filter(Boolean));
+    const JOB = { war: '戦士', mnk: 'モンク', whm: '白魔道士', blm: '黒魔道士', rdm: '赤魔道士', thf: 'シーフ', pld: 'ナイト', drk: '暗黒騎士', bst: '獣使い', brd: '吟遊詩人', rng: '狩人', sam: '侍', nin: '忍者', drg: '竜騎士', smn: '召喚士', blu: '青魔道士', cor: 'コルセア', pup: 'からくり士', dnc: '踊り子', sch: '学者', geo: '風水士', run: '魔導剣士' };
+    const IM = { light_sleep: '睡眠', dark_sleep: '睡眠', gravity: '重力', bind: 'バインド', silence: '静寂', paralyze: '麻痺', blind: '暗闇', slow: 'スロウ', poison: '毒', stun: 'スタン', elegy: 'エレジー', requiem: 'レクイエム', petrify: '石化', terror: 'テラー' };
+    const lua = f => fs.existsSync(path.join(DATA, f)) ? readLua(path.join(DATA, f)) : new Map();
+    const MAB = lua('monster_abilities.lua'), SP = lua('spells.lua'), TI = lua('titles.lua');
+    const tk = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const titleBy = new Map(); for (const t of TI.values()) if (t.en && t.ja && !titleBy.has(tk(t.en))) titleBy.set(tk(t.en), t);
+    const dur = s => s >= 86400 && s % 3600 === 0 ? `${+(s / 86400).toFixed(1)}日` : s >= 3600 ? `${+(s / 3600).toFixed(1)}時間` : `${Math.round(s / 60)}分`;
+    const list = (ids, f, max) => { const l = [...new Set(ids.map(f).filter(Boolean))]; return l.slice(0, max).join('・') + (l.length > max ? ` ほか${l.length - max}` : ''); };
+    return k => {
+      const v = nmInfoZN.get(k); if (!v) return '';
+      const a = [];
+      if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}`);
+      if (v.fam) a.push(resFam.has(v.fam) ? `<a href="${BASE}mob-resist.html#n-${encodeURIComponent(famJa(v.fam))}">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
+      if (v.job) { const j = v.job.map(x => JOB[x]).filter(Boolean); if (j.length) a.push(esc(j[0] + (j[1] && j[1] !== j[0] ? `／${j[1]}` : ''))); }
+      if (v.how === 'lot') a.push(esc(`${v.ph && v.ph.length ? `${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に` : '湧く時に'}${v.ch}%で出る${v.cd ? `・出たら${dur(v.cd)}は出ない` : ''}`));
+      else if (v.how === 'scr') a.push('条件で出る（トリガー・時間・クエストなど）');
+      else if (v.how === 'wea') a.push('天候で出る');
+      else if (v.how === 'night') a.push('夜に出る');
+      else if (v.re) a.push(esc(`倒されて約${dur(v.re)}で湧き直す`));
+      const act = [v.ag ? 'アクティブ' : '', v.lk ? 'リンク' : '', v.td ? 'スニーク・インビジを見破る' : ''].filter(Boolean);
+      if (act.length) a.push(act.join('・'));
+      const b = [];
+      if (v.im) b.push(`効かない弱体：${esc([...new Set(v.im.map(x => IM[x] || x))].join('・'))}`);
+      if (v.sk) { const s = list(v.sk, id => { const t = MAB.get(id); return t && t.ja ? `<a href="${BASE}monster-abilities.html#n-${encodeURIComponent(t.ja)}">${esc(t.ja)}</a>` : ''; }, 8); if (s) b.push(`技：${s}`); }
+      if (v.sp) { const s = list(v.sp, id => { const t = SP.get(id); return t && t.ja ? esc(t.ja) : ''; }, 10); if (s) b.push(`魔法：${s}`); }
+      if (v.ti) { const t = titleBy.get(tk(v.ti)); if (t) b.push(`倒すともらえる称号：<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>`); }
+      return a.length || b.length ? `<div class="nmi">${a.length ? `<span>${a.join(' ／ ')}</span>` : ''}${b.map(x => `<span>${x}</span>`).join('')}</div>` : '';
+    };
+  })();
   const fishZ = new Map();
   { const { items, hasPage } = ctx; if (items && lsb && lsb.fish) for (const f of lsb.fish) for (const [z] of f.where || []) { const it = items.get(f.id); if (!it || !it.ja || it.ja === '.' || (hasPage && !hasPage(f.id))) continue; if (!fishZ.has(z)) fishZ.set(z, new Map()); fishZ.get(z).set(f.id, it.ja); } }
   // このエリアで受けるクエスト（data/quests.json の受ける場所＝英語のエリア名で突き合わせ）。クエストの一覧の、そのエリアの帯へリンク
@@ -185,7 +225,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (nms.length) h += `<h3 id="nms">このエリアのNM <span class="cnt">${nms.length}件</span></h3><p class="note">名前はゲームの中と同じ英語の表記です。「エミネンス」は、エミネンス・レコードにそのNMを倒す記録（Subjugation）がある物（「ユニティ」はユニティの記録）。${nms.some(n => wikiNm.has(z + '|' + n)) ? '※印は、LandSandBoat のデータに無いので外のウィキ <a href="https://ffxiclopedia.fandom.com/wiki/Category:Notorious_Monsters" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）から足したNMです（落とす物は分かる分だけ）。' : ''}${nms.some(n => wikiKind.has(z + '|' + n)) ? '「デュナミス」「カンパニエ」「ビシージ」「クエスト」などの札は、そのコンテンツの中や条件を満たした時に出るNM（いつもエリアにいるわけではない物）です。' : ''}</p>`
       + `<div class="tbl simple nml"><div class="r h"><div class="c-n">NM</div><div class="c-fx">落とす物・エミネンスの報酬</div></div>${nms.map(n => { const r = roeZN.get(z + '|' + n), d = [...(nmDrop.get(z + '|' + n) || new Map())];
         const rw = r ? r.map(x => `エミネンス${x.uc ? '（ユニティ）' : ''}：${[x.sp ? `スパーク${x.sp}` : '', x.xp ? `経験値${x.xp}` : '', ...x.it.map(id => { const it = ctx.items && ctx.items.get(id); return it && it.ja ? it.ja : ''; })].filter(Boolean).join('・')}`).join('／') : '';
-        return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(n)}</b>${wikiNm.has(z + '|' + n) ? ' <small title="外のウィキ（FFXIclopedia）から">※</small>' : ''}${wikiKind.has(z + '|' + n) ? ` <span class="tag nk">${esc(wikiKind.get(z + '|' + n))}</span>` : ''}${r ? ` <span class="tag roe">エミネンス${r.every(x => x.uc) ? '（ユニティ）' : ''}</span>` : ''}</div><div class="c-fx">${d.slice(0, 8).map(([id, ja]) => `<a href="${BASE}item/${id}.html">${esc(ja)}</a>`).join('・')}${d.length > 8 ? ` ほか${d.length - 8}` : ''}${rw ? `${d.length ? '<br>' : ''}<small>${esc(rw)}</small>` : ''}${!d.length && !rw ? '—' : ''}</div></div>`; }).join('')}</div>`;
+        return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(n)}</b>${wikiNm.has(z + '|' + n) ? ' <small title="外のウィキ（FFXIclopedia）から">※</small>' : ''}${wikiKind.has(z + '|' + n) ? ` <span class="tag nk">${esc(wikiKind.get(z + '|' + n))}</span>` : ''}${r ? ` <span class="tag roe">エミネンス${r.every(x => x.uc) ? '（ユニティ）' : ''}</span>` : ''}${nmInfoHtml(z + '|' + n)}</div><div class="c-fx">${d.slice(0, 8).map(([id, ja]) => `<a href="${BASE}item/${id}.html">${esc(ja)}</a>`).join('・')}${d.length > 8 ? ` ほか${d.length - 8}` : ''}${rw ? `${d.length ? '<br>' : ''}<small>${esc(rw)}</small>` : ''}${!d.length && !rw ? '—' : ''}</div></div>`; }).join('')}</div>`;
     const fi = [...(fishZ.get(z) || new Map())].sort((a, b) => a[0] - b[0]);
     if (fi.length) h += `<h3>釣れる物 <span class="cnt">${fi.length}件</span></h3><ul class="chips">${fi.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a></li>`).join('')}</ul>`;
     const sh = shopZ.get(z) || [];
