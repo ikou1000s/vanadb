@@ -49,7 +49,13 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
     const s = dropHave.get(id), dk = +z + '|' + nk(n); if (s.has(dk)) return; s.add(dk);
     (mobsData.drops[id] = mobsData.drops[id] || []).push([lsbName.get(dk) || n, +z, '', 1, 'w']);
   };
-  let added = 0;
+  let added = 0, infoAdded = 0;
+  // ウィキのジョブ（Warrior・WAR・RUN/DRK）→ LSB の書き方（war）。最初の1つだけ。分からない物（Varies・???）は出さない
+  const JOBS = { warrior: 'war', monk: 'mnk', 'white mage': 'whm', 'black mage': 'blm', 'red mage': 'rdm', thief: 'thf', paladin: 'pld', 'dark knight': 'drk', beastmaster: 'bst', bard: 'brd', ranger: 'rng', samurai: 'sam', ninja: 'nin', dragoon: 'drg', summoner: 'smn', 'blue mage': 'blu', corsair: 'cor', puppetmaster: 'pup', dancer: 'dnc', scholar: 'sch', geomancer: 'geo', 'rune fencer': 'run' };
+  const jobOf = s => { const f = low(String(s || '').split('/')[0]); if (JOBS[f]) return JOBS[f]; return Object.values(JOBS).includes(f) ? f : ''; };
+  // ウィキの系統（Quadav・Orcs・Slimes・Magic Pot）→ src/mob_families.json の系統の鍵（quadav・orc・slime・magic_pot）。当たらない物は出さない
+  const FAM = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_families.json'), 'utf8')).fam || {}));
+  const famOf = s => { const b = low(s).replace(/[^a-z ]/g, '').trim().replace(/ +/g, '_'); if (!b) return ''; for (const c of [b, b.replace(/ies$/, 'y'), b.replace(/es$/, ''), b.replace(/s$/, '')]) if (FAM.has(c)) return c; return ''; };
   for (const [title, o] of Object.entries(W).sort((a, b) => a[0].localeCompare(b[0]))) {
     if (o.e || o.x || o.p) continue;
     // 表に出す名前：後ろの括弧書き（ウィキがページを分けるための「(NM)」「(Monster)」など）を外す
@@ -72,6 +78,13 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
         else for (const c of KIND_ORDER) if ((o.k || []).includes(c)) { kind = KIND_JA[c]; break; }
         if ((kind === 'デュナミス' && /^dynamis/.test(ze)) || (kind === 'サルベージ' && /remnants/.test(ze)) || (kind === 'アインヘリヤル' && /hazhalm/.test(ze))) kind = '';
         if (kind) mobsData.nmWikiKind[k] = kind;
+        // NMの中身（2026-12-15 常駐・fc1958b6）：LSB に無いNMにも、ウィキの表のレベル・ジョブ・系統・称号を地図のページで出す（形は src/fetch_mobs.mjs の nmInfo と同じ）
+        const info = {};
+        const lv = (o.lv || {})[zn]; if (lv) info.lv = lv;
+        const jb = jobOf(o.job); if (jb) info.job = [jb];
+        const fm = famOf(o.fam); if (fm) info.fam = fm;
+        if (o.ti) info.ti = o.ti;
+        if (Object.keys(info).length) { mobsData.nmInfo = mobsData.nmInfo || {}; if (!mobsData.nmInfo[k]) { mobsData.nmInfo[k] = info; infoAdded++; } }
       }
       for (const d of drops) {
         const id = itemBy.get(low(d)); if (!id) continue;
