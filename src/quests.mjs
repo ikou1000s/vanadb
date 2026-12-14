@@ -55,13 +55,23 @@ export function writeQuests(ctx) {
   // 国名（外のウィキの行は「Jeuno Fame 4」の形）
   const NATION = [["San d'Oria", 'サンドリア'], ['Bastok', 'バストゥーク'], ['Windurst', 'ウィンダス'], ['Jeuno', 'ジュノ'], ['Adoulin', 'アドゥリン'], ['Aht Urhgan', 'アトルガン']];
   const reqTxt = r => esc(NATION.reduce((t, [e, j]) => t.replace(new RegExp(e + '(?= Fame)', 'g'), j), r)).replace(/Lv\.?\s?(\d+)\+/g, 'Lv$1以上').replace(/\b([A-Z]{3})\b/g, (m, c) => jobByEns.get(c) || m).replace(/Fame/g, '名声').replace(/Rank/g, 'ランク');
-  const rewardTxt = r => (r || '').split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
+  // 桁区切りのカンマ（3,000 gil）で割れないよう、先に外す（12/15。前は「3・000ギル」と出ていた）
+  const nocomma = s => (s || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+  const fmtN = n => Number(n).toLocaleString('en-US');
+  const POINTS = [[/gil/i, 'ギル'], [/cruor/i, 'クルオ'], [/bayld/i, 'ベヤルド'], [/experience points?/i, '経験値']];
+  const pointsTxt = x => { // 「1000 gil」「100-200 gil」「400 Cruor」→ 数＋日本語の単位
+    for (const [re, ja] of POINTS) { const m = new RegExp('^(\\d+)(?:\\s*(?:-|~|to)\\s*(\\d+))?\\s*' + re.source + '$', 'i').exec(x); if (m) return fmtN(m[1]) + (m[2] ? '〜' + fmtN(m[2]) : '') + ja; }
+    return '';
+  };
+  const rewardTxt = r => nocomma(r).split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
     const id = itemByEn.get(x.toLowerCase().replace(/^\d+x?\s+/, ''));
     if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>`;
     const job = /^(.+?) job$/i.exec(x); if (job && jobByEn.get(job[1].toLowerCase())) return `${esc(jobByEn.get(job[1].toLowerCase()))}になれる`;
-    const gil = /^([\d,]+)\s*gil$/i.exec(x); if (gil) return `${gil[1]}ギル`;
+    const pt = pointsTxt(x); if (pt) return pt;
+    const w = ITEM_WORD.get(x.toLowerCase()); if (w) return w;
+    const kim = /^(.+?)\s*\(key item\)$/i.exec(x), ki = kim && kiByEn.get(zkey(kim[1])); if (ki) return `${esc(ki)}<small class="ki">（だいじなもの）</small>`;
     return `<span class="en">${esc(x)}</span>`;
-  }).join('・');
+  }).join('・').replace(/：・/g, '：');
   const questKey = new Map(Q.quests.flatMap(a => a.list.map(q => [q.en, a.key])));
   const qLink = x => questKey.has(x) ? `<a href="${BASE}quest/${questKey.get(x)}.html#r-${encodeURIComponent(questKey.get(x) + ':' + x)}">${esc(questJa.get(x) || x)}</a>` : `<span class="en">${esc(x)}</span>`;
   const prereqTxt = p => (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean).map(qLink).join('・');
@@ -69,12 +79,48 @@ export function writeQuests(ctx) {
   const nextOf = new Map();
   for (const a of Q.quests) for (const q of a.list) for (const p of (q.prereq || '').split(/\s*(?:,|\/)\s*/).filter(x => questKey.has(x))) { if (!nextOf.has(p)) nextOf.set(p, new Set()); nextOf.get(p).add(q.en); }
   const nextTxt = q => { const l = new Set([...(q.next || '').split(/\s*,\s*/).filter(Boolean), ...(nextOf.get(q.en) || [])]); l.delete(q.en); return [...l].slice(0, 6).map(qLink).join('・'); };
-  const itemsTxt = r => (r || '').split(/\s*,\s*/).filter(Boolean).map(x => {
-    const m = /^(.+?)\s*(?:x\s*(\d+)|\((\d+)\))$/i.exec(x), name = m ? m[1] : x, n = m ? (m[2] || m[3]) : '';
-    const id = itemOf(name);
-    const ki = !id && kiByEn.get(zkey(name));
-    return (id ? `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>` : ki ? `${esc(ki)}<small class="ki">（だいじなもの）</small>` : `<span class="en">${esc(name)}</span>`) + (n ? `×${n}` : '');
-  }).join('・');
+  // 持っていく物の欄：ウィキの書き方の飾り（Several・12x・(Optional)・(Key Item)・〜 or）を外して品・だいじなものに当てる（12/15・英語のまま残っていた約200語を減らす）
+  const ITEM_WORD = new Map(Object.entries({ 'or': 'または', 'and/or': 'または両方', 'optional:': '任意：', 'optional portion:': '任意：', 'first time:': '初回：', 'first time only:': '初回だけ：',
+    'repeat:': '2回目から：', 'repeats:': '2回目から：', 'repeat only:': '2回目から：', 'when repeating:': '2回目から：', 'always:': '毎回：', 'required:': '必須：', 'recommended:': 'あると良い：',
+    'one of the following:': '次のうち1つ：', 'any one of the following:': '次のうち1つ：', 'one of the following (varies):': '次のうち1つ（その時で変わる）：', 'at least one of the following:': '次のうち1つ以上：',
+    'success:': '成功：', 'failure:': '失敗：', 'possibly one of the following:': '次のうち1つが出ることも：', '0 to 1 of the following:': '次のうち0〜1つ：', '0 to 1 of:': '次のうち0〜1つ：', 'one of:': '次のうち1つ：', 'first iteration:': '初回：', 'further iterations:': '2回目から：', 'part i:': 'その1：', 'part ii:': 'その2：', 'at least one member:': '1人以上：', 'everyone repeating the fight:': '2回目からの全員：' }));
+  const UNIT = '(?:pinch|chunk|sheet|piece|bottle|handful|slice|pot|flask|spool|lump|bag|cup|bowl|jar|vial|clump|square|set|pair|loaf|strip|bunch|bundle|stack|roll|block)(?:e?s)?\\s+of\\s+';
+  const NOTE = [[/\s*\((?:optional)\)$/i, '（任意）'], [/\s*\((?:one (?:alliance )?member only)\)$/i, '（1人だけ）'],
+    [/\s*\((?:obtainable after receiving quest|received from npc|received in quest|given at end of quest)\)$/i, '（クエスト中にもらえる）']];
+  const findItem = name => { // 品 → だいじなもの の順。複数形も見る
+    const k = name.trim(); const id = itemOf(k) || itemOf(k.replace(/ies$/i, 'y'));
+    if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>`;
+    const ki = kiByEn.get(zkey(k.replace(/\s*\((?:key item|card)\)$/i, '').replace(/^key item:\s*/i, '')));
+    return ki ? `${esc(ki)}<small class="ki">（だいじなもの）</small>` : '';
+  };
+  const itemOne = x0 => {
+    let x = x0.trim(), note = '', n = '';
+    const w = ITEM_WORD.get(x.toLowerCase()) || pointsTxt(x); if (w) return esc(w);
+    for (const [re, ja] of NOTE) if (re.test(x)) { x = x.replace(re, ''); note += ja; }
+    const pt = note && pointsTxt(x); if (pt) return esc(pt) + note;
+    let m;
+    if ((m = /^(.+?)\s*\((?:x?(\d+)|minimum of (\d+))\)$/i.exec(x))) { x = m[1]; n = m[2] ? `×${m[2]}` : `×${m[3]}以上`; }
+    else if ((m = /^(.+?)\s*x\s*(\d+)$/i.exec(x))) { x = m[1]; n = `×${m[2]}`; }
+    else if ((m = new RegExp('^(\\d+)\\s*x?\\s+(?:' + UNIT + ')?(.+)$', 'i').exec(x))) { x = m[2]; n = `×${m[1]}`; }
+    else if ((m = new RegExp('^several\\s+(?:' + UNIT + ')?(.+)$', 'i').exec(x))) { x = m[1]; n = '（いくつか）'; }
+    const hit = findItem(x);
+    if (hit) return hit + n + note;
+    const alt = x.split(/\s+or\s+/i); // 「A or B」
+    if (alt.length > 1) { const hs = alt.map(findItem); if (hs.every(Boolean)) return hs.join('または') + n + note; }
+    return `<span class="en">${esc(x0.trim())}</span>`;
+  };
+  const itemsTxt = r => { // 「A or」「or B」の続きは「または」でつなぐ
+    const parts = nocomma(r).split(/\s*,\s*/).filter(Boolean);
+    let out = '';
+    parts.forEach((p, i) => {
+      const orNext = /\s+(?:or|and\/or)$/i.exec(p), orPrev = /^or\s+/i.test(p);
+      const body = p.replace(/\s+(?:or|and\/or)$/i, '').replace(/^or\s+/i, '');
+      if (i) out += orPrev ? 'または' : (/：$/.test(out) ? '' : '・');
+      out += body ? itemOne(body) : '';
+      if (orNext && i < parts.length - 1) { out += orNext[0].trim().toLowerCase() === 'or' ? 'または' : 'または両方'; parts[i + 1] = parts[i + 1].replace(/^or\s+/i, ''); out += '\u0000'; }
+    });
+    return out.replace(/\u0000・/g, '').replace(/\u0000/g, '');
+  };
   const titleTxt = r => (r || '').split(/\s*,\s*/).filter(Boolean).map(x => { const t = titleByEn.get(zkey(x)); return t ? `<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>` : `<span class="en">${esc(x)}</span>`; }).join('・');
   const fm = (q, k) => q.fill && q.fill[k] ? '<sup class="nl" title="外のウィキから補った欄">※</sup>' : '';
 
