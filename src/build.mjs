@@ -30,6 +30,7 @@ import { writeSynergy } from './synergy.mjs';
 import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
 import { enIndex } from './itemkey.mjs';
+import { writeChanges } from './changes.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -322,7 +323,7 @@ ${GA4_TAG}<script async src="https://pagead2.googlesyndication.com/pagead/js/ads
 <nav class="gnav"><a class="new" href="${BASE}#new">新装備・新アイテム</a><a href="${BASE}#job">ジョブ別</a><a href="${BASE}#weapon">武器</a><a href="${BASE}#armor">防具</a><a href="${BASE}#items">アイテム</a><a href="${BASE}#synth">合成</a><a href="${BASE}#ki">だいじなもの</a><a href="${BASE}#magic">魔法</a><a href="${BASE}#ws">スキル・成長性</a><a href="${BASE}#quest">ミッション・クエスト</a><a href="${BASE}#map">地図</a><a href="${BASE}#more">そのほか</a></nav></header>`;
 const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム内の表記です。直してほしい所や、ほしい機能があれば <a href="${BASE}report.html">要望・修正・改善を送る</a></p>
 <p>姉妹サイト：<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>（ジョブ別の装備セットと選んだ理由）</p>
-<p><a href="${BASE}about.html">このサイトについて・プライバシーポリシー・お問い合わせ</a></p>
+<p><a href="${BASE}about.html">このサイトについて・プライバシーポリシー・お問い合わせ</a>　<a href="${BASE}changes.html">更新履歴</a></p>
 <p>役に立ったら <a href="https://ofuse.me/a16c39d3" target="_blank" rel="noopener">このサイトを応援する（OFUSE）</a></p>
 <p class="cr">FINAL FANTASY XI © SQUARE ENIX CO., LTD. All Rights Reserved. このサイトは個人のファンサイトで、株式会社スクウェア・エニックスとは関係ありません。</p></footer></body></html>`;
 
@@ -794,7 +795,7 @@ fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・�
 <li><b>性能で選びたい時</b>：「<a href="${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}">性能で探す</a>」（<a href="#armor">よく使う絞り込み</a>もあります）で、ヘイスト・ファストキャスト・ストアTPなどの値が大きい順に並べられます。数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）の性能は入りません。</li>
 <li><b>実際のセットの組み方を知りたい時</b>：姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」のジョブ別の装備の記事に、場面ごとのセットと選んだ理由を書いています。装備のページには、その装備を使っているセットと記事へのリンクが出ます。</li>
 </ul>
-<p class="note"><b>データの元と更新</b>：名前・性能の文は、ゲーム内の表記を有志がまとめた公開データから取り込み、性能の内訳は機械で分けています。入手方法・一部のNM・クエストは外のウィキ FFXIclopedia（CC BY-SA 3.0）から足した物で、※印を付けています。毎朝5時ごろに自動で取り込み直すので、元のデータに新しい装備が入れば翌朝には並びます。ドロップ率のように遊んで確かめる情報は載せていません。くわしくは「<a href="${BASE}about.html">このサイトについて</a>」、誤りは「<a href="${BASE}report.html">要望・修正・改善を送る</a>」からどうぞ。</p></section>
+<p class="note"><b>データの元と更新</b>：名前・性能の文は、ゲーム内の表記を有志がまとめた公開データから取り込み、性能の内訳は機械で分けています。入手方法・一部のNM・クエストは外のウィキ FFXIclopedia（CC BY-SA 3.0）から足した物で、※印を付けています。毎朝5時ごろに自動で取り込み直すので、元のデータに新しい装備が入れば翌朝には並びます。ドロップ率のように遊んで確かめる情報は載せていません。足したページ・データや直した所は「<a href="${BASE}changes.html">更新履歴</a>」に並べています。くわしくは「<a href="${BASE}about.html">このサイトについて</a>」、誤りは「<a href="${BASE}report.html">要望・修正・改善を送る</a>」からどうぞ。</p></section>
 <section class="box latest" id="new"><h2>最新の新装備・新アイテム <a class="all" href="${BASE}new.html">バージョンアップごとの一覧へ</a></h2>
 ${updates.slice(0, 2).map(u => updateBlock(u, false)).join('')}</section>
 <section class="box" id="job"><h2>ジョブ別</h2><div class="tiles small">${JOB_LIST.map(j => tile(`${BASE}job/${j.ens.toLowerCase()}.html`, j.ja, equip.filter(e => (e.it.jobs || 0) & (1 << j.id)).length, j.jas, 'j')).join('')}</div></section>
@@ -867,6 +868,9 @@ ${send}
 ${items.length ? `<p class="note">対応済み ${cnt('対応済み')}件・検討中 ${cnt('検討中')}件・見送り ${cnt('見送り')}件</p><div class="tbl reports"><div class="r h"><div class="c-dt">受付</div><div class="c-kd">種類</div><div class="c-n">中身</div><div class="c-st">対応</div></div>${items.map(row).join('')}</div>` : '<p class="nl">まだありません。</p>'}
 </main>` + foot);
 }
+// 更新履歴（git log から・Addness df41a4d5）
+const chg = writeChanges({ ROOT, SITE, ORIGIN, BASE, head, foot, SITE_SHORT, esc });
+console.log('更新履歴', chg.count, '件', chg.days || 0, '日分', chg.latest || '');
 // 見つからないページ（GitHub Pages はどのURLでもこの 404.html を返す）。検索から来て消えたURLを踏んだ人を、名前で探す・一覧へ戻す（12/1）
 // 中身の無いページに広告を出さないよう AdSense の読み込みは外し、検索にも載せない
 fs.writeFileSync(path.join(SITE, '404.html'), head(`ページが見つかりません｜${SITE_SHORT}`, 'お探しのページは見つかりませんでした。名前で探すか、一覧からたどってください。', '')
@@ -910,7 +914,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     thinSet.add(u);
   }
   console.log('検索から外した薄いページ', thinSet.size);
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);
