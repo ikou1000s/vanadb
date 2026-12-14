@@ -61,10 +61,33 @@ for (const r of rows(await get('item_equipment'))) { const mid = Number(r[5]); i
 // アビリティ：[ジョブ, 取得Lv, 再使用の秒, 取り方の印]（印：1メリポ 2アストラルフロー中 4メインのみ 8習得 16白のグリモア 32黒のグリモア 64呼び出し 128あやつる 256召喚獣 512オートマトン）
 out.abil = {};
 // 5つ目は再使用の番号（recastId）。チャージ制のアビリティ（abilities_charges）と結ぶ（2026-11-29）
-for (const r of rows(await get('abilities'))) out.abil[Number(r[0])] = [Number(r[2]), Number(r[3]), Number(r[5]), Number(r[19]), Number(r[6])];
+// 2026-11-22 LSB が sql/abilities.sql と abilities_charges.sql を data/abilities.yaml に移した（d7d74fb「Move abilities to YAML」。12/14 の毎日の作成が404で止まった）。
+// abilities: → ジョブ（war…mon・none）→ 名前 → id・level・recast・recast_id・add_type・charges.tiers。前の表と同じ形（[ジョブ, Lv, 再使用の秒, 取り方の印, 再使用の番号]）に直す
+const AB_JOB = { none: 0, war: 1, mnk: 2, whm: 3, blm: 4, rdm: 5, thf: 6, pld: 7, drk: 8, bst: 9, brd: 10, rng: 11, sam: 12, nin: 13, drg: 14, smn: 15, blu: 16, cor: 17, pup: 18, dnc: 19, sch: 20, geo: 21, run: 22, mon: 23 };
+const AB_ADD = { merit: 1, astral_flow: 2, main_only: 4, learned: 8, light_arts: 16, dark_arts: 32, jug_pet: 64, charm_pet: 128, avatar: 256, automaton: 512 };
+const abYaml = await retry(async () => { const r = await fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/abilities.yaml'); if (!r.ok) throw new Error('abilities.yaml: ' + r.status); return r.text(); });
+const abChTmp = [];
+{
+  let inAb = false, job = null, cur = null;
+  const flush = () => { if (cur && cur.id != null && job != null) { out.abil[cur.id] = [job, cur.level || 0, cur.recast || 0, cur.add || 0, cur.rid || 0]; for (const t of cur.tiers) abChTmp.push([cur.chRid || cur.rid || 0, job, t.level, t.max, t.time, t.merit ? 1 : 0]); } cur = null; };
+  for (const l of abYaml.split(/\r?\n/)) {
+    let m;
+    if (/^\S/.test(l)) { flush(); inAb = /^abilities:\s*$/.test(l); job = null; continue; }
+    if (!inAb) continue;
+    if ((m = l.match(/^ {2}([a-z_]+):\s*$/))) { flush(); job = m[1] in AB_JOB ? AB_JOB[m[1]] : null; continue; }
+    if ((m = l.match(/^ {4}([A-Za-z0-9_]+):\s*$/))) { flush(); cur = { tiers: [] }; continue; }
+    if (!cur) continue;
+    if ((m = l.match(/^ {6}(id|level|recast|recast_id):\s*(\d+)/))) { cur[m[1] === 'recast_id' ? 'rid' : m[1]] = Number(m[2]); continue; }
+    if ((m = l.match(/^ {8}recast_id:\s*(\d+)/))) { cur.chRid = Number(m[1]); continue; } // charges の中の再使用の番号（クイックドロー 195・戦術魔道書 231 は本体と違う番号）
+    if ((m = l.match(/^ {6}add_type:\s*\[(.*)\]/))) { cur.add = m[1].split(',').map(x => x.trim()).reduce((v, x) => { if (!(x in AB_ADD)) throw new Error('abilities.yaml の知らない add_type ' + x); return v | AB_ADD[x]; }, 0); continue; }
+    if ((m = l.match(/^\s+- \{(.*)\}\s*$/))) { const t = {}; for (const kv of m[1].split(',')) { const [k, v] = kv.split(':').map(x => x.trim()); t[k] = /^\d+$/.test(v) ? Number(v) : v; } if (t.level != null && t.max != null) cur.tiers.push(t); }
+  }
+  flush();
+}
+if (Object.keys(out.abil).length < 500) throw new Error('abilities.yaml のアビリティが少ない ' + Object.keys(out.abil).length);
 // チャージ制：abch[再使用の番号] = [[ジョブ, 取得Lv, 最大の回数, 1回たまる秒, 短くするメリポの番号], …]（Lvの低い順）
 out.abch = {};
-for (const r of rows(await get('abilities_charges'))) (out.abch[Number(r[0])] ||= []).push([Number(r[1]), Number(r[2]), Number(r[3]), Number(r[4]), Number(r[5])]);
+for (const [rid, ...c] of abChTmp) (out.abch[rid] ||= []).push(c); // 5つ目（メリポ）は有無だけ（1/0）
 for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
 // ウェポンスキル：[必要スキル値, 使えるジョブ(ビット), メインのみ, 習得が要る]（data/weapon_skills.yaml）
 {
