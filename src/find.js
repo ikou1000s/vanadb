@@ -17,9 +17,11 @@
     .replace(/[\s・'’\-]/g, '');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const url = r => BASE + (r[0] === 2 ? r[1] : (r[0] === 1 ? 'spell/' : 'item/') + r[1] + '.html');
+  // 打った語がちょうどこれなら、ゲーム内の名前に読み替える（2026-12-16。元の語は名前の中に1件も無い物だけ）
+  const SAME = { 寿司: 'スシ', ワープリング: 'デジョンリング', ワイドスキャン: '広域スキャン', サポジョブ: 'サポートジョブ' };
   // 空白で区切った語をすべて含む物。分類の名前（「胴」「白魔法」など）にも当たる
   const search = (q, kindFilter) => {
-    const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(w => w.replace(/ダイナミス/g, 'デュナミス')); // 英語読みの「ダイナミス」もゲーム内の名前「デュナミス」で探す
+    const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(w => SAME[w] || w.replace(/ダイナミス/g, 'デュナミス').replace(/飛空挺/g, '飛空艇')); // 英語読みの「ダイナミス」もゲーム内の名前「デュナミス」で探す
     if (!words.length || !data) return [];
     const out = [];
     for (const r of data.rows) {

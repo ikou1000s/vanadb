@@ -107,20 +107,20 @@ export function writeFind(ctx) {
         const m = /^(\d+)\.html$/.exec(f); if (!m) continue;
         const x = Z.get(+m[1]); if (!x || !x.ja || x.ja === 'unknown') continue;
         const ZA = { 73: 'サルベージの遺構', 74: 'サルベージの遺構', 75: 'サルベージの遺構', 76: 'サルベージの遺構', 69: 'アサルトの作戦領域', 66: 'アサルトの作戦領域', 63: 'アサルトの作戦領域', 56: 'アサルトの作戦領域', 55: 'アサルトの作戦領域', 77: 'アサルトの作戦領域' }; // 舞台のエリア（2026-12-07）。「アサルト」「サルベージ」ちょうどの語では contents.html の節を上に出すため、呼び名は語の一部にする（地図は語を含む物として下に出る）
-        const za = [ZA[+m[1]] || '', x.ja.startsWith('デュナミス') ? 'デュナミス' : ''].filter(Boolean).join('・');
+        const za = [ZA[+m[1]] || '', x.ja.startsWith('デュナミス') ? 'デュナミス・裏・' + (x.ja.includes('〔Ｄ〕') ? '新裏' : '旧裏') : ''].filter(Boolean).join('・');
         rows.push([2, `maps/${f}`, x.ja, [x.en || '', za].filter(Boolean).join('・'), kindOf('地図'), '']);
       }
     } }
   // サイトの中のページ（一覧・ジョブ・解説）。「ジョブポイント」「称号」「メリポ」などページの名前や呼び名で打っても0件にならないように（2026-12-07）
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
   { const ALIAS = {
-      'jobpoints.html': 'JP・ジョブポ・ギフト・ジョブマスター', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
-      'trust-ascend.html': 'フェイスの強化', 'jobsets.html': 'AF・アーティファクト・AF1・AF2・AF3・レリック装束・エンピ装束・エンピリアン装束・ジョブ専用装束', 'odyssey.html': 'シェオル・Odyssey', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器', 'contents.html': 'コンテンツ・バトルコンテンツ', 'latent.html': '潜在能力', 'time.html': '曜日・時計・ヴァナ時間・月齢・月の満ち欠け', 'mob-resist.html': '耐性・弱点',
+      'jobpoints.html': 'JP・ジョブポ・ギフト・ジョブマスター・キャパポ・キャパシティポイント・CP', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
+      'trust-ascend.html': 'フェイスの強化', 'jobsets.html': 'AF・アーティファクト・AF1・AF2・AF3・レリック装束・エンピ装束・エンピリアン装束・ジョブ専用装束', 'odyssey.html': 'シェオル・Odyssey', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器・エルゴンウェポン・エルゴン武器・プライム武器', 'contents.html': 'コンテンツ・バトルコンテンツ', 'latent.html': '潜在能力', 'time.html': '曜日・時計・ヴァナ時間・月齢・月の満ち欠け', 'mob-resist.html': '耐性・弱点',
       'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練・マジアン',
       'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
       'buffs.html': 'ステータス', 'jug-pets.html': '獣使い・ジャグペット・ジャグ・ペット', 'magic/summon.html': '召喚獣・アバター', 'mission/adoulin.html': 'アドゥリン・SoA', 'mission/cop.html': 'プロマシア・CoP', 'mission/roz.html': 'ジラート・RoZ', 'mission/toau.html': 'アトルガン・ToAU', 'mission/wotg.html': 'アルタナ・WotG', 'mission/rov.html': '星唄・RoV', 'mission/tvr.html': 'TVR', 'mission/abyssea.html': 'アビセア', 'job/geo.html': '羅盤', 'job/drg.html': '飛竜', 'job/run.html': '魔剣', 'traits.html': '特性・二刀流・トレジャーハンター・トレハン', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
       'report.html': '問い合わせ・要望・不具合', 'about.html': '運営者・プライバシーポリシー',
-      'ki/slips.html': 'クレームスリップ', 'magic/blue.html': 'ラーニング', 'quest/jeuno.html': '限界突破・限界クエスト・限界クエ', 'maps/index.html': 'マップ・天候', 'items/furnishing.html': 'モグハウス・家具' };
+      'ki/slips.html': 'クレームスリップ', 'magic/blue.html': 'ラーニング', 'quest/jeuno.html': '限界突破・限界クエスト・限界クエ', 'maps/index.html': 'マップ・天候・採集・HELM・採掘・伐採・収穫・草刈り', 'ws/index.html': '技連携・連携・湾曲・核熱・分解・重力・光連携・闇連携・極光・黒闇', 'items/furnishing.html': 'モグハウス・家具' };
     const JOBS = { war: 'WAR・戦', mnk: 'MNK・モ', whm: 'WHM・白', blm: 'BLM・黒', rdm: 'RDM・赤', thf: 'THF・シ', pld: 'PLD・ナ', drk: 'DRK・暗', bst: 'BST・獣', brd: 'BRD・吟', rng: 'RNG・狩', sam: 'SAM・侍', nin: 'NIN・忍', drg: 'DRG・竜', smn: 'SMN・召', blu: 'BLU・青', cor: 'COR・コ', pup: 'PUP・か', dnc: 'DNC・踊', sch: 'SCH・学', geo: 'GEO・風', run: 'RUN・剣・ルーンフェンサー' };
     const files = [];
     for (const f of fs.readdirSync(SITE).sort()) if (f.endsWith('.html') && !['404.html', 'find.html', 'index.html'].includes(f)) files.push(f);
@@ -146,8 +146,10 @@ export function writeFind(ctx) {
     }
   }
   // 性能の名前と略語（ストアTP・DA・FC・DT・MB・トレハンなど）→ 性能で探す（search.html?stat=）。性能名は items.json の meta.stats にある物だけ（2026-12-07）
-  { const ST = [['ストアTP', 'STP'], ['ダブルアタック%', 'DA'], ['トリプルアタック%', 'TA'], ['ファストキャスト%', 'FC'], ['被ダメージ%', 'DT・被ダメ'], ['被物理ダメージ%', 'PDT'], ['被魔法ダメージ%', 'MDT'],
-      ['マジックバーストダメージ', 'MB・マジバ'], ['トレジャーハンター', 'TH・トレハン'], ['移動速度%', ''], ['ケアル回復量%', ''], ['ウェポンスキルのダメージ%', 'WSダメ'], ['連携ボーナス', ''], ['ヘイスト%', ''], ['二刀流', '']];
+  { const ST = [['ストアTP', 'STP'], ['ダブルアタック%', 'DA'], ['トリプルアタック%', 'TA'], ['ファストキャスト%', 'FC・詠唱短縮・リキャスト'], ['被ダメージ%', 'DT・被ダメ・カット装備・カット率'], ['被物理ダメージ%', 'PDT'], ['被魔法ダメージ%', 'MDT'],
+      ['マジックバーストダメージ', 'MB・マジバ'], ['トレジャーハンター', 'TH・トレハン'], ['移動速度%', ''], ['ケアル回復量%', ''], ['ウェポンスキルのダメージ%', 'WSダメ'], ['連携ボーナス', ''], ['ヘイスト%', ''], ['二刀流', ''],
+      // 2026-12-16：略した語で0件だった性能
+      ['魔命', '魔法命中率'], ['魔攻', '魔法攻撃力'], ['飛命', '飛び道具の命中'], ['飛攻', '飛び道具の攻撃力'], ['魔回避', '魔法回避率'], ['魔防', '魔法防御力'], ['モクシャ', '与TP'], ['敵対心', 'ヘイト'], ['クリティカルヒット%', 'クリティカル・クリ'], ['リフレシュ', ''], ['リジェネ', ''], ['スナップショット', ''], ['カウンター', ''], ['コンサーブMP', ''], ['契約の履行使用間隔', '履行間隔']];
     for (const [k, al] of ST) rows.push([2, 'search.html?stat=' + encodeURIComponent(k), k.replace(/%$/, '') + 'の装備（性能で探す）', [al, '性能'].filter(Boolean).join('・'), kindOf('ページ'), '']);
   }
   // ── ここから下は「そのほかの一覧の項目」（2026-12-15 ボス「称号を検索しても出ない。DBの項目は全て検索で引っ掛かるように」）
