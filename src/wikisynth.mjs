@@ -22,4 +22,4 @@ export function loadSynth(DATA, items) {
   return cache;
 }
 
-export const SYNTH_WIKI_NOTE = '※の付いたレシピは、元データ（LandSandBoat）に無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各アイテムのページから足した物です（主にスキル100を超える物・アドゥリン以後の素材）。スキルは目安です。';
+export const SYNTH_WIKI_NOTE = '※の付いたレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各アイテムのページから足した物です（主にスキル100を超える物・アドゥリン以後の素材）。スキルは目安です。';

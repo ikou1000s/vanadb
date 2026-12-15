@@ -75,6 +75,6 @@ export function giftSection(jobId) {
   return {
     n: steps.size,
     html: `<div class="tbl simple2"><div class="r h"><div class="c-n">使ったJP</div><div class="c-fx">貰える効果</div></div>${rows}</div>
-<p class="src">数字は有志のサーバー LandSandBoat のデータ（GPLv3）です。数字は各段のデータの値で（同じ効果の段の数字が、その段で増える分か合計かはゲーム本体と照らしていません）、Lv99の時だけ効きます。見出しは英語の説明を短く日本語にした物で、ゲーム内の表記・単位とは違うことがあります。</p>`,
+<p class="src">数字は有志が公開しているゲームのデータ（GPLv3）です。数字は各段のデータの値で（同じ効果の段の数字が、その段で増える分か合計かはゲーム本体と照らしていません）、Lv99の時だけ効きます。見出しは英語の説明を短く日本語にした物で、ゲーム内の表記・単位とは違うことがあります。</p>`,
   };
 }

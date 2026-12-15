@@ -28,25 +28,25 @@ export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
   const skillOf = fid => fid === 8226 ? '射撃' : '格闘';
   const sorted = fid => [...frames.get(fid)].sort((a, b) => d.skills[a][0] - d.skills[b][0] || a - b);
   const row = (fid, id) => { const [lv, dist] = d.skills[id]; return `<li><b>${esc(nm(id))}</b>　${skillOf(fid)}スキル ${lv ? `${lv}以上` : '最初から'}・連携属性 ${sc(id)}・届く距離 ${dist}</li>`; };
-  const frameHtml = (fid, link = '') => frames.has(fid) ? `<h2>このフレームのオートマトンが使う技</h2><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul><p class="note">オートマトンはTPが1000以上たまると、${skillOf(fid)}スキルが届いている技から選んで使います（数値はLandSandBoatの値・参考）。${link}</p>` : '';
+  const frameHtml = (fid, link = '') => frames.has(fid) ? `<h2>このフレームのオートマトンが使う技</h2><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul><p class="note">オートマトンはTPが1000以上たまると、${skillOf(fid)}スキルが届いている技から選んで使います（数値は元データの値・参考）。${link}</p>` : '';
   const attHtml = id => att.has(id) ? `<p class="note">このアタッチメントを付けると、オートマトンが技「${att.get(id).map(a => esc(nm(a))).join('・')}」を使うようになります。</p>` : '';
   // ヘッドごとの魔法（d.spells＝[魔法, 必要なオートマトン魔法スキル, ヘッドのビット]。ヘッドの品番 8193〜8198 → ビット 0〜5）
   let spl = new Map(); try { spl = readLua(path.join(DATA, 'spells.lua')); } catch { }
   const spOf = hid => (d.spells || []).filter(([, , h]) => hid >= 8193 && hid <= 8198 && (h & (1 << (hid - 8193)))).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
   const spName = id => { const s = spl.get(id); return s ? `<a href="${BASE}spell/${id}.html">${esc(s.ja)}</a>` : `#${id}`; };
   const spRow = ([id, lv]) => `<li><b>${spName(id)}</b>　オートマトン魔法スキル ${lv ? `${lv}以上` : '最初から'}</li>`;
-  const NOTE = 'オートマトンが使う魔法はヘッドで決まり、オートマトン魔法スキルが届いている物から、そのときの状況で選んで唱えます（数値はLandSandBoatの値・参考）。';
+  const NOTE = 'オートマトンが使う魔法はヘッドで決まり、オートマトン魔法スキルが届いている物から、そのときの状況で選んで唱えます（数値は元データの値・参考）。';
   const headHtml = (hid, link = '') => { const l = spOf(hid); return l.length ? `<h2>このヘッドのオートマトンが使う魔法（${l.length}件）</h2><ul class="acq">${l.map(spRow).join('')}</ul><p class="note">${NOTE}${link}</p>` : ''; };
   const heads = [8193, 8194, 8195, 8196, 8197, 8198].filter(h => spOf(h).length);
   // 魔法のページ：この魔法を唱えるヘッド（オートマトン魔法スキルの値つき）
   const spellHtml = (sid, iname) => {
     const r = (d.spells || []).find(([id]) => id === sid); if (!r) return '';
     const hs = heads.filter(h => r[2] & (1 << (h - 8193))); if (!hs.length) return '';
-    return `<h2>オートマトンも唱える</h2><p>${hs.map(h => `<a class="bd cat" href="${BASE}item/${h}.html">${esc(iname(h))}</a>`).join(' ')}</p><p class="note">このヘッドを付けたオートマトンは、オートマトン魔法スキルが ${r[1] ? `${r[1]}以上` : '最初から'} でこの魔法を唱えます（数値はLandSandBoatの値・参考）。<a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。</p>`;
+    return `<h2>オートマトンも唱える</h2><p>${hs.map(h => `<a class="bd cat" href="${BASE}item/${h}.html">${esc(iname(h))}</a>`).join(' ')}</p><p class="note">このヘッドを付けたオートマトンは、オートマトン魔法スキルが ${r[1] ? `${r[1]}以上` : '最初から'} でこの魔法を唱えます（数値は元データの値・参考）。<a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。</p>`;
   };
   const spTable = iname => heads.length ? `<h2 id="sp">ヘッドごとのオートマトンの魔法</h2><p class="lead">${NOTE}</p>`
     + heads.map(h => `<h3><a href="${BASE}item/${h}.html">${esc(iname(h))}</a> <span class="cnt">${spOf(h).length}件</span></h3><ul class="acq">${spOf(h).map(spRow).join('')}</ul>`).join('') : '';
-  const table = iname => spTable(iname) + `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値はLandSandBoatの値・参考）。</p>`
+  const table = iname => spTable(iname) + `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値は元データの値・参考）。</p>`
     + [...frames.keys()].map(fid => `<h3><a href="${BASE}item/${fid}.html">${esc(iname(fid))}</a></h3><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul>`).join('');
   return { frames, att, heads, spCount: new Set((d.spells || []).map(x => x[0])).size, frameHtml, attHtml, headHtml, spellHtml, table };
 }
@@ -68,7 +68,7 @@ export function loadPuppet(DATA) {
     }
     if (!used.length) return '';
     return `<h2>オートマトンの${PUP_SLOT[v.slot]}の属性の容量</h2><ul class="stats">${used.map(([e, n]) => `<li>${e} <b>${n}</b></li>`).join('')}</ul>`
-      + `<p class="note">ヘッドとフレームの容量で、付けられるアタッチメントの属性と数が決まります（数値はLandSandBoatの値・参考）。${link}</p>`;
+      + `<p class="note">ヘッドとフレームの容量で、付けられるアタッチメントの属性と数が決まります（数値は元データの値・参考）。${link}</p>`;
   };
   return { by, html };
 }

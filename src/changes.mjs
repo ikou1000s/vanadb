@@ -15,6 +15,8 @@ export function cleanSubject(s) {
   t = t.replace(/[・、]?\s*Addness\s*[0-9a-f]{8}/g, '')
        .replace(/[・、]?\s*ボス\s*\d{1,2}\/\d{1,2}「[^」]*」/g, '')
        .replace(/（\s*[・、]?\s*）/g, '').replace(/（[・、]/g, '（').replace(/[・、]）/g, '）');
+  // 公開ページに外部ツールの名前を出さない（11/27 ボスの決まり・ノウハウ帳6節）
+  t = t.replace(/(?:LandSandBoat|Windower(?:\s*Resources)?|Journal-FFXI-JP|LSB)(?:\s+(?:sql\/)?[a-z_]+(?:\.sql|\.yaml)?)*\s*/g, '元のデータ').replace(/元のデータのデータ/g, '元のデータ');
   const i = t.indexOf('。');
   if (i > 0) t = t.slice(0, i);
   let cutLong = false;

@@ -123,7 +123,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
     const tr = f => { const [r, n, all] = famRes[f], v = mobRes[r]; return `<tr><th>${esc(famJa(f))}${n < all ? `<small class="nl">（${all}体中${n}体）</small>` : ''}</th><td class="r0">${esc(ecoJa(f))}</td>${v.slice(1, 5).map(phys).join('')}${v.slice(14, 22).map(rank).join('')}${v.slice(22, 32).map(rank).join('')}</tr>`; };
     page('mob-resist.html', `モンスターの系統ごとの耐性（${fams2.length}系統）`, `FF11のモンスター${fams2.length}系統の耐性の一覧。斬・突・格・打のダメージの倍率、火〜闇の属性の耐性ランク、麻痺・睡眠・スタンなど弱体の耐性ランク。`, 'モンスターの系統ごとの耐性', `${fams2.length}系統`,
       `<p class="lead">系統（ゴブリン・スケルトンなど）ごとの耐性です。<b>斬・突・格・打</b>は受けるダメージの倍率（×1.25＝よく効く、×0.5＝半分）。<b>属性と弱体</b>は耐性ランクで、−3が最も効きやすく、数字が大きいほど効きにくく、<b>無効</b>（ランク11）は弱体が入らず精霊魔法は1/4になります。</p>
-<p class="note">同じ系統でもNMや場所で違うモンスターがいるので、系統で一番多い値を出しています（「◯体中◯体」はその割合）。吸収（ボムの火など）・個別のNMの耐性はこの表に入りません。もとのデータは <a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/mob_resistances.sql と sql/mob_pools.sql です。</p>
+<p class="note">同じ系統でもNMや場所で違うモンスターがいるので、系統で一番多い値を出しています（「◯体中◯体」はその割合）。吸収（ボムの火など）・個別のNMの耐性はこの表に入りません。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
 <div class="tw"><table class="grid mres" id="mr">${th}${fams2.map(tr).join('')}</table></div>`);
   }
 
@@ -142,7 +142,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
     const pRow = p => { const [n, mn, mx, t, d] = pets[p]; return `<div class="r" data-id="${p}"><div class="c-n"><b>${esc(pName(n))}</b><small>壺：${jugCell(p)}</small></div><div class="c-fx">装備Lv${mn}・ペットのLv上限${mx}・呼べる時間${tm(t)}${DT[d] ? `・攻撃は${DT[d]}` : ''}</div></div>`; };
     page('jug-pets.html', `獣使いの呼び出しペット（${ids.length}種）`, `FF11の獣使いが「よびだす」で呼べるペット${ids.length}種の一覧。使う壺、壺の装備Lv、ペットのLvの上限、呼べる時間、攻撃の種類。`, '獣使いの呼び出しペット', `${ids.length}種`,
       `<p class="lead">獣使いのアビリティ「よびだす」で呼べるペットです。壺（矢弾の欄に付ける物）ごとに呼べるペットが決まっています。<b>装備Lv</b>はその壺を付けられるLv、<b>ペットのLv上限</b>は呼んだペットがそれ以上には上がらないLv、<b>呼べる時間</b>は呼んでからいなくなるまでの時間です。</p>
-<p class="note">ペットの名前は、もとのデータの英語の表記です。Lvの上限（Lv99より上）はメリットポイント・装備で伸びる物があります。もとのデータは <a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/pet_list.sql と sql/item_weapon.sql です。</p>
+<p class="note">ペットの名前は、もとのデータの英語の表記です。Lvの上限（Lv99より上）はメリットポイント・装備で伸びる物があります。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
 <nav class="bands">${PB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja.replace(/（.*/, ''))}<span>${l.length}</span></a>`).join('')}</nav>${filterBox('jp2')}
 <div class="tbl simple2" id="jp2"><div class="r h"><div class="c-n">ペット（壺）</div><div class="c-fx">Lv・時間</div></div>${PB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種</span></div>${l.map(pRow).join('')}`).join('')}</div>`);
   }
@@ -162,7 +162,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
     const lRow = id => { const it = items.get(id); return `<div class="r" data-id="${id}" data-j="${it.jobs || 0}"><div class="c-n">${hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : `<b>${esc(it.ja)}</b>`}<small>${esc(it.en)}${it.level ? `・Lv${it.level}` : ''}</small></div><div class="c-fx"><b>${esc(latent.conds(id).join('／'))}</b>${dsc(id) ? `<br><small>${esc(dsc(id))}</small>` : ''}</div></div>`; };
     page('latent.html', `条件つきで効く装備・潜在能力の条件（${ids.length}品）`, `FF11の潜在能力などで、条件がそろった時だけ能力が働く装備${ids.length}品の一覧。HP・TP・サポートジョブ・曜日・天候・場所など、ゲーム内の説明文に書かれていない条件も分かります。`, '条件つきで効く装備（潜在能力など）', `${ids.length}品`,
       `<p class="lead">潜在能力などで、<b>条件がそろった時だけ</b>能力が働く装備です。ゲーム内の説明文は「潜在能力:命中+5」のように条件を書かない物が多いので、働く条件を太字で添えました。下の小さな字はゲーム内の説明文です。</p>
-<p class="note">「TPが1000未満」は今のTP（0〜3000）の数え方です。条件が2つ以上ある装備は「／」で並べ、分け方は1つ目の条件で決めています。もとのデータは <a href="https://github.com/LandSandBoat/server" rel="noopener" target="_blank">LandSandBoat</a>（GPLv3）の sql/item_latents.sql で、本物のゲームと違う所が残っていることがあります。</p>
+<p class="note">「TPが1000未満」は今のTP（0〜3000）の数え方です。条件が2つ以上ある装備は「／」で並べ、分け方は1つ目の条件で決めています。もとのデータは 有志が公開しているゲームのデータ（GPLv3） で、本物のゲームと違う所が残っていることがあります。</p>
 <nav class="bands">${LB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>${ltJobs}<div class="row"><label>名前・条件</label><input type="search" class="tfilter" data-for="ltn" placeholder="名前や条件の一部で絞る（例：曜日・サポ・TP）"></div>
 <div class="tbl simple2" id="ltn"><div class="r h"><div class="c-n">装備</div><div class="c-fx">働く条件／ゲーム内の説明文</div></div>${LB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}品</span></div>${l.map(lRow).join('')}`).join('')}</div>`);
   }
