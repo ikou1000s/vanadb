@@ -27,6 +27,7 @@ import { writeRema } from './rema.mjs';
 import { writeOdyssey } from './odyssey.mjs';
 import { writeJobsets } from './jobsets.mjs';
 import { writeContents } from './contents.mjs';
+import { writeWarps } from './warps.mjs';
 import { writeSynergy } from './synergy.mjs';
 import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
@@ -765,6 +766,8 @@ const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT,
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const rm = writeRema({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const ct = writeContents({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
+const wp = writeWarps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER });
+console.log('ワープの場所', wp.count);
 console.log('バトルコンテンツの入口', ct.count, '種', ct.links, 'リンク');
 const cm = writeCommands({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, readLua, fs, path });
 writeJobPages(more, ex);
@@ -813,7 +816,7 @@ ${homeSec(more.home, 'magic')}
 ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n || 0, ic, 'w')).join('')}</div></section>
 ${qs2.home}
 ${mp.home}
-${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + au.home + lk.home + ls.home + '</div></section>')}
+${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + au.home + lk.home + ls.home + '</div></section>')}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
 
@@ -925,7 +928,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     thinSet.add(u);
   }
   console.log('検索から外した薄いページ', thinSet.size);
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...wp.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);

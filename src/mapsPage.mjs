@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
+import { loadWarps, warpsOfZone } from './warps.mjs';
 import { mergedShops, mergedHelm, wikiShopNote, WIKI_SRC } from './wikiacq.mjs';
 
 const REGIONS = [
@@ -209,6 +210,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (l.length && !(l.length === 1 && l[0][0] === 0)) weatherZ.set(Number(z), l);
   } }
   const wName = w => `${WEATHER_JA[w]}${WEATHER_EL[w] ? `（${WEATHER_EL[w]}）` : ''}`;
+  const warps = loadWarps(ROOT); // ホームポイントとサバイバルガイドの場所（src/warps.json）
   const aboutOf = z => {
     const k = regOf(z), g = groups.get(k); let h = '';
     // 隣：出入り口のある隣を全部（ダンジョン・地図の無いエリアも）。地図のある所はリンク、無い所は名前だけ
@@ -216,6 +218,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     h += `<h2>このエリアについて</h2><p>${esc(zname(z))}${zen(z) ? `（${esc(zen(z))}）` : ''}は、${g ? `<a href="${BASE}maps/index.html#mg-${k}">${g[1]}</a>（${g[0]}）` : 'そのほか'}のエリアです。`
       + `${nb.length ? `出入り口でつながる隣のエリアは${nb.length}か所です。` : ''}${(mobZ.get(z) || new Set()).size ? `アイテムを落とすモンスターが${mobZ.get(z).size}種類います。` : ''}${(questZ.get(zkey(zen(z))) || []).length ? `このエリアで受けるクエストは${questZ.get(zkey(zen(z))).length}件です。` : ''}${(shopZ.get(z) || []).length ? `買い物ができるお店は${shopZ.get(z).length}店です。` : ''}${(helmZ.get(z) || []).length ? `${helmZ.get(z).map(x => HELM_JA[x.type]).join('・')}ができます。` : ''}${(() => { const e = (weatherZ.get(z) || []).filter(([w, p]) => WEATHER_EL[w] && p >= 5); return e.length ? `属性の天候は${e.slice(0, 3).map(([w]) => wName(w)).join('・')}がよく出ます。` : ''; })()}</p>`;
     if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li>${zoneSet.has(x) ? `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>` : `<span>${esc(zname(x))}</span>`}</li>`).join('')}</ul>${k && worldRegs.has(k) ? `<p class="note"><a href="${BASE}maps/world.html#w-${k}">${esc((groups.get(k) || [, k])[1])}のつながり地図</a>で、まわりのエリアとのつながりを見られます。</p>` : ''}`;
+    h += warpsOfZone(warps, z, BASE);
     // このエリアでできること（data/zones.lua の can_◯◯。エリアの一覧 zones.html と同じ元）
     { const zi = Z.get(z) || {};
       const can = [['マウントに乗る', zi.can_mount], ['ペット（召喚獣・呼び出し）を出す', zi.can_pet], ['ネクサスケープを使う', zi.can_nexus], ['ほかのエリアの人をパーティに誘う', zi.can_invite_cross_zone]];
