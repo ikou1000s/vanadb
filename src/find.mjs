@@ -119,9 +119,9 @@ export function writeFind(ctx) {
       'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練・マジアン',
       'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
       'buffs.html': 'ステータス', 'jug-pets.html': '獣使い・ジャグペット・ジャグ・ペット', 'magic/summon.html': '召喚獣・アバター', 'mission/adoulin.html': 'アドゥリン・SoA', 'mission/cop.html': 'プロマシア・CoP', 'mission/roz.html': 'ジラート・RoZ', 'mission/toau.html': 'アトルガン・ToAU', 'mission/wotg.html': 'アルタナ・WotG', 'mission/rov.html': '星唄・RoV', 'mission/tvr.html': 'TVR', 'mission/abyssea.html': 'アビセア', 'job/geo.html': '羅盤', 'job/drg.html': '飛竜', 'job/run.html': '魔剣', 'traits.html': '特性・二刀流・トレジャーハンター・トレハン', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
-      'report.html': '問い合わせ・要望・不具合', 'about.html': '運営者・プライバシーポリシー', 'maps/index.html': 'マップ',
-      'ki/slips.html': 'クレームスリップ', 'items/furnishing.html': 'モグハウス・家具' };
-    const JOBS = { war: 'WAR・戦', mnk: 'MNK・モ', whm: 'WHM・白', blm: 'BLM・黒', rdm: 'RDM・赤', thf: 'THF・シ', pld: 'PLD・ナ', drk: 'DRK・暗', bst: 'BST・獣', brd: 'BRD・吟', rng: 'RNG・狩', sam: 'SAM・侍', nin: 'NIN・忍', drg: 'DRG・竜', smn: 'SMN・召', blu: 'BLU・青', cor: 'COR・コ', pup: 'PUP・か', dnc: 'DNC・踊', sch: 'SCH・学', geo: 'GEO・風', run: 'RUN・剣' };
+      'report.html': '問い合わせ・要望・不具合', 'about.html': '運営者・プライバシーポリシー',
+      'ki/slips.html': 'クレームスリップ', 'magic/blue.html': 'ラーニング', 'quest/jeuno.html': '限界突破・限界クエスト・限界クエ', 'maps/index.html': 'マップ・天候', 'items/furnishing.html': 'モグハウス・家具' };
+    const JOBS = { war: 'WAR・戦', mnk: 'MNK・モ', whm: 'WHM・白', blm: 'BLM・黒', rdm: 'RDM・赤', thf: 'THF・シ', pld: 'PLD・ナ', drk: 'DRK・暗', bst: 'BST・獣', brd: 'BRD・吟', rng: 'RNG・狩', sam: 'SAM・侍', nin: 'NIN・忍', drg: 'DRG・竜', smn: 'SMN・召', blu: 'BLU・青', cor: 'COR・コ', pup: 'PUP・か', dnc: 'DNC・踊', sch: 'SCH・学', geo: 'GEO・風', run: 'RUN・剣・ルーンフェンサー' };
     const files = [];
     for (const f of fs.readdirSync(SITE).sort()) if (f.endsWith('.html') && !['404.html', 'find.html', 'index.html'].includes(f)) files.push(f);
     for (const d of ['ability', 'maps', 'mission', 'quest', 'ws']) if (fs.existsSync(path.join(SITE, d, 'index.html'))) files.push(d + '/index.html');
