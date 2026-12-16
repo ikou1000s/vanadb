@@ -31,6 +31,7 @@ import { writeWarps } from './warps.mjs';
 import { writeTime } from './time.mjs';
 import { writeCurrency } from './currency.mjs';
 import { writeDig } from './digging.mjs';
+import { writeRaising } from './raising.mjs';
 import { writeSynergy } from './synergy.mjs';
 import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
@@ -773,6 +774,7 @@ const wp = writeWarps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SH
 console.log('ワープの場所', wp.count);
 const tm = writeTime({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const dg = writeDig({ ROOT, items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
+const ra = writeRaising({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const cu = writeCurrency({ items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 console.log('バトルコンテンツの入口', ct.count, '種', ct.links, 'リンク');
 const cm = writeCommands({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, readLua, fs, path });
@@ -822,7 +824,7 @@ ${homeSec(more.home, 'magic')}
 ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n || 0, ic, 'w')).join('')}</div></section>
 ${qs2.home}
 ${mp.home}
-${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + (dg.count ? tile(`${BASE}dig.html`, 'チョコボの穴掘り', dg.count, '掘', 'ex') : '') + au.home + lk.home + ls.home + '</div></section>')}
+${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + (dg.count ? tile(`${BASE}dig.html`, 'チョコボの穴掘り', dg.count, '掘', 'ex') : '') + tile(`${BASE}chocobo.html`, 'チョコボ育成', ra.count, '育', 'ex') + au.home + lk.home + ls.home + '</div></section>')}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
 
@@ -934,7 +936,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     thinSet.add(u);
   }
   console.log('検索から外した薄いページ', thinSet.size);
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);
