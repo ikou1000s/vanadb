@@ -18,6 +18,7 @@ const TITLE = load('titles.lua', /\[(\d+)\] = \{id=\d+,en="[^"]*",ja="([^"]*)"()
 const pages = new Map(), linked = new Map(), titles = new Map();
 const text = async id => {
   if (!pages.has(id)) {
+    await new Promise(r => setTimeout(r, 1500)); // 用語辞典の決まり：記事は1秒に1回まで（https://wiki.ffo.jp/crawler.html）
     const h = await (await fetch(`https://wiki.ffo.jp/html/${id}.html`, { headers: UA })).text();
     titles.set(id, ((/<title>([^<]*)<\/title>/.exec(h) || [])[1] || '').replace(/\/FF11用語辞典.*$/, '').trim());
     linked.set(id, new Set([...h.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(m => m[1].trim())));
@@ -241,6 +242,14 @@ const SPEC = {
     ['モンスターを写すのに使う道具', 'gear', 13119, '参加するには', '参加報酬', ['獣写器', '獣影板']],
     ['魔獣のデータが入るアイテム', 'item', 13119, '参加するには', '参加報酬', ['封獣板', '魔獣鏡', '公式魔獣鏡']],
   ]],
+  // ↓ 2026-12-17 追加：フィールド・オブ・ヴァラー／グラウンド・オブ・ヴァラー（エリアは、自主訓練の記事の目次と、グラウンドの記事の「対象エリア一覧」から）
+  fov: [16607, [
+    ['対象のエリア（三国〜北方）', 'zone', 17552, 'ページ内メニュー', '関連項目'],
+    ['対象のエリア（「ジラートの幻影」のエリア）', 'zone', 17553, 'ページ内メニュー', 'グラウンド・オブ・ヴァラー'],
+  ]],
+  gov: [23708, [
+    ['対象のエリア', 'zone', 23708, '対象エリア一覧', '自主訓練'],
+  ]],
   menace: [28708, [
     ['対応するフィールドエリア', 'zone', 28708, 'NMリスト', '報酬について', ['ケイザック古戦場', 'エヌティエル水林', 'モリマー台地', 'マリアミ渓谷', 'ヨルシア森林', 'カミール山麓']],
     ['だいじなもの', 'ki', 28708, '概要及び参加条件', '報酬について'],
@@ -277,8 +286,10 @@ const SPEC = {
     ['報酬の武器', 'gear', 35563, 'BF', '関連項目'],
   ]],
 };
-const out = {};
+// 引数に節のキーを書くと、その節だけ取り直す（例：node tools/contents/make.mjs fov gov）。ほかの節は今のデータのまま
+const ONLY = process.argv.slice(2), out = ONLY.length ? JSON.parse(fs.readFileSync('data/contents.json', 'utf8')) : {};
 for (const [k, [wiki, rows]] of Object.entries(SPEC)) {
+  if (ONLY.length && !ONLY.includes(k)) continue;
   out[k] = { wiki: [...new Set([wiki, ...rows.map(r => r[2])])], rows: [] };
   await text(wiki); // 説明の文の元の記事（行に使わない時も、題を出典に載せる）
   for (const [label, kind, id, from, to, only] of rows) {
@@ -322,6 +333,6 @@ for (const [k, [wiki, rows]] of Object.entries(SPEC)) {
     out[k].rows.push([label, kind, l]);
   }
 }
-for (const v of Object.values(out)) v.titles = v.wiki.map(i => titles.get(i)).filter(Boolean);
+for (const [k, v] of Object.entries(out)) if (!ONLY.length || ONLY.includes(k)) v.titles = v.wiki.map(i => titles.get(i)).filter(Boolean);
 fs.writeFileSync('data/contents.json', JSON.stringify(out));
 for (const [k, v] of Object.entries(out)) { console.log('==', k, v.wiki.join(','), v.titles.join('・')); for (const [l, kind, x] of v.rows) console.log('  ', l, kind, x.length, x.map(y => y[0]).join(' ')); }
