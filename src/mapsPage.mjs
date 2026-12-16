@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { loadWarps, warpsOfZone } from './warps.mjs';
+import { loadDig, digOfZone } from './digging.mjs';
 import { mergedShops, mergedHelm, wikiShopNote, WIKI_SRC } from './wikiacq.mjs';
 
 const REGIONS = [
@@ -210,6 +211,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (l.length && !(l.length === 1 && l[0][0] === 0)) weatherZ.set(Number(z), l);
   } }
   const wName = w => `${WEATHER_JA[w]}${WEATHER_EL[w] ? `（${WEATHER_EL[w]}）` : ''}`;
+  const dig = loadDig(ROOT); // チョコボの穴掘りで掘れる物（src/digging.json）
   const warps = loadWarps(ROOT); // ホームポイントとサバイバルガイドの場所（src/warps.json）
   const aboutOf = z => {
     const k = regOf(z), g = groups.get(k); let h = '';
@@ -239,6 +241,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (sh.length) { const n = sh.reduce((s, x) => s + x.l.length, 0); h += `<h3>お店で買える物 <span class="cnt">${sh.length}店・${n}件</span></h3>${sh.some(x => x.nation) ? `<p class="note">国の店の「◯位まで」は、国の順位（コンクエスト）がその順位以内の時だけ買える物です。</p>` : ''}${sh.map(x => `<h4>${esc(x.npc)}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${x.pos ? ` <small>(${esc(x.pos)})</small>` : ''}${x.nation ? ' <small>国の店</small>' : ''}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, p, r, w, lb]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${w && !x.wiki ? '<sup class="nl">※</sup>' : ''} <small>${p ? `${p.toLocaleString()}ギル` : esc(lb || '値段は未確認')}${x.nation && r && r < 3 ? `・${r}位まで` : ''}${x.guild && r && CRAFT_RANK_JA[r] ? `・${CRAFT_RANK_JA[r]}から` : ''}</small></li>`).join('')}</ul>` : ''}`).join('')}${sh.some(x => x.wiki || x.l.some(y => y[4])) ? `<p class="note">※の付いた店・品は、元データに無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。値段は分かる分だけで、古い場合があります。</p>` : ''}`; }
     const hz = helmZ.get(z) || [];
     if (hz.length) h += `<h3>採集（${(hz.every(x => x.type === 'CLAMMING') ? '潮干狩り' : hz.some(x => x.type === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM')}）で取れる物 <span class="cnt">${hz.map(x => HELM_JA[x.type]).join('・')}</span></h3>${hz.map(x => `<h4>${HELM_JA[x.type]}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''} <small>${x.l.length ? `${x.l.length}件` : '取れる物は未確認'}</small></h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, w]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${w && !x.wiki ? '<sup class="nl">※</sup>' : ''}</li>`).join('')}</ul>` : ''}`).join('')}${hz.some(x => x.wiki || x.l.some(y => y[2])) ? `<p class="note">※の付いた場所・品は、元データに無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。</p>` : ''}`;
+    h += digOfZone(dig, z, { esc, BASE, hasPage: ctx.hasPage || (() => true) });
     const wz = weatherZ.get(z) || [];
     if (wz.length) h += `<h3>天候の出やすさ <span class="cnt">${wz.length}種類</span></h3><p class="note">2160日（ヴァナ・ディール日）の周期の全日で、天候が選ばれる割合（ふつう50%・ときどき35%・まれ15%）を足した目安です。日によって出る天候は変わります。</p><ul class="chips">${wz.map(([w, p]) => `<li>${esc(wName(w))} <small>${p}%</small></li>`).join('')}</ul>`;
     const qs = questZ.get(zkey(zen(z))) || [];
