@@ -636,3 +636,6 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 .c-n .nmi span{display:block}.c-n .nmi a{color:#c6d4ee}
 @media (min-width:861px){.tbl.simple.nml .r{grid-template-columns:minmax(320px,1.3fr) minmax(260px,1fr)}}
 .c-req small.ki{font-size:11px;color:var(--sub)}
+
+/* NMの読み（カタカナ）。小さい字の既定の色は暗くて読みにくいので明るく（2026-12-17） */
+.c-n small.yomi{color:var(--sub);font-size:12px}
