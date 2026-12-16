@@ -86,6 +86,31 @@ const RACEITEM = [['スピードアップル', '自分の速さを一時的に�
 const SILK = [['紫', '呼び出しチョコボの速度アップ'], ['赤', '呼び出しチョコボの騎乗時間ボーナス'], ['橙', 'チョコボ騎乗時間+10'], ['空', 'チョコボ掘りがうまくなる'], ['青', 'チョコボ掘りで疲れにくくなる'], ['黒', '宝探しのクリティカル率アップ'], ['白', '宝探しの体力+1'], ['緑', 'お世話がうまくなる']];
 const NAV = [['start', 'はじめ方'], ['egg', '卵'], ['grow', '成長と日数'], ['stats', '能力'], ['care', 'お世話'], ['plan', '育成計画'], ['feed', 'エサ'], ['cond', '体調'], ['ability', 'アビリティ'], ['color', '毛色'], ['breed', '交配（配合）'], ['whistle', '笛と呼び出し'], ['use', '使い道'], ['hunt', '宝探し'], ['race', 'レース'], ['coin', 'チョココイン']];
 
+// 品のページ → 育成ページの節（名前で引く。上の表から作るので、表を直せばリンクも変わる）
+const RAISE = new Map();
+{
+  const add = (n, id, t) => { const l = RAISE.get(n) || []; if (!l.some(x => x[0] === id)) l.push([id, t]); RAISE.set(n, l); };
+  for (const [n, id, t] of [['チョコボの卵', 'egg', '卵の手に入れ方'], ['チョコボの卵', 'color', '生まれる毛色の割合'], ['チョコボの卵', 'grow', '成長の日数'], ['VCSチョコボ登録証', 'grow', '引退と登録証'], ['VCSチョコボ登録証', 'use', '育てたチョコボの使い道'],
+    ['VCS雄鳥診断書', 'breed', '交配（配合）の手順'], ['VCS雌鳥診断書', 'breed', '交配（配合）の手順'], ['VCSハネムーン旅券', 'breed', '交配（配合）の手順'], ['チョコボホイッスル', 'whistle', '笛のもらい方と呼び出し'], ['ホイッスル交換券', 'whistle', '笛のもらい方と呼び出し'],
+    ['タンジャナの野草', 'hunt', '宝探し'], ['チョココイン交換券', 'hunt', '宝探し'], ['チョココイン交換券', 'coin', 'チョココインの交換']]) add(n, id, t);
+  for (const [, l] of FEED) for (const [n] of l) add(n, 'feed', 'エサの効き目');
+  for (const [n] of RACEITEM) add(n, 'race', 'レースで持たせるアイテム');
+  for (const r of RACE) if (r[6]) add(r[6], 'race', 'レースの順番と賞品');
+  for (const [, l] of COIN) for (const n of l.split('、')) add(n, 'coin', 'チョココインの交換');
+}
+// 品のページに直に出す中身（卵の入手と毛色・エサの効き目・レースでの効き目・コインの枚数）。数字は育成ページと同じ表から
+const raiseFacts = (ja, id) => {
+  const l = [], sg = n => (n > 0 ? '+' + n : n < 0 ? '−' + -n : '0');
+  const e = EGG.find(x => x[0] === id);
+  if (e) l.push(`手に入れる所：${e[2]}`, `生まれる毛色の割合の目安：${['黄', '黒', '青', '赤', '緑'].map((c, i) => `${c}${e[i + 3]}%`).join('・')}${/交配/.test(e[2]) ? '（交配の卵は親で決まります）' : ''}`);
+  for (const [g, fs_] of FEED) for (const [n, h, a, t] of fs_) if (n === ja) l.push(`チョコボのエサ（${g}）：満腹 ${sg(h)}・愛情 ${sg(a)}（大きさの目安）${t ? `。${t}` : ''}`);
+  for (const [n, t] of RACEITEM) if (n === ja) l.push(`チョコボレースで：${t}`);
+  for (const [n, s, t] of COIN) if (s.split('、').includes(ja)) l.push(`チョココイン${n}枚で交換できます${t ? `（${t}）` : ''}`);
+  return l.length ? `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+};
+export const raiseHtml = (ja, BASE, id) => (RAISE.has(ja) ? `<h2>チョコボ育成</h2>${raiseFacts(ja, id)}<p class="same">${RAISE.get(ja).map(([id, t]) => `<a href="${BASE}chocobo.html#${id}">${t}</a>`).join('')}</p>` : '');
+export const raiseNames = () => [...RAISE.keys()];
+
 export function writeRaising(ctx) {
   const { items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT } = ctx;
   const rel = 'chocobo.html', nf = n => n.toLocaleString('en-US'), has = p => fs.existsSync(path.join(SITE, p));

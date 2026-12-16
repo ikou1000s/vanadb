@@ -38,7 +38,7 @@ export function writeExtra(ctx) {
   const mounts = load('mounts').sort((a, b) => a.id - b.id);
   counts.mounts = mounts.length;
   page('mounts.html', `マウントの一覧（${mounts.length}種）・チェックリスト`, `FF11のマウント${mounts.length}種の一覧と説明。持っているマウントにチェックを付けられます。`, 'マウント', `${mounts.length}種`,
-    `<div class="tbl simple" data-ck="mt"><div class="r h"><div class="c-n">マウント</div><div class="c-fx">説明（ゲーム内の表記）</div><div class="c-x">用語辞典</div></div>${mounts.map(m => `<div class="r" data-id="${m.id}"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(m.jadesc || '')}</div><div class="c-x"><a href="${ffo(m.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
+    `<p>育てたチョコボは「マイチョコボ」として呼べます。育て方と、マウントにする手順は <a href="${BASE}chocobo.html#whistle">チョコボ育成</a> へ。</p><div class="tbl simple" data-ck="mt"><div class="r h"><div class="c-n">マウント</div><div class="c-fx">説明（ゲーム内の表記）</div><div class="c-x">用語辞典</div></div>${mounts.map(m => `<div class="r" data-id="${m.id}"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(m.jadesc || '')}</div><div class="c-x"><a href="${ffo(m.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
 
   // メリットポイント（共通の項目 → ジョブごとに1群・2群をまとめて → ウェポンスキル）
   const merits = load('merit_points');
