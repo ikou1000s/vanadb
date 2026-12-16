@@ -115,7 +115,7 @@ export function writeFind(ctx) {
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
   { const ALIAS = {
       'jobpoints.html': 'JP・ジョブポ・ギフト・ジョブマスター・キャパポ・キャパシティポイント・CP', 'merits.html': 'メリポ', 'monstrosity.html': 'モンスターになって遊ぶ',
-      'trust-ascend.html': 'フェイスの強化', 'jobsets.html': 'AF・アーティファクト・AF1・AF2・AF3・レリック装束・エンピ装束・エンピリアン装束・ジョブ専用装束', 'odyssey.html': 'シェオル・Odyssey', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器・エルゴンウェポン・エルゴン武器・プライム武器', 'contents.html': 'コンテンツ・バトルコンテンツ', 'latent.html': '潜在能力', 'time.html': '曜日・時計・ヴァナ時間・月齢・月の満ち欠け', 'mob-resist.html': '耐性・弱点',
+      'trust-ascend.html': 'フェイスの強化', 'jobsets.html': 'AF・アーティファクト・AF1・AF2・AF3・レリック装束・エンピ装束・エンピリアン装束・ジョブ専用装束', 'odyssey.html': 'シェオル・Odyssey', 'rema.html': 'RME・レリック武器・ミシック武器・エンピリアン武器・エルゴンウェポン・エルゴン武器・イオニックウェポン・イオニック武器・プライム武器', 'contents.html': 'コンテンツ・バトルコンテンツ', 'latent.html': '潜在能力', 'time.html': '曜日・時計・ヴァナ時間・月齢・月の満ち欠け', 'mob-resist.html': '耐性・弱点',
       'guild.html': 'ギルドポイント・GP', 'commands.html': 'マクロ・コマンド', 'augment.html': 'オグメ・魔法試練・マジアン',
       'food.html': '料理', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
       'buffs.html': 'ステータス', 'jug-pets.html': '獣使い・ジャグペット・ジャグ・ペット', 'magic/summon.html': '召喚獣・アバター', 'mission/adoulin.html': 'アドゥリン・SoA', 'mission/cop.html': 'プロマシア・CoP', 'mission/roz.html': 'ジラート・RoZ', 'mission/toau.html': 'アトルガン・ToAU', 'mission/wotg.html': 'アルタナ・WotG', 'mission/rov.html': '星唄・RoV', 'mission/tvr.html': 'TVR', 'mission/abyssea.html': 'アビセア', 'job/geo.html': '羅盤', 'job/drg.html': '飛竜', 'job/run.html': '魔剣', 'traits.html': '特性・二刀流・トレジャーハンター・トレハン', 'synergy.html': 'シナジー', 'mounts.html': '乗り物',
