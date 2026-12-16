@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
-import { nmSlug } from './mapsPage.mjs';
+import { nmSlug, readNmYomi } from './mapsPage.mjs';
 
 export function writeFind(ctx) {
   const { SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER } = ctx;
@@ -78,8 +78,10 @@ export function writeFind(ctx) {
   }
   // NM（data/mobs.json の nms・roe）。名前は英語だけ。地図のあるエリアは地図ページの「このエリアのNM」の行へ、無いエリアはエリアの一覧へ
   // [2, URL, 名前, '', 分類の番号（NM／エミネンスのNM）, 補足（エリア名・「エミネンス」）]。補足の語でも当たるので「エミネンス」「ラテーヌ NM」で一覧にできる
+  // 4つ目の欄はカタカナの読み（src/nm_yomi.json。「シムルグ」「ファヴニル」で出る。2026-12-17）
   { const mF = path.join(ctx.ROOT, 'data', 'mobs.json'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
     if (fs.existsSync(mF)) {
+      const NY = readNmYomi(ctx.ROOT);
       const M = ctx.mobsData || JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
       const mn = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
       const zja = z => { const x = Z.get(+z); return x && x.ja && x.ja !== 'unknown' ? x.ja : ''; };
@@ -90,7 +92,7 @@ export function writeFind(ctx) {
         const zj = zja(z); if (!zj) continue;
         const hasMap = fs.existsSync(path.join(SITE, 'maps', z + '.html'));
         const isRoe = roe.has(k), uc = isRoe && roe.get(k).includes('u');
-        rows.push([2, hasMap ? `maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}` : 'zones.html', n, '', kindOf(isRoe ? 'NM（エミネンス）' : 'NM'), zj + (isRoe ? '・エミネンス' : '') + (uc ? '・ユニティ' : '')]);
+        rows.push([2, hasMap ? `maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}` : 'zones.html', n, NY[n] || '', kindOf(isRoe ? 'NM（エミネンス）' : 'NM'), zj + (isRoe ? '・エミネンス' : '') + (uc ? '・ユニティ' : '')]);
       }
     } }
   // オデシー「シェオル ジェール」のNM（data/odyssey_nms.json）。エリアの地図が無いので odyssey.html の「シェオル ジェールのNM」の行へ（12/10）

@@ -17,6 +17,8 @@ const REGIONS = [
   ['そのほかのエリア', [['Abyssea', 'アビセア'], ['Dynamis', 'デュナミス'], ['Escha', 'エスカ・醴泉島'], ['Abdhaljs', 'アブダルス'], ['Ships', '船・飛空艇'], ['Other', 'そのほか']]],
 ];
 // NMの行の印（地図ページの #r-nm-… と、名前で探すの索引で同じ物を使う）
+// NMの読み（カタカナ）。tools/nms/yomi.mjs で作る。無くても組み立ては止めない（2026-12-17）
+export const readNmYomi = root => { try { return JSON.parse(fs.readFileSync(path.join(root, 'src', 'nm_yomi.json'), 'utf8')); } catch { return {}; } };
 export const nmSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // 地方の対応表に無いエリア（船・アドゥリンの一部・エスカなど）
 const EXTRA = { 29: 'Riverne', 30: 'Riverne', 46: 'Ships', 47: 'Ships', 58: 'Ships', 59: 'Ships', 220: 'Ships', 221: 'Ships', 223: 'Ships', 224: 'Ships', 225: 'Ships', 226: 'Ships', 263: 'Ulbuka', 264: 'Ulbuka', 266: 'Ulbuka', 267: 'Ulbuka', 272: 'Ulbuka', 273: 'Ulbuka', 274: 'Ulbuka', 275: 'Ulbuka', 276: 'Ulbuka', 288: 'Escha', 289: 'Escha', 291: 'Escha' };
@@ -127,6 +129,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
       }
     } }
   // このエリアのNM（data/mobs.json の nms）と、エミネンス・レコードの「Subjugation: ◯◯」（roe）。名前は英語（2026-11-29 FF11の中を調べた＝名前の表はエリアごとに英語の1種類だけで、日本語版のゲームでも英語の表記）
+  const NY = readNmYomi(ctx.ROOT);
   const nmZ = new Map(), roeZN = new Map(), wikiNm = new Set(), wikiKind = new Map();
   { const { mobsData, mobName } = ctx; const mn = n => (mobName ? mobName(n) : n);
     if (mobsData && mobsData.nms) for (const [z, l] of Object.entries(mobsData.nms)) nmZ.set(+z, [...new Set(l.map(mn))]);
@@ -231,10 +234,10 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     const d = [...(dropZ.get(z) || new Map())].sort((a, b) => (a[1].nm - b[1].nm) || (b[1].mobs.size - a[1].mobs.size) || a[0] - b[0]);
     if (d.length) h += `<h3>このエリアで落とすアイテム <span class="cnt">${d.length}件</span></h3>${d.length > 40 ? `<p class="note">落とすモンスターの多い順に40件。</p>` : ''}<ul class="acq drops">${d.slice(0, 40).map(([id, e]) => `<li><a href="${BASE}item/${id}.html">${esc(e.ja)}</a> <small>${[...e.mobs].slice(0, 3).map(esc).join('・')}${e.mobs.size > 3 ? ` ほか${e.mobs.size - 3}` : ''}${e.nm ? '（NM）' : ''}</small></li>`).join('')}</ul>`;
     const nms = [...(nmZ.get(z) || [])].sort((a, b) => (roeZN.has(z + '|' + b) - roeZN.has(z + '|' + a)) || a.localeCompare(b));
-    if (nms.length) h += `<h3 id="nms">このエリアのNM <span class="cnt">${nms.length}件</span></h3><p class="note">名前はゲームの中と同じ英語の表記です。「エミネンス」は、エミネンス・レコードにそのNMを倒す記録（Subjugation）がある物（「ユニティ」はユニティの記録）。${nms.some(n => wikiNm.has(z + '|' + n)) ? '※印は、元データに無いので外のウィキ <a href="https://ffxiclopedia.fandom.com/wiki/Category:Notorious_Monsters" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）から足したNMです（落とす物は分かる分だけ）。' : ''}${nms.some(n => wikiKind.has(z + '|' + n)) ? '「デュナミス」「カンパニエ」「ビシージ」「クエスト」などの札は、そのコンテンツの中や条件を満たした時に出るNM（いつもエリアにいるわけではない物）です。' : ''}</p>`
+    if (nms.length) h += `<h3 id="nms">このエリアのNM <span class="cnt">${nms.length}件</span></h3><p class="note">名前はゲームの中と同じ英語の表記です。${nms.some(n => NY[n]) ? '下のカタカナは読み方の目安で、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の記事名の読みから付けています（ゲームの中には出ません。「？」は辞典でも確かでない読み）。' : ''}「エミネンス」は、エミネンス・レコードにそのNMを倒す記録（Subjugation）がある物（「ユニティ」はユニティの記録）。${nms.some(n => wikiNm.has(z + '|' + n)) ? '※印は、元データに無いので外のウィキ <a href="https://ffxiclopedia.fandom.com/wiki/Category:Notorious_Monsters" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）から足したNMです（落とす物は分かる分だけ）。' : ''}${nms.some(n => wikiKind.has(z + '|' + n)) ? '「デュナミス」「カンパニエ」「ビシージ」「クエスト」などの札は、そのコンテンツの中や条件を満たした時に出るNM（いつもエリアにいるわけではない物）です。' : ''}</p>`
       + `<div class="tbl simple nml"><div class="r h"><div class="c-n">NM</div><div class="c-fx">落とす物・エミネンスの報酬</div></div>${nms.map(n => { const r = roeZN.get(z + '|' + n), d = [...(nmDrop.get(z + '|' + n) || new Map())];
         const rw = r ? r.map(x => `エミネンス${x.uc ? '（ユニティ）' : ''}：${[x.sp ? `スパーク${x.sp}` : '', x.xp ? `経験値${x.xp}` : '', ...x.it.map(id => { const it = ctx.items && ctx.items.get(id); return it && it.ja ? it.ja : ''; })].filter(Boolean).join('・')}`).join('／') : '';
-        return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(n)}</b>${wikiNm.has(z + '|' + n) ? ' <small title="外のウィキ（FFXIclopedia）から">※</small>' : ''}${wikiKind.has(z + '|' + n) ? ` <span class="tag nk">${esc(wikiKind.get(z + '|' + n))}</span>` : ''}${r ? ` <span class="tag roe">エミネンス${r.every(x => x.uc) ? '（ユニティ）' : ''}</span>` : ''}${nmInfoHtml(z + '|' + n)}</div><div class="c-fx">${d.slice(0, 8).map(([id, ja]) => `<a href="${BASE}item/${id}.html">${esc(ja)}</a>`).join('・')}${d.length > 8 ? ` ほか${d.length - 8}` : ''}${rw ? `${d.length ? '<br>' : ''}<small>${esc(rw)}</small>` : ''}${!d.length && !rw ? '—' : ''}</div></div>`; }).join('')}</div>`;
+        return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(n)}</b>${wikiNm.has(z + '|' + n) ? ' <small title="外のウィキ（FFXIclopedia）から">※</small>' : ''}${wikiKind.has(z + '|' + n) ? ` <span class="tag nk">${esc(wikiKind.get(z + '|' + n))}</span>` : ''}${r ? ` <span class="tag roe">エミネンス${r.every(x => x.uc) ? '（ユニティ）' : ''}</span>` : ''}${NY[n] ? `<small class="yomi">${esc(NY[n])}</small>` : ''}${nmInfoHtml(z + '|' + n)}</div><div class="c-fx">${d.slice(0, 8).map(([id, ja]) => `<a href="${BASE}item/${id}.html">${esc(ja)}</a>`).join('・')}${d.length > 8 ? ` ほか${d.length - 8}` : ''}${rw ? `${d.length ? '<br>' : ''}<small>${esc(rw)}</small>` : ''}${!d.length && !rw ? '—' : ''}</div></div>`; }).join('')}</div>`;
     const fi = [...(fishZ.get(z) || new Map())].sort((a, b) => a[0] - b[0]);
     if (fi.length) h += `<h3>釣れる物 <span class="cnt">${fi.length}件</span></h3><ul class="chips">${fi.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a></li>`).join('')}</ul>`;
     const sh = shopZ.get(z) || [];

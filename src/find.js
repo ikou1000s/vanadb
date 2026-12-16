@@ -20,7 +20,21 @@
   // 打った語がちょうどこれなら、ゲーム内の名前に読み替える（2026-12-16。元の語は名前の中に1件も無い物だけ）
   const SAME = { 寿司: 'スシ', ワープリング: 'デジョンリング', ワイドスキャン: '広域スキャン', サポジョブ: 'サポートジョブ' };
   // 空白で区切った語をすべて含む物。分類の名前（「胴」「白魔法」など）にも当たる
-  const search = (q, kindFilter) => {
+  // 0件の時だけ、カタカナの書き方のゆれをそろえて探し直す（シームルグ→シムルグ、バルクルム→ヴァルクルム。2026-12-17）：ヴ→バ行・小さい字→大きい字・「ー」「ッ」は無視
+  const loose = s => s.replace(/ヴァ/g, 'バ').replace(/ヴィ/g, 'ビ').replace(/ヴェ/g, 'ベ').replace(/ヴォ/g, 'ボ').replace(/ヴ/g, 'ブ').replace(/[ーッ]/g, '').replace(/[ァィゥェォャュョヮ]/g, c => String.fromCharCode(c.charCodeAt(0) + 1));
+  let near = false; // 直前の結果が、探し直した物か
+  const searchNear = q => {
+    const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(loose);
+    if (!words.length || !words.every(w => /^[ァ-ヶ]{3,}$/.test(w))) return []; // カタカナ（ひらがな）で3文字以上の語だけ
+    const out = [];
+    for (const r of data.rows) {
+      if (r.l == null) r.l = loose([r.k, r.e, r.y].join('|'));
+      if (words.every(w => r.l.includes(w))) out.push(r);
+    }
+    return out.sort((x, y) => x.l.length - y.l.length || x[2].localeCompare(y[2], 'ja'));
+  };
+  const search = q => { const a = exact(q); near = false; if (a.length || !data) return a; const b = searchNear(q); near = b.length > 0; return b; };
+  const exact = (q, kindFilter) => {
     const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(w => SAME[w] || w.replace(/ダイナミス/g, 'デュナミス').replace(/飛空挺/g, '飛空艇')); // 英語読みの「ダイナミス」もゲーム内の名前「デュナミス」で探す
     if (!words.length || !data) return [];
     const out = [];
@@ -54,7 +68,7 @@
       if (!data) { load().then(show); box.innerHTML = '<div class="hs-msg">読み込み中…</div>'; box.hidden = false; return; }
       const all = search(q); list = all.slice(0, 10); sel = -1;
       box.innerHTML = list.length
-        ? list.map((r, i) => `<a href="${url(r)}" data-i="${i}"><b>${esc(r[2])}</b><small>${esc(r[3])}</small>${tag(r)}</a>`).join('')
+        ? (near ? '<div class="hs-msg">同じ名前が無いので、近い読みの物を出しています。</div>' : '') + list.map((r, i) => `<a href="${url(r)}" data-i="${i}"><b>${esc(r[2])}</b><small>${esc(r[3])}</small>${tag(r)}</a>`).join('')
           + `<a class="hs-all" href="${BASE}find.html?q=${encodeURIComponent(q)}">「${esc(q)}」の結果をすべて見る（${all.length.toLocaleString()}件）</a>`
         : '<div class="hs-msg">見つかりません。ひらがな・英語・短い語でも試せます。</div>';
       box.hidden = false;
@@ -115,7 +129,7 @@
       kc.innerHTML = all.length > 1 && per.size > 1 ? `<button class="chip${kind == null ? ' on' : ''}" data-k="">すべて ${all.length}</button>`
         + [...per].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<button class="chip${kind === k ? ' on' : ''}" data-k="${k}">${esc(data.kinds[k])} ${n}</button>`).join('') : '';
       const list = kind == null ? all : all.filter(r => r[4] === kind);
-      cnt.innerHTML = `「${esc(q)}」<b>${list.length.toLocaleString()}</b>件${list.length > shown ? `（上から${shown}件）` : ''}${data.full ? '' : '<small>（称号・お店などを読み込み中…）</small>'}`;
+      cnt.innerHTML = `「${esc(q)}」<b>${list.length.toLocaleString()}</b>件${list.length > shown ? `（上から${shown}件）` : ''}${data.full ? '' : '<small>（称号・お店などを読み込み中…）</small>'}${near ? '<small>（同じ名前が無いので、近い読みの物）</small>' : ''}`;
       res.innerHTML = list.length ? '<div class="r h"><div class="c-n">名前</div><div>分類</div><div>Lv・場所など</div></div>'
         + list.slice(0, shown).map(r => `<div class="r"><div class="c-n"><a href="${url(r)}">${esc(r[2])}</a><small>${esc(r[3])}</small></div><div>${esc(data.kinds[r[4]])}</div><div>${esc(r[5] || '')}</div></div>`).join('')
         + (list.length > shown ? '<p class="more"><button id="fmore">もっと見る</button></p>' : '')
