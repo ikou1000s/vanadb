@@ -820,7 +820,7 @@ ${homeSec(more.home, 'magic')}
 ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n || 0, ic, 'w')).join('')}</div></section>
 ${qs2.home}
 ${mp.home}
-${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣とログインポイント', cu.count, '貨', 'ex') + au.home + lk.home + ls.home + '</div></section>')}
+${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + au.home + lk.home + ls.home + '</div></section>')}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
 
