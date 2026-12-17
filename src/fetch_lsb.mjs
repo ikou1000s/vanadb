@@ -318,7 +318,18 @@ try {
 // 壺（矢弾の欄に付ける物）は sql/item_weapon.sql の skill 0・subskill＝ペットの番号（scripts/globals/job_utils/beastmaster.lua の getValidJugPetID で確かめた）→ jug[品番] = ペットの番号
 try {
   out.pets = {};
-  for (const r of rows(await get('pet_list'))) { const id = Number(r[0]), t = Number(r[5]); if (t > 0) out.pets[id] = [String(r[1]), Number(r[3]), Number(r[4]), t, Number(r[7])]; }
+  // 12/16 LandSandBoat が sql/pet_list.sql を消して data/pets.yaml（type: jug_pet の組の pets:）に移した（24cbd1f）。12/18 の公開が guard で止まった → YAML を読む。
+  // 1件：「      sheep_familiar:」の下に id・name・min_level・max_level（無ければ99）・duration・damage_type。前の pet_list.sql と98件とも一致を確かめた（12/18）
+  const pr = await retry(() => fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/pets.yaml')); if (!pr.ok) throw new Error(`pets.yaml: ${pr.status}`);
+  const DT = { piercing: 1, slashing: 2, blunt: 3, hand_to_hand: 4, h2h: 4 };
+  for (const g of (await pr.text()).split(/\n(?=  [a-z0-9_]+:\s*\n)/)) {
+    if (!/^    type:\s*jug_pet\b/m.test(g)) continue;
+    for (const b of g.split(/\n(?=      [a-z0-9_]+:\s*\n)/)) {
+      const v = f => (new RegExp('^        ' + f + ':\\s*(\\S+)', 'm').exec(b) || [])[1];
+      const id = v('id'), t = Number(v('duration') || 0); if (!id || !t) continue;
+      out.pets[Number(id)] = [String(v('name')), Number(v('min_level')), Number(v('max_level') ?? 99), t, DT[v('damage_type')] ?? 0];
+    }
+  }
   out.jug = {};
   for (const r of rows(await get('item_weapon'))) { const it = Number(r[0]), sk = Number(r[2]), sub = Number(r[3]); if (sk === 0 && out.pets[sub]) out.jug[it] = sub; }
   const noJug = Object.keys(out.pets).filter(p => !Object.values(out.jug).includes(Number(p))).length;
