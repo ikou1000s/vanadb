@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { readLua } from './lua.mjs';
 import { loadBlogUses } from './blog.mjs';
 import { writeMore } from './more.mjs';
+import { listTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
 import { writeSynth } from './synth.mjs';
@@ -602,6 +603,8 @@ const jobChips = `<div class="jfilter"><span class="lbl">ジョブで絞る：</
 
 // ── 一覧ページ（部位・武器の種類ごと）
 fs.mkdirSync(path.join(SITE, 'list'), { recursive: true });
+const RANK_SKILL = { h2h: 'hand_to_hand', dagger: 'dagger', sword: 'sword', gsword: 'great_sword', axe: 'axe', gaxe: 'great_axe', scythe: 'scythe', polearm: 'polearm', katana: 'katana', gkatana: 'great_katana', club: 'club', staff: 'staff', archery: 'archery', marksmanship: 'marksmanship', throwing: 'throwing', wind: 'wind_instrument', string: 'string_instrument', handbell: 'handbell' };
+const wsAll = [...readLua(path.join(DATA, 'weapon_skills.lua')).values()].filter(w => w.ja && w.ja !== '.');
 const listPages = [];
 const catCount = new Map();
 for (const [key, ja, , kind] of ALL_CATS) {
@@ -614,6 +617,8 @@ for (const [key, ja, , kind] of ALL_CATS) {
   const url = `${ORIGIN}/list/${key}.html`;
   listPages.push(url);
   const searchLink = `${BASE}search.html?${qs({ cat: key })}`;
+  const skillId = kind !== 'armor' && RANK_SKILL[key] ? (list.find(e => e.skill === ja) || { it: {} }).it.skill : 0;
+  const lt = listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BETTER, ranks: RANK_SKILL[key] && lsb.ranks ? lsb.ranks[RANK_SKILL[key]] : null, skillId, wsList: skillId ? wsAll.filter(w => w.skill === skillId) : [], hasStat: k => statIdx.has(k) });
   fs.writeFileSync(path.join(SITE, 'list', `${key}.html`), head(`${ja}の${kindJa}一覧（${list.length.toLocaleString()}件）｜${SITE_SHORT}`,
     `FF11の${ja}の${kindJa}${list.length.toLocaleString()}件を、IL119からLv1まで帯ごとに一覧。装備できるジョブと性能を1行で見比べられ、ジョブで絞り込めます（${asof.note}）。`, url)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ${kindJa} › ${esc(ja)}</p>
@@ -621,6 +626,10 @@ for (const [key, ja, , kind] of ALL_CATS) {
 <p class="lead">IL・Lvの高い順に、帯ごとに並べています。ジョブを押すと、そのジョブが装備できる物だけになります。性能の数値で並べ替えたい時は <a href="${searchLink}">性能で探す</a>。</p>
 <p class="note">表の見方：ジョブの欄は22ジョブを1行で、濃い字が装備できるジョブです（全部なら「全ジョブ」）。性能はゲーム内の説明文のままで、オーグメントは入りません。名前を押すと、性能の内訳・入手方法・同じ部位の近い装備、姉妹ブログのセットで使っていればそのセットと記事が出ます。</p>
 ${catNav(key)}
+<nav class="catnav"><div><span class="lbl">このページ</span>${lt.nav}</div></nav>
+${lt.top || lt.sk ? `<details class="ltw" open><summary>${esc(ja)}のまとめ（押すと開け閉めできます）</summary>${lt.top}
+${lt.sk}</details><script>if(/[?&]job=/.test(location.search))document.querySelector('.ltw').open=false</script>` : ''}
+<h2 id="all">全部の一覧</h2>
 ${jobChips}
 <nav class="bands">${groups.map(([label, l]) => `<a href="#${encodeURIComponent(label)}" data-band="${esc(label)}">${esc(label)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl" data-ck="eq">${tableHead}${groups.map(([label, l]) => `<div class="band" id="${esc(label)}" data-band="${esc(label)}">${esc(label)} <span>${l.length}件</span></div>${l.map(rowHtml).join('')}`).join('')}</div>
@@ -658,7 +667,6 @@ const ROLE = {
   mage: ['ファストキャスト%', '魔攻', '魔命', 'マジックバーストダメージ', 'ケアル回復量%', 'リフレシュ', '被ダメージ%'],
   tank: ['被ダメージ%', '敵対心', 'HP', '魔回避', 'ヘイスト%', 'ファストキャスト%', '物理ダメージ上限%'],
 };
-const RANK_SKILL = { h2h: 'hand_to_hand', dagger: 'dagger', sword: 'sword', gsword: 'great_sword', axe: 'axe', gaxe: 'great_axe', scythe: 'scythe', polearm: 'polearm', katana: 'katana', gkatana: 'great_katana', club: 'club', staff: 'staff', archery: 'archery', marksmanship: 'marksmanship', throwing: 'throwing', wind: 'wind_instrument', string: 'string_instrument', handbell: 'handbell' };
 const JOB_ROLE = { WHM: 'mage', BLM: 'mage', RDM: 'mage', SMN: 'mage', SCH: 'mage', GEO: 'mage', BRD: 'mage', PLD: 'tank', RUN: 'tank' };
 const BLOG_JOB = { MNK: 89, RDM: 73, THF: 124, BST: 168, BRD: 154, NIN: 113, DRG: 60, SMN: 68, BLU: 169, COR: 54, PUP: 131, SCH: 67, GEO: 104, RUN: 71 };
 fs.mkdirSync(path.join(SITE, 'job'), { recursive: true });

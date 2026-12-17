@@ -639,3 +639,11 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 
 /* NMの読み（カタカナ）。小さい字の既定の色は暗くて読みにくいので明るく（2026-12-17） */
 .c-n small.yomi{color:var(--sub);font-size:12px}
+
+/* 一覧ページの上のまとめ（性能ごとの上位・スキルの段位・WS。src/listtop.mjs 2026-12-17） */
+.ltw{margin:12px 0 18px}.ltw>summary{cursor:pointer;color:var(--gold);font-weight:700;padding:6px 0}
+.lttop{width:100%;border-collapse:collapse}
+.lttop th,.lttop td{border-top:1px solid rgba(95,130,192,.3);padding:7px 10px;text-align:left;vertical-align:top}
+.lttop th{width:9.5em;color:var(--gold);font-weight:700}.lttop th small,.lt small{display:block;font-size:12px;font-weight:normal;color:var(--sub)}
+.lttop td{overflow-wrap:anywhere}.lt{display:inline-block;vertical-align:top;margin:0 18px 6px 0;max-width:100%}.lt.rest{color:var(--sub);font-size:12px}
+@media (max-width:600px){.lttop th{width:6.5em;padding:7px 6px}.lttop td{padding:7px 6px}.lt{display:block;margin-right:0}}
