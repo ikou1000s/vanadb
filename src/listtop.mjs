@@ -27,7 +27,7 @@ export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BE
   const row = (label, r, pct, link) => `<tr><th>${link ? `<a href="${link}">${esc(label)}</a>` : esc(label)}<small>${r.n}件</small></th><td>${r.rows.map(([e, v]) => `<span class="lt"><a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a> <b>${pct == null ? v : (v > 0 ? '+' : '') + v + pct}</b><small>${e.it.item_level ? 'IL' + e.it.item_level : 'Lv' + e.it.level}・${esc(jobsOf(e.it.jobs || 0))}</small></span>`).join('')}${r.rest ? `<span class="lt rest">同じ値がほか${r.rest}件</span>` : ''}</td></tr>`;
   const rows = [];
   let up = '';
-  if (kind !== 'armor') {
+  if (kind !== 'armor' && key !== 'ammo') { // 矢弾は矢・弾・獣使いの汁が混ざり、汁の D は別の意味の数字なので出さない
     const d = rank(e => e.it.damage || null, false);
     if (d) rows.push(row('D値', d, null, ''));
   }
