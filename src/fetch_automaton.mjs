@@ -1,8 +1,10 @@
-// オートマトンの技（フレームごとのウェポンスキルと、アタッチメントで使う技）
-// （LandSandBoat sql/mob_skill_lists.sql・data/mob_skills.yaml・sql/automaton_abilities.sql・GPLv3）→ data/automaton.json
-// フレームごとの技は mob_skill_lists の Automaton_◯◯（コメントで消された行は使わない）。
-// 使えるようになる技能は mob_skills の mob_skill_param（src/map/ai/controllers/automaton_controller.cpp で
-// 射撃戦フレームは射撃スキル、ほかは格闘スキルと比べる）。届く距離は mob_skill_distance。
+// オートマトンの技（フレームごとのウェポンスキルと、アタッチメントで使う技）と、ヘッドごとの魔法
+// （LandSandBoat data/pets.yaml・data/mob_skills.yaml・GPLv3）→ data/automaton.json
+// 12/16 LandSandBoat が automaton_abilities.sql・automaton_spells.sql・mob_skill_lists の automaton_◯◯ を消して
+// data/pets.yaml の「automaton:」に移した（24cbd1f「Move automaton skills to pet data, drop pet tables」）。12/18 の公開が guard で止まった → pets.yaml を読む。
+//   weapon_skills:「  string_shredder_automaton: {skill_level: 324, frames: [valoredge]}」（skill_level が無ければ 0）
+//   spells:「  cure_v: {skill_level: 207, heads: [soulsoother]}」
+// 技の番号・届く距離は mob_skills.yaml（range が無ければ 7）。魔法の番号は Windower の spells.lua の英語名から（fetch.mjs が先に取る）。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,50 +14,48 @@ const DATA = path.join(ROOT, 'data');
 const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/';
 const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch(RAW + f); return r.ok ? await r.text() : ''; } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 
-// フレームの名前 → フレームの品番
-const FRAME = { Harlequin: 8224, Valoredge: 8225, Sharpshot: 8226, Stormwaker: 8227 };
+const FRAME = { harlequin: 8224, valoredge: 8225, sharpshot: 8226, stormwaker: 8227 };
+// ヘッドのビット：automaton_controller.cpp の heads & (1 << (head - 1))。head はヘッドの品番 8193〜8198 の下4ビット（1〜6）
+const HEAD = { harlequin: 1, valoredge: 2, sharpshot: 4, stormwaker: 8, soulsoother: 16, spiritreaver: 32 };
+// アタッチメントで使う技（前の automaton_abilities.sql のうち、フレームの技・シールドバッシュ・遠隔攻撃を除いた物）
+const ATT = ['provoke', 'shock_absorber', 'flashbulb', 'mana_converter', 'eraser', 'reactive_shield', 'economizer', 'replicator', 'heat_capacitor', 'barrage_turbine', 'disruptor', 'regulator'];
 
-// 12/5 LandSandBoat が sql/mob_skills.sql を data/mob_skills.yaml に移した（8ba4ac7「Move mob skills to YAML」）。12/8 の公開が guard で止まった → YAML を読む。
-// YAML の1件：「  キー:」の下に「    id: 2743」「    name: string_shredder」「    range: 15」「    param: 324」。range が無ければ 7・param が無ければ 0（SQL の頃の値と12件とも一致を確かめた）
-const [lists, skillsY, abil] = await Promise.all([get('data/mob_skill_lists.yaml'), get('data/mob_skills.yaml'), get('sql/automaton_abilities.sql')]);
-const skillRows = []; const keyId = {};
+const [petsY, skillsY] = await Promise.all([get('data/pets.yaml'), get('data/mob_skills.yaml')]);
+const skill = {};
 for (const b of skillsY.split(/\n(?=  [A-Za-z0-9_]+:\s*$)/m)) {
   const k = /^  ([A-Za-z0-9_]+):\s*$/m.exec(b); const id = /^    id:\s*(\d+)\b/m.exec(b); if (!k || !id) continue;
   const v = f => (new RegExp('^    ' + f + ':\\s*(-?[\\d.]+|\\w+)\\s*$', 'm').exec(b) || [])[1];
-  skillRows.push([Number(id[1]), v('name') || k[1], Number(v('range') ?? 7), Number(v('param') ?? 0)]); keyId[k[1]] = Number(id[1]);
+  skill[k[1]] = { id: Number(id[1]), name: v('name') || k[1], range: Number(v('range') ?? 7) };
 }
-const frames = {}; let bad = 0;
-// 12/8 LandSandBoat が sql/mob_skill_lists.sql も data/mob_skill_lists.yaml に移した（4b8270f「Move mob skill lists to YAML」）。12/12 の公開が guard で止まった → YAML を読む。
-// 1件：「  automaton_valoredge:」の下の「    skills:」に「      - string_shredder_automaton」（# で消された行は使わない）。キーは mob_skills.yaml のキーで技の番号に引く
-for (const b of lists.split(/\n(?=  [A-Za-z0-9_]+:\s*$)/m)) {
-  const k = /^  automaton_(\w+):\s*$/m.exec(b); if (!k) continue;
-  const f = FRAME[k[1][0].toUpperCase() + k[1].slice(1)]; if (!f) { bad++; continue; }
-  for (const m of b.matchAll(/^      - ([A-Za-z0-9_]+)\s*(?:#.*)?$/gm)) { const id = keyId[m[1]]; if (id) (frames[f] ||= []).push(id); else bad++; }
+// pets.yaml の「  automaton:」の中の、4字下げの節（weapon_skills・spells）
+const auto = (/\n  automaton:\s*\n([\s\S]*?)(?=\n  [a-z_]+:\s*\n|$)/.exec(petsY) || [])[1] || '';
+const sect = name => (new RegExp('\\n    ' + name + ':\\s*\\n((?:      .*\\n?|\\s*\\n)*)').exec('\n' + auto) || [])[1] || '';
+const entries = txt => [...txt.matchAll(/^      ([a-z0-9_]+):\s*\{(.*)\}\s*(?:#.*)?$/gm)].map(m => ({ key: m[1], body: m[2] }));
+const num = (b, f) => Number((new RegExp(f + ':\\s*(\\d+)').exec(b) || [])[1] || 0);
+const arr = (b, f) => ((new RegExp(f + ':\\s*\\[([^\\]]*)\\]').exec(b) || [])[1] || '').split(',').map(s => s.trim()).filter(Boolean);
+
+const frames = {}, sk = {}; let bad = 0;
+for (const { key, body } of entries(sect('weapon_skills'))) {
+  const s = skill[key]; if (!s) { bad++; continue; }
+  sk[s.id] = [num(body, 'skill_level'), s.range, s.name];
+  for (const f of arr(body, 'frames')) { if (!FRAME[f]) { bad++; continue; } (frames[FRAME[f]] ||= []).push(s.id); }
 }
 const used = new Set(Object.values(frames).flat());
-const sk = {};
-for (const [id, name, range, param] of skillRows) {
-  if (!used.has(id)) continue;
-  sk[id] = [param, range, name];
-}
-// アタッチメントで使う技（フレームの技でない物）
-const att = [];
-for (const m of abil.matchAll(/^INSERT INTO `automaton_abilities` VALUES \((\d+),'(\w+)',(\d+),(\d+)\);/gm)) {
-  const id = Number(m[1]); if (used.has(id) || m[2] === 'shield_bash' || m[2] === 'ranged_attack') continue;
-  att.push([id, m[2]]);
-}
+const att = ATT.map(n => skill[n + '_automaton']).filter(Boolean).map(s => [s.id, s.name]);
 // 確かめ：白兵戦フレームにストリングシュレッダー（2743・技能324）、射撃戦フレームにアルキュバリスタ（1942）
 const ok = (frames[8225] || []).includes(2743) && (sk[2743] || [])[0] === 324 && (frames[8226] || []).includes(1942) && [...used].every(id => sk[id]);
-// ヘッドごとの魔法（sql/automaton_spells.sql：魔法・必要なオートマトン魔法スキル・使えるヘッドのビット）
-// ビットは automaton_controller.cpp の heads & (1 << (head - 1))。head はヘッドの品番 8193〜8198 の下4ビット（1〜6）
-const spTxt = await get('sql/automaton_spells.sql');
+
+// 魔法：英語名 → 番号（spells.lua）
+const spId = {};
+const lua = fs.existsSync(path.join(DATA, 'spells.lua')) ? fs.readFileSync(path.join(DATA, 'spells.lua'), 'utf8') : '';
+for (const m of lua.matchAll(/\{id=(\d+),en="([^"]+)"/g)) { const k = m[2].toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); if (!(k in spId)) spId[k] = Number(m[1]); }
 const spells = []; let spBad = 0;
-for (const line of spTxt.split('\n').filter(l => l.startsWith('INSERT INTO `automaton_spells`'))) {
-  const m = line.match(/^INSERT INTO `automaton_spells` VALUES \((\d+),(\d+),(\d+),\d+,\d+,\d+\);/);
-  if (!m || !Number(m[3])) { spBad++; continue; }
-  spells.push([Number(m[1]), Number(m[2]), Number(m[3])]);
+for (const { key, body } of entries(sect('spells'))) {
+  const id = spId[key]; const h = arr(body, 'heads').reduce((a, x) => a | (HEAD[x] || 0), 0);
+  if (!id || !h || arr(body, 'heads').some(x => !HEAD[x])) { spBad++; continue; }
+  spells.push([id, num(body, 'skill_level'), h]);
 }
 // 確かめ：ケアル（1）は5つのヘッド（31）、ケアルV（5）は回復型ヘッドだけ（16）
 const spOk = spells.some(([i, , h]) => i === 1 && h === 31) && spells.some(([i, , h]) => i === 5 && h === 16) && spells.length >= 40;
-if (ok && !bad && att.length >= 8) fs.writeFileSync(path.join(DATA, 'automaton.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (data/mob_skill_lists.yaml, data/mob_skills.yaml, sql/automaton_abilities.sql, sql/automaton_spells.sql)', license: 'GPL-3.0', frames, skills: sk, attachments: att, spells: spOk && !spBad ? spells : [] }));
+if (ok && !bad && att.length >= 8) fs.writeFileSync(path.join(DATA, 'automaton.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (data/pets.yaml, data/mob_skills.yaml)', license: 'GPL-3.0', frames, skills: sk, attachments: att, spells: spOk && !spBad ? spells : [] }));
 console.log('オートマトンの技', used.size, '技', 'アタッチメントの技', att.length, '読めない行', bad, '確かめ', ok ? 'OK' : 'NG', '魔法', spells.length, '読めない行', spBad, '確かめ', spOk ? 'OK' : 'NG');
