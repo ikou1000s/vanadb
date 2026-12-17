@@ -923,20 +923,44 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
 {
   const gearUrls = equip.map(e => `${ORIGIN}/item/${e.id}.html`);
   const gearSet = new Set(gearUrls);
-  // 薄いページは検索から外す（noindex,follow・サイトマップからも外す。ページとサイト内リンクは残す・12/1 c2475b1b ②）
-  // 基準：装備以外の item で、本文（main の字）700字未満・入手方法なし・「同じ分類の近いアイテム」以外の節が無い
+  // 検索に載せるアイテムを絞る（noindex,follow・サイトマップからも外す。ページとサイト内リンク・名前で探すは残す・12/17 a4923878）
+  // 12/1の基準（700字未満・入手方法なし）は、入手方法を全品に足した日に効かなくなっていたので作り直した。残す物：
+  //  ・検索で表示された実績がある（src/search_keep.json）
+  //  ・装備：1,500字以上。ただし「＋1・＋2…」は、同じ部位に元の名前のページがあれば元だけ
+  //  ・装備以外：700字以上、または作る・使う・納品・食べるなど探される用途の節がある
+  //  ・同じ名前・同じ種類のページは、一番くわしい1つだけ
   const thinSet = new Set();
-  for (const u of more.urls) {
-    const m = u.match(/\/item\/(\d+)\.html$/); if (!m || gearSet.has(u)) continue;
-    const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
-    const h = fs.readFileSync(f, 'utf8');
-    const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
-    const secs = [...h.matchAll(/<h2>([^<]*)/g)].map(x => x[1]).filter(x => !x.startsWith('同じ分類'));
-    if (body.length >= 700 || secs.length) continue;
-    fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">'));
-    thinSet.add(u);
+  {
+    const keep = new Set(JSON.parse(fs.readFileSync(new URL('./search_keep.json', import.meta.url), 'utf8')).ids);
+    const USE = /^(作り方|使い道|ギルドに納品|食事の効果|チョコボ育成|この巻物)/;
+    const pages = [];
+    for (const u of new Set([...gearUrls, ...more.urls])) {
+      const m = u.match(/\/item\/(\d+)\.html$/); if (!m) continue;
+      const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
+      const h = fs.readFileSync(f, 'utf8');
+      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
+      const name = nm.replace(/（No\.\d+）/, '').trim();
+      pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2>([^<]*)/g)].some(x => USE.test(x[1])) });
+    }
+    const best = new Map();
+    for (const p of pages) { const k = p.name + '|' + p.cat; if (!best.has(k) || p.len > best.get(k).len) best.set(k, p); }
+    const why = {};
+    for (const p of pages) {
+      const w = keep.has(p.id) ? ''
+        : best.get(p.name + '|' + p.cat) !== p ? '同名の重複'
+        : p.gear ? (p.base !== p.name && best.has(p.base + '|' + p.cat) ? '＋N違い' : p.len < 1500 ? '短い装備' : '')
+        : p.len >= 700 || p.use ? '' : '短いその他';
+      if (!w) continue;
+      why[w] = (why[w] || 0) + 1;
+      fs.writeFileSync(p.f, p.h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">'));
+      thinSet.add(p.u);
+    }
+    console.log('検索から外したアイテム', thinSet.size, '/', pages.length, JSON.stringify(why));
+    // 歯止め：データの変化で外れすぎた・外れなくなった時に気づけるように、割合が大きく動いたら公開しない
+    const rate = thinSet.size / pages.length;
+    if (rate < 0.3 || rate > 0.7) throw new Error(`検索から外すアイテムの割合が想定外（${(rate * 100).toFixed(0)}%）。条件かデータを確かめる`);
   }
-  console.log('検索から外した薄いページ', thinSet.size);
   const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
