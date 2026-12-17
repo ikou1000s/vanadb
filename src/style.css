@@ -647,3 +647,5 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 .lttop th{width:9.5em;color:var(--gold);font-weight:700}.lttop th small,.lt small{display:block;font-size:12px;font-weight:normal;color:var(--sub)}
 .lttop td{overflow-wrap:anywhere}.lt{display:inline-block;vertical-align:top;margin:0 18px 6px 0;max-width:100%}.lt.rest{color:var(--sub);font-size:12px}
 @media (max-width:600px){.lttop th{width:6.5em;padding:7px 6px}.lttop td{padding:7px 6px}.lt{display:block;margin:0 0 4px}.lt small{display:inline;margin-left:6px}}
+.jt{margin:0 0 6px}.jt .k{display:inline-block;min-width:7em;margin-right:8px;font-size:12px;color:var(--sub)}
+@media (max-width:600px){.jt .k{display:block}}

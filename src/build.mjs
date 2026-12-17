@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { readLua } from './lua.mjs';
 import { loadBlogUses } from './blog.mjs';
 import { writeMore } from './more.mjs';
-import { listTop } from './listtop.mjs';
+import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
 import { writeSynth } from './synth.mjs';
@@ -688,7 +688,7 @@ const jobParts = (j, more, ex) => {
     ['jb-gf', 'ジョブポイントのギフト', giftSection(j.id), 'そのジョブで使ったジョブポイントの合計が数字に届くと貰える効果です（ジョブポイントを割り振ると「使った」に数えられます）。'],
   ].filter(([, , x]) => x && x.n);
 };
-const jobNav = (j, more, ex) => `<nav class="catnav"><div><span class="lbl">見る</span><a href="#jb-eq">装備</a>${jobParts(j, more, ex).map(([id, ja, x]) => `<a href="#${id}">${ja}<span class="cnt">${x.n}</span></a>`).join('')}</div></nav>`;
+const jobNav = (j, more, ex) => `<nav class="catnav"><div><span class="lbl">見る</span><a href="#jb-eq">装備</a><a href="#jb-top">部位ごとの上位</a>${jobParts(j, more, ex).map(([id, ja, x]) => `<a href="#${id}">${ja}<span class="cnt">${x.n}</span></a>`).join('')}</div></nav>`;
 const jobMore = (j, more, ex) => jobParts(j, more, ex).map(([id, ja, x, note]) => `<h2 id="${id}">${ja} <span class="cnt">${x.n}件</span></h2>${note ? `<p class="note">${note}</p>` : ''}${x.html}`).join('\n');
 const jobPages = [];
 const nameToId = new Map(equip.map(e => [e.it.ja, e.id]));
@@ -735,6 +735,7 @@ ${petNote}
 <div class="tw"><table class="grid"><tr><th>一覧</th><th>件数</th>${stats.map(k => `<th>${esc(k.replace(/%$/, ''))}</th>`).join('')}</tr>
 ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a>${rk(key) ? `<span class="rk" title="${esc(j.ja)}の${esc(ja)}スキルの段位">${rk(key)}</span>` : ''}</th><td>${l.length}</td>${stats.map(k => `<td>${cell(key, l, k)}</td>`).join('')}</tr>`).join('\n')}</table></div>
 <p class="note">武器は${esc(j.ja)}がスキルを持つ種類だけを出しています（右の A+〜F はスキルの段位）。部位・武器の名前を押すと、${esc(j.ja)}が装備できる物だけの一覧になります（全ジョブ装備できる物も入ります）。性能の列の数字は、その性能が付いている装備の件数で、押すと大きい順に並びます（潜在能力などの条件付きの性能とオーグメントは数えていません）。</p>
+${jobTop({ j, cats, stats, esc, BASE, qs, LOWER_BETTER })}
 ${jobMore(j, more, ex)}
 <h2>ほかのジョブ</h2><p class="same">${JOB_LIST.map(o => o.id === j.id ? `<b>${esc(o.ja)}</b>` : `<a href="${BASE}job/${o.ens.toLowerCase()}.html">${esc(o.ja)}</a>`).join('　')}</p>
 </main>` + foot);

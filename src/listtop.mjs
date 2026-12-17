@@ -51,5 +51,34 @@ export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BE
     if (l.length) sk += `<h2 id="rank">${esc(ja)}スキルの段位</h2><p class="note">段位が高いほどスキルの上限が高く、命中や攻撃が伸びます。ここに無いジョブは、${esc(ja)}のスキルを持っていません。</p><table class="lttop">${l.map(([r, js]) => `<tr><th>${esc(r)}</th><td>${js.map(j => `<a href="${BASE}job/${j.ens.toLowerCase()}.html">${esc(j.ja)}</a>`).join('・')}</td></tr>`).join('')}</table>`;
   }
   if (wsList && wsList.length) sk += `<h2 id="ws">${esc(ja)}のウェポンスキル <span class="cnt">${wsList.length}件</span></h2><p>${wsList.map(w => esc(w.ja)).join('・')}</p><p class="note">覚えるスキル値・使えるジョブ・修正・TP補正・連携属性は <a href="${BASE}ws/index.html#ws-${skillId}">ウェポンスキルの一覧（${esc(ja)}）</a> にあります。</p>`;
-  return { top, sk, nav: [top && '<a href="#top">性能ごとの上位</a>', sk.includes('id="rank"') && '<a href="#rank">スキルの段位</a>', sk.includes('id="ws"') && '<a href="#ws">ウェポンスキル</a>', '<a href="#all">全部の一覧</a>'].filter(Boolean).join('') };
+  return { top, sk, nav: [
+    top && '<a href="#top">性能ごとの上位</a>', sk.includes('id="rank"') && '<a href="#rank">スキルの段位</a>', sk.includes('id="ws"') && '<a href="#ws">ウェポンスキル</a>', '<a href="#all">全部の一覧</a>'].filter(Boolean).join('') };
+}
+
+// ジョブのページに出す「部位ごとの上位」（2026-12-18・Addness a4923878）
+// そのジョブが装備できる防具を、役割の性能（ROLE の先頭3つ）ごとに良い順で3つ。表の件数だけでは「どれを付ければいいか」が分からないため。
+export function jobTop({ j, cats, stats, esc, BASE, qs, LOWER_BETTER }) {
+  const N = 3;
+  const pick = (list, k) => {
+    const low = LOWER_BETTER.test(k);
+    const all = list.map(e => [e, e.st.main[k]]).filter(([, v]) => v != null && (low ? v < 0 : v > 0));
+    all.sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1]) || (b[0].it.item_level || 0) - (a[0].it.item_level || 0) || b[0].it.level - a[0].it.level || b[0].id - a[0].id);
+    const seen = new Set(), out = [];
+    for (const r of all) { const n = baseName(r[0].it.ja); if (!seen.has(n)) { seen.add(n); out.push(r); } if (out.length >= N) break; }
+    return out;
+  };
+  const use = stats.slice(0, 3);
+  const rows = cats.filter(([c]) => c[3] === 'armor').map(([[key, ja], l]) => {
+    const cells = use.map(k => {
+      const r = pick(l, k);
+      if (!r.length) return '';
+      const pct = k.endsWith('%') ? '%' : '';
+      return `<div class="jt"><a class="k" href="${BASE}search.html?${qs({ job: j.id, cat: key, stat: k })}">${esc(k.replace(/%$/, ''))}</a>${r.map(([e, v]) => `<span class="lt"><a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a> <b>${(v > 0 ? '+' : '') + v + pct}</b><small>${e.it.item_level ? 'IL' + e.it.item_level : 'Lv' + e.it.level}</small></span>`).join('')}</div>`;
+    }).join('');
+    return cells ? `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a></th><td>${cells}</td></tr>` : '';
+  }).filter(Boolean);
+  if (!rows.length) return '';
+  return `<h2 id="jb-top">部位ごとの上位 <span class="cnt">${use.map(k => esc(k.replace(/%$/, ''))).join('・')}</span></h2>
+<p class="note">${esc(j.ja)}が装備できる防具を、部位ごとに、${use.map(k => esc(k.replace(/%$/, ''))).join('・')}の良い順で3つずつ出しています（被ダメージ・敵対心は下がる量の大きい順）。「+1」「+2」のような強化違いは、いちばん良い1つだけです。条件付きの性能・オーグメント・セット効果は入っていません。性能の名前を押すと、その部位の全部を並べて見られます。</p>
+<div class="tw"><table class="lttop">${rows.join('')}</table></div>`;
 }
