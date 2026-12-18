@@ -29,6 +29,9 @@ export function writeQuests(ctx) {
   for (const a of Q.quests) for (const q of a.list) { const x = F[q.en]; if (!x) continue; q.fill = {};
     for (const k of ['req', 'prereq', 'reward']) if (!q[k] && x[k]) { q[k] = x[k]; q.fill[k] = 1; }
     for (const k of ['items', 'title', 'next']) if (x[k]) q[k] = x[k]; }
+  // かばん拡張クエストの後半は、外のウィキの条件（どれもジュノの名声2）が今の値と違うので直す（FF11用語辞典 25170・1546。2013年11月の緩和の後の値・12/19）
+  const REQ_FIX = { 'ゴブリンのかばん5': 3, 'ヨバクリのかばん1': 3, 'ヨバクリのかばん2': 3, 'ヨバクリのかばん3': 3, 'ヨバクリのかばん4': 4, 'ゴウツバクリのかばん': 4 };
+  for (const a of Q.quests) for (const q of a.list) if (REQ_FIX[q.ja]) q.req = `Jeuno Fame ${REQ_FIX[q.ja]}`;
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const crumb = (...p) => `<p class="crumb"><a href="${BASE}">トップ</a>${p.map(x => ` › ${x}`).join('')}</p>`;
@@ -169,11 +172,11 @@ ${credit}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   write('mission/index.html', head(`ミッションの一覧（${mTotal}件）｜ストーリーごとのチェックリスト｜${SITE_SHORT}`, `FF11のミッション${mTotal}件をストーリーごとに。`, `${ORIGIN}/mission/index.html`)
     + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>${credit}</main>` + foot);
   write('quest/index.html', head(`クエストの一覧（${qTotal}件）｜エリアごとのチェックリスト｜${SITE_SHORT}`, `FF11のクエスト${qTotal}件をエリアごとに。やり忘れの確認に。`, `${ORIGIN}/quest/index.html`)
-    + `<main class="wide">${crumb('クエスト')}<h1>クエスト <span class="cnt">${qTotal}件</span></h1><div class="tiles">${Q.quests.map(a => tile(`${BASE}quest/${a.key}.html`, a.ja, a.list.length, a.ja[0], 'qs')).join('')}${tile(`${BASE}mission/index.html`, 'ミッション', mTotal, '任', 'ms')}</div>${credit}${wikiNote(Q.quests.reduce((n, a) => n + a.list.filter(q => q.wiki).length, 0))}</main>` + foot);
+    + `<main class="wide">${crumb('クエスト')}<h1>クエスト <span class="cnt">${qTotal}件</span></h1><div class="tiles">${Q.quests.map(a => tile(`${BASE}quest/${a.key}.html`, a.ja, a.list.length, a.ja[0], 'qs')).join('')}${tile(`${BASE}mission/index.html`, 'ミッション', mTotal, '任', 'ms')}</div><p class="same"><a href="${BASE}fame.html">名声の上げ方と名声ランク（確認NPC・名声が要るクエスト）</a></p>${credit}${wikiNote(Q.quests.reduce((n, a) => n + a.list.filter(q => q.wiki).length, 0))}</main>` + foot);
 
   const home = `<section class="box" id="quest"><h2>ミッション・クエスト（チェックリスト）<a class="all" href="${BASE}mission/index.html">ミッションの一覧へ</a><a class="all" href="${BASE}quest/index.html">クエストの一覧へ</a></h2>
 <p class="note" style="margin:0 0 10px">やった物にチェックを付けて、やり忘れ・取り忘れを確認できます（チェックはこのブラウザに残ります）。</p>
 <h3 class="tsub">ミッション（${mTotal}件）</h3><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>
 <h3 class="tsub">クエスト（${qTotal}件）</h3><div class="tiles">${Q.quests.map(a => tile(`${BASE}quest/${a.key}.html`, a.ja, a.list.length, a.ja[0], 'qs')).join('')}</div></section>`;
-  return { home, urls, counts: { quests: qTotal, missions: mTotal } };
+  return { home, urls, quests: Q.quests, counts: { quests: qTotal, missions: mTotal } };
 }
