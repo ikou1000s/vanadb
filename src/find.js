@@ -43,7 +43,7 @@
     return exact(base + ' ' + rest).filter(r => r.k.includes(base) && end.test(r.k));
   };
   // それでも0件の時、後ろの「一覧」「装備」などを外して探し直す（フェイス一覧→フェイス、オデシー装備→オデシー。2026-12-17）
-  const cut = q => q.split(/[\s　]+/).map(w => w.replace(/の?(?:一覧|装備|装束|防具|武器|ウェポン|シリーズ|入手方法|場所)$/, '')).filter(Boolean).join(' ');
+  const cut = q => q.split(/[\s　]+/).map(w => w.replace(/の?(?:一覧|装備|装束|防具|武器|ウェポン|シリーズ|入手方法|取得方法|入手|解放|進め方|場所)$/, '')).filter(Boolean).join(' ');
   const search = q => {
     const a = exact(q); near = ''; if (a.length || !data) return a;
     let b = searchNum(q); if (b.length) { near = '数字を「II」「弐」などの段階に読み替えて探しています。'; return b; }
