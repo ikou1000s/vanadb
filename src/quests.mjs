@@ -29,9 +29,17 @@ export function writeQuests(ctx) {
   for (const a of Q.quests) for (const q of a.list) { const x = F[q.en]; if (!x) continue; q.fill = {};
     for (const k of ['req', 'prereq', 'reward']) if (!q[k] && x[k]) { q[k] = x[k]; q.fill[k] = 1; }
     for (const k of ['items', 'title', 'next']) if (x[k]) q[k] = x[k]; }
-  // かばん拡張クエストの後半は、外のウィキの条件（どれもジュノの名声2）が今の値と違うので直す（FF11用語辞典 25170・1546。2013年11月の緩和の後の値・12/19）
-  const REQ_FIX = { 'ゴブリンのかばん5': 3, 'ヨバクリのかばん1': 3, 'ヨバクリのかばん2': 3, 'ヨバクリのかばん3': 3, 'ヨバクリのかばん4': 4, 'ゴウツバクリのかばん': 4 };
-  for (const a of Q.quests) for (const q of a.list) if (REQ_FIX[q.ja]) q.req = `Jeuno Fame ${REQ_FIX[q.ja]}`;
+  // 名声の条件が今の値と違う・抜けているクエストを直す（元データと外のウィキには緩和の前の値などが残っている）。数は FF11用語辞典の地域ごとの一覧（ジュノ 25170・サンドリア 23789・バストゥーク 25131・ウィンダス 25169 ほか）と
+  // 個別の記事の両方を見て、個別の記事に名声ランクがはっきり書いてある物だけ（12/19）。元の文の「Fame 4」の数だけを替え、ほかの条件は残す。無い物は後ろに足す
+  const REQ_FIX = { 'ゴブリンのかばん5': 3, 'ヨバクリのかばん1': 3, 'ヨバクリのかばん2': 3, 'ヨバクリのかばん3': 3, 'ヨバクリのかばん4': 4, 'ゴウツバクリのかばん': 4,
+    '天晶堂入会': 3, 'やさしいカカシ': 4, 'アンチーク・コレクター': 3, 'タルットカード収集': 3, 'マイ占い玉を作ろう！': 3, '署名を集めろ': 4,
+    '見習い登用試験2': 2, '総長講話会': 1, '北の地の秘法': 5, '魔法屋のチラシ': 1, '幸せのさじ加減': 4, '11人目の真実': 2, '決別': 3,
+    '星降る丘': 1, 'スターオニオンズ危機一髪': 4, 'ヤクソク': 7, '天からの贈り物': 2, '死神のまなざし': 3, '港の落とし物': 1, '腹が減ったはただの建前': 2 };
+  const FIX_AREA = { sandoria: "San d'Oria", bastok: 'Bastok', windurst: 'Windurst', jeuno: 'Jeuno', adoulin: 'Adoulin' };
+  const fixLeft = new Set(Object.keys(REQ_FIX));
+  for (const a of Q.quests) for (const q of a.list) { const r = REQ_FIX[q.ja]; if (!r || a.key === 'abyssea') continue; fixLeft.delete(q.ja);
+    q.req = /Fame\s*:?\s*[\d?]/.test(q.req || '') ? q.req.replace(/Fame\s*:?\s*[\d?]/, `Fame ${r}`) : [q.req, `${FIX_AREA[a.key] || ''} Fame ${r}`.trim()].filter(Boolean).join(', '); }
+  if (fixLeft.size) console.log('名声の条件の直し：見つからないクエスト', [...fixLeft].join('、'));
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const crumb = (...p) => `<p class="crumb"><a href="${BASE}">トップ</a>${p.map(x => ` › ${x}`).join('')}</p>`;
@@ -143,7 +151,7 @@ export function writeQuests(ctx) {
   const ffoQ = q => q.ffo ? `https://wiki.ffo.jp/html/${q.ffo}.html` : ffo(q.ja || q.en);
   const wikiNote = n => n ? `<p class="note">※の付いたクエスト（${n}件）は、元データに無いので、外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Quests" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の区分から足した物です。日本語名は、FF11用語辞典の記事で英語名が合うことを確かめた物だけで、確かめられない物は英語のままです。場所・依頼する人は最初に受ける所の1つだけです。この部分は同じ CC BY-SA 3.0 で使えます（<a href="${BASE}data/quests_wiki.json">データ</a>）。</p>` : '';
   const fillNote = n => n ? `<p class="note">※の付いた「持っていく物」「称号」と、※の付いた条件・前提・報酬（${n}件のクエスト）は、外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Quests" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各クエストの欄から補った物です（英語のままの物は、日本語名を確かめられなかった物）。この部分は同じ CC BY-SA 3.0 で使えます（<a href="${BASE}data/quests_fill.json">データ</a>）。「次」には、ほかのクエストの前提に名前がある物も入れています。</p>` : '';
-  const credit = `<p class="note">一覧の元データ：有志が公開しているデータ（GPL-3.0・<a href="${BASE}data/quests.json">このサイトで使った形のデータ</a>）。名前・場所・依頼する人・条件・報酬だけを使い、手順の文は載せていません。手順や細かい条件は、各クエストの「用語辞典」から見てください。</p>`;
+  const credit = `<p class="note">一覧の元データ：有志が公開しているデータ（GPL-3.0・<a href="${BASE}data/quests.json">このサイトで使った形のデータ</a>）。名前・場所・依頼する人・条件・報酬だけを使い、手順の文は載せていません。名声の条件のうち、「FF11用語辞典」の記事と違っていた${Object.keys(REQ_FIX).length}件は、記事の値に直しています。手順や細かい条件は、各クエストの「用語辞典」から見てください。</p>`;
   for (const a of Q.quests) {
     const byZone = new Map();
     for (const q of a.list) { const z = zoneTxt(q.zone) || 'そのほか'; if (!byZone.has(z)) byZone.set(z, []); byZone.get(z).push(q); }
