@@ -231,6 +231,15 @@ export function writeFind(ctx) {
   const counts = {}; for (const r of [...rows, ...xrows]) { const k = r[0] === 0 ? '装備・アイテム' : r[0] === 1 ? '魔法' : kinds[r[4]]; counts[k] = (counts[k] || 0) + 1; } // 装備・アイテム・魔法は分類の名前が変わっても止まらないよう、まとめて数える
   // 読み（2026-12-15）：漢字を含む名前の後ろに読み（カタカナ）を足す → r[6]。「しんせつ」で称号「親切」が出る。作り方は src/yomi.mjs・直し表は src/yomi_fix.json
   if (ctx.yomi) for (const r of [...rows, ...xrows]) { const y = ctx.yomi(r[2]); if (y) { r[6] = y; counts['読み'] = (counts['読み'] || 0) + 1; } }
+  // モンスター・NMの英語名に、単語ごとのカタカナの読みを足す（2026-12-19。「ゴブリン」「ヤグード」で出る）→ r[6]。辞典の読み（r[3]）がある物には付けない
+  // 読みはクロドが付けた物なので画面には出さず、当たりにだけ使う。並びは src/find.js で名前に当たった物より下にする
+  { const W = JSON.parse(fs.readFileSync(path.join(ctx.ROOT, 'src', 'mob_words.json'), 'utf8')), kM = new Set(['NM', 'NM（エミネンス）', 'モンスター'].map(kindOf));
+    const mobYomi = n => {
+      let hit = 0; const alt = [];
+      const out = n.toLowerCase().split(/\s+/).map(w => { const v = Object.hasOwn(W, w) && W[w]; if (!v) return w; hit++; const [a, ...b] = v.split('/'); alt.push(...b); return a; }).join('');
+      return hit ? [out, ...alt].join('/') : '';
+    };
+    for (const r of [...rows, ...xrows]) if (r[0] === 2 && kM.has(r[4]) && !r[3] && !r[6] && /^[\x20-\x7e]+$/.test(r[2])) { const y = mobYomi(r[2]); if (y) { r[6] = y; counts['モンスターの読み'] = (counts['モンスターの読み'] || 0) + 1; } } }
   fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length }));
   fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
@@ -239,7 +248,7 @@ export function writeFind(ctx) {
   fs.writeFileSync(path.join(SITE, 'find.html'), head(`名前で探す（装備・アイテム・魔法・称号・クエストなどDBの全項目）｜${SITE_SHORT}`,
     `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・NM・モンスター・お店・合成レシピなど${total.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな・漢字の読み）で探せます。`, `${ORIGIN}/find.html`)
     + `<main class="wide finder"><p class="crumb"><a href="${BASE}">トップ</a> › 名前で探す</p><h1>名前で探す</h1>
-<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・メリットポイント・ジョブポイント・状態・特性・モンスターの技・NM・モンスター・お店・合成レシピ・錬成・エリアなど、このサイトにある項目 ${total.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。漢字の名前は読みのひらがなでも出ます（例：「しんせつ」→称号「親切」）。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。このサイトの一覧・ジョブのページも名前や呼び名で出ます（例：「ジョブポイント」「メリポ」「称号」「青魔道士」）。候補がいくつもある時は全部出ます。上の分類のボタンで種類ごとに絞れます。</p>
+<p class="lead">装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・メリットポイント・ジョブポイント・状態・特性・モンスターの技・NM・モンスター・お店・合成レシピ・錬成・エリアなど、このサイトにある項目 ${total.toLocaleString()}件から、名前の一部で探します。ひらがな・カタカナ・英語どれでも。漢字の名前は読みのひらがなでも出ます（例：「しんせつ」→称号「親切」）。英語の名前のモンスターも、多くはカタカナで出ます（例：「ゴブリン」「ヤグード」）。空白で区切ると、すべてを含む物だけ出ます（例：「ニャメ 胴」）。分類や場所・ストーリーの名前でもまとめて出せます（例：「プロマシア」「バストゥーク クエスト」「白魔法 ケアル」）。NMはゲームの中と同じ英語の名前で探せます（例：「Jack」「西ロンフォール NM」、エミネンス・レコードで倒す相手のNMは「エミネンス」）。このサイトの一覧・ジョブのページも名前や呼び名で出ます（例：「ジョブポイント」「メリポ」「称号」「青魔道士」）。候補がいくつもある時は全部出ます。上の分類のボタンで種類ごとに絞れます。</p>
 <form class="findbig" action="${BASE}find.html" method="get" role="search"><input id="fq" name="q" type="search" placeholder="例：モグスーツ、ニャメ、ケアル、トラバーサー石、fire crystal" autocomplete="off" autofocus><button type="submit">探す</button></form>
 <div id="fkinds" class="chips"></div>
 <p id="fcount" class="count"></p>

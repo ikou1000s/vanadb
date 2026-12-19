@@ -3,7 +3,7 @@
   const BASE = '/';
   let data = null, loading = null;
   const more = []; // find-x.json（称号・メリポ・状態・モンスターの技・お店・モンスター・合成レシピなど）が届いた時に出し直す先
-  const prep = d => d.rows.forEach(r => { r.k = norm(r[2]); r.e = norm(r[3]); r.y = r[6] ? norm(r[6]) : ''; /* r.y＝漢字の名前の読み（作る時に src/yomi.mjs で付けた物） */ r.s = r[0] === 2 ? norm(r[5]) : ''; r.g = r[0] === 2 && /^(ページ|地図)$/.test(d.kinds[r[4]]) ? String(r[3] || '').split('・').map(norm) : null; }); // r.s＝場所・ストーリー（クエスト・ミッション・だいじなものの分類）
+  const prep = d => d.rows.forEach(r => { r.k = norm(r[2]); r.e = norm(r[3]); r.y = r[6] ? norm(r[6]) : ''; /* r.y＝漢字の名前の読み（作る時に src/yomi.mjs で付けた物） */ r.m = r[0] === 2 && /^(NM|NM（エミネンス）|モンスター)$/.test(d.kinds[r[4]]); /* r.m＝読みが単語ごとに付けた物（src/mob_words.json） */ r.s = r[0] === 2 ? norm(r[5]) : ''; r.g = r[0] === 2 && /^(ページ|地図)$/.test(d.kinds[r[4]]) ? String(r[3] || '').split('・').map(norm) : null; }); // r.s＝場所・ストーリー（クエスト・ミッション・だいじなものの分類）
   const load = () => loading || (loading = fetch(BASE + 'find.json').then(r => r.json()).then(d => {
     prep(d); data = d;
     // 残りの項目は後から読んで足す（最初の結果を早く出すため。読めなくても find.json の分は使える）
@@ -61,7 +61,7 @@
       for (const w of words) {
         const a = r.k.indexOf(w), b = r.e.indexOf(w), c = r.y ? r.y.indexOf(w) : -1; // c＝読みに当たった所（「しんせつ」→親切）
         if (a < 0 && b < 0 && c < 0) { if (kind.includes(w) || (r.s && r.s.includes(w))) { score += 1; continue; } ok = false; break; }
-        if (a < 0 && b < 0) { score += r.y === w ? 90 : c === 0 ? 45 : 9; continue; } // 読みだけに当たった物は、名前に当たった物より少し下に（カタカナで打った時の並びを変えない）
+        if (a < 0 && b < 0) { score += r.m ? (c === 0 ? 5 : 3) : r.y === w ? 90 : c === 0 ? 45 : 9; continue; } // 読みだけに当たった物は、名前に当たった物より少し下に（カタカナで打った時の並びを変えない）
         const pos = a >= 0 ? a : b, full = a >= 0 ? r.k : r.e;
         score += full === w || (r.g && r.g.includes(w)) ? 100 : pos === 0 ? 50 : 10; // r.g＝ページ・地図の呼び名を「・」で区切った物。どれかと同じなら名前と同じ扱い（「AF」「白」「FC」でそのページが上に）
       }
