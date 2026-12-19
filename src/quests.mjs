@@ -36,6 +36,8 @@ export function writeQuests(ctx) {
     '見習い登用試験2': 2, '総長講話会': 1, '北の地の秘法': 5, '魔法屋のチラシ': 1, '幸せのさじ加減': 4, '11人目の真実': 2, '決別': 3,
     '星降る丘': 1, 'スターオニオンズ危機一髪': 4, 'ヤクソク': 7, '天からの贈り物': 2, '死神のまなざし': 3, '港の落とし物': 1, '腹が減ったはただの建前': 2 };
   const FIX_AREA = { sandoria: "San d'Oria", bastok: 'Bastok', windurst: 'Windurst', jeuno: 'Jeuno', adoulin: 'Adoulin' };
+  // 受ける場所の誤り（用語辞典 10167・1000 は商業区。2026-12-20）
+  for (const a of Q.quests) for (const q of a.list) if (q.ja === '力と覚悟') { q.zone = 'Bastok Markets'; q.loc = 'Bastok Markets (F-9)'; }
   const fixLeft = new Set(Object.keys(REQ_FIX));
   for (const a of Q.quests) for (const q of a.list) { const r = REQ_FIX[q.ja]; if (!r || a.key === 'abyssea') continue; fixLeft.delete(q.ja);
     q.req = /Fame\s*:?\s*[\d?]/.test(q.req || '') ? q.req.replace(/Fame\s*:?\s*[\d?]/, `Fame ${r}`) : [q.req, `${FIX_AREA[a.key] || ''} Fame ${r}`.trim()].filter(Boolean).join(', '); }
