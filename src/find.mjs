@@ -138,7 +138,7 @@ export function writeFind(ctx) {
       const name = name0.replace(/（[\d,]+(?:件|項目|種|体|品|系統|種族)(?:・\d+\/\d+)?）/g, '').replace(/（\d+エリア・\d+枚）/, '').trim();
       const job = f.startsWith('job/') ? JOBS[f.slice(4, -5)] || '' : '';
       // 節ごとの候補：見出しに data-a（呼び名）がある節は、節の名前で1行（contents.html の「オーメン」「ソーティ」など。2026-12-07）
-      const secs = [...fs.readFileSync(path.join(SITE, f), 'utf8').matchAll(/<h2 id="([^"]+)" data-a="([^"]*)">([^<]+)<\/h2>/g)];
+      const secs = [...fs.readFileSync(path.join(SITE, f), 'utf8').matchAll(/<h2 id="([^"]+)" data-a="([^"]*)">([^<]+)(?:<span class="cnt">[^<]*<\/span>)?<\/h2>/g)];
       // 題の続きに並ぶ節の名前は、ページの行からは外す（同じ語でページの行が節の行と並び、名前の長さしだいで節より上に出るのを防ぐ。「ベガリーインスペクター」など）
       const drop = new Set(secs.flatMap(m => un(m[3]).trim().split('・')));
       const rs = secs.length ? rest.join('・').split('・').filter(x => !drop.has(x)).join('・') : rest.join('・');
