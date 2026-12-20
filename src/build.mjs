@@ -28,6 +28,7 @@ import { writeRema } from './rema.mjs';
 import { writeOdyssey } from './odyssey.mjs';
 import { writeJobsets } from './jobsets.mjs';
 import { writeContents } from './contents.mjs';
+import { writeGear } from './gear.mjs';
 import { writeWarps } from './warps.mjs';
 import { writeTime } from './time.mjs';
 import { writeCurrency } from './currency.mjs';
@@ -790,7 +791,8 @@ const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE
 const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const rm = writeRema({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
-const ct = writeContents({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
+const ge = writeGear({ ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
+const ct = writeContents({ gearPage: ge.pageOf, items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const wp = writeWarps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER });
 console.log('ワープの場所', wp.count);
 const tm = writeTime({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
@@ -836,6 +838,7 @@ fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・�
 <ul>
 <li><b>名前がわかる時</b>：上の「名前で探す」に名前の一部を入れます。ひらがな・英語でも出ます。</li>
 <li><b>部位や武器で見比べたい時</b>：下の「<a href="#armor">防具</a>」「<a href="#weapon">武器</a>」の一覧で、IL・Lvの帯ごとに並んだ装備を見比べます。自分のジョブで絞るなら「<a href="#job">ジョブ別</a>」から入るのが近道です。</li>
+<li><b>コンテンツやシリーズで探したい時</b>：「<a href="${BASE}gear/index.html">装備をまとめて探す</a>」で、ソーティ・オーメン・アンバスケードなど手に入るコンテンツごと、ニャメなどの防具のシリーズごとに、性能つきで並べて見られます。</li>
 <li><b>性能で選びたい時</b>：「<a href="${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}">性能で探す</a>」（<a href="#armor">よく使う絞り込み</a>もあります）で、ヘイスト・ファストキャスト・ストアTPなどの値が大きい順に並べられます。数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）の性能は入りません。</li>
 <li><b>実際のセットの組み方を知りたい時</b>：姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」のジョブ別の装備の記事に、場面ごとのセットと選んだ理由を書いています。装備のページには、その装備を使っているセットと記事へのリンクが出ます。</li>
 </ul>
@@ -843,8 +846,8 @@ fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・�
 <section class="box latest" id="new"><h2>最新の新装備・新アイテム <a class="all" href="${BASE}new.html">バージョンアップごとの一覧へ</a></h2>
 ${updates.slice(0, 2).map(u => updateBlock(u, false)).join('')}</section>
 <section class="box" id="job"><h2>ジョブ別</h2><div class="tiles small">${JOB_LIST.map(j => tile(`${BASE}job/${j.ens.toLowerCase()}.html`, j.ja, equip.filter(e => (e.it.jobs || 0) & (1 << j.id)).length, j.jas, 'j')).join('')}</div></section>
-<section class="box" id="weapon"><h2>武器（種類ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k]) => k).join(',')}`, '性能で探す', WEAPON_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'w hot')}${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k), ICON[k], 'w')).join('')}${rm.count ? tile(`${BASE}rema.html`, 'レリック・ミシック・エンピリアン', rm.count, '★', 'w') : ''}</div></section>
-<section class="box" id="armor"><h2>防具（部位ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}`, '性能で探す', ARMOR_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'hot')}${ARMOR_CATS.map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k) || 0, ICON[k])).join('')}${js.count ? tile(`${BASE}jobsets.html`, 'AF・レリック・エンピ装束', js.count, '◆') : ''}${od.count ? tile(`${BASE}odyssey.html`, 'オデシーの装備', od.count, '◎') : ''}</div>
+<section class="box" id="weapon"><h2>武器（種類ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k]) => k).join(',')}`, '性能で探す', WEAPON_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'w hot')}${tile(`${BASE}gear/index.html#content`, 'コンテンツ別', ge.count, '戦', 'w hot').replace('件</span>', '種</span>')}${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k), ICON[k], 'w')).join('')}${rm.count ? tile(`${BASE}rema.html`, 'レリック・ミシック・エンピリアン', rm.count, '★', 'w') : ''}</div></section>
+<section class="box" id="armor"><h2>防具（部位ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}`, '性能で探す', ARMOR_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'hot')}${tile(`${BASE}gear/index.html#content`, 'コンテンツ別', ge.count, '戦', 'hot').replace('件</span>', '種</span>')}${tile(`${BASE}gear/index.html#series`, 'シリーズ別', ge.series, '式', 'hot').replace('件</span>', 'シリーズ</span>')}${ARMOR_CATS.map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k) || 0, ICON[k])).join('')}${js.count ? tile(`${BASE}jobsets.html`, 'AF・レリック・エンピ装束', js.count, '◆') : ''}${od.count ? tile(`${BASE}odyssey.html`, 'オデシーの装備', od.count, '◎') : ''}</div>
 <div class="quick"><b>性能で探す・よく使う：</b>${QUICK.map(([label, q]) => `<a href="${BASE}search.html?${q}">${esc(label)}</a>`).join('')}</div></section>
 ${homeSec(more.home, 'items')}
 ${sy.home.replace(/<\/div><\/section>\s*$/, syn.home + fi.home + gu.home + '</div></section>')}
@@ -931,7 +934,7 @@ fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-'
 `);
 
 writeItemPages();
-const fd = writeFind({ ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData, yomi: await makeYomi(ROOT) }); // yomi＝漢字の名前の読み（npm ci で kuromoji を入れておく）
+const fd = writeFind({ gearFind: ge.find, ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData, yomi: await makeYomi(ROOT) }); // yomi＝漢字の名前の読み（npm ci で kuromoji を入れておく）
 console.log('名前で探す', fd.count, Object.entries(fd.counts).map(([k, n]) => k + ' ' + n).join('・'));
 // 歯止め：名前で探すの件数が、種類ごとに src/find_min.json の線（前に数えた件数の9割）より減ったら止めて公開しない
 // （元データの形が変わって一覧が空になった・読み方がずれた時に、検索から黙って消えるのを防ぐ。2026-12-15）
@@ -992,7 +995,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     const rate = thinSet.size / pages.length;
     if (rate < 0.3 || rate > 0.7) throw new Error(`検索から外すアイテムの割合が想定外（${(rate * 100).toFixed(0)}%）。条件かデータを確かめる`);
   }
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);

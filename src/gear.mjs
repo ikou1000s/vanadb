@@ -1,0 +1,185 @@
+// 装備をまとめて探す：コンテンツ別（gear/◯◯.html）とシリーズ別（gear/series-◯◯.html）・入口（gear/index.html）
+// 2026-12-20 ボス「装備調べるのに シリーズや コンテンツ 単位で 調べれたら楽」（Addness 9f3a5fc5）。それまで「ソーティ」で検索しても紹介ページと指輪の2件だけだった
+// コンテンツ別の元：入手方法（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の見出しと文 ＋ data/contents.json・odyssey.json（用語辞典の記事の名前をゲームのデータと合わせた物）
+// シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
+import fs from 'node:fs';
+import path from 'node:path';
+
+const GROUPS = [['end', 'IL119が中心のコンテンツ'], ['ado', 'アドゥリン〜エスカの頃'], ['l99', 'アビセア〜Lv99の頃'], ['l75', 'Lv75までの頃'], ['pt', '戦績・ポイントの交換、配布']];
+// [キー, 名前, 呼び名, まとまり, 見出しに当てる正規表現, 文に当てる正規表現（無ければ null）, contents.html の節, contents.json のキー, ひとこと]
+// 見出し・文は、リンクの記号を外して小文字にした物に当てる
+const C = [
+  ['sortie', 'ソーティ', 'Sortie・ソーティ装備', 'end', /^sortie/, /\bsortie\b/, 'sortie', [], 'ソーティで手に入る装備と、ソーティの素材で強化する装備（エンピリアン装束+2・+3など）です。'],
+  ['odyssey', 'オデシー', 'Odyssey・シェオル・ジェール・オデシー装備', 'end', /^odyssey/, null, 'odyssey', [], 'シェオル ジェールのボスを倒して手に入れる装備です。'],
+  ['divergence', 'デュナミス～ダイバージェンス～', 'ダイバージェンス・ダイバ・新裏・デュナミスD・Dynamis Divergence', 'end', /divergence/, /divergence|dynamis - [^\[\]]*\(d\)/, 'divergence', ['divergence'], '手に入る装備と、ダイバージェンスの素材で強化する装備（レリック装束+2・+3など）です。'],
+  ['omen', 'オーメン', 'Omen・オーメン装備', 'end', /^omen/, null, 'omen', ['omen'], 'ボスなどが落とす装備と、オーメンで手に入るジョブカードで強化する装備（AF+2・+3）です。'],
+  ['ambuscade', 'アンバスケード', 'アンバス・アンバス装備・アンバス武器・Ambuscade', 'end', /ambuscade/, null, 'ambuscade', ['ambuscade'], 'ポイントと交換する装備・武器と、その強化した物です。'],
+  ['limbus', 'リンバス', 'Limbus・テメナス・アポリオン', 'end', /^limbus/, /\blimbus\b|temenos|apollyon/, 'limbus', ['limbus'], '昔のリンバスで手に入る装備と、作り直した後のリンバスの装備・強化（AF+4・レリック装束+4）の両方が入っています。'],
+  ['hightier', '上位バトルフィールド', '上位BF・HTBF・上位ミッションBF・High-Tier', 'end', /^high-tier/, null, 'hightier', [], '難易度を選べる上位版のバトルフィールドの装備です。'],
+  ['master', 'マスタートライアル', 'Master Trial', 'end', /^master trials?/, null, 'master', ['master'], ''],
+  ['wanted', 'ウォンテッド', 'ユニティ：ウォンテッド・ユニティNM・Unity Wanted', 'end', /unity.*wanted/, null, 'wanted', [], '各地で呼び出すNM「ユニティ：ウォンテッド」の装備です。'],
+  ['unity', 'ユニティ', 'ユニティポイント・ユニティコンコード・Unity Concord', 'end', /^unity (concord|accolades)$/, null, '', [], 'ウォンテッド以外の、ユニティで手に入る装備です。'],
+  ['domain', 'ドメインベージョン', 'ドメインインベージョン・ドメインポイント・Domain Invasion', 'end', /^domain /, null, 'domain', [], 'ドメインポイントと交換する装備です。'],
+  ['geas', 'ギアスフェット', 'ギアス・エスカ・醴泉島・Geas Fete', 'ado', /^geas fete|^escha/, null, 'geas', [], 'エスカ-ジ・タ、エスカ-ル・オン、醴泉島のNMの装備です。'],
+  ['sinister', 'シニスターレイン', 'Sinister Reign', 'ado', /^sinister reign/, null, '', [], ''],
+  ['vagary', 'ベガリーインスペクター', 'ベガリー・Vagary', 'ado', /^vagary/, null, 'vagary', [], ''],
+  ['incursion', 'インカージョン', 'Incursion', 'ado', /^incursion/, null, '', [], ''],
+  ['menace', 'メナスインスペクター', 'メナス・デルヴ・Delve', 'ado', /^delve/, null, 'menace', ['menace'], '戦利品と、メナスプラズムで交換する装備です。'],
+  ['skirmish', 'スカーム', 'スカーム武器・スカーム防具・アルビオン・スカーム・Skirmish', 'ado', /^(alluvion )?skirmish|^mellidopt/, null, 'skirmish', ['skirmish'], 'アルビオン・スカームの装備と、強化した物も入っています。'],
+  ['wildkeeper', 'ワイルドキーパー・レイヴ', '七支公・WKR・Wildskeeper Reive', 'ado', /^wildskeeper/, /wildskeeper/, 'wildkeeper', [], '七支公の装備です。'],
+  ['coalition', 'ワークスの依頼と交換', 'ワークス・ピースキーパー・Coalition', 'ado', /coalition/, null, 'coalition', [], '東ウルブカの6つのワークスで手に入る装備です。'],
+  ['abyssea', 'アビセア', 'アビセア装備・Abyssea・クルオ', 'l99', /^abyssea|^cruor|^gold sturdy pyxis|^dominion/, /\babyssea\b/, 'abyssea', [], 'アビセアの各エリアで手に入る装備・クルオなどの交換品と、アビセアの品で強化する装備です。'],
+  ['voidwatch', 'ヴォイドウォッチ', 'ヴォイドウォーカー・VW・Voidwatch', 'l99', /^voidwatch/, /voidwatch|\bvwnm\b/, 'voidwatch', [], ''],
+  ['legion', 'レギオン', '軍団戦績・Legion', 'l99', /^legions?\b/, /abdhaljs-legion/, 'legion', ['legion'], '軍団戦績で交換する装備も入っています。'],
+  ['nyzul2', 'ナイズル島未開領域踏査指令', '新ナイズル・Nyzul Isle Uncharted', 'l99', /^nyzule? isle uncharted/, null, 'nyzul2', ['nyzul2'], ''],
+  ['meeble', 'ミーブル・バローズ', 'ミーブル・Meeble Burrows', 'l99', /meeble burrows/, null, 'meeble', ['meeble'], ''],
+  ['echoes', 'ウォークオブエコーズ', 'WoE・Walk of Echoes', 'l99', /^walk of echoes/, null, '', [], ''],
+  ['magian', 'メイジャンの試練', 'メイジャン・マジアン・Trial of the Magians', 'l99', /trials? of the magians|^magian/, null, 'magian', [], '試練で強化して手に入る武器・防具です。'],
+  ['salvage', 'サルベージ', 'サルベージ装備・サルベージII・Salvage', 'l75', /^salvage/, null, 'salvage', ['salvage'], '遺構で落ちる装備と、仕上げた装備（サルベージIIも）です。'],
+  ['nyzul', 'ナイズル島踏査指令', 'ナイズル・Nyzul Isle', 'l75', /^nyzul isle( investigation)?$/, /nyzul isle(?! uncharted| staging)/, 'nyzul', ['nyzul'], ''],
+  ['assault', 'アサルト', 'アサルト戦績・Assault', 'l75', /^assaults?( points)?$/, null, 'assault', [], '作戦の宝箱などの装備と、アサルトの戦績で交換する装備です。'],
+  ['einherjar', 'エインヘリヤル', 'エインヘリアル・Einherjar', 'l75', /^einherjar/, null, 'einherjar', [], ''],
+  ['besieged', 'ビシージと皇国軍票', 'ビシージ・軍票・皇国軍票・Besieged・Imperial Standing', 'l75', /^besieged|^imperial standing/, null, 'besieged', [], ''],
+  ['znm', '花鳥風月（ゼニNM）', 'ZNM・ゼニ・ゼニNM', 'l75', /^znm|zeni notori/, /\bznm\b/, 'zeni', [], ''],
+  ['dynamis', 'デュナミス', '裏・旧裏・Dynamis', 'l75', /^dynamis$/, /dynamis(?! ?- ?divergence)(?! - [^\[\]]*\(d\))/, '', [], '今のダイバージェンスではない、元からのデュナミスの装備です。レリック装束と、デュナミスの品で強化する装備も入っています。'],
+  ['bcnm', '印章BF', 'BCNM・KSNM・SKCNM・HKCNM・印章・オーブ', 'l75', /^(bcnm|kcnm|ksnm|scnm|isnm|skcnm|hkcnm)$/, null, 'seal', [], '獣人印章・獣神印章などのオーブで入るバトルフィールドの装備です。'],
+  ['enm', 'ENM', 'ENM装備', 'l75', /^(enm|annm)\b/, null, '', [], ''],
+  ['abjuration', '呪物で解呪する装備', 'アブジュ・アブジュレーション・呪物・Abjuration', 'l75', /^abjuration/, null, '', [], '呪われた装備と呪物を組み合わせて手に入れる装備です。'],
+  ['campaign', 'カンパニエと連合軍戦績', 'カンパニエ・連合軍戦績・Campaign・Allied Notes', 'l75', /^campaign|^allied notes/, /allied notes|unions in campaign/, 'campaign', [], ''],
+  ['garrison', 'ガリスン', 'Garrison', 'l75', /^garrison/, null, '', [], ''],
+  ['maze', 'モブリンズメイズモンガー', 'メイズモンガー・MMM・Moblin Maze Mongers', 'l75', /^moblin maze/, null, '', [], ''],
+  ['eminence', 'エミネンス・レコード', 'エミネンス・スパークス・Sparks of Eminence', 'pt', /^sparks|^records of eminence|^deeds of heroism/, null, 'eminence', [], 'エミネンスで交換する装備と、目標の報酬でもらえる装備です。'],
+  ['conquest', '個人戦績（コンクェスト）', '個人戦績・コンクェスト・Conquest Points', 'pt', /^conquest points/, null, '', [], ''],
+  ['login', 'ログインキャンペーン', 'ログインポイント・Login Campaign', 'pt', /login campaign/, null, '', [], ''],
+  ['bonanza', 'モグボナンザ', 'ボナンザ・Mog Bonanza', 'pt', /^mog bonanza/, null, '', [], ''],
+  ['event', '季節のイベント', 'イベント装備・シーズンイベント', 'pt', /^(special|seasonal) events?$|^event$|^festive moogle/, null, '', [], '季節のイベントなど、期間の決まった催しで手に入る（手に入った）装備です。'],
+];
+// 入手方法ではない見出し（名前の由来・メモ・データ解析）は読まない
+const SKIP = /^(historical background|derivations|notes?|data mining|trivia|wedding masters)/;
+const LINK_FIX = s => s.toLowerCase().replace(/\{\{cl\|/g, '').replace(/\[\[:?category:/g, '').replace(/[\[\]{}']/g, '');
+const headKey = s => { const p = LINK_FIX(s).replace(/^:?category:/, '').trim(); return p; };
+
+// ジョブ専用装束（AF・レリック・エンピリアンのIL119）は数が多いので別のページに
+const SP = [['il119', 'IL119', (b, j) => b === 0 && !j], ['job119', 'IL119・ジョブ専用装束', (b, j) => b === 0 && j], ['il100', 'IL100〜118', b => b >= 1 && b <= 3], ['lv91', 'Lv91〜99', b => b === 4 || b === 5], ['lv71', 'Lv71〜90', b => b >= 6 && b <= 8], ['lv41', 'Lv41〜70', b => b >= 9 && b <= 11], ['lv1', 'Lv1〜40', b => b >= 12]];
+const BODY5 = ['head', 'body', 'hands', 'legs', 'feet'];
+
+export function writeGear(ctx) {
+  const { ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof } = ctx;
+  const dir = path.join(SITE, 'gear'); fs.mkdirSync(dir, { recursive: true });
+  const read = f => { const p = path.join(DATA, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
+  const O = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'obtain.json'), 'utf8'));
+  const CJ = read('contents.json') || {}, OD = read('odyssey.json'), JS = read('jobsets.json');
+  const catIdx = e => { const c = catOf.get(e.id); return c ? ALL_CATS.indexOf(c) : 999; };
+  const cmp = (a, b) => bandOf(a.it) - bandOf(b.it) || (b.it.item_level || 0) - (a.it.item_level || 0) || b.it.level - a.it.level || b.id - a.id;
+
+  // ── シリーズ
+  const word = e => { const w = (((e.it.enl || e.it.en || '').split(' ')[0]) || '').replace(/['’]s$/i, '').replace(/[^A-Za-z0-9\-]/g, ''); return w ? w[0].toUpperCase() + w.slice(1) : ''; };
+  const base = j => j.replace(/[+＋][0-9０-９]+$/, '').replace(/[（(].*$/, '');
+  const slotOf = e => { const c = catOf.get(e.id); return c && BODY5.includes(c[0]) ? c[0] : ''; };
+  const prefix = l => { const ns = [...new Set(l.map(e => base(e.it.ja)))]; const need = Math.ceil(ns.length / 2); let best = ''; for (const n of ns) for (let L = n.length; L >= 2; L--) { if (L <= best.length) break; const p = n.slice(0, L); if (ns.filter(x => x.startsWith(p)).length >= need) { best = p; break; } } return best.replace(/[・\s]+$/, ''); };
+  // AF・レリック・エンピリアン装束は、ゲームの中の名前が略した形（ＰＭマスク）なので、略さない名前を使う
+  const fullName = new Map();
+  if (JS) for (const l of Object.values(JS)) for (const r of l) for (let i = 1; i + 1 < r.length; i += 2) for (const [, vs] of r[i + 1] || []) for (const v of vs) fullName.set(v[1], r[i]);
+  const by = new Map();
+  for (const e of equip) { if (!slotOf(e)) continue; const w = word(e); if (w.length < 3) continue; const k = w.toLowerCase(); if (!by.has(k)) by.set(k, { w, list: [] }); by.get(k).list.push(e); }
+  const series = [...by.values()].filter(s => new Set(s.list.map(slotOf)).size >= 3).map(s => {
+    s.list.sort((a, b) => BODY5.indexOf(slotOf(a)) - BODY5.indexOf(slotOf(b)) || cmp(a, b));
+    const top = Math.min(...s.list.map(e => bandOf(e.it))), p = prefix(s.list);
+    const fn = [...new Set(s.list.map(e => fullName.get(e.id)).filter(Boolean))];
+    const name = fn.length ? fn.join('・') : (p.length >= 2 ? p : base(s.list[0].it.ja)) + '一式';
+    const it = s.list.reduce((a, e) => (bandOf(e.it) < bandOf(a.it) ? e : a)).it;
+    const page = SP.find(([, , t]) => t(top, fn.length > 0)) || SP[SP.length - 1];
+    return { id: 's-' + s.w.toLowerCase(), w: s.w, name, list: s.list, top, lv: it.item_level ? 'IL' + it.item_level : 'Lv' + it.level, page: page[0], url: `gear/series-${page[0]}.html#s-${s.w.toLowerCase()}`, jas: [...new Set(s.list.map(e => base(e.it.ja)))] };
+  }).sort((a, b) => a.top - b.top || a.name.localeCompare(b.name, 'ja'));
+  const serOf = new Map(); for (const s of series) for (const e of s.list) serOf.set(e.id, s);
+
+  // ── コンテンツごとの装備
+  const sets = new Map(C.map(c => [c[0], new Set()]));
+  for (const e of equip) {
+    for (const [h0, ls] of O[e.id] || []) {
+      const h = headKey(h0); if (SKIP.test(h)) continue;
+      // 見出しが「A|B」（ページ名|出す名前）の時は、どちらかに当たればよい
+      const hs = h.split('|').map(x => x.trim()), body = ls.map(LINK_FIX);
+      for (const c of C) {
+        if (hs.some(x => c[4].test(x)) || (c[5] && body.some(l => c[5].test(l)))) sets.get(c[0]).add(e.id);
+      }
+    }
+  }
+  for (const c of C) for (const k of c[7]) for (const [, kind, xs] of (CJ[k] || { rows: [] }).rows) if (kind !== 'zone' && kind !== 'ki') for (const [, ids] of xs) for (const i of ids) if (equipById.has(i)) sets.get(c[0]).add(i);
+  if (OD) { for (const [, l] of OD.sets) for (const [, ids] of l) for (const i of ids) if (equipById.has(i)) sets.get('odyssey').add(i); for (const [, ids] of OD.gear) for (const i of ids) if (equipById.has(i)) sets.get('odyssey').add(i); }
+
+  // AF・レリック・エンピリアン装束の強化：入手方法の文にコンテンツ名が無い物があり段階が欠けるので、IL119の段階でそろえて足す
+  // （元データの文で確かめた対応：エンピ+2・+3＝ソーティ、レリック+2・+3＝ダイバージェンス、AF+2・+3＝オーメンで出るジョブカード、AF・レリック+4＝リンバス）
+  const STEP = { 'empyrean+2': 'sortie', 'empyrean+3': 'sortie', 'relic+2': 'divergence', 'relic+3': 'divergence', 'af+2': 'omen', 'af+3': 'omen', 'af+4': 'limbus', 'relic+4': 'limbus' };
+  if (JS) for (const [k, l] of Object.entries(JS)) for (const r of l) for (let i = 1; i + 1 < r.length; i += 2) for (const [, vs] of r[i + 1] || []) for (const [s, id, il] of vs) { const c = STEP[k + s]; if (c && il >= 119 && equipById.has(id)) sets.get(c).add(id); }
+
+  const IL = [['', 'すべて'], ['119-999', 'IL119'], ['100-118', 'IL100〜118'], ['91-99', 'Lv91〜99'], ['76-90', 'Lv76〜90'], ['1-75', 'Lv1〜75']];
+  const eff = e => e.it.item_level || e.it.level;
+  const ilChips = list => { const on = IL.filter(([r]) => { if (!r) return true; const [a, b] = r.split('-').map(Number); return list.some(e => eff(e) >= a && eff(e) <= b); }); return on.length < 3 ? '' : `<div class="jfilter ilfilter"><span class="lbl">IL・Lv：</span>${on.map(([r, ja], i) => `<button type="button" data-il="${r}"${i ? '' : ' class="on"'}>${ja}</button>`).join('')}</div>`; };
+  const urls = [];
+  const put = (f, html) => { fs.writeFileSync(path.join(dir, f), html); urls.push(`${ORIGIN}/gear/${f}`); };
+  const pages = C.map(c => ({ c, list: [...sets.get(c[0])].map(i => equipById.get(i)) })).filter(p => p.list.length >= 5);
+  const cnav = cur => `<nav class="catnav gearnav">${GROUPS.map(([g, ja]) => `<div><span class="lbl">${ja}</span>${pages.filter(p => p.c[3] === g).map(({ c }) => c[0] === cur ? `<b>${esc(c[1])}</b>` : `<a href="${BASE}gear/${c[0]}.html">${esc(c[1])}</a>`).join('')}</div>`).join('')}<div><span class="lbl">シリーズ別</span>${SP.map(([k, ja]) => `<a href="${BASE}gear/series-${k}.html">${ja}</a>`).join('')}</div></nav>`;
+  const src = '<p class="note">入手方法は、外のウィキ <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）などから機械で仕分けました。強化の素材がそのコンテンツで手に入る物も入ります。抜けや違いがあるかもしれないので、くわしい条件は装備のページの「入手方法」で確かめてください。性能はゲーム内の説明文のままで、オーグメントは入りません。</p>';
+  for (const { c, list } of pages) {
+    const [key, name, alias, , , , sec, , lead] = c;
+    list.sort((a, b) => catIdx(a) - catIdx(b) || cmp(a, b));
+    const groups = [...ALL_CATS.map((x, i) => [x[1], list.filter(e => catIdx(e) === i)]), ['そのほか', list.filter(e => catIdx(e) === 999)]].filter(([, l]) => l.length);
+    const cnt = new Map(); for (const e of list) { const s = serOf.get(e.id); if (s) { if (!cnt.has(s)) cnt.set(s, new Set()); cnt.get(s).add(slotOf(e)); } }
+    const ss = [...cnt].filter(([, x]) => x.size >= 3).map(([s]) => s).sort((a, b) => a.top - b.top || a.name.localeCompare(b.name, 'ja'));
+    put(`${key}.html`, head(`${name}の装備一覧（${list.length.toLocaleString()}件）｜部位ごとに性能で見比べる｜${SITE_SHORT}`,
+      `FF11の${name}で手に入る・強化する装備${list.length.toLocaleString()}件を、部位と武器の種類ごとに一覧。装備できるジョブと性能を見比べられ、ジョブとIL・Lvで絞り込めます。`, `${ORIGIN}/gear/${key}.html`)
+      + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}gear/index.html">装備をまとめて探す</a> › ${esc(name)}</p>
+<h1>${esc(name)}の装備一覧 <span class="cnt">${list.length.toLocaleString()}件</span></h1>
+<p class="lead">${esc(lead || `${name}で手に入る装備です。`)}部位・武器の種類ごとに、IL・Lvの高い順に並べています。${sec ? `<a href="${BASE}contents.html#${sec}">どんなコンテンツか</a>` : ''}${key === 'odyssey' ? `・<a href="${BASE}odyssey.html">シリーズとNMの一覧</a>` : ''}</p>
+${ss.length ? `<details class="ltw"${ss.length <= 30 ? ' open' : ''}><summary>防具のシリーズで見る（${ss.length}）</summary><p class="same">${ss.map(s => `<a href="${BASE}${s.url}">${esc(s.name)}</a>`).join('')}</p></details>` : ''}
+${jobChips}
+${ilChips(list)}
+<nav class="bands">${groups.map(([l, x]) => `<a href="#${encodeURIComponent(l)}" data-band="${esc(l)}">${esc(l)}<span>${x.length}</span></a>`).join('')}</nav>
+<div class="tbl" data-ck="eq">${tableHead}${groups.map(([l, x]) => `<div class="band" id="${esc(l)}" data-band="${esc(l)}">${esc(l)} <span>${x.length}件</span></div>${x.map(rowHtml).join('')}`).join('')}</div>
+<p class="none" hidden>この条件に合う装備はありません。</p>
+${src}
+<h2>ほかのコンテンツの装備</h2>${cnav(key)}
+</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+  }
+
+  // ── シリーズのページ（シリーズ＝帯。頭→足の順）
+  for (const [k, ja] of SP) {
+    const l = series.filter(s => s.page === k); if (!l.length) continue;
+    const all = l.flatMap(s => s.list);
+    put(`series-${k}.html`, head(`防具のシリーズ一覧（${ja}・${l.length}シリーズ）｜頭から足まで性能つき｜${SITE_SHORT}`,
+      `FF11の防具を、シリーズ（一式）ごとに頭・胴・両手・両脚・両足の順に並べ、性能と装備できるジョブを見比べられる一覧（${ja}・${l.length}シリーズ）。`, `${ORIGIN}/gear/series-${k}.html`)
+      + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}gear/index.html">装備をまとめて探す</a> › シリーズ（${ja}）</p>
+<h1>防具のシリーズ一覧 <span class="cnt">${ja}・${l.length}シリーズ</span></h1>
+<p class="lead">防具を、シリーズ（一式）ごとに頭・胴・両手・両脚・両足の順に並べています。強化した物（+1〜）も同じシリーズに入ります。ページは、シリーズの中でいちばん高いIL・Lvで分けています。</p>
+<nav class="catnav"><div><span class="lbl">IL・Lv</span>${SP.map(([x, j]) => x === k ? `<b>${j}</b>` : `<a href="${BASE}gear/series-${x}.html">${j}</a>`).join('')}</div></nav>
+${jobChips}
+<details class="ltw"${l.length <= 100 ? ' open' : ''}><summary>シリーズの名前から選ぶ（${l.length}・ジョブで絞ると、そのジョブの物だけになります）</summary><div class="bands sbands">${l.map(s => `<a href="#${s.id}" data-band="${s.id}">${esc(s.name)}<span>${s.list.length}</span></a>`).join('')}</div></details>
+<div class="tbl" data-ck="eq">${tableHead}${l.map(s => `<div class="band" id="${s.id}" data-band="${s.id}">${esc(s.name)} <span>${s.list.length}件</span><small class="era">${esc(s.w)}・${s.lv}</small></div>${s.list.map(rowHtml).join('')}`).join('')}</div>
+<p class="none" hidden>この条件に合う装備はありません。</p>
+<p class="note">シリーズは、英語名の頭の語が同じで、5部位のうち3部位以上ある防具です。まれに、名前の頭が同じだけの別の装備が混ざります。見た目が同じ装備は「<a href="${BASE}looks/series-il.html">見た目をシリーズで探す</a>」、ジョブごとの専用装束は「<a href="${BASE}jobsets.html">AF・レリック・エンピリアン装束</a>」にもまとめています。</p>
+</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+  }
+
+  // ── 入口
+  const tl = (p) => tile(`${BASE}gear/${p.c[0]}.html`, p.c[1], p.list.length, p.c[1].replace(/^[～（]/, '').slice(0, 1), 'w');
+  put('index.html', head(`装備をまとめて探す（コンテンツ別・シリーズ別）｜${SITE_SHORT}`,
+    `FF11の装備を、手に入るコンテンツ（${pages.slice(0, 5).map(p => p.c[1]).join('・')}など${pages.length}種）ごと、防具のシリーズ（${series.length}）ごとにまとめて見比べられる入口。`, `${ORIGIN}/gear/index.html`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 装備をまとめて探す</p><h1>装備をまとめて探す</h1>
+<p class="lead">手に入るコンテンツごと、防具のシリーズごとに、性能つきで並べています。開いた先で、ジョブやIL・Lvで絞れます。部位や武器の種類で見たい時は<a href="${BASE}#armor">トップの一覧</a>へ。</p>
+<h2 id="content">コンテンツ別 <span class="cnt">${pages.length}種</span></h2>
+${GROUPS.map(([g, ja]) => `<h3>${ja}</h3><div class="tiles gtiles">${pages.filter(p => p.c[3] === g).map(tl).join('')}</div>`).join('\n')}
+<h2 id="series">シリーズ別（防具の一式） <span class="cnt">${series.length}シリーズ</span></h2>
+<div class="tiles gtiles">${SP.map(([k, ja]) => { const n = series.filter(s => s.page === k).length; return n ? tile(`${BASE}gear/series-${k}.html`, ja, n, '式').replace('件</span>', 'シリーズ</span>') : ''; }).join('')}${JS ? tile(`${BASE}jobsets.html`, 'AF・レリック・エンピ装束', fullName.size, '◆') : ''}</div>
+${src}
+</main>` + foot);
+  console.log('装備をまとめて探す コンテンツ', pages.map(p => p.c[1] + p.list.length).join('・'), '／シリーズ', series.length);
+  // 歯止め：仕分けの元の形が変わって空になったら気づけるように
+  if (pages.length < C.length - 4 || series.length < 200) throw new Error(`装備をまとめて探す：コンテンツ ${pages.length}種・シリーズ ${series.length} は少なすぎる`);
+  return {
+    urls, count: pages.length, series: series.length,
+    pageOf: new Map(pages.filter(p => p.c[6]).map(p => [p.c[6], [p.c[0], p.c[1], p.list.length]])),
+    // 名前で探す用：[URL, 名前, 呼び名, 欄に出す字]
+    find: [...pages.map(p => [`gear/${p.c[0]}.html`, `${p.c[1]}の装備一覧`, `${p.c[1]}・${p.c[2]}`, `${p.list.length}件`]), ...series.map(s => [s.url, s.name, `${s.w}・シリーズ・${s.jas.join('・')}`, `防具のシリーズ・${s.lv}`])],
+  };
+}

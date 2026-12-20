@@ -649,3 +649,9 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 @media (max-width:600px){.lttop th{width:6.5em;padding:7px 6px}.lttop td{padding:7px 6px}.lt{display:block;margin:0 0 4px}.lt small{display:inline;margin-left:6px}}
 .jt{margin:0 0 6px}.jt .k{display:inline-block;min-width:7em;margin-right:8px;font-size:12px;color:var(--sub)}
 @media (max-width:600px){.jt .k{display:block}}
+
+/* 装備をまとめて探す（gear/・2026-12-20） */
+.gtiles{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));margin-bottom:14px}
+.ilfilter .lbl{width:auto}
+.sbands{position:static;max-height:none}
+.gearnav .lbl{width:100%;margin-top:4px}

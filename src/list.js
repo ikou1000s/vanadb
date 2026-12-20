@@ -2,7 +2,13 @@
 (function () {
   var tables = [].slice.call(document.querySelectorAll('.tbl[data-ck]'));
   var box = document.querySelector('.jfilter');
-  var job = '', mode = 'all';
+  var job = '', mode = 'all', il = '';
+  var ilBox = document.querySelector('.ilfilter'); // IL・Lv で絞る（gear/・2026-12-20）
+  function okIl(r) {
+    if (!il || !r.hasAttribute('data-id')) return true;
+    var a = r.querySelector('.c-il'), b = r.querySelector('.c-lv'), v = Number((a && a.textContent) || 0) || Number((b && b.textContent) || 0), p = il.split('-');
+    return v >= Number(p[0]) && v <= Number(p[1]);
+  }
   var store = {
     get: function (ns) { try { return JSON.parse(localStorage.getItem('vanadb:ck:' + ns) || '{}'); } catch (e) { return {}; } },
     set: function (ns, v) { try { localStorage.setItem('vanadb:ck:' + ns, JSON.stringify(v)); } catch (e) {} },
@@ -34,7 +40,7 @@
     bar.className = 'ckbar';
     bar.innerHTML = '<span class="ckn"></span><button type="button" data-mode="all">全部</button><button type="button" data-mode="todo">まだの物だけ</button><button type="button" data-mode="done">チェック済みだけ</button><span class="ckio"><button type="button" class="cksave" title="このサイトの全部のチェックを1つのファイルに保存します">記録をファイルに保存</button><button type="button" class="ckload" title="保存したファイルからチェックを戻します（今のチェックは消えません）">ファイルから戻す</button><input type="file" accept=".json,application/json" hidden></span><span class="ckh">チェックはこのブラウザに残ります。キャッシュを消す前や、別の端末・ブラウザに移す時は「記録をファイルに保存」</span>';
     var first = tables[0];
-    (document.querySelector('.bands') || first).insertAdjacentElement('beforebegin', bar);
+    (document.querySelector('.bands:not(.sbands)') || first).insertAdjacentElement('beforebegin', bar);
     // チェックの記録をファイルに保存・ファイルから戻す（このサイトの全部のページの分をまとめて）
     bar.querySelector('.cksave').addEventListener('click', function () {
       var data = {}, n = 0;
@@ -108,7 +114,7 @@
       var isDone = r.classList.contains('done');
       if (okJob && r.hasAttribute('data-id')) { total++; if (isDone) done++; }
       var okMode = mode === 'all' || !r.hasAttribute('data-id') || (mode === 'done' ? isDone : !isDone);
-      r.hidden = !(okJob && okMode && okQ); if (!r.hidden) shown++;
+      r.hidden = !(okJob && okMode && okQ && okIl(r)); if (!r.hidden) shown++;
     });
     // 帯ごとの件数と、空の帯を隠す
     [].forEach.call(document.querySelectorAll('.tbl .band'), function (b) {
@@ -137,6 +143,10 @@
     var b = e.target.closest('button'); if (!b) return; job = b.getAttribute('data-job') || '';
     var u = new URL(location.href); if (job) u.searchParams.set('job', job); else u.searchParams.delete('job');
     history.replaceState(null, '', u.pathname + u.search + u.hash); apply();
+  });
+  if (ilBox) ilBox.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; il = b.getAttribute('data-il') || '';
+    [].forEach.call(ilBox.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); apply();
   });
   job = new URLSearchParams(location.search).get('job') || '';
   apply();

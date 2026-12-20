@@ -86,10 +86,12 @@ export function writeContents(ctx) {
   };
   const secs = [];
   let links = 0;
+  // そのコンテンツの装備の一覧（gear/◯◯.html）へ
+  const gl = k => { const g = (ctx.gearPage || new Map()).get(k); return g ? `<p class="same"><a href="${BASE}gear/${g[0]}.html">${esc(g[1])}の装備一覧（${g[2].toLocaleString()}件・性能つき）</a></p>` : ''; };
   for (const [k, name, alias, lead, rel] of SECS) {
     const c = C[k]; if (!c) continue;
     const rows = c.rows.filter(r => r[2].length).map(([label, kind, l]) => { links += l.length; return `<div class="r"><div class="c-n">${esc(label)}</div><div class="c-fx">${l.map(([n, ids]) => link(kind, n, ids)).join('　')}</div></div>`; }).join('');
-    secs.push(`<h2 id="${k}" data-a="${esc(alias)}">${esc(name)}</h2><p>${esc(lead)}</p>
+    secs.push(`<h2 id="${k}" data-a="${esc(alias)}">${esc(name)}</h2><p>${esc(lead)}</p>${gl(k)}
 <div class="tbl simple2"><div class="r h"><div class="c-n">項目</div><div class="c-fx">このサイトのページ（エリアは地図、装備・素材は性能のページ）</div></div>${rows}</div>${rel.length ? `<p class="same">${rel.map(([u, t]) => `<a href="${BASE}${u}">${esc(t)}</a>`).join('')}</p>` : ''}`);
   }
   const rel = 'contents.html';
