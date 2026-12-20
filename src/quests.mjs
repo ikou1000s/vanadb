@@ -38,6 +38,8 @@ export function writeQuests(ctx) {
   const FIX_AREA = { sandoria: "San d'Oria", bastok: 'Bastok', windurst: 'Windurst', jeuno: 'Jeuno', adoulin: 'Adoulin' };
   // 受ける場所の誤り（用語辞典 10167・1000 は商業区。2026-12-20）
   for (const a of Q.quests) for (const q of a.list) if (q.ja === '力と覚悟') { q.zone = 'Bastok Markets'; q.loc = 'Bastok Markets (F-9)'; }
+  // 座標の誤り（用語辞典 30520・BG-wiki とも K-7。2026-12-20）
+  for (const a of Q.quests) for (const q of a.list) if (q.ja === '新魔法フェイス（バストゥーク）') q.loc = 'Port Bastok (K-7)';
   const fixLeft = new Set(Object.keys(REQ_FIX));
   for (const a of Q.quests) for (const q of a.list) { const r = REQ_FIX[q.ja]; if (!r || a.key === 'abyssea') continue; fixLeft.delete(q.ja);
     q.req = /Fame\s*:?\s*[\d?]/.test(q.req || '') ? q.req.replace(/Fame\s*:?\s*[\d?]/, `Fame ${r}`) : [q.req, `${FIX_AREA[a.key] || ''} Fame ${r}`.trim()].filter(Boolean).join(', '); }

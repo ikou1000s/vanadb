@@ -14,7 +14,7 @@ export function writeAscend(ctx) {
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › フェイスアセンド</p><h1>フェイスアセンド <span class="cnt">セレスタイト${cel.length}件</span></h1>
 <p class="lead">2026年11月10日のバージョンアップで、前からあるフェイスポイントの強化が広がりました（フェイスアセンド）。強化に使うのが下のセレスタイトです。効果の文はゲーム内の表記のままです。細かい仕組みや上限は、公式のバージョンアップ情報を見てください。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">セレスタイト</div><div class="c-fx">効果（ゲーム内の表記）</div></div>${cel.map(x => `<div class="r" data-id="${x.id}"><div class="c-n">${name(x)}<small>${esc(x.en || '')}</small></div><div class="c-fx">${esc(d(x))}</div></div>`).join('')}</div>
-<h2>関連</h2><p class="same"><a href="${BASE}magic/trust.html">フェイスの一覧（戦闘タイプ・ジョブ${trustCount ? `・${trustCount}体` : ''}）</a></p>
+<h2>関連</h2><p class="same"><a href="${BASE}magic/trust.html">フェイスの一覧（戦闘タイプ・ジョブ${trustCount ? `・${trustCount}体` : ''}）</a>　<a href="${BASE}trust.html">フェイスの呼べる数と使い方</a></p>
 </main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: cel.length };

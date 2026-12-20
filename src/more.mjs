@@ -262,7 +262,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
     const gid = t => 'tt-' + (TT_ORDER.indexOf(t) + 1 || 9);
     write('magic/trust.html', head(`フェイスの一覧（${list.length}体）｜戦闘タイプ（ロール）とジョブ｜${SITE_SHORT}`, `FF11のフェイス${list.length}体を、戦闘タイプ（盾・回復・支援・近接物理・遠隔物理攻撃・魔法攻撃）ごとに、メインジョブ・サポートジョブつきで一覧。持っているフェイスにチェックも付けられます。`, `${ORIGIN}/magic/trust.html`)
       + `<main class="wide">${crumb('魔法', ja)}<h1>${ja} <span class="cnt">${list.length}体</span></h1>${spNav('trust')}
-<p class="lead">戦闘タイプ（ロール）ごとに並べています。戦闘タイプは公式フォーラムの「習得できるフェイス」の一覧（2021年7月時点）から（今後変わる場合があると公式の注記があります）。ジョブは メイン / サポート。持っているフェイスにチェックを付けると、まだの物が分かります。</p>
+<p class="lead">戦闘タイプ（ロール）ごとに並べています。戦闘タイプは公式フォーラムの「習得できるフェイス」の一覧（2021年7月時点）から（今後変わる場合があると公式の注記があります）。ジョブは メイン / サポート。持っているフェイスにチェックを付けると、まだの物が分かります。呼べる数の増やし方や、呼べない時の理由は<a href="${BASE}trust.html">フェイスの呼べる数と使い方</a>にあります。</p>
 <nav class="catnav"><div><span class="lbl">戦闘タイプ</span>${groups.map(([t, l]) => `<a href="#${gid(t)}">${t}<span class="cnt">${l.length}</span></a>`).join('')}</div></nav>
 ${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}体</span></h2>${t === '戦闘タイプ未確認' ? '<p class="note">公式の一覧に載っていないフェイス（ユニティのフェイスや、2021年7月より後に増えた物）です。</p>' : ''}<div class="tbl trust" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-ty">戦闘タイプ</div><div class="c-tj">ジョブ</div></div>${l.sort((a, b) => a.id - b.id).map(s => `<div class="r" data-id="${s.id}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small></div><div class="c-ty">${esc(trustType(s) || '—')}</div><div class="c-tj">${jobTxt(s)}</div></div>`).join('')}</div>`).join('')}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
