@@ -120,6 +120,24 @@ export function writeGear(ctx) {
   // AF・レリックの+4で、専用装束のデータにも入手方法にも無い物：同じシリーズの+4がリンバスなら足す
   for (const e of equip) if (e.it.item_level === 119 && /\+4$/.test(e.it.ja) && !sets.get('limbus').has(e.id)) { const s = serOf.get(e.id); if (s && s.list.some(x => /\+4$/.test(x.it.ja) && sets.get('limbus').has(x.id))) sets.get('limbus').add(e.id); }
 
+  // 元データの抜けを埋める（早見表の空欄が「無い」と読まれないように・2026-12-20）
+  // ①同じシリーズ・同じ段階・同じLvで4部位がそのコンテンツにあり、残りの1部位だけ無い時 ②アンバスケードの防具は、シリーズの全部の段階がアンバスケード
+  const tierEn = e => (String(e.it.en || '').match(/\+([0-9])$/) || [])[1] || '0', filled = [];
+  // 一式で配るとは限らない所（アサルト・ログイン・イベント・エミネンス）は埋めない。元データで別の手に入り方の物が混ざったため
+  const NOFILL = new Set(['assault', 'login', 'event', 'eminence']);
+  for (const [key, set] of sets) if (!NOFILL.has(key)) for (const x of series) {
+    const inn = x.list.filter(e => set.has(e.id)); if (new Set(inn.map(slotOf)).size < 3) continue;
+    const put1 = e => { set.add(e.id); filled.push(key + '：' + e.it.ja); };
+    if (key === 'ambuscade') { for (const e of x.list) if (!set.has(e.id) && e.it.item_level) put1(e); continue; }
+    const tk = e => [tierEn(e), e.it.level, e.it.item_level || 0, e.it.jobs].join('/');
+    for (const t of new Set(inn.map(tk))) {
+      if (new Set(inn.filter(e => tk(e) === t).map(slotOf)).size !== 4) continue;
+      const miss = x.list.filter(e => tk(e) === t && !set.has(e.id)), has = new Set(inn.filter(e => tk(e) === t).map(slotOf));
+      const m = miss.filter(e => !has.has(slotOf(e))); if (m.length === 1) put1(m[0]);
+    }
+  }
+  console.log('装備をまとめて探す 抜けを埋めた', filled.length, filled.join('・'));
+
   const IL = [['', 'すべて'], ['119-999', 'IL119'], ['100-118', 'IL100〜118'], ['91-99', 'Lv91〜99'], ['76-90', 'Lv76〜90'], ['1-75', 'Lv1〜75']];
   const eff = e => e.it.item_level || e.it.level;
   const ilChips = list => { const on = IL.filter(([r]) => { if (!r) return true; const [a, b] = r.split('-').map(Number); return list.some(e => eff(e) >= a && eff(e) <= b); }); return on.length < 3 ? '' : `<div class="jfilter ilfilter"><span class="lbl">IL・Lv：</span>${on.map(([r, ja], i) => `<button type="button" data-il="${r}"${i ? '' : ' class="on"'}>${ja}</button>`).join('')}</div>`; };
@@ -128,6 +146,26 @@ export function writeGear(ctx) {
   const pages = C.map(c => ({ c, list: [...sets.get(c[0])].map(i => equipById.get(i)) })).filter(p => p.list.length >= 5);
   const cnav = cur => `<nav class="catnav gearnav">${GROUPS.map(([g, ja]) => `<div><span class="lbl">${ja}</span>${pages.filter(p => p.c[3] === g).map(({ c }) => c[0] === cur ? `<b>${esc(c[1])}</b>` : `<a href="${BASE}gear/${c[0]}.html">${esc(c[1])}</a>`).join('')}</div>`).join('')}<div><span class="lbl">シリーズ別</span>${SP.map(([k, ja]) => `<a href="${BASE}gear/series-${k}.html">${ja}</a>`).join('')}</div></nav>`;
   const src = '<p class="note">入手方法は、外のウィキ <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）などから機械で仕分けました。強化の素材がそのコンテンツで手に入る物も入ります。抜けや違いがあるかもしれないので、くわしい条件は装備のページの「入手方法」で確かめてください。性能はゲーム内の説明文のままで、オーグメントは入りません。</p>';
+  // シリーズ×部位の早見表（2026-12-20 ボス「そのシリーズの表みたいなのがないから、ぱっと見分からん」）。そのコンテンツの装備だけを載せ、+1・+2 は同じ欄にまとめる
+  const jobText = m => { const l = ctx.JOB_LIST.filter(j => m & (1 << j.id)); return l.length >= 22 ? '全ジョブ' : l.map(j => j.jas).join('・'); };
+  const tierNo = e => { const m = e.it.ja.match(/[+＋]([0-9０-９]+)$/); return m ? Number(m[1].normalize('NFKC')) : 0; };
+  function serTable(ss, list) {
+    const ids = new Set(list.map(e => e.id)), a = (e, t) => `<a href="${BASE}item/${e.id}.html">${esc(t)}</a>`;
+    const cell = l => {
+      const m = new Map(); for (const e of l) { const b = base(e.it.ja); if (!m.has(b)) m.set(b, []); m.get(b).push(e); }
+      const out = [...m.values()].sort((x, y) => cmp(y[0], x[0]) || x[0].it.ja.length - y[0].it.ja.length).map(v => { v.sort((x, y) => tierNo(x) - tierNo(y)); return `<div>${a(v[0], v[0].it.ja)}${v.length > 1 ? `<small>${v.slice(1).map(e => a(e, tierNo(e) ? '+' + tierNo(e) : e.it.ja)).join(' ')}</small>` : ''}</div>`; });
+      return out.length > 4 ? out.slice(0, 3).join('') + `<small>ほか${out.length - 3}種</small>` : out.join('');
+    };
+    const rows = ss.map(s => {
+      const l = s.list.filter(e => ids.has(e.id)), n = new Map(); let any = 0;
+      for (const e of l) { n.set(e.it.jobs, (n.get(e.it.jobs) || 0) + 1); any |= e.it.jobs; }
+      const top = l.reduce((p, e) => (cmp(e, p) < 0 ? e : p)), jobs = [...n].sort((x, y) => y[1] - x[1])[0][0];
+      return { s, l, any, top, jobs };
+    }).sort((x, y) => bandOf(x.top.it) - bandOf(y.top.it) || (y.top.it.item_level || 0) - (x.top.it.item_level || 0) || y.top.it.level - x.top.it.level || x.s.name.localeCompare(y.s.name, 'ja'));
+    return `<h2 id="series">シリーズの早見表 <span class="cnt">${rows.length}シリーズ</span></h2>
+<div class="tw"><table class="grid sertbl serall"><thead><tr><th>シリーズ</th><th>ジョブ</th>${BODY5.map(b => `<th>${ALL_CATS.find(c => c[0] === b)[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr data-j="${r.any}"><th><a href="${BASE}${r.s.url}">${esc(r.s.name)}</a><small>${r.top.it.item_level ? 'IL' + r.top.it.item_level : 'Lv' + r.top.it.level}</small></th><td class="jb3">${esc(jobText(r.jobs))}</td>${BODY5.map(b => { const l = r.l.filter(e => slotOf(e) === b); return `<td>${l.length ? cell(l) : '<i>－</i>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="note">防具のうち、3部位以上そろうシリーズだけの表です。「+1」などを押すと、その段階の装備が開きます。単品の防具・武器・アクセサリーは、下の一覧にあります。</p>`;
+  }
   const MORE = { limbus: `<p class="same"><a href="${BASE}gear/absolved.html"><b>リンバスの免罪装備だけを見る（${sets.get('absolved').size}件・系統と輝石の表つき）</b></a></p>`, abjuration: `<p class="same"><a href="${BASE}gear/absolved.html">レベレ・アウゲーなど、リンバスの免罪装備はこちら（${sets.get('absolved').size}件）</a></p>` };
   for (const { c, list } of pages) {
     if (c[0] === 'absolved') { absolvedPage(list); continue; }
@@ -142,8 +180,8 @@ export function writeGear(ctx) {
 <h1>${esc(name)}の装備一覧 <span class="cnt">${list.length.toLocaleString()}件</span></h1>
 <p class="lead">${esc(lead || `${name}で手に入る装備です。`)}部位・武器の種類ごとに、IL・Lvの高い順に並べています。${sec ? `<a href="${BASE}contents.html#${sec}">どんなコンテンツか</a>` : ''}${key === 'odyssey' ? `・<a href="${BASE}odyssey.html">シリーズとNMの一覧</a>` : ''}</p>
 ${MORE[key] || ''}
-${ss.length ? `<details class="ltw"${ss.length <= 30 ? ' open' : ''}><summary>防具のシリーズで見る（${ss.length}）</summary><p class="same">${ss.map(s => `<a href="${BASE}${s.url}">${esc(s.name)}</a>`).join('')}</p></details>` : ''}
 ${jobChips}
+${ss.length ? serTable(ss, list) + '<h2 id="list">装備の一覧（性能つき）</h2>' : ''}
 ${ilChips(list)}
 <nav class="bands">${groups.map(([l, x]) => `<a href="#${encodeURIComponent(l)}" data-band="${esc(l)}">${esc(l)}<span>${x.length}</span></a>`).join('')}</nav>
 <div class="tbl" data-ck="eq">${tableHead}${groups.map(([l, x]) => `<div class="band" id="${esc(l)}" data-band="${esc(l)}">${esc(l)} <span>${x.length}件</span></div>${x.map(rowHtml).join('')}`).join('')}</div>

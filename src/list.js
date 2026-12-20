@@ -116,6 +116,8 @@
       var okMode = mode === 'all' || !r.hasAttribute('data-id') || (mode === 'done' ? isDone : !isDone);
       r.hidden = !(okJob && okMode && okQ && okIl(r)); if (!r.hidden) shown++;
     });
+    // シリーズの早見表（gear/）も同じジョブで絞る
+    [].forEach.call(document.querySelectorAll('.sertbl [data-j]'), function (r) { r.hidden = !!bit && !(Number(r.getAttribute('data-j')) & bit); });
     // 帯ごとの件数と、空の帯を隠す
     [].forEach.call(document.querySelectorAll('.tbl .band'), function (b) {
       var n = 0, el = b.nextElementSibling;

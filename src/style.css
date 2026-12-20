@@ -665,6 +665,10 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 .sertbl tbody tr:first-child th{background:none;color:var(--gold);border-top:1px solid rgba(95,130,192,.3)}
 .sertbl tbody+tbody tr:first-child>*{border-top:2px solid rgba(143,193,255,.55)}
 .sertbl .jb3{white-space:normal;min-width:90px}
+.serall tbody th{white-space:normal;min-width:96px;max-width:170px}
+.serall td i{color:var(--sub);opacity:.45;font-style:normal}
+.serall td small a{font-weight:700;color:#b9d3f7;margin:0 3px}
+.serall tbody tr:first-child td{border-top:1px solid rgba(95,130,192,.3)}
 .abjob{margin:2px 0 4px;font-weight:700}
 .settbl th,.settbl td{padding:4px 10px;font-size:13.5px;white-space:nowrap}
 .settbl tr:first-child small{display:block;font-weight:400;color:var(--sub)}
