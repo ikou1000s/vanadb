@@ -152,6 +152,24 @@
   apply();
   openHash();
 
+  // #帯の名前 へ飛んだ時：画面の外の行は高さが後から決まり（content-visibility）、飛び先が手前にずれるので、落ち着くまで合わせ直す（2026-12-20）
+  // 読む人が自分で動かしたら、そこでやめる
+  var settleNo = 0;
+  function settleBand() {
+    var el = null, no = ++settleNo, n = 0, ok = 0;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (!el || !el.classList.contains('band')) return;
+    (function step() {
+      if (no !== settleNo || el.hidden || n++ > 20) return;
+      var y = window.scrollY; el.scrollIntoView({ block: 'start', behavior: 'instant' });
+      ok = Math.abs(window.scrollY - y) < 2 ? ok + 1 : 0;
+      if (ok < 5) setTimeout(step, 100);
+    })();
+  }
+  ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (k) { window.addEventListener(k, function () { settleNo++; }, { passive: true }); });
+  window.addEventListener('hashchange', settleBand);
+  if (document.readyState === 'complete') settleBand(); else window.addEventListener('load', settleBand);
+
   // ブラウザを閉じて開き直すと、ブラウザ自身が前の ☑ の見た目を後から戻すことがあり、
   // 見た目は ☑ なのに行の印（done）と記録が付かず「チェック済みだけ」に出なかった（12/10 ボス）。
   // 読み込みの後：記録 ∪ 見た目の ☑ を付けた状態にそろえる（別のタブで付けたチェックを消さないよう、外す方向には動かさない。外すのは手で外した時だけ）。
