@@ -21,6 +21,9 @@ export function writeQuests(ctx) {
     if (!a) { a = { key: wa.key, ja: wa.ja, list: [] }; Q.quests.push(a); }
     for (const q of wa.list) if (!seen.has(qk(q.en))) { seen.add(qk(q.en)); a.list.push({ ...q, wiki: true }); }
   }
+  // どちらにも無かった学者の限界クエスト（用語辞典 14758 と BG-wiki の Survival of the Wisest が一致。区分は両方とも「その他」。2026-12-20）
+  { const a = Q.quests.find(x => x.key === 'other'), q = { en: 'Survival of the Wisest', ja: 'グリモアを継ぐもの', npc: '', zone: 'Xarcabard', loc: '', req: 'Lv.66+ SCH', prereq: 'Seeing Blood-red', reward: 'Raises level cap to 75', src2: true, title: 'Grimoire Bearer', rep: false, wiki: true };
+    if (a && !seen.has(qk(q.en))) { seen.add(qk(q.en)); a.list.push(q); } }
   // 各クエストの欄を外のウィキ（FFXIclopedia の {{Quest}} の欄）から補う（src/quests_fill.json・tools/quests/fill.mjs。12/15 ボス「取り敢えず情報を増やしていく」）：
   // 持っていく物・もらえる称号・次のクエストと、元データで空だった条件・前提・報酬。補った欄には※
   const ffile = path.join(path.dirname(DATA), 'src', 'quests_fill.json');
@@ -167,7 +170,7 @@ export function writeQuests(ctx) {
 <nav class="bands">${[...byZone].map(([z, l]) => `<a href="#${encodeURIComponent(z)}" data-band="${esc(z)}">${esc(z)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl quests" data-ck="qs"><div class="r h"><div class="c-n">クエスト</div><div class="c-loc">場所</div><div class="c-npc">依頼する人</div><div class="c-req">条件・前提</div><div class="c-rw">報酬</div><div class="c-x">用語辞典</div></div>
 ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) + fm(q, 'req') : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}${fm(q, 'prereq')}</div>` : ''}${q.items ? `<div class="pre">持っていく物：${itemsTxt(q.items)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${nextTxt(q) ? `<div class="pre">次：${nextTxt(q)}</div>` : ''}${!q.req && !q.prereq && !q.items && !nextTxt(q) ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward ? rewardTxt(q.reward) + fm(q, 'reward') : ''}${q.title ? `<div class="pre">称号：${titleTxt(q.title)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${!q.reward && !q.title ? '<span class="nl">—</span>' : ''}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
-${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).length)}${fillNote(a.list.filter(q => q.fill).length)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).length)}${a.list.some(q => q.src2) ? '<p class="note">「グリモアを継ぐもの」だけは、FF11用語辞典と BG-wiki で確かめて足しました。前提のクエストを終えてから、ヴァナ・ディールの日付が変わった後に、学者でザルカバードに入ると始まります。</p>' : ''}${fillNote(a.list.filter(q => q.fill).length)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   }
 
   // ── ミッション（ストーリーごと・チェック欄）
