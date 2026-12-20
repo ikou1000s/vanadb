@@ -29,6 +29,7 @@ import { writeOdyssey } from './odyssey.mjs';
 import { writeJobsets } from './jobsets.mjs';
 import { writeContents } from './contents.mjs';
 import { writeGear } from './gear.mjs';
+import { makeAbsolved, GRADE } from './absolved.mjs';
 import { writeWarps } from './warps.mjs';
 import { writeTime } from './time.mjs';
 import { writeCurrency } from './currency.mjs';
@@ -293,6 +294,7 @@ const WEAPON_CATS = [
 const ALL_CATS = [...ARMOR_CATS.map(c => [...c, 'armor']), ...WEAPON_CATS.map(c => [...c, 'weapon'])];
 const catOf = new Map();
 for (const e of equip) { const c = ALL_CATS.find(([, , t]) => t(e)); if (c) catOf.set(e.id, c); }
+const absol = makeAbsolved({ equip, esc, BASE }); // リンバスの免罪装備の系統と輝石（2026-12-20）
 
 // レベルの区切り（ff11db と同じく、Lv と IL の帯で並べる）
 const BANDS = ['IL119', 'IL117〜118', 'IL113〜116', 'IL100〜112', 'Lv99', 'Lv91〜98', 'Lv81〜90', 'Lv76〜80', 'Lv71〜75', 'Lv61〜70', 'Lv51〜60', 'Lv41〜50', 'Lv31〜40', 'Lv21〜30', 'Lv11〜20', 'Lv1〜10'];
@@ -569,7 +571,7 @@ ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants
 ${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="note"><a href="${lookSeries().urlOf(id)}">このシリーズの見た目（部位ごとの同じ見た目の装備）</a></p>` : ''}${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
 ${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。見た目の固定（ロックスタイル）選びに。${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}${lookSeries().urlOf(id) ? ` ／ <a href="${lookSeries().urlOf(id)}">シリーズで見る</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
 ${au.pageHtml.get(id) || ''}
-<h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
+<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
 ${guildHtml(id)}
 <p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${au.pageHtml.has(id) ? 'と、ほかのオーグメント（オデシーなど）' : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
 ${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
@@ -791,7 +793,7 @@ const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE
 const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const rm = writeRema({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
-const ge = writeGear({ ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
+const ge = writeGear({ absol, GRADE, JOB_LIST, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
 const ct = writeContents({ gearPage: ge.pageOf, items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const wp = writeWarps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER });
 console.log('ワープの場所', wp.count);

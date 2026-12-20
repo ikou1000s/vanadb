@@ -4,6 +4,7 @@
 // シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTable, weaponText } from './settable.mjs';
 
 const GROUPS = [['end', 'IL119が中心のコンテンツ'], ['ado', 'アドゥリン〜エスカの頃'], ['l99', 'アビセア〜Lv99の頃'], ['l75', 'Lv75までの頃'], ['pt', '戦績・ポイントの交換、配布']];
 // [キー, 名前, 呼び名, まとまり, 見出しに当てる正規表現, 文に当てる正規表現（無ければ null）, contents.html の節, contents.json のキー, ひとこと]
@@ -14,7 +15,8 @@ const C = [
   ['divergence', 'デュナミス～ダイバージェンス～', 'ダイバージェンス・ダイバ・新裏・デュナミスD・Dynamis Divergence', 'end', /divergence/, /divergence|dynamis - [^\[\]]*\(d\)/, 'divergence', ['divergence'], '手に入る装備と、ダイバージェンスの素材で強化する装備（レリック装束+2・+3など）です。'],
   ['omen', 'オーメン', 'Omen・オーメン装備', 'end', /^omen/, null, 'omen', ['omen'], 'ボスなどが落とす装備と、オーメンで手に入るジョブカードで強化する装備（AF+2・+3）です。'],
   ['ambuscade', 'アンバスケード', 'アンバス・アンバス装備・アンバス武器・Ambuscade', 'end', /ambuscade/, null, 'ambuscade', ['ambuscade'], 'ポイントと交換する装備・武器と、その強化した物です。'],
-  ['limbus', 'リンバス', 'Limbus・テメナス・アポリオン', 'end', /^limbus/, /\blimbus\b|temenos|apollyon/, 'limbus', ['limbus'], '昔のリンバスで手に入る装備と、作り直した後のリンバスの装備・強化（AF+4・レリック装束+4）の両方が入っています。'],
+  ['limbus', 'リンバス', 'Limbus・テメナス・アポリオン', 'end', /^limbus/, /\blimbus\b|temenos|apollyon/, 'limbus', ['limbus'], '昔のリンバスで手に入る装備と、作り直した後のリンバスの装備・強化（AF+4・レリック装束+4）、免罪装備の全部が入っています。'],
+  ['absolved', 'リンバスの免罪装備', '免罪装備・新リンバス・スペリア・Su4・Su5・輝石・レベレ・パーフェク・ホープ・スオーン・プレステ・トラスト・インドム・イントレ・ブレーブ・ドゥーテ・マグニ・ジャスト・寵愛・慈愛・慈悲・アウゲー・ダデュコ・テロパノ・五光・聖光・極光', 'end', /(?!)/, null, 'absolved', [], ''],
   ['hightier', '上位バトルフィールド', '上位BF・HTBF・上位ミッションBF・High-Tier', 'end', /^high-tier/, null, 'hightier', [], '難易度を選べる上位版のバトルフィールドの装備です。'],
   ['master', 'マスタートライアル', 'Master Trial', 'end', /^master trials?/, null, 'master', ['master'], ''],
   ['wanted', 'ウォンテッド', 'ユニティ：ウォンテッド・ユニティNM・Unity Wanted', 'end', /unity.*wanted/, null, 'wanted', [], '各地で呼び出すNM「ユニティ：ウォンテッド」の装備です。'],
@@ -44,7 +46,7 @@ const C = [
   ['dynamis', 'デュナミス', '裏・旧裏・Dynamis', 'l75', /^dynamis$/, /dynamis(?! ?- ?divergence)(?! - [^\[\]]*\(d\))/, '', [], '今のダイバージェンスではない、元からのデュナミスの装備です。レリック装束と、デュナミスの品で強化する装備も入っています。'],
   ['bcnm', '印章BF', 'BCNM・KSNM・SKCNM・HKCNM・印章・オーブ', 'l75', /^(bcnm|kcnm|ksnm|scnm|isnm|skcnm|hkcnm)$/, null, 'seal', [], '獣人印章・獣神印章などのオーブで入るバトルフィールドの装備です。'],
   ['enm', 'ENM', 'ENM装備', 'l75', /^(enm|annm)\b/, null, '', [], ''],
-  ['abjuration', '呪物で解呪する装備', 'アブジュ・アブジュレーション・呪物・Abjuration', 'l75', /^abjuration/, null, '', [], '呪われた装備と呪物を組み合わせて手に入れる装備です。'],
+  ['abjuration', '免罪装備（免罪符で解呪）', '免罪装備・呪物で解呪する装備・免罪符・アブジュ・アブジュレーション・呪物・Abjuration', 'l75', /^abjuration/, null, '', [], '呪われた装備（呪物）と免罪符を組み合わせて手に入れる装備です。'],
   ['campaign', 'カンパニエと連合軍戦績', 'カンパニエ・連合軍戦績・Campaign・Allied Notes', 'l75', /^campaign|^allied notes/, /allied notes|unions in campaign/, 'campaign', [], ''],
   ['garrison', 'ガリスン', 'Garrison', 'l75', /^garrison/, null, '', [], ''],
   ['maze', 'モブリンズメイズモンガー', 'メイズモンガー・MMM・Moblin Maze Mongers', 'l75', /^moblin maze/, null, '', [], ''],
@@ -64,7 +66,7 @@ const SP = [['il119', 'IL119', (b, j) => b === 0 && !j], ['job119', 'IL119・ジ
 const BODY5 = ['head', 'body', 'hands', 'legs', 'feet'];
 
 export function writeGear(ctx) {
-  const { ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof } = ctx;
+  const { absol, GRADE, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof } = ctx;
   const dir = path.join(SITE, 'gear'); fs.mkdirSync(dir, { recursive: true });
   const read = f => { const p = path.join(DATA, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
   const O = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'obtain.json'), 'utf8'));
@@ -113,6 +115,11 @@ export function writeGear(ctx) {
   const STEP = { 'empyrean+2': 'sortie', 'empyrean+3': 'sortie', 'relic+2': 'divergence', 'relic+3': 'divergence', 'af+2': 'omen', 'af+3': 'omen', 'af+4': 'limbus', 'relic+4': 'limbus' };
   if (JS) for (const [k, l] of Object.entries(JS)) for (const r of l) for (let i = 1; i + 1 < r.length; i += 2) for (const [, vs] of r[i + 1] || []) for (const [s, id, il] of vs) { const c = STEP[k + s]; if (c && il >= 119 && equipById.has(id)) sets.get(c).add(id); }
 
+  // リンバスの免罪装備（src/absolved.mjs）。防具75件は入手方法の元データが「情報なし」なので、ここで足す
+  for (const l of absol.lines) for (const e of l.list) { sets.get('absolved').add(e.id); sets.get('limbus').add(e.id); }
+  // AF・レリックの+4で、専用装束のデータにも入手方法にも無い物：同じシリーズの+4がリンバスなら足す
+  for (const e of equip) if (e.it.item_level === 119 && /\+4$/.test(e.it.ja) && !sets.get('limbus').has(e.id)) { const s = serOf.get(e.id); if (s && s.list.some(x => /\+4$/.test(x.it.ja) && sets.get('limbus').has(x.id))) sets.get('limbus').add(e.id); }
+
   const IL = [['', 'すべて'], ['119-999', 'IL119'], ['100-118', 'IL100〜118'], ['91-99', 'Lv91〜99'], ['76-90', 'Lv76〜90'], ['1-75', 'Lv1〜75']];
   const eff = e => e.it.item_level || e.it.level;
   const ilChips = list => { const on = IL.filter(([r]) => { if (!r) return true; const [a, b] = r.split('-').map(Number); return list.some(e => eff(e) >= a && eff(e) <= b); }); return on.length < 3 ? '' : `<div class="jfilter ilfilter"><span class="lbl">IL・Lv：</span>${on.map(([r, ja], i) => `<button type="button" data-il="${r}"${i ? '' : ' class="on"'}>${ja}</button>`).join('')}</div>`; };
@@ -121,7 +128,9 @@ export function writeGear(ctx) {
   const pages = C.map(c => ({ c, list: [...sets.get(c[0])].map(i => equipById.get(i)) })).filter(p => p.list.length >= 5);
   const cnav = cur => `<nav class="catnav gearnav">${GROUPS.map(([g, ja]) => `<div><span class="lbl">${ja}</span>${pages.filter(p => p.c[3] === g).map(({ c }) => c[0] === cur ? `<b>${esc(c[1])}</b>` : `<a href="${BASE}gear/${c[0]}.html">${esc(c[1])}</a>`).join('')}</div>`).join('')}<div><span class="lbl">シリーズ別</span>${SP.map(([k, ja]) => `<a href="${BASE}gear/series-${k}.html">${ja}</a>`).join('')}</div></nav>`;
   const src = '<p class="note">入手方法は、外のウィキ <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）などから機械で仕分けました。強化の素材がそのコンテンツで手に入る物も入ります。抜けや違いがあるかもしれないので、くわしい条件は装備のページの「入手方法」で確かめてください。性能はゲーム内の説明文のままで、オーグメントは入りません。</p>';
+  const MORE = { limbus: `<p class="same"><a href="${BASE}gear/absolved.html"><b>リンバスの免罪装備だけを見る（${sets.get('absolved').size}件・系統と輝石の表つき）</b></a></p>`, abjuration: `<p class="same"><a href="${BASE}gear/absolved.html">レベレ・アウゲーなど、リンバスの免罪装備はこちら（${sets.get('absolved').size}件）</a></p>` };
   for (const { c, list } of pages) {
+    if (c[0] === 'absolved') { absolvedPage(list); continue; }
     const [key, name, alias, , , , sec, , lead] = c;
     list.sort((a, b) => catIdx(a) - catIdx(b) || cmp(a, b));
     const groups = [...ALL_CATS.map((x, i) => [x[1], list.filter(e => catIdx(e) === i)]), ['そのほか', list.filter(e => catIdx(e) === 999)]].filter(([, l]) => l.length);
@@ -132,6 +141,7 @@ export function writeGear(ctx) {
       + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}gear/index.html">装備をまとめて探す</a> › ${esc(name)}</p>
 <h1>${esc(name)}の装備一覧 <span class="cnt">${list.length.toLocaleString()}件</span></h1>
 <p class="lead">${esc(lead || `${name}で手に入る装備です。`)}部位・武器の種類ごとに、IL・Lvの高い順に並べています。${sec ? `<a href="${BASE}contents.html#${sec}">どんなコンテンツか</a>` : ''}${key === 'odyssey' ? `・<a href="${BASE}odyssey.html">シリーズとNMの一覧</a>` : ''}</p>
+${MORE[key] || ''}
 ${ss.length ? `<details class="ltw"${ss.length <= 30 ? ' open' : ''}><summary>防具のシリーズで見る（${ss.length}）</summary><p class="same">${ss.map(s => `<a href="${BASE}${s.url}">${esc(s.name)}</a>`).join('')}</p></details>` : ''}
 ${jobChips}
 ${ilChips(list)}
@@ -141,6 +151,42 @@ ${ilChips(list)}
 ${src}
 <h2>ほかのコンテンツの装備</h2>${cnav(key)}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+  }
+
+  // ── リンバスの免罪装備：まとめのページの見本。一式を1枚の表で（src/settable.mjs）。段階とジョブはボタンで切り替え
+  function absolvedPage(all) {
+    const L = absol.lines, jas = m => { const l = ctx.JOB_LIST.filter(j => m & (1 << j.id)); return l.length >= 22 ? '全ジョブ' : l.map(j => j.jas).join('・'); };
+    const slot = e => (catOf.get(e.id) || [])[0], G = [2, 1, 0], su = [4, 4, 5];
+    const of = (l, g) => l.list.filter(e => absol.info.get(e.id).g === g);
+    const arm = L.filter(l => l.shard), wep = L.find(l => !l.shard);
+    const sec = l => `<section class="absec" data-j="${l.list[0].it.jobs}"><h3 id="${l.key}">${esc([...l.names].reverse().join('・'))}</h3>
+<p class="abjob">${esc(jas(l.list[0].it.jobs))}</p>
+${G.map(g => `<div data-g="${g}"${g === 2 ? '' : ' hidden'}><p class="note"><b>${esc(l.names[g])}</b>（${GRADE[g]}・Su${su[g]}）＝「${esc(l.dark[g])}の〜」を${absol.stone(l.stone)}で解呪</p>${setTable({ list: of(l, g).map(e => ({ slot: slot(e), e })), esc, BASE })}</div>`).join('')}</section>`;
+    const wrow = e => `<tr data-j="${e.it.jobs}"><th><a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a></th><td>${esc((catOf.get(e.id) || ['', 'そのほか'])[1])}</td><td>${e.it.damage ? `D${e.it.damage}／隔${e.it.delay}` : ''}</td><td class="l">${esc(weaponText(e.text))}</td><td class="l">${esc(jas(e.it.jobs))}</td></tr>`;
+    put('absolved.html', head(`リンバスの免罪装備まとめ（${all.length}件）｜レベレ・アウゲーなど｜${SITE_SHORT}`,
+      `FF11のリンバスの素材で作る免罪装備${all.length}件を、一式ごとの表でまとめ。レベレ・スオーン・インドム・ドゥーテ・寵愛の防具は部位ごとの性能と5部位の合計、アウゲー・ダデュコ・テロパノの武器はDと隔と特徴を見比べられます。`, `${ORIGIN}/gear/absolved.html`)
+      + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}gear/index.html">装備をまとめて探す</a> › <a href="${BASE}gear/limbus.html">リンバス</a> › 免罪装備</p>
+<h1>リンバスの免罪装備 <span class="cnt">${all.length}件</span></h1>
+<p class="lead">リンバスの素材で作った装備を、輝石で解呪して手に入れる、スペリア（Su）付きの装備です。防具は5系統、ほかに武器・盾・グリップがあり、合成の出来で3段階に分かれます。</p>
+${jobChips}
+<h2 id="how">シリーズの早見表</h2>
+<div class="tw"><table class="grid sertbl"><thead><tr><th>シリーズ</th><th>ジョブ</th>${BODY5.map(b => `<th>${ALL_CATS.find(c => c[0] === b)[1]}</th>`).join('')}<th>解呪に要る輝石</th></tr></thead>${arm.map(l => `<tbody data-j="${l.list[0].it.jobs}">${G.map((g, n) => `<tr><th><a href="#${l.key}">${esc(l.names[g])}</a><small>${GRADE[g]}・Su${su[g]}</small></th>${n ? '' : `<td rowspan="3" class="jb3">${esc(jas(l.list[0].it.jobs))}</td>`}${BODY5.map(b => { const e = of(l, g).find(x => slot(x) === b); return `<td>${e ? absol.a(e.id, e.it.ja) : ''}</td>`; }).join('')}${n ? '' : `<td rowspan="3">${absol.stone(l.stone)}<small>${absol.a(l.shard, absol.shardName(l.shard))}5個などで作る</small></td>`}</tr>`).join('')}</tbody>`).join('')}</table></div>
+<h3>武器・盾・グリップ</h3>
+<div class="tw"><table class="grid sertbl"><thead><tr><th>種類</th>${G.map(g => `<th>${esc(wep.names[g])}<small>${GRADE[g]}・Su${su[g]}</small></th>`).join('')}<th>ジョブ</th></tr></thead><tbody>${of(wep, 2).sort((x, y) => catIdx(x) - catIdx(y)).map(e => `<tr data-j="${e.it.jobs}"><th>${esc((catOf.get(e.id) || ['', 'そのほか'])[1])}</th>${G.map(g => { const x = equipById.get(e.id - (2 - g)); return `<td>${absol.a(x.id, x.it.ja)}</td>`; }).join('')}<td class="jb3">${esc(jas(e.it.jobs))}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">武器・盾・グリップの解呪には、どれも${absol.stone(wep.stone)}（種族の欠片5種類などで作る）が要ります。輝石を作るには、欠片のほかにアスプロマターとメランマターも要ります。</p>
+<h2 id="stats">シリーズごとの性能</h2>
+<div class="abctl"><div class="jfilter" id="abg"><span class="lbl">段階：</span>${G.map(g => `<button type="button" data-g="${g}"${g === 2 ? ' class="on"' : ''}>${GRADE[g]}（Su${su[g]}）</button>`).join('')}</div></div>
+${arm.map(sec).join('\n')}
+<section class="absec"><h3 id="${wep.key}">武器・盾・グリップ（テロパノ・ダデュコ・アウゲー）</h3>
+${G.map(g => `<div data-g="${g}"${g === 2 ? '' : ' hidden'}><p class="note"><b>${esc(wep.names[g])}</b>（${GRADE[g]}・Su${su[g]}）。「◯◯スキル+」の数値は表では省いています。</p><div class="tw"><table class="grid wtbl"><tr><th>名前</th><th>種類</th><th>D／隔</th><th>特徴</th><th>ジョブ</th></tr>${of(wep, g).sort((x, y) => catIdx(x) - catIdx(y)).map(wrow).join('')}</table></div></div>`).join('')}</section>
+<h2 id="make">手に入れるまで</h2><ol class="absteps"><li>リンバスの宝箱から出る素材で、解呪の元の装備を合成する（対応する「ギルド金の書」が要る）。</li><li>種族の欠片とアスプロマター・メランマターを、テメナスかアポリオンのエントランスにいる Temenos Furnace・Apollyon Furnace にトレードして、輝石を作る。</li><li>解呪の元の装備と輝石を、同じ所にトレードすると免罪装備になる。</li><li>同じ輝石とテメナス粒子・アポリオン粒子で、オーグメントを付けて強化できる。付けたオーグメントは、同じ系統・同じ部位（武器は同じ種類）の上の段階へ引き継げる（元の装備は消える）。</li></ol>
+<p class="note">作り方と対応は <a href="https://wiki.ffo.jp/html/526.html" rel="noopener" target="_blank">FF11用語辞典（リンバス）</a>と<a href="https://wiki.ffo.jp/html/5553.html" rel="noopener" target="_blank">同（免罪装備）</a>で確かめました。性能はゲーム内の説明文から表にした物で、オーグメントは入りません。ゲーム内の文のまま見たい時は<a href="${BASE}gear/limbus.html">リンバスの装備一覧</a>へ。免罪符で解呪する昔からの物は「<a href="${BASE}gear/abjuration.html">免罪装備（免罪符で解呪）</a>」へ。</p>
+<h2>ほかのコンテンツの装備</h2>${cnav('absolved')}
+</main><script>(function(){var q=function(s){return [].slice.call(document.querySelectorAll(s))};
+function on(b){[].forEach.call(b.parentNode.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})}
+document.getElementById('abg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;on(b);q('div[data-g]').forEach(function(x){x.hidden=x.getAttribute('data-g')!==b.getAttribute('data-g')})});
+q('.jfilter button[data-job]').forEach(function(b){b.addEventListener('click',function(){on(b);var j=b.getAttribute('data-job');q('main [data-j]').forEach(function(x){x.hidden=!!j&&!(Number(x.getAttribute('data-j'))&Math.pow(2,Number(j)))})})});
+})();</script>` + foot);
   }
 
   // ── シリーズのページ（シリーズ＝帯。頭→足の順）
@@ -180,6 +226,6 @@ ${src}
     urls, count: pages.length, series: series.length,
     pageOf: new Map(pages.filter(p => p.c[6]).map(p => [p.c[6], [p.c[0], p.c[1], p.list.length]])),
     // 名前で探す用：[URL, 名前, 呼び名, 欄に出す字]
-    find: [...pages.map(p => [`gear/${p.c[0]}.html`, `${p.c[1]}の装備一覧`, `${p.c[1]}・${p.c[2]}`, `${p.list.length}件`]), ...series.map(s => [s.url, s.name, `${s.w}・シリーズ・${s.jas.join('・')}`, `防具のシリーズ・${s.lv}`])],
+    find: [...pages.map(p => [`gear/${p.c[0]}.html`, p.c[0] === 'absolved' ? 'リンバスの免罪装備まとめ' : `${p.c[1]}の装備一覧`, `${p.c[1]}・${p.c[2]}`, `${p.list.length}件`]), ...series.map(s => [s.url, s.name, `${s.w}・シリーズ・${s.jas.join('・')}`, `防具のシリーズ・${s.lv}`])],
   };
 }
