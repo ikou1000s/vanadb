@@ -46,13 +46,35 @@ for (const r of fishRows) {
 }
 for (const r of rows(await get('fishing_rod'))) out.rods.push({ id: Number(r[0]), min: Number(r[5]), max: Number(r[6]) });
 // 青魔法：セットポイント・特性の種類・連携属性（番号：1貫通 2収縮 3溶解 4切断 5振動 6炸裂 7硬化 8衝撃 9重力 10湾曲 11核熱 12分解 13光 14闇）
-out.blue = {};
-for (const r of rows(await get('blue_spell_list'))) out.blue[Number(r[0])] = { sp: Number(r[2]), cat: Number(r[3]), sc: [Number(r[5]), Number(r[6]), Number(r[7])].filter(Boolean) };
-// 青魔法をセットすると上がる能力（sql/blue_spell_mods.sql・2026-11-29）：魔法ID → [[modid, 値]]。modid 2 HP 5 MP 8 STR 9 DEX 10 VIT 11 AGI 12 INT 13 MND 14 CHR、0 は能力なし
-out.blueMods = {};
-for (const r of rows(await get('blue_spell_mods'))) { const id = Number(r[0]), m = Number(r[1]), v = Number(r[2]); if (!m || !v) continue; (out.blueMods[id] ||= []).push([m, v]); }
-out.blueTraits = {}; // 特性の種類 → [必要ポイント, 特性ID]
-for (const r of rows(await get('blue_traits'))) { const c = Number(r[0]); if (!out.blueTraits[c]) out.blueTraits[c] = []; out.blueTraits[c].push([Number(r[1]), Number(r[2])]); }
+// 青魔法をセットすると上がる能力：魔法ID → [[modid, 値]]。modid 2 HP 5 MP 8 STR 9 DEX 10 VIT 11 AGI 12 INT 13 MND 14 CHR
+// 2026-12-19 LSB が sql/blue_spell_list・blue_spell_mods・blue_traits を消し、data/spells.yaml の各魔法の blue_magic（set_points・trait・mods・skillchain）へ移した
+// （8f032fd「Load blue magic from YAML, drop SQL tables」。12/22 の作成が404で止まった）。特性の種類（cat）は data/traits.yaml の特性の id をそのまま使う。
+// 移した日に、旧SQLから作った160件と突き合わせ：特性28種の番号はすべて一致、違いはLSB側の直し14件（能力1・連携2・ポイント5ほか）、新しく載った魔法29件（ID 700〜）。
+out.blue = {}; out.blueMods = {}; out.blueTraits = {}; // blueTraits：特性の種類 → [[1段に要るポイント, 特性ID]]
+{
+  const yaml = async f => retry(async () => { const r = await fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/' + f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.text(); });
+  const SC = { transfixion: 1, compression: 2, liquefaction: 3, scission: 4, reverberation: 5, detonation: 6, induration: 7, impaction: 8, gravitation: 9, distortion: 10, fusion: 11, fragmentation: 12, light: 13, darkness: 14 };
+  const MOD = { hp: 2, mp: 5, str: 8, dex: 9, vit: 10, agi: 11, int: 12, mnd: 13, chr: 14 };
+  const traitId = {}; { let n = null; for (const l of (await yaml('traits.yaml')).split(/\r?\n/)) { let m; if ((m = l.match(/^  ([a-z0-9_]+):\s*$/))) n = m[1]; else if (n && (m = l.match(/^    id:\s*(\d+)/))) { traitId[n] = Number(m[1]); n = null; } } }
+  let cur = null, inBlue = false;
+  for (const l of (await yaml('spells.yaml')).split(/\r?\n/)) {
+    let m;
+    if ((m = l.match(/^  ([a-z0-9_]+):\s*$/))) { cur = { name: m[1] }; inBlue = false; continue; }
+    if (!cur) continue;
+    if ((m = l.match(/^    id:\s+(\d+)/))) { cur.id = Number(m[1]); continue; }
+    if (/^    blue_magic:\s*$/.test(l)) { inBlue = true; out.blue[cur.id] = { sp: 0, cat: 0, sc: [] }; continue; }
+    if (/^    \S/.test(l)) { inBlue = false; continue; }
+    if (!inBlue) continue;
+    const b = out.blue[cur.id];
+    if ((m = l.match(/^      set_points:\s+(\d+)/))) b.sp = Number(m[1]);
+    else if ((m = l.match(/^      trait:\s+([a-z0-9_]+)/))) { const t = traitId[m[1]]; if (!t) throw new Error('spells.yaml の青魔法の知らない特性 ' + m[1]); b.cat = t; out.blueTraits[t] = [[8, t]]; }
+    else if ((m = l.match(/^      skillchain:\s+\[(.*)\]/))) b.sc = m[1].split(',').map(s => s.trim()).filter(Boolean).map(s => { if (!SC[s]) throw new Error('spells.yaml の知らない連携属性 ' + s); return SC[s]; });
+    else if ((m = l.match(/^      mods:\s+\{(.*)\}/))) for (const kv of m[1].split(',')) { const [k, v] = kv.split(':').map(s => s.trim()); if (!(k in MOD)) throw new Error('spells.yaml の青魔法の知らない能力 ' + k); if (Number(v)) (out.blueMods[cur.id] ||= []).push([MOD[k], Number(v)]); }
+  }
+  // 歯止め：件数が大きく減った・ポイントが取れていない時は止める（形がまた変わったのを黙って通さない）
+  const nb = Object.keys(out.blue).length, nsp = Object.values(out.blue).filter(b => b.sp > 0).length, nt = Object.keys(out.blueTraits).length;
+  if (nb < 150 || nsp < nb * 0.9 || nt < 25 || Object.keys(out.blueMods).length < 100) throw new Error(`spells.yaml の青魔法が少ない：魔法 ${nb}・ポイントあり ${nsp}・特性 ${nt}・能力 ${Object.keys(out.blueMods).length}`);
+}
 // ギルドの納品（ギルド・アイテム・ランク・ポイント・上限・日替わりの型）
 out.guild = rows(await get('guild_item_points')).map(r => r.slice(0, 6).map(Number));
 // 装備の見た目（モデル番号）：[MId, 部位, ほかに覆う部位]
