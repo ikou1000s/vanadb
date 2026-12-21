@@ -30,6 +30,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: node src/guard.mjs
       - run: node src/build.mjs
+      - run: node src/hidecheck.mjs   # 外へ出さない名前（非公認ツール・元データの名前）が公開ページに出ていたら止める（ノウハウ帳 6節）
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -74,7 +74,7 @@ ${tbl('スキル', '本', names.filter(x => books.has(x)).map(x => row(esc(x), b
 <h2 id="lv" data-a="レベル別スキル上限・レベルごとのスキルキャップ・スキル値の表">レベル別の上限の表</h2>
 <div class="tw"><table class="grid"><tr><th>レベル</th>${RANKS.map(r => `<th>${r}</th>`).join('')}</tr>${CAPS.map((r, i) => `<tr><th>${i + 1}</th>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table></div>
 <p class="same"><a href="${BASE}exp.html">レベル上げと経験値</a>　<a href="${BASE}caps.html">能力の上限（キャップ）</a>　<a href="${BASE}ws/index.html">ウェポンスキルの一覧</a></p>
-<p class="note">ランクと上限は、有志の公開データ（LandSandBoat）と「FF11用語辞典」のスキルキャップの表が一致した値です。上がる条件と上がりやすくなる物は、「FF11用語辞典」の各スキルの記事を参考にしています。公式では確かめていません。</p>
+<p class="note">ランクと上限は、有志が公開しているゲームデータと「FF11用語辞典」のスキルキャップの表が一致した値です。上がる条件と上がりやすくなる物は、「FF11用語辞典」の各スキルの記事を参考にしています。公式では確かめていません。</p>
 </main>` + foot;
   if (miss.length) console.log('スキル：見つからない名前', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
