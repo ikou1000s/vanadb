@@ -1,4 +1,6 @@
 // 一覧ページ：ジョブで絞る（?job=番号）＋チェック欄（やり忘れ・取り忘れの確認。チェックはこのブラウザに残る）
+// ☑の使い方は2通り（2026-12-23 ボス「ある程度進めてる人は、抜けに☑を付けたい」）：
+//   got＝済んだ物に付ける（記録 vanadb:ck:・行の印 done）／miss＝抜けに付ける（記録 vanadb:ng:・行の印 miss）。記録は別々で、切り替えても消えない
 (function () {
   var tables = [].slice.call(document.querySelectorAll('.tbl[data-ck]'));
   var box = document.querySelector('.jfilter');
@@ -9,45 +11,68 @@
     var a = r.querySelector('.c-il'), b = r.querySelector('.c-lv'), v = Number((a && a.textContent) || 0) || Number((b && b.textContent) || 0), p = il.split('-');
     return v >= Number(p[0]) && v <= Number(p[1]);
   }
+  var use = 'got', lastUse = '', useAt = 'vanadb:ckuse-at:' + location.pathname;
+  try { use = localStorage.getItem('vanadb:ckuse') === 'miss' ? 'miss' : 'got'; } catch (e) {}
+  try { lastUse = sessionStorage.getItem(useAt) || ''; } catch (e) {} // このタブでこのページを前に出した時の使い方（下の sync で使う）
+  function pre(u) { return (u || use) === 'miss' ? 'vanadb:ng:' : 'vanadb:ck:'; }
+  function cls() { return use === 'miss' ? 'miss' : 'done'; }
   var store = {
-    get: function (ns) { try { return JSON.parse(localStorage.getItem('vanadb:ck:' + ns) || '{}'); } catch (e) { return {}; } },
-    set: function (ns, v) { try { localStorage.setItem('vanadb:ck:' + ns, JSON.stringify(v)); } catch (e) {} },
+    get: function (ns, u) { try { return JSON.parse(localStorage.getItem(pre(u) + ns) || '{}'); } catch (e) { return {}; } },
+    set: function (ns, v, u) { try { localStorage.setItem(pre(u) + ns, JSON.stringify(v)); } catch (e) {} },
   };
-  try { mode = localStorage.getItem('vanadb:ckmode') || 'all'; } catch (e) {}
+  function readMode() {
+    mode = 'all';
+    try { mode = localStorage.getItem(use === 'miss' ? 'vanadb:ngmode' : 'vanadb:ckmode') || 'all'; } catch (e) {}
+    if (use === 'miss' && mode === 'todo') mode = 'all';
+  }
+  readMode();
+  // 今の使い方の記録を、☑と行の印に映す
+  function paint() {
+    tables.forEach(function (t) {
+      var s = store.get(t.getAttribute('data-ck'));
+      t.classList.toggle('missmode', use === 'miss');
+      [].forEach.call(t.querySelectorAll('.r[data-id]'), function (r) {
+        var c = r.querySelector('.ckb'), on = !!s[r.getAttribute('data-id')];
+        if (c) { c.checked = on; c.title = use === 'miss' ? '抜け（まだの物）に付ける印（このブラウザに残ります）' : 'チェック（このブラウザに残ります）'; }
+        r.classList.toggle('done', use === 'got' && on);
+        r.classList.toggle('miss', use === 'miss' && on);
+      });
+    });
+    try { sessionStorage.setItem(useAt, use); } catch (e) {}
+  }
 
   // チェック欄を足す
   tables.forEach(function (t) {
-    var ns = t.getAttribute('data-ck'), saved = store.get(ns);
+    var ns = t.getAttribute('data-ck');
     t.classList.add('cktbl');
     [].forEach.call(t.querySelectorAll('.r[data-id]'), function (r) {
       var c = document.createElement('input');
-      c.type = 'checkbox'; c.className = 'ckb'; c.title = 'チェック（このブラウザに残ります）';
-      c.checked = !!saved[r.getAttribute('data-id')];
-      r.classList.toggle('done', c.checked);
+      c.type = 'checkbox'; c.className = 'ckb';
       c.addEventListener('change', function () {
         var s = store.get(ns);
         if (c.checked) s[r.getAttribute('data-id')] = 1; else delete s[r.getAttribute('data-id')];
-        store.set(ns, s); r.classList.toggle('done', c.checked); apply();
+        store.set(ns, s); r.classList.toggle(cls(), c.checked); apply();
       });
       var n = r.querySelector('.c-n'); if (n) n.insertBefore(c, n.firstChild);
     });
   });
+  paint();
 
   // チェックのバー（件数・表示の切り替え）
   var bar = null;
   if (tables.length) {
     bar = document.createElement('div');
     bar.className = 'ckbar';
-    bar.innerHTML = '<span class="ckn"></span><button type="button" data-mode="all">全部</button><button type="button" data-mode="todo">まだの物だけ</button><button type="button" data-mode="done">チェック済みだけ</button><span class="ckio"><button type="button" class="cksave" title="このサイトの全部のチェックを1つのファイルに保存します">記録をファイルに保存</button><button type="button" class="ckload" title="保存したファイルからチェックを戻します（今のチェックは消えません）">ファイルから戻す</button><input type="file" accept=".json,application/json" hidden></span><span class="ckh">チェックはこのブラウザに残ります。キャッシュを消す前や、別の端末・ブラウザに移す時は「記録をファイルに保存」</span>';
+    bar.innerHTML = '<span class="ckuse">☑の使い方<button type="button" data-use="got" title="取った物・済んだ物に☑を付けていく使い方">済んだ物に付ける</button><button type="button" data-use="miss" title="だいたい済んでいる人向け。抜けている物にだけ☑を付けて、抜けだけを並べます。済んだ物の☑とは別に残ります">抜けに付ける</button></span><span class="ckn"></span><button type="button" data-mode="all">全部</button><button type="button" data-mode="todo">まだの物だけ</button><button type="button" data-mode="done">チェック済みだけ</button><span class="ckio"><button type="button" class="cksave" title="このサイトの全部のチェックを1つのファイルに保存します">記録をファイルに保存</button><button type="button" class="ckload" title="保存したファイルからチェックを戻します（今のチェックは消えません）">ファイルから戻す</button><input type="file" accept=".json,application/json" hidden></span><span class="ckh"></span>';
     var first = tables[0];
     (document.querySelector('.bands:not(.sbands)') || first).insertAdjacentElement('beforebegin', bar);
     // チェックの記録をファイルに保存・ファイルから戻す（このサイトの全部のページの分をまとめて）
     bar.querySelector('.cksave').addEventListener('click', function () {
-      var data = {}, n = 0;
-      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('vanadb:ck:') === 0) { var v = JSON.parse(localStorage.getItem(k) || '{}'); data[k.slice(10)] = v; n += Object.keys(v).length; } } } catch (x) {}
+      var data = {}, miss = {}, n = 0;
+      try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), to = !k ? null : k.indexOf('vanadb:ck:') === 0 ? data : k.indexOf('vanadb:ng:') === 0 ? miss : null; if (to) { var v = JSON.parse(localStorage.getItem(k) || '{}'); to[k.slice(10)] = v; n += Object.keys(v).length; } } } catch (x) {}
       if (!n) { alert('まだチェックがありません。'); return; }
       var d = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; };
-      var blob = new Blob([JSON.stringify({ app: 'vanadb-check', ver: 1, saved: d.toISOString(), count: n, data: data }, null, 1)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify({ app: 'vanadb-check', ver: 1, saved: d.toISOString(), count: n, data: data, miss: miss }, null, 1)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'vanadb-check-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.json';
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -59,20 +84,31 @@
       var rd = new FileReader();
       rd.onload = function () {
         var j; try { j = JSON.parse(rd.result); } catch (x) { j = null; }
-        if (!j || j.app !== 'vanadb-check' || !j.data) { alert('ヴァナDBのチェックの記録ファイルではないようです。'); return; }
+        if (!j || j.app !== 'vanadb-check' || !(j.data || j.miss)) { alert('ヴァナDBのチェックの記録ファイルではないようです。'); return; }
         var add = 0;
-        Object.keys(j.data).forEach(function (ns) {
-          if (!/^[\w-]+$/.test(ns)) return;
-          var cur = store.get(ns), v = j.data[ns] || {};
-          Object.keys(v).forEach(function (id) { if (!cur[id]) { cur[id] = 1; add++; } });
-          store.set(ns, cur);
+        [['got', j.data], ['miss', j.miss]].forEach(function (p) { // data＝済んだ物の☑、miss＝抜けの☑（古いファイルには miss が無い）
+          Object.keys(p[1] || {}).forEach(function (ns) {
+            if (!/^[\w-]+$/.test(ns)) return;
+            var cur = store.get(ns, p[0]), v = p[1][ns] || {};
+            Object.keys(v).forEach(function (id) { if (!cur[id]) { cur[id] = 1; add++; } });
+            store.set(ns, cur, p[0]);
+          });
         });
         alert('チェックを ' + add + ' 件戻しました（もともと付いていた物はそのままです）。');
         location.reload();
       };
       rd.readAsText(f);
     });
-    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b || !b.hasAttribute('data-mode')) return; mode = b.getAttribute('data-mode'); try { localStorage.setItem('vanadb:ckmode', mode); } catch (x) {} apply(); });
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-use')) { // ☑の使い方を切り替える（記録は別々なので、どちらも消えない）
+        use = b.getAttribute('data-use') === 'miss' ? 'miss' : 'got';
+        try { localStorage.setItem('vanadb:ckuse', use); } catch (x) {}
+        readMode(); paint(); apply(); return;
+      }
+      if (!b.hasAttribute('data-mode')) return;
+      mode = b.getAttribute('data-mode'); try { localStorage.setItem(use === 'miss' ? 'vanadb:ngmode' : 'vanadb:ckmode', mode); } catch (x) {} apply();
+    });
   }
 
   // 長い一覧（400件超・帯なし・チェック欄なし）は、絞っていない時は先頭200件だけ出し、残りはボタンで出す
@@ -111,7 +147,7 @@
       var okJob = !bit || !r.hasAttribute('data-j') || (Number(r.getAttribute('data-j')) & bit);
       var t = r.parentNode, q = t && t.id ? tf[t.id] : '';
       var okQ = !q || r.textContent.toLowerCase().indexOf(q) >= 0;
-      var isDone = r.classList.contains('done');
+      var isDone = r.classList.contains(cls());
       if (okJob && r.hasAttribute('data-id')) { total++; if (isDone) done++; }
       var okMode = mode === 'all' || !r.hasAttribute('data-id') || (mode === 'done' ? isDone : !isDone);
       r.hidden = !(okJob && okMode && okQ && okIl(r)); if (!r.hidden) shown++;
@@ -127,8 +163,14 @@
     });
     if (box) [].forEach.call(box.querySelectorAll('button'), function (x) { x.classList.toggle('on', x.getAttribute('data-job') === (job || '')); });
     if (bar) {
-      bar.querySelector('.ckn').innerHTML = 'チェック済み <b>' + done + '</b> / ' + total + '件';
-      [].forEach.call(bar.querySelectorAll('button'), function (x) { x.classList.toggle('on', x.getAttribute('data-mode') === mode); });
+      var ms = use === 'miss';
+      bar.classList.toggle('missmode', ms);
+      bar.querySelector('.ckn').innerHTML = ms ? '抜け <b>' + done + '</b>件（全 ' + total + '件）' : 'チェック済み <b>' + done + '</b> / ' + total + '件';
+      [].forEach.call(bar.querySelectorAll('button[data-mode]'), function (x) { x.classList.toggle('on', x.getAttribute('data-mode') === mode); });
+      [].forEach.call(bar.querySelectorAll('button[data-use]'), function (x) { x.classList.toggle('on', x.getAttribute('data-use') === use); });
+      bar.querySelector('[data-mode=todo]').hidden = ms;
+      bar.querySelector('[data-mode=done]').textContent = ms ? '抜けだけ' : 'チェック済みだけ';
+      bar.querySelector('.ckh').textContent = (ms ? '抜けている物に☑を付け、取れたら外します。' : '') + 'チェックはこのブラウザに残ります。キャッシュを消す前や、別の端末・ブラウザに移す時は「記録をファイルに保存」';
     }
     capped.forEach(function (c) {
       var filtered = !!tf[c.t.id] || !!bit, n = 0, rest = 0, all = 0;
@@ -184,14 +226,16 @@
         var r = c.closest('.r'), id = r.getAttribute('data-id');
         var on = fromStore ? !!s[id] : (!!s[id] || c.checked);
         if (c.checked !== on) c.checked = on;
-        if (r.classList.contains('done') !== on) { r.classList.toggle('done', on); changed = true; }
+        if (r.classList.contains(cls()) !== on) { r.classList.toggle(cls(), on); changed = true; }
         if (on && !s[id]) { s[id] = 1; dirty = true; }
       });
       if (dirty) store.set(ns, s);
     });
     if (changed) apply();
   }
-  setTimeout(function () { sync(false); }, 0);
-  window.addEventListener('load', function () { setTimeout(function () { sync(false); }, 0); });
+  // ブラウザが戻す ☑ の見た目は、前にこのページを出した時の使い方（済んだ物／抜け）の物。今と違う使い方の時は混ぜず、記録に合わせる
+  var stale = !!lastUse && lastUse !== use;
+  setTimeout(function () { sync(stale); }, 0);
+  window.addEventListener('load', function () { setTimeout(function () { sync(stale); }, 0); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) setTimeout(function () { sync(true); }, 0); });
 })();
