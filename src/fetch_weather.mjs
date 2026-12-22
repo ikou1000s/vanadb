@@ -32,4 +32,10 @@ for (const m of src.matchAll(/\((\d+),0x([0-9a-fA-F]+)\)/g)) {
   zones[z] = out;
 }
 if (Object.keys(zones).length > 100) fs.writeFileSync(path.join(DATA, 'weather.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (sql/zone_weather.sql)', license: 'GPL-3.0', note: 'normal 50% / common 35% / rare 15% over the 2160-day cycle', zones }));
+// 2026-12-22：LSB が 12/21 に sql/zone_weather.sql を消し（Drop unused zone_weather table）、天候は data/weather.yaml（時刻・季節ごとの重みと続く長さ）へ移った。
+// 形がまったく違い、出やすさ（%）への直し方を確かめるまでは、最後に取れた 12/20 の値の控え（src/weather_frozen.json）を使う。元の表が戻れば、また上の取り込みが使われる。
+else {
+  const frozen = path.join(ROOT, 'src', 'weather_frozen.json');
+  if (fs.existsSync(frozen)) { fs.copyFileSync(frozen, path.join(DATA, 'weather.json')); console.log('天候：元の表が取れないので控え（' + JSON.parse(fs.readFileSync(frozen, 'utf8')).frozen + ' の値）を使った'); }
+}
 console.log('天候', Object.keys(zones).length, 'エリア');
