@@ -209,11 +209,37 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   const WEATHER_JA = ['快晴', '晴れ', '曇り', '霧', '熱波', '灼熱波', '雨', 'スコール', '砂塵', '砂嵐', '風', '暴風', '雪', '吹雪', '雷', '雷雨', 'オーロラ', '神光', '妖霧', '暗闇'];
   const WEATHER_EL = ['', '', '', '', '火', '火', '水', '水', '土', '土', '風', '風', '氷', '氷', '雷', '雷', '光', '光', '闇', '闇'];
   const weatherZ = new Map();
+  let weatherWhen = { whenPools: [], whenOf: {} };   // 属性の天候の、月（12）・時刻の帯（4）ごとの割合。控え（weather_frozen.json）に無い時は出さない
+  { const wF = path.join(DATA, 'weather.json'); if (fs.existsSync(wF)) { const wj = JSON.parse(fs.readFileSync(wF, 'utf8')); if (Array.isArray(wj.whenPools) && wj.whenOf) weatherWhen = wj; } }
   { const wF = path.join(DATA, 'weather.json'); if (fs.existsSync(wF)) for (const [z, o] of Object.entries(JSON.parse(fs.readFileSync(wF, 'utf8')).zones || {})) {
     const l = Object.entries(o).map(([w, p]) => [Number(w), p]).filter(([w, p]) => WEATHER_JA[w] && p >= 0.5).sort((a, b) => b[1] - a[1]);
     if (l.length && !(l.length === 1 && l[0][0] === 0)) weatherZ.set(Number(z), l);
   } }
   const wName = w => `${WEATHER_JA[w]}${WEATHER_EL[w] ? `（${WEATHER_EL[w]}）` : ''}`;
+  // 出やすい月・時刻を1行にする。差が小さい時（月：12ポイント未満か1.4倍未満／時刻：8ポイント未満か1.3倍未満）は「差は小さい」と書く
+  const BAND_JA = ['0〜6時', '6〜12時', '12〜18時', '18〜24時'];
+  const runs = (on, n, fmt) => { // 輪になった並び（12月の次は1月）で、続く所を「a〜b」にまとめる
+    if (on.every(Boolean)) return ''; const out = []; let st = on.findIndex((v, i) => v && !on[(i + n - 1) % n]);
+    if (st < 0) return ''; for (let k = 0, i = st; k < n; k++, i = (i + 1) % n) { if (on[i] && !on[(i + n - 1) % n]) out.push([i, i]); if (on[i]) out[out.length - 1][1] = i; }
+    return out.sort((a, b) => a[0] - b[0]).map(([a, b]) => fmt(a, b)).join('・');
+  };
+  const span = l => { const lo = Math.min(...l), hi = Math.max(...l); return lo === hi ? `約${lo}%` : `約${lo}〜${hi}%`; };
+  const whenLines = (z, wz) => {
+    const p = weatherWhen.whenPools[weatherWhen.whenOf[z]]; if (!p) return '';
+    const li = [];
+    for (const [el, a] of Object.entries(p)) {
+      const ws = wz.filter(([w]) => w >= 4 && (w - 4) >> 1 === Number(el)).map(([w]) => WEATHER_JA[w]); if (!ws.length) continue;
+      const m = a.slice(0, 12), h = a.slice(12), mx = Math.max(...m), mn = Math.min(...m), hx = Math.max(...h), hn = Math.min(...h), parts = [];
+      if (mx - mn >= 12 && mx >= mn * 1.4) {
+        const q = (mx - mn) / 4, hiOn = m.map(v => v >= mx - q), loOn = m.map(v => v <= mn + q), mf = (a, b) => a === b ? `${a + 1}月` : `${a + 1}〜${b + 1}月`;
+        parts.push(`出やすい月は${runs(hiOn, 12, mf)}（${span(m.filter((v, i) => hiOn[i]))}）、出にくい月は${runs(loOn, 12, mf)}（${span(m.filter((v, i) => loOn[i]))}）`);
+      } else parts.push(`月による差は小さい（${span(m)}）`);
+      if (hx - hn >= 8 && hx >= hn * 1.3) parts.push(`時刻は${BAND_JA[h.indexOf(hx)]}に多く（約${hx}%）、${BAND_JA[h.indexOf(hn)]}に少ない（約${hn}%）`);
+      else parts.push('時刻による差は小さい');
+      li.push(`<li><b>${esc(ws.join('・'))}（${WEATHER_EL[4 + el * 2]}）</b>：${esc(parts.join('。'))}</li>`);
+    }
+    return li.length ? `<h4>属性の天候が出やすい月と時刻</h4><ul>${li.join('')}</ul><p class="note">月はヴァナ・ディールの月（天晶暦）、時刻はヴァナ・ディール時間です。％は、その月・その時間帯のうち、その属性の天候が出ている時間の割合の目安です。今の月と時刻は<a href="${BASE}time.html">ヴァナ・ディールの曜日と時間・月齢</a>で見られます。</p>` : '';
+  };
   const dig = loadDig(ROOT); // チョコボの穴掘りで掘れる物（src/digging.json）
   const warps = loadWarps(ROOT); // ホームポイントとサバイバルガイドの場所（src/warps.json）
   const aboutOf = z => {
@@ -246,7 +272,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (hz.length) h += `<h3>採集（${(hz.every(x => x.type === 'CLAMMING') ? '潮干狩り' : hz.some(x => x.type === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM')}）で取れる物 <span class="cnt">${hz.map(x => HELM_JA[x.type]).join('・')}</span></h3>${hz.map(x => `<h4>${HELM_JA[x.type]}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''} <small>${x.l.length ? `${x.l.length}件` : '取れる物は未確認'}</small></h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, w]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${w && !x.wiki ? '<sup class="nl">※</sup>' : ''}</li>`).join('')}</ul>` : ''}`).join('')}${hz.some(x => x.wiki || x.l.some(y => y[2])) ? `<p class="note">※の付いた場所・品は、元データに無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。</p>` : ''}`;
     h += digOfZone(dig, z, { esc, BASE, hasPage: ctx.hasPage || (() => true) });
     const wz = weatherZ.get(z) || [];
-    if (wz.length) h += `<h3>天候の出やすさ <span class="cnt">${wz.length}種類</span></h3><p class="note">2160日（ヴァナ・ディール日）でひと回りする天候の移り変わりのうち、その天候が出ている時間の割合の目安です。季節や時刻で出やすい天候は変わります。</p><ul class="chips">${wz.map(([w, p]) => `<li>${esc(wName(w))} <small>${p}%</small></li>`).join('')}</ul>`;
+    if (wz.length) h += `<h3>天候の出やすさ <span class="cnt">${wz.length}種類</span></h3><p class="note">2160日（ヴァナ・ディール日）でひと回りする天候の移り変わりのうち、その天候が出ている時間の割合の目安です。季節や時刻で出やすい天候は変わります。</p><ul class="chips">${wz.map(([w, p]) => `<li>${esc(wName(w))} <small>${p}%</small></li>`).join('')}</ul>${whenLines(z, wz)}`;
     const qs = questZ.get(zkey(zen(z))) || [];
     if (qs.length) { const ks = [...new Set(qs.map(q => q.key))]; h += `<h3>このエリアで受けるクエスト <span class="cnt">${qs.length}件</span></h3>${qs.length > 30 ? `<p class="note">30件まで。全部は${ks.map(k => { const q = qs.find(x => x.key === k); return `<a href="${BASE}quest/${k}.html#${encodeURIComponent(zname(z))}">${esc(q.area)}のクエスト一覧</a>`; }).join('・')}で。</p>` : ''}<ul class="chips">${qs.slice(0, 30).map(q => `<li><a href="${BASE}quest/${q.key}.html#${encodeURIComponent(zname(z))}">${esc(q.ja)}</a>${q.rep ? ' <small>くり返し可</small>' : ''}</li>`).join('')}</ul>`; }
     // 同じ地方のほかのエリア（隣のエリアに出た物は除く）。モンスターのいない街・船などのページにも行き先を

@@ -17,6 +17,7 @@ const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/';
 const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch(RAW + f); return r.ok ? await r.text() : ''; } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 
 const CYCLE_MIN = 2160 * 1440, DAY = 1440, YEAR = 360;
+const BANDS = 4, BAND_MIN = DAY / BANDS;   // 時刻の帯：0〜6時・6〜12時・12〜18時・18〜24時
 
 // ---- 乱数（std::mt19937 と同じ出方。種の入れ方だけ1999年版）----
 function makeStream() {
@@ -104,12 +105,28 @@ function rollPool(pool, roll) {
   changes.forEach((c, i) => { const end = i + 1 < changes.length ? changes[i + 1][0] : CYCLE_MIN; mins[c[1]] = (mins[c[1]] || 0) + end - c[0]; });
   const share = {};
   for (const [w, n] of Object.entries(mins)) { const p = Math.round(n / CYCLE_MIN * 1000) / 10; if (p > 0) share[w] = p; }
-  return { share, lastRoll: index - 1 };
+  // 属性の天候（火・水・土・風・氷・雷・光・闇。弱い方と強い方を合わせる）が、月ごと・時刻の帯ごとに出ている時間の割合（%）。
+  // 周期の0分は天晶暦の1月1日0時（本家 cycleMinute：起点からの経過分を周期で割った余り。起点は886年1月1日0時で、周期はちょうど6年）。
+  const acc = {};
+  changes.forEach((c, i) => {
+    if (c[1] < 4) return;
+    const el = (c[1] - 4) >> 1, end = i + 1 < changes.length ? changes[i + 1][0] : CYCLE_MIN;
+    const a = acc[el] || (acc[el] = { m: new Array(12).fill(0), h: new Array(BANDS).fill(0), all: 0 });
+    for (let t = c[0]; t < end;) {
+      const nx = Math.min(end, (Math.floor(t / BAND_MIN) + 1) * BAND_MIN);
+      a.m[Math.floor(Math.floor(t / DAY) % YEAR / 30)] += nx - t; a.h[Math.floor(t % DAY / BAND_MIN)] += nx - t; a.all += nx - t; t = nx;
+    }
+  });
+  const when = {};
+  for (const [el, a] of Object.entries(acc)) if (a.all / CYCLE_MIN >= 0.005)
+    when[el] = [...a.m.map(n => Math.round(n / (CYCLE_MIN / 12) * 100)), ...a.h.map(n => Math.round(n / (CYCLE_MIN / BANDS) * 100))];
+  return { share, when, lastRoll: index - 1 };
 }
 
 const enumOf = src => Object.fromEntries([...src.matchAll(/^ {2}([a-z0-9_]+):\s*(\d+)/gm)].map(m => [m[1], Number(m[2])]));
 
 let zones = {}, why = '';
+let whenPools = [], whenOf = {};   // 月・時刻ごとの割合は束ごとに1つ持ち、エリアは束の番号で引く（同じ束のエリアで重ねて持たない）
 try {
   const [src, wEnum, zEnum] = await Promise.all([get('data/weather.yaml'), get('data/enums/weather.yaml'), get('data/enums/zone.yaml')]);
   if (!src || !wEnum || !zEnum) why = '元のファイルが取れない';
@@ -122,14 +139,16 @@ try {
       const r = rollPool(p, roll);
       if (r.lastRoll !== p.end) { bad++; if (process.env.WEATHER_DEBUG) console.log('合わない', p.name, r.lastRoll, p.end); continue; }   // 抽選の数が元データと合わない＝手順が変わった
       for (const z of p.zones) zones[z] = r.share;
+      if (Object.keys(r.when).length) { whenPools.push(r.when); for (const z of p.zones) whenOf[z] = whenPools.length - 1; }
     }
     console.log('天候の束', pools.length, '／合わない束', bad);
     if (bad) { why = '抽選の数が合わない束が ' + bad; zones = {}; }
+    console.log('月・時刻ごとの割合がある束', whenPools.length, '／エリア', Object.keys(whenOf).length);
   }
 } catch (e) { why = String(e && e.message || e); zones = {}; }
 
 // 形がまた変わった時の歯止め：エリアが250に満たなければ書かない（2026-12 は 298）
-if (Object.keys(zones).length >= 250) fs.writeFileSync(path.join(DATA, 'weather.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (data/weather.yaml)', license: 'GPL-3.0', note: 'share of time over the 2160-day cycle, rolled the same way as src/map/weather/schedule.cpp', zones }));
+if (Object.keys(zones).length >= 250) fs.writeFileSync(path.join(DATA, 'weather.json'), JSON.stringify({ source: 'https://github.com/LandSandBoat/server (data/weather.yaml)', license: 'GPL-3.0', note: 'share of time over the 2160-day cycle, rolled the same way as src/map/weather/schedule.cpp. when: per pool, element (0 fire,1 water,2 earth,3 wind,4 ice,5 thunder,6 light,7 dark) -> 12 monthly % then 4 six-hour-band %', zones, whenPools, whenOf }));
 // 最後の手：取れない・形が変わった時は、最後に確かめた値の控え（src/weather_frozen.json）を使う
 else {
   const frozen = path.join(ROOT, 'src', 'weather_frozen.json');
