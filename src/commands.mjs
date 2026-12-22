@@ -149,7 +149,7 @@ export function writeCommands(ctx) {
   const row = ([c, d, ex]) => `<div class="r"><div class="c-n"><code>${esc(c)}</code></div><div class="c-fx">${esc(d)}</div><div class="c-ex">${ex ? `<code>${esc(ex)}</code>` : ''}</div></div>`;
   const html = head(`テキストコマンドの一覧｜/ma・/equipset・<t>・<wait> など｜${SITE_SHORT}`, 'FF11のテキストコマンド（チャット・バトル・装備・パーティ・メニュー・表示の設定）と、<t> <me> <stpt> などの代名詞、マクロで使う <wait> <hpp> などを、使い方の例つきで一覧。', `${ORIGIN}/commands.html`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › テキストコマンド</p><h1>テキストコマンド <span class="cnt">${n}件</span></h1>
-<p class="lead">チャット欄に「/」から打つコマンドと、マクロで使う書き方の一覧です。説明は短くまとめています。細かい使い方（サブコマンドなど）は、<a href="${MANUAL}" rel="noopener" target="_blank">公式のゲームマニュアル</a>の「コマンド／マクロ」で見られます。</p>
+<p class="lead">チャット欄に「/」から打つコマンドと、マクロで使う書き方の一覧です。説明は短くまとめています。細かい使い方（サブコマンドなど）は、<a href="${MANUAL}" rel="noopener" target="_blank">公式のゲームマニュアル</a>の「コマンド／マクロ」で見られます。キーの割り当てやマクロパレットの大きさは<a href="${BASE}config.html">コンフィグ（設定）の項目まとめ</a>にあります。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="cmd" placeholder="コマンドや説明の一部で絞る（例：equip、装備、ケアル）"></div>
 <nav class="catnav"><div><span class="lbl">種類</span>${GROUPS.map(([k, ja, , l]) => `<a href="#c-${k}">${ja}<span class="cnt">${l.length}</span></a>`).join('')}<a href="#c-emote">感情表現<span class="cnt">${emotes.length}</span></a></div></nav>
 <div class="tbl cmd" id="cmd"><div class="r h"><div class="c-n">コマンド</div><div class="c-fx">何をするか</div><div class="c-ex">例</div></div>
