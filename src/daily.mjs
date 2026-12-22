@@ -5,7 +5,7 @@ import path from 'node:path';
 
 // [見出しのid, 見出し, 検索の呼び名, 前置き, [[項目, いつ戻るか（日本時間）, 一言, サイト内のリンク or ''], ...]]
 // 出典（2026-12-22 確認）：用語辞典 31474・30514・36551・13841・37367・30342・37976・30424・32088・32202・32281・498・29026・29027・35531・37953・38599・28700、
-// BG-wiki「Daily, Weekly, and Monthly Content Guide」「Records of Eminence」「Sparks of Eminence」「Unity Concord」「Conquest」「Repeat Login Campaign」「Ambuscade」「Odyssey」「Mog Garden」。
+// BG-wiki「Daily, Weekly, and Monthly Content Guide」「Records of Eminence」「Sparks of Eminence」「Unity Concord」「Conquest」「Repeat Login Campaign」「Ambuscade」「Odyssey」「Mog Garden」。不思議箱の行は src/gobbie.mjs の出典（用語辞典 25840・BG-wiki「Gobbie Mystery Box」）。
 // 載せなかった物：ドメインポイントの1日の上限（80と100で食い違い）、ユニティ・ウォンテッド（どちらにも時刻なし）、BG-wikiだけにある物（ディナミス・チョコボ掘り・釣りの回数など）。
 export const GROUPS = [
   ['day', '毎日 0:00 に戻る物', '日課・デイリー・毎日・0時・リアル0時・地球時間',
@@ -16,6 +16,7 @@ export const GROUPS = [
       ['ユニティの目標「ユニティ：共通」', '毎日 0:00', '0時を過ぎるたびに、決まった6つの組み合わせが順に替わります。', ''],
       ['ユニティの目標「ユニティ：（所属名）」の回数', '毎日 0:00', 'こなせる回数が0時に戻ります。', ''],
       ['ログインポイント', '毎日 0:00（キャンペーン中）', 'ログインキャンペーンの間、キャラクターごとに1日1回。0時を過ぎたら、ログインし直すかエリアを移ると入ります。', 'currency.html#login'],
+      ['ゴブリンの不思議箱のデイリーポイント', '毎日 0:00', '0時をまたぐたびに10ポイントたまります。スペシャルダイヤル（1日1回）と、品を渡してもらえるポイントの上限（1日50）も0時に戻ります。', 'gobbie.html#point'],
       ['モグガーデンの星のきらめき・漂着物・仕掛け網', '地球時間で1日1回', '星のきらめきは、その日初めて自分のモグガーデンに入った時にもらえます。畑の手入れは何度でもできます。', ''],
     ]],
   ['4h', '4時間ごとに替わる物', '期間限定目標・4時間',
