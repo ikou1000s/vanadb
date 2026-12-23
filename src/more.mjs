@@ -223,6 +223,8 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   const qn = n => '~' + String(n).toLowerCase().replace(/^.*\bmission \d+(-\d+)?:\s*/, '').replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
   const qmJa = new Map(); // クエスト・ミッションの英語名 → 日本語名（data/quests.json）
   { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = JSON.parse(fs.readFileSync(qF, 'utf8')); for (const g of [...(Q.quests || []), ...(Q.missions || [])]) for (const q of g.list || []) if (q.en && q.ja) { qmJa.set(q.en.trim().toLowerCase(), q.ja); if (!qmJa.has(qn(q.en))) qmJa.set(qn(q.en), q.ja); } } }
+  // 用語辞典などで確かめた、クエスト・ミッションの英語名 → 日本語名（src/ki_quest_ja.json。data/quests.json に無い名前の分）
+  { const f2 = path.join(DATA, '..', 'src', 'ki_quest_ja.json'); if (fs.existsSync(f2)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(f2, 'utf8')))) { if (!qmJa.has(en.trim().toLowerCase())) qmJa.set(en.trim().toLowerCase(), ja); if (!qmJa.has(qn(en))) qmJa.set(qn(en), ja); } }
   const qm = n => qmJa.get(String(n).trim().toLowerCase()) || qmJa.get(qn(n)) || '';
   const _kiAcq = new Map();
   const kiAcq = id => {
@@ -257,6 +259,9 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   const jobS = new Map(JOB_LIST.map(j => [j.id, j]));
   const lvText = s => parseLv(s.levels).map(([j, l]) => jobS.get(j) ? `<span class="lv1"><b>${esc(jobS.get(j).jas)}</b>${l}</span>` : '').join('');
   const tgt = t => [t & 1 ? '自分' : '', t & 0x0e ? '味方' : '', t & 32 ? '敵' : ''].filter(Boolean).join('・') || '—';
+  // 魔法・フェイスの一覧の行に出す入手方法の一言：魔法はスクロール、フェイスは「盟-名前」の品の入手方法（2026-12-23）
+  const cipherOf = new Map(); for (const it of items.values()) if (it.ja && /^盟-/.test(it.ja)) cipherOf.set(it.ja.slice(2), it.id);
+  const spAcq = s => { const id = scrollOf.get((s.en || '').toLowerCase()) || cipherOf.get(s.ja); return id && acqShort ? acqShort(id, false) : ''; };
   const scrollOf = new Map(); for (const [id, c] of itemCatOf) if (c === 'scroll') scrollOf.set((items.get(id).en || '').replace(/^scroll of /i, '').toLowerCase(), id);
   const spNav = cur => `<nav class="catnav"><div><span class="lbl">魔法</span>${SPELL_TYPES.map(([, k, ja]) => k === cur ? `<b>${ja}</b>` : `<a href="${BASE}magic/${k}.html">${ja}</a>`).join('')}</div></nav>`;
   const spCount = new Map();
@@ -285,7 +290,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
       + `<main class="wide">${crumb('魔法', ja)}<h1>${ja} <span class="cnt">${list.length}体</span></h1>${spNav('trust')}
 <p class="lead">戦闘タイプ（ロール）ごとに並べています。戦闘タイプは公式フォーラムの「習得できるフェイス」の一覧（2021年7月時点）から（今後変わる場合があると公式の注記があります）。ジョブは メイン / サポート。持っているフェイスにチェックを付けると、まだの物が分かります。呼べる数の増やし方や、呼べない時の理由は<a href="${BASE}trust.html">フェイスの呼べる数と使い方</a>にあります。</p>
 <nav class="catnav"><div><span class="lbl">戦闘タイプ</span>${groups.map(([t, l]) => `<a href="#${gid(t)}">${t}<span class="cnt">${l.length}</span></a>`).join('')}</div></nav>
-${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}体</span></h2>${t === '戦闘タイプ未確認' ? '<p class="note">公式の一覧に載っていないフェイス（ユニティのフェイスや、2021年7月より後に増えた物）です。</p>' : ''}<div class="tbl trust" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-ty">戦闘タイプ</div><div class="c-tj">ジョブ</div></div>${l.sort((a, b) => a.id - b.id).map(s => `<div class="r" data-id="${s.id}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small></div><div class="c-ty">${esc(trustType(s) || '—')}</div><div class="c-tj">${jobTxt(s)}</div></div>`).join('')}</div>`).join('')}
+${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}体</span></h2>${t === '戦闘タイプ未確認' ? '<p class="note">公式の一覧に載っていないフェイス（ユニティのフェイスや、2021年7月より後に増えた物）です。</p>' : ''}<div class="tbl trust" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-ty">戦闘タイプ</div><div class="c-tj">ジョブ</div></div>${l.sort((a, b) => a.id - b.id).map(s => `<div class="r" data-id="${s.id}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small>${spAcq(s)}</div><div class="c-ty">${esc(trustType(s) || '—')}</div><div class="c-tj">${jobTxt(s)}</div></div>`).join('')}</div>`).join('')}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   };
   for (const [type, key, ja] of SPELL_TYPES) {
@@ -296,7 +301,7 @@ ${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}�
       `FF11の${ja}${list.length}件。覚えるジョブとレベル、消費MP、詠唱時間、再詠唱、属性、対象${key === 'blue' ? '、セットポイント、付く特性、セット中に上がる能力、連携属性' : ''}を一覧で。`, `${ORIGIN}/magic/${key}.html`)
       + `<main class="wide">${crumb('魔法', ja)}<h1>${ja} <span class="cnt">${list.length}件</span></h1>${spNav(key)}${jobChipsFor(list)}
 <div class="tbl spells${key === 'blue' ? ' blue' : ''}" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-jl">覚えるジョブとLv</div><div class="c-m">MP</div><div class="c-m">詠唱</div><div class="c-m">再詠唱</div><div class="c-m">属性</div><div class="c-m">対象</div>${key === 'blue' ? '<div class="c-m">セット</div><div class="c-tr">特性</div><div class="c-bm">セット中の能力</div><div class="c-sc">連携属性</div>' : ''}</div>
-${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).reduce((a, [j]) => a | (1 << j), 0)}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small></div><div class="c-jl">${lvText(s) || '<span class="nl">—</span>'}</div><div class="c-m">${s.mp_cost ?? ''}</div><div class="c-m">${s.cast_time ?? ''}秒</div><div class="c-m">${s.recast ?? ''}秒</div><div class="c-m el el${s.element}">${ELEMENT_JA[s.element] ?? ''}</div><div class="c-m">${tgt(s.targets || 0)}</div>${key === 'blue' ? `<div class="c-m">${blueOf(s) ? blueOf(s).sp : ''}</div><div class="c-tr">${esc(blueTrait(blueOf(s)))}</div><div class="c-bm">${esc(blueMod(s))}</div><div class="c-sc">${blueSc(blueOf(s))}</div>` : ''}</div>`).join('')}</div>
+${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).reduce((a, [j]) => a | (1 << j), 0)}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small>${spAcq(s)}</div><div class="c-jl">${lvText(s) || '<span class="nl">—</span>'}</div><div class="c-m">${s.mp_cost ?? ''}</div><div class="c-m">${s.cast_time ?? ''}秒</div><div class="c-m">${s.recast ?? ''}秒</div><div class="c-m el el${s.element}">${ELEMENT_JA[s.element] ?? ''}</div><div class="c-m">${tgt(s.targets || 0)}</div>${key === 'blue' ? `<div class="c-m">${blueOf(s) ? blueOf(s).sp : ''}</div><div class="c-tr">${esc(blueTrait(blueOf(s)))}</div><div class="c-bm">${esc(blueMod(s))}</div><div class="c-sc">${blueSc(blueOf(s))}</div>` : ''}</div>`).join('')}</div>
 <p class="none" hidden>このジョブが覚える物はありません。</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     // 同じ系統の魔法：段階違い（Cure / Cure II…）と、最後の語が同じ物（Fire Threnody / Ice Threnody…）。同じ種類の中だけ
     const spBase = s => String(s.en || '').trim().replace(/:\s*(Ichi|Ni|San)$/i, '').replace(/\s+(I{1,3}|IV|VI?|V)$/i, '');
@@ -500,7 +505,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
     const bit = 1 << j.id;
     // 魔法（覚えるLvの順。100より上はジョブポイントの数）
     const sp = spAll.map(s => [s, (parseLv(s.levels).find(([x]) => x === j.id) || [])[1]]).filter(([, l]) => l != null).sort((a, b) => (a[1] - b[1]) || (a[0].id - b[0].id));
-    const spHtml = sp.length ? `<div class="tbl jsp"><div class="r h"><div class="c-no">Lv</div><div class="c-n">名前</div><div class="c-ty">種類</div><div class="c-m">MP</div></div>${sp.map(([s, l]) => `<div class="r"><div class="c-no">${lvShow(l)}</div><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small></div><div class="c-ty">${esc(SP_JA.get(s.type) || '')}</div><div class="c-m">${s.mp_cost ?? ''}</div></div>`).join('')}</div>` : '';
+    const spHtml = sp.length ? `<div class="tbl jsp"><div class="r h"><div class="c-no">Lv</div><div class="c-n">名前</div><div class="c-ty">種類</div><div class="c-m">MP</div></div>${sp.map(([s, l]) => `<div class="r"><div class="c-no">${lvShow(l)}</div><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small>${spAcq(s)}</div><div class="c-ty">${esc(SP_JA.get(s.type) || '')}</div><div class="c-m">${s.mp_cost ?? ''}</div></div>`).join('')}</div>` : '';
     // WS（武器ごと・覚えるスキル値の順）
     const wsMine = [...wsBySkill.entries()].map(([sk, l]) => [sk, l.filter(w => lsb.ws && lsb.ws[w.id] && (lsb.ws[w.id][1] & bit)).sort(wsSort)]).filter(([, l]) => l.length)
       .sort((a, b) => wsSkills.indexOf(a[0]) - wsSkills.indexOf(b[0]));
@@ -517,7 +522,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
   const MOG_EL = ['', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
   const furnList = [...furn.by].filter(([id, v]) => items.has(id) && MOG_EL[v.el]).map(([id, v]) => ({ id, ...v, eff: mogJa(v.mog) }));
   if (furnList.length) {
-    const fRow = f => `<div class="r" data-id="${f.id}"><div class="c-n"><a href="${BASE}item/${f.id}.html">${esc(iname(f.id))}</a><small>${esc((items.get(f.id) || {}).en || '')}</small></div><div class="c-st">${f.aura}</div>`
+    const fRow = f => `<div class="r" data-id="${f.id}"><div class="c-n"><a href="${BASE}item/${f.id}.html">${esc(iname(f.id))}</a><small>${esc((items.get(f.id) || {}).en || '')}</small>${acqShort ? acqShort(f.id, madeBy.has(f.id)) : ''}</div><div class="c-st">${f.aura}</div>`
       + `<div class="c-fx">${f.storage ? `<b class="tag">ストレージ+${f.storage}</b> ` : ''}${f.eff ? esc(f.eff) : '<span class="nl">（モグハンスの元にならない）</span>'}　<small>${f.x}×${f.y}マス</small></div></div>`;
     const byEl = MOG_EL.map((ja, el) => [ja, furnList.filter(f => f.el === el).sort((a, b) => b.aura - a.aura || b.storage - a.storage || iname(a.id).localeCompare(iname(b.id), 'ja'))]).filter(([ja, l]) => ja && l.length);
     const byStorage = furnList.filter(f => f.storage >= 5).sort((a, b) => b.storage - a.storage || iname(a.id).localeCompare(iname(b.id), 'ja'));
@@ -543,7 +548,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
     const hf = pupList.filter(p => p.slot !== 3);
     const pdesc = id => esc(((desc.get(id) || {}).ja || '').replace(/\n/g, ' ').slice(0, 60));
     const byEl = PUP_EL.map((ja, i) => [ja, att.filter(p => p.el[i]).sort((a, b) => a.el[i] - b.el[i] || a.id - b.id), i]).filter(([, l]) => l.length);
-    const aRow = (p, i) => `<div class="r" data-id="${p.id}"><div class="c-n"><a href="${BASE}item/${p.id}.html">${esc(iname(p.id))}</a><small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-st">${p.el[i]}</div><div class="c-fx">${pdesc(p.id)}</div></div>`;
+    const aRow = (p, i) => `<div class="r" data-id="${p.id}"><div class="c-n"><a href="${BASE}item/${p.id}.html">${esc(iname(p.id))}</a><small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-st">${p.el[i]}</div><div class="c-fx">${pdesc(p.id)}${acqShort ? acqShort(p.id, madeBy.has(p.id)) : ''}</div></div>`;
     const aHead = '<div class="r h"><div class="c-n">名前</div><div class="c-st">容量</div><div class="c-fx">説明（はじめの部分）</div></div>';
     write('items/automaton-element.html', head(`オートマトンの部品を属性で探す（アタッチメント${att.length}品）｜${SITE_SHORT}`,
       `FF11のからくり士のオートマトン。アタッチメント${att.length}品を属性（火〜闇）ごとに必要な容量の順で、ヘッド・フレーム${hf.length}品の属性ごとの容量も。`, `${ORIGIN}/items/automaton-element.html`)

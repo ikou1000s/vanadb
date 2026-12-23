@@ -189,14 +189,15 @@ const acqHtml = id => {
   return h;
 };
 // 検索結果の説明文（meta description）用の、入手方法の短い要約（例「入手：お店（120ギル〜・3店）・Goblin Thugほか5種のドロップ。」）
-const acqText = id => {
+const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落とすモンスターのエリア名も出す
   const p = [];
   const shops = shopOf.get(id) || [];
   if (shops.length) { const g = shops.map(x => x[2]).filter(Boolean); p.push('お店（' + (g.length ? Math.min(...g).toLocaleString() + 'ギル〜・' : '') + shops.length + '店）'); }
   const qs = rewardOf.get(id) || [];
   if (qs.length) p.push('クエスト「' + qs[0][2] + '」' + (qs.length > 1 ? 'ほか' + (qs.length - 1) + '件' : '') + 'の報酬');
   const ms = [...new Set((mobsData.drops[id] || []).map(([m]) => mobName(m)))];
-  if (ms.length) p.push(ms[0] + (ms.length > 1 ? 'ほか' + (ms.length - 1) + '種' : '') + 'のドロップ');
+  const mz = zone && ms.length ? zoneJaById(((mobsData.drops[id] || [])[0] || [])[1]) : '';
+  if (ms.length) p.push(ms[0] + (mz ? '（' + mz + '）' : '') + (ms.length > 1 ? 'ほか' + (ms.length - 1) + '種' : '') + 'のドロップ');
   if ((mobsData.steal[id] || []).length) p.push('ぬすむ');
   if ((helmOf.get(id) || []).length) p.push('採集');
   if (gardenOf.get(id)) p.push('栽培');
@@ -206,7 +207,7 @@ const acqText = id => {
 // 一覧の行に出す、入手方法の一言（2026-12-23 ボス「簡単にでも入手方法がわかるといいな。結局、用語辞典開いて調べてる」）。
 // 中身は検索用の要約（acqText）と同じ。無ければ外のウィキの見出し（コンテンツ名など）を3つまで。合成で作れる物は「合成」も
 const acqShort = (id, craft) => {
-  const t = acqText(id).replace(/^入手：|。$/g, '');
+  const t = acqText(id, true).replace(/^入手：|。$/g, '');
   const k = t ? [] : obt().kinds(id).slice(0, 3);
   const p = [t, ...k, craft ? '合成' : ''].filter(Boolean);
   return p.length ? `<small class="acq1"><b>入手</b>${esc(p.join('・'))}</small>` : '';
