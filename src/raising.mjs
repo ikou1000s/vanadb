@@ -124,6 +124,8 @@ export function writeRaising(ctx) {
   const z = (n, g) => { const id = zid.get(n); if (id === undefined) miss.add(n); return (id !== undefined && has(`maps/${id}.html`) ? `<a href="${BASE}maps/${id}.html">${esc(n)}</a>` : esc(n)) + (g ? `（${g}）` : ''); };
   const tbl = (h1, h2, rows) => `<div class="tbl simple2"><div class="r h"><div class="c-n">${h1}</div><div class="c-fx">${h2}</div></div>${rows.map(([a, b]) => `<div class="r"><div class="c-n">${a}</div><div class="c-fx">${b}</div></div>`).join('')}</div>`;
   const grid = (hs, rows) => `<div class="tw"><table class="grid"><tr>${hs.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(([a, ...l]) => `<tr><th>${a}</th>${l.map(x => `<td>${x === '' ? '－' : x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  // 育成計画の表：スマホ幅だけ、1件を箱に畳む（6つの能力は列をそろえたままにして、上下の計画と見比べられるようにする。style.css の .plan）
+  const planT = (hs, rows) => grid(hs, rows).replace('class="grid"', 'class="grid plan"').replace(/<tr><th>(?!計画<)[\s\S]*?<\/tr>/g, r => { let i = 0; return r.replace(/<td>/g, () => `<td data-h="${hs[++i].replace(/.*<br>/, "ギル ").replace("成功に効く能力", "成功に効く")}">`); }).replace(/<td data-h="ギル 成功／失敗">－/g, '<td class="no" data-h="ギル 成功／失敗">－');
   const sg = n => (n > 0 ? '+' + n : n < 0 ? '−' + -n : '0');
   const sec = (id, al, t) => `<h2 id="${id}" data-a="${al}">${t}</h2>`;
   const quest = t => (has('quest/jeuno.html') ? `<a href="${BASE}quest/jeuno.html">${t}</a>` : t);
@@ -185,7 +187,7 @@ ${grid(['お世話', 'できる時期', '体力', '愛情', 'ほかの効き目'
 ${tbl('距離', '拾える物', WALK.map(([d, c, zs, co, own]) => [`${d}<small>${c}</small>`, `どの国でも：${its(co)}<br>${['サンドリア', 'バストゥーク', 'ウィンダス'].map((n, i) => `${n}（${z(zs[i])}）：${its(own[i])}`).join('<br>')}`]))}
 ${sec('plan', '育成計画・基本の世話・荷物運び・国の公務に出す・お芝居に出す・展示飼育・やる気', 'チョコボの育成計画')}
 <p>前もって入れておくと、調教師が1日に1つずつ進めてくれます。1つの計画を最大7日まで、4つ続けて入れられるので、28日先まで決められます。次の日の分は変えられません。空けておくと「基本の世話」になります。</p>
-${grid(['計画', '難しさ', '力', '持久力', '判断力', '感受性', '愛情', '体力', '成功に効く能力', '報酬ギル<br>成功／失敗'], PLAN.flatMap(([g, l]) => l.map(([n, s, d, a, b, c, e, f, h, p]) => [`${n}<br><small>${g}</small>`, d, ...[a, b, c, e, f, h].map(sg), s, p])))}
+${planT(['計画', '難しさ', '力', '持久力', '判断力', '感受性', '愛情', '体力', '成功に効く能力', '報酬ギル<br>成功／失敗'], PLAN.flatMap(([g, l]) => l.map(([n, s, d, a, b, c, e, f, h, p]) => [`${n}<br><small>${g}</small>`, d, ...[a, b, c, e, f, h].map(sg), s, p])))}
 <p class="note">数字は効き目の大きさの目安で、増える点数そのものではありません。「休息」の日はエサを与えられませんが、悪い体調が約半分の割合で治ります。</p>
 <h3>うまく進めるコツ</h3>
 <ul><li>重い計画ほど愛情と体力が減ります。合間に「休息」やお世話、エサを入れてください。</li><li>段階が上がると選べる計画が増えます。19日と29日には計画を見直してください。</li>
@@ -216,7 +218,7 @@ ${tbl('育てている国', 'ヒントと飼い主', OWNER.map(([n, l]) => [z(n)
 <p class="note">南サンドリアの「C・エルヴァーンの女性・店」には、Cletae（D-8）も当てはまるとする資料があります。</p>
 ${sec('color', '毛色・チョコボの色・黒チョコボ・赤チョコボ・青チョコボ・緑チョコボ・白チョコボ・色遺伝子・体色', 'チョコボの毛色')}
 <p>毛色は黄・黒・青・赤・緑の5色です。白は育てられません。チョコボは色の遺伝子を3つ持っていて、同じ色が2つ以上あればその色になります。3つともばらばらなら、黄、黒の順に優先されます（青・赤・緑の組は黄）。</p>
-${grid(['卵の説明文', '黄', '黒', '青', '赤', '緑'], EGG.map(([, t, , ...p]) => [t, ...p.map(x => x + '%')]))}
+${grid(['卵の説明文', '黄', '黒', '青', '赤', '緑'], EGG.map(([, t, , ...p]) => [t, ...p.map(x => x + '%')])).replace('class="grid"', 'class="grid fitn"')}
 <ul><li>この割合は、買った卵やバトルフィールドの卵のものです。交配の卵は、両親の遺伝子で決まります。</li><li>ヒナの間に${it('パラサイトワーム')}を与えると、遺伝子の1つが別の色に変わることがあります。狙った色にはできず、能力も下がります。コチョコボになった後は、色は変わりません。</li><li>呼び出した時の羽の色は、<a href="#coin">チョココイン</a>で染められます。</li></ul>
 ${sec('breed', '交配・配合・チョコボの配合・交配の仕方・遺伝・VCSハネムーン旅券・チョコボカルテ・VCS雄鳥診断書・VCS雌鳥診断書', 'チョコボの交配（配合）')}
 <p>成鳥になったチョコボか、引退したチョコボのオスとメスから、新しい卵をもらえます。親の色・能力・アビリティを受け継ぐことがあります。ほかの人のチョコボとも交配できます。</p>
