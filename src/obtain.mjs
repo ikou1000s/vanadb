@@ -156,6 +156,23 @@ export function makeObtain(ctx) {
   const dom = t => { const m = /^dominion op (\d+) \((.+)\)$/i.exec(String(t).trim()); const z = m && DOM[low(m[2])]; return z ? `ドミニオンオプス No.${+m[1]}～${z}編` : ''; };
   const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
+  // 用語の辞書（12/24）：リンクの名前が英語のまま出ていた物を、手元のデータの日本語名で引く。先に入れた名前が勝つ
+  // ①ジョブ（data/jobs.lua）②クエスト・ミッション（data/quests.json）③用語辞典で確かめた名前（src/ki_quest_ja.json）④状態・アビリティは下に書いた名前だけ（data/buffs.lua・job_abilities.lua）
+  // 入れない物：地域・魔法・状態の名前と重なるクエスト名（Jeuno・Requiem・Fly High）、称号・魔法（モンスターやNPCの名前と重なる）。NPC・モンスターの名前は日本語名のデータが無いので英語のまま
+  const TERM = new Map(); {
+    const put = (en, ja) => { const k = low(en); if (k && ja && !TERM.has(k)) TERM.set(k, ja); };
+    const luaF = n => fs.existsSync(path.join(DATA, n)) ? [...readLua(path.join(DATA, n)).values()] : [];
+    for (const j of luaF('jobs.lua')) if (j.id > 0 && j.en !== 'Monstrosity') put(j.en, j.ja);
+    const NOQ = new Set(['jeuno', 'requiem', 'fly high']);
+    const qf = path.join(DATA, 'quests.json'); const Q = fs.existsSync(qf) ? JSON.parse(fs.readFileSync(qf, 'utf8')) : {};
+    for (const k of ['quests', 'missions']) for (const g of Q[k] || []) for (const x of g.list || []) if (x.en && x.ja && !NOQ.has(low(x.en))) put(x.en, x.ja);
+    const kf = path.join(ROOT, 'src', 'ki_quest_ja.json'); if (fs.existsSync(kf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(kf, 'utf8')))) put(en, ja);
+    const pick = (n, names) => { for (const b of luaF(n)) if (b.en && names.includes(low(b.en))) put(b.en, b.ja); };
+    pick('buffs.lua', ['signet', 'sanction', 'sigil', 'ionis', 'allied tags']); pick('job_abilities.lua', ['scavenge']); // ぬすむ・ぶんどるは「Despoiled」のように語尾が付く文があるので入れない
+    // サイトのほかの所と同じ言い方（モグハウス・ゴブリンの不思議箱＝src/gobbie.mjs・楽な相手＝訳の文）
+    put('Mog House', 'モグハウス'); put('Gobbie Mystery Box', 'ゴブリンの不思議箱'); put('Easy Prey', '楽な相手');
+  }
+  const MISS = new Map(); if (process.env.OBT_MISS) process.on('exit', () => fs.writeFileSync(process.env.OBT_MISS, [...MISS].sort((x, y) => y[1] - x[1]).map(x => x[1] + '\t' + x[0]).join('\n')));
   const linkHtml = (target, text) => {
     // 属性・耐性・連携・天候（elPre が付けた印と、ウィキの [[Fire (Element)|Fire]]・[[Darkness (Skillchain)|Darkness]]・[[Darkness|Dark]]。12/24）
     const em = /^(fire|ice|wind|earth|lightning|thunder|water|light|dark|darkness) \((element|resist|skillchain|weather)\)$/i.exec(String(target).replace(/_/g, ' ').trim());
@@ -183,6 +200,9 @@ export function makeObtain(ctx) {
     const sub = /\/([^/]+)$/.exec(t); if (sub && text && low(sub[1]) === low(text) && zget(text)) return zoneHtml(text);
     // 「[[Kindred Spirits II|★Kindred Spirits]]」のように、見せる文字の方が★の部屋名の物は、見せる文字で引く（12/5）
     const lt = text && /^★/.test(text.trim()) && LINK_JA[low(text.trim())]; if (lt) return esc(lt);
+    // ここまでで引けなかった名前を、手元の日本語名の表で引く（12/24。ジョブ・クエスト・ミッション・状態・アビリティ。見せる文字が名前そのものの時だけ）
+    if (!text || low(text) === low(t)) { const tj = TERM.get(low(t)); if (tj) return esc(tj); }
+    if (process.env.OBT_MISS) { const mk = (text || t).trim(); MISS.set(mk, (MISS.get(mk) || 0) + 1); } // 訳の引けなかったリンクの名前を数える（OBT_MISS=出力先のファイル。12/24）
     return esc(text || t);
   };
   // ウィキの元の文にある文字の参照（&quot; &dagger; &ndash; &lt;ft&gt; など）を字に戻してから esc する（12/8 まで17ページで「&quot;Cure&quot;」のように文字のまま出ていた）
@@ -253,7 +273,7 @@ export function makeObtain(ctx) {
     // {{In|Arthro's Coffer}} も {{IIn|…}} と同じ品の名前（12/3まで消えて「using an .」になっていた）
     h = h.replace(/\{\{I?In\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b && unent1(b)) + '\u0001');
     // 「[[Colonization Reive]]s」の複数形の s は、日本語に置き換えた名前（LINK_JA）の時だけ落とす（12/4）
-    h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\](s(?![a-z]))?/g, (m, a, b, s) => { const n = a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"); return '\u0000' + linkHtml(n, b && unent1(b)) + '\u0001' + (s && !b && LINK_JA[low(n.replace(/_/g, ' ').trim())] ? '' : (s || '')); });
+    h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\](s(?![a-z]))?/g, (m, a, b, s) => { const n = a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"); return '\u0000' + linkHtml(n, b && unent1(b)) + '\u0001' + (s && !b && (LINK_JA[low(n.replace(/_/g, ' ').trim())] || TERM.has(low(n.replace(/_/g, ' ').trim()))) ? '' : (s || '')); });
     // 名前の無い外のリンク（[http://forum…]）はURLが文字のまま出ていた（12/3まで）→ 出さない
     h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\s*\[https?:[^\s\]]+\]/g, '').replace(/\s*\(?\[https?:\S*$/, '').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'{2,}/g, '').replace(/\s*-\s*$/, '');
     // 「第9ウォーク Surged Walk only.」などの後ろの英語の注記を、訳の文と同じ言い方に（12/4 09:3x）
