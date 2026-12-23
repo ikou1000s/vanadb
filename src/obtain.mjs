@@ -118,7 +118,9 @@ export function makeObtain(ctx) {
   // ウィキの綴りの揺れ「Crawler's Nest」「Eldieme Necropolis」（地名の表は Crawlers' Nest・The Eldieme Necropolis）は、先頭の The とアポストロフィを除いて引く（12/4 08:3x）
   const znorm = s => low(s).replace(/\s*\(([usd])\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, '');
   const zoneByN = new Map(); for (const [k, z] of zoneBy) if (!zoneByN.has(znorm(k))) zoneByN.set(znorm(k), z);
-  const zget = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(([usd])\)$/, ' [$1]')) || zoneByN.get(znorm(name));
+  // ウィキの書き方の違いも引く（12/24）：「Riverne - Site B01」「Mine Shaft 2716」（# 抜け）、「Upper Delkfutt Tower」（'s 抜け）
+  const zget0 = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(([usd])\)$/, ' [$1]')) || zoneByN.get(znorm(name));
+  const zget = name => zget0(name) || (/ [ab]?\d{2,4}$/i.test(String(name).trim()) && zget0(String(name).trim().replace(/ ([ab]?\d{2,4})$/i, ' #$1'))) || (/delkfutt tower/i.test(name) && zget0(String(name).replace(/delkfutt tower/i, "Delkfutt's Tower"))) || undefined;
   // 「December 2025 Login Campaign」→「2025年12月ログインキャンペーン」（FF11用語辞典の記事名の書き方。12/4）
   const MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
@@ -128,7 +130,8 @@ export function makeObtain(ctx) {
   // 用語辞典 10344 冒険者紹介システム/Vana'diel Adventurer Recruitment Program・36552 ダイヤルキー＃ANV・21818〜21823 トラップ強化任務I/II～アットワ編・ミザレオ編・ブンカール編/Crimson Carpet I/II（…）。12/4 08:2x
   // 続き（同日 06:3x）：用語辞典の「記事名読み …/英語名」で確かめた17語（3837・4355・32068・4814・1338・15871・3939・28105・28106・1476・4813・10241・21517・12494・29184・18532）
   // 12/6 用語辞典で確かめた（軍団戦績＝26700「Legion Point」・インベンター・ワークス＝27999「Inventors' Coalition」）
-  const LINK_JA = { 'legion points': '軍団戦績', 'legion point': '軍団戦績', "inventors' coalition": 'インベンター・ワークス', "inventor's coalition": 'インベンター・ワークス', 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令',
+  const LINK_JA = { 'hallmarks': 'ホールマーク', 'hallmark': 'ホールマーク', 'gallantry': 'ガラントリー', 'ballista points': 'バリスタポイント', 'ballista point': 'バリスタポイント', 'chocobuck': 'チョココイン', 'chocobucks': 'チョココイン', 'legion': 'レギオン', 'a.m.a.n. trove': 'A.M.A.N. トローブ',
+    'legion points': '軍団戦績', 'legion point': '軍団戦績', "inventors' coalition": 'インベンター・ワークス', "inventor's coalition": 'インベンター・ワークス', 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令',
     'uninvited guests': '招かざる影たち', 'the goblin tailor': '仕立て屋ゴブリン', 'sunshine seeker': 'サンシャインシーカー', 'scouting the ashu talif': 'アシュタリフ号威力偵察',
     'inside the belly': 'ハラキリ', 'beast from the east': '美女と野獣', 'in the name of science': '古の秘術', 'colonization reive': 'コロナイズ・レイヴ', 'lair reive': 'レイア・レイヴ',
     'requiem of sin': '罪狩りたちの鎮魂歌', 'royal painter escort': '宮廷絵師護衛指令', 'brygid the stylist returns': 'ブリジッドのファッションチェックII', 'smoke over the coast': 'スモークオンザミザレオ',
@@ -182,6 +185,7 @@ export function makeObtain(ctx) {
     const isCat = /^:\s*category:/i.test(target);
     // 「Veridical Conflux 9」（ウォークオブエコーズの突入口の幽門石）→「第9ウォーク」（用語辞典 13678 ウォークオブエコーズ：第1〜第15ウォーク＝Veridical Conflux #01〜#15。12/4 09:3x）。[[Veridical Conflux #10]] の # も番号として読む
     const vc = /^veridical conflux #?(\d+)$/i.exec(target.replace(/_/g, ' ').trim()); if (vc && +vc[1] >= 1 && +vc[1] <= 15 && (!text || low(text) === low(target.trim()))) return esc(`第${+vc[1]}ウォーク`);
+    { const tf = String(target).replace(/_/g, ' ').trim(); if (/#/.test(tf) && zget(tf)) return zoneHtml(tf); } // 「Riverne - Site #A01」「Mine Shaft #2716」は # までが名前（12/24）
     const t = target.replace(/#.*$/, '').replace(/_/g, ' ').replace(/^:\s*category:\s*/i, '').trim();
     // 「Relic Sword: Excalibur」（[[:Category:Relic Weapons#3|…]]）→「レリック：エクスカリバー」（用語辞典 21312 レリックウェポン/Relic Weapon。名前は品名の表。段階が複数あるのでリンクにしない。12/4）
     const rl = text && /^relic [a-z ]+: (.+)$/i.exec(text.trim()); const rid = rl && itemBy.get(low(rl[1])); if (rid && (items.get(rid) || {}).ja) return esc('レリック：' + items.get(rid).ja);
@@ -190,6 +194,8 @@ export function makeObtain(ctx) {
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
     const c = camp(t) || evt(t) || dom(t); if (c) return esc(c);
+    // 「Mog Bonanza 2018」「Mog Bonanza 2018-2」（ウィキのページ名。-2 はその年の2回目。12/24）
+    const mb = /^mog bonanza (\d{4})(-2)?$/i.exec(t); if (mb && (!text || low(text) === low(t))) return esc(`モグボナンザ（${mb[1]}年${mb[2] ? '・2回目' : ''}）`);
     // ウィキの「Rem's Tale Chapter 4」は品名の表では「Rem's Tale Ch.4」（12/4）
     const ch = /^(.+) chapter (\d+)$/i.exec(t); const cid = ch && itemBy.get(low(`${ch[1]} Ch.${ch[2]}`)); if (cid) return linkHtml(`${ch[1]} Ch.${ch[2]}`);
     // リンクの名前を公式・ゲーム中の言い方に（12/4。用語辞典 29188「海（モグガーデン）」：ゲーム中は「漂着物」／4815 アシュタリフ号船長暗殺指令/Targeting the Captain）
@@ -202,6 +208,8 @@ export function makeObtain(ctx) {
     const lt = text && /^★/.test(text.trim()) && LINK_JA[low(text.trim())]; if (lt) return esc(lt);
     // ここまでで引けなかった名前を、手元の日本語名の表で引く（12/24。ジョブ・クエスト・ミッション・状態・アビリティ。見せる文字が名前そのものの時だけ）
     if (!text || low(text) === low(t)) { const tj = TERM.get(low(t)); if (tj) return esc(tj); }
+    if (text && low(text.trim()) !== low(t)) { const tx = text.trim(), a = low(t), b = low(tx);
+      if (a.startsWith(b + '/') || a.replace(/#/g, '') === b.replace(/#/g, '') || (b === 'legion' && a === 'maquette abdhaljs-legion')) { const r = linkHtml(tx); if (r !== esc(tx) && r !== esc(tx.replace(/#.*$/, '').trim())) return r; } }
     if (process.env.OBT_MISS) { const mk = (text || t).trim(); MISS.set(mk, (MISS.get(mk) || 0) + 1); } // 訳の引けなかったリンクの名前を数える（OBT_MISS=出力先のファイル。12/24）
     return esc(text || t);
   };
