@@ -84,8 +84,22 @@ const STAT_JA = { accuracy: '命中', acc: '命中', evasion: '回避', enmity: 
   'hp recovered while healing': 'ヒーリングHP', 'mp recovered while healing': 'ヒーリングMP',
   'resist stun': 'レジストスタン', 'resist poison': 'レジストポイズン', 'resist silence': 'レジストサイレス', 'resist slow': 'レジストスロウ', 'resist paralyze': 'レジストパライズ', 'resist petrify': 'レジストペトリ',
   'resist curse': 'レジストカーズ', 'resist blind': 'レジストブライン', 'resist gravity': 'レジストグラビティ', 'resist charm': 'レジストチャーム',
-  'dark magic skill': '暗黒魔法スキル', 'blue magic skill': '青魔法スキル', 'summoning magic skill': '召喚魔法スキル', 'enhancing magic skill': '強化魔法スキル', 'divine magic skill': '神聖魔法スキル', 'healing magic skill': '回復魔法スキル', 'shield skill': '盾スキル' };
-const statRow = s => { const m = /^\s*[*#:]*\s*(?:\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|([A-Za-z][A-Za-z .]*?))\s*:?\s*([+\-]\s*\d[\d~%+\- ]*)$/.exec(s.replace(/'''?/g, '')); const j = m && STAT_JA[(m[2] || m[1] || m[3]).trim().toLowerCase()]; return j ? j + ' ' + m[4].trim() : ''; };
+  'dark magic skill': '暗黒魔法スキル', 'blue magic skill': '青魔法スキル', 'summoning magic skill': '召喚魔法スキル', 'enhancing magic skill': '強化魔法スキル', 'divine magic skill': '神聖魔法スキル', 'healing magic skill': '回復魔法スキル', 'shield skill': '盾スキル',
+  // 12/24 続き：ゲーム内の装備の説明文（data/item_descriptions.lua）に同じ言い方がある物だけ。Pet: の行は「ペット:」を前に付ける
+  hp: 'HP', mp: 'MP', int: 'INT', mnd: 'MND', chr: 'CHR', dex: 'DEX', agi: 'AGI', vit: 'VIT', damage: 'Ｄ', counter: 'カウンター', 'double attack': 'ダブルアタック',
+  'magic critical hit rate': '魔法クリティカルヒット', 'magic critical hit damage': '魔法クリティカルヒットダメージ', 'crit. hit damage': 'クリティカルヒットダメージ', 'critical hit damage': 'クリティカルヒットダメージ',
+  'cure potency': 'ケアル回復量', 'cure spellcasting time': 'ケアル詠唱時間', 'spell interruption rate': '詠唱中断率', 'skillchain damage': '連携ダメージ', 'weapon skill damage': 'ウェポンスキルのダメージ', 'weapon skill accuracy': 'ウェポンスキルの命中',
+  'magic damage taken': '被魔法ダメージ', 'magic dmg. taken': '被魔法ダメージ', 'phys. dmg. taken': '被物理ダメージ', 'breath dmg. taken': '被ブレスダメージ', 'enemy crit. hit rate': '被クリティカルヒット',
+  'waltz potency': 'ワルツ回復量', 'blood pact ability delay': '契約の履行使用間隔', 'blood pact damage': '契約の履行ダメージ', 'blood pact recast time ii': '契約の履行使用間隔II', 'shield mastery': 'シールドマスタリー', 'lightning resist': '耐雷', 'light resistance': '耐光' };
+const statRow = s => {
+  const m = /^\s*[*#:]*\s*(.+?)\s*:?\s*(~?\s*[+\-]\s*\d[\d~%+\- ]*)$/.exec(s.replace(/'''?/g, '')); if (!m) return '';
+  // 名前の部分：リンクは見せる文字（無ければ行き先。行き先で引くと「recast time II」が II 無しの名前になる）、かぎかっこ（"Counter"）は外す。名前に英字・空白・点・コロン以外が残る行（文）は能力の行としない
+  let n = m[1].replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]|]+)\]\]/g, '$1').replace(/"/g, '').trim();
+  if (!/^[A-Za-z][A-Za-z .:]*$/.test(n)) return '';
+  const pet = /^pet:?\s+/i.test(n); if (pet) n = n.replace(/^pet:?\s+/i, '');
+  const j = STAT_JA[n.replace(/:$/, '').trim().toLowerCase()];
+  return j ? (pet ? 'ペット:' : '') + j + ' ' + m[2].trim() : '';
+};
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   const f = path.join(ROOT, 'src', 'obtain.json');
