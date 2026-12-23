@@ -292,7 +292,7 @@ export function makeObtain(ctx) {
     const [t, p] = toTpl(raw);
     const nm = v => { const m = /^\[\[([^\]|#]+)/.exec(v); const j = m && nameJa ? nameJa(m[1].trim()) : ''; return j ? '「' + esc(j) + '」' : line(v); };
     const j = KTR[t];
-    if (j) return esc(j).replace(/\{([ND])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; return v == null ? '' : k === 'D' ? esc(v.replace(/[,.]$/, '')) : nm(v); });
+    if (j) return esc(j).replace(/\{([NDJ])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; return v == null ? '' : k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : nm(v); });
     // 名前だけ並べる時は、絵のファイル・分類・一般の語（Key Item・Party・Alliance など）へのリンクを外す
     const junk = v => /^\[\[\s*:?\s*(file|image|category)\s*:/i.test(v) || /^\[\[\s*(key items?|temporary key items?|permanent key items?|party|alliance|weakness|notorious monsters?|nm|gil|quests?|missions?)\s*(\||\]\])/i.test(v);
     const ns = [...new Set(p.N.filter(v => !junk(v)).map(nm).filter(Boolean))].slice(0, 4);

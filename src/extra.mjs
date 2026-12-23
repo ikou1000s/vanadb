@@ -4,7 +4,7 @@ import path from 'node:path';
 import { readLua } from './lua.mjs';
 
 export function writeExtra(ctx) {
-  const { JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent } = ctx;
+  const { JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq } = ctx;
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const load = f => (fs.existsSync(path.join(DATA, f + '.lua')) ? [...readLua(path.join(DATA, f + '.lua')).values()].filter(x => x.ja && x.ja !== '.') : []);
@@ -29,10 +29,10 @@ export function writeExtra(ctx) {
     ['nm', '討伐：アドゥリン以降など（NMの名前の称号）'], ['other', 'そのほか（アドゥリン以降のクエスト・ミッションなど）']];
   const tKey = t => (tg && tg[t.id]) || (/^[ァ-ヴー・　\s]+$/.test(t.ja) ? 'nm' : 'other');
   const tGroups = tg ? TG.map(([k, ja], i) => [ja, `tt${i + 1}`, titles.filter(t => tKey(t) === k)]).filter(g => g[2].length) : null;
-  const tRow = t => `<div class="r" data-id="${t.id}"><div class="c-n"><b>${esc(t.ja)}</b></div><div class="c-fx">${esc(t.en)}</div><div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`;
+  const tRow = t => `<div class="r" data-id="${t.id}"><div class="c-n"><b>${esc(t.ja)}</b></div><div class="c-fx">${esc(t.en)}${titleAcq ? titleAcq(t.id) : ''}</div><div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`;
   page('titles.html', `称号の一覧（${titles.length}件）・チェックリスト`, `FF11の称号${titles.length}件の一覧（日本語名・英語名）。持っている称号にチェックを付けて、取り忘れを確認できます。`, '称号', `${titles.length}件`,
     `<p class="lead">持っている称号にチェックを付けると、「まだの物だけ」で取り忘れが分かります（チェックはこのブラウザに残ります）。${tGroups ? '分け方は、ゲームの中で称号を変えるNPCの場所ごとの組です。変えるNPCに出ない物は、付くクエスト・ミッションが分かる物をアルタナ・アドゥリン・星唄に、残りは名前の型で討伐とそのほかに分けた目安です。' : ''}</p>${tGroups ? `<nav class="bands">${tGroups.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja.replace(/（.*/, ''))}<span>${l.length}</span></a>`).join('')}</nav>` : ''}${filterBox('tt')}
-<div class="tbl simple" id="tt" data-ck="tt"><div class="r h"><div class="c-n">称号</div><div class="c-fx">英語名</div><div class="c-x">用語辞典</div></div>${tGroups ? tGroups.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}件</span></div>${l.map(tRow).join('')}`).join('') : titles.map(tRow).join('')}</div>`);
+<div class="tbl simple" id="tt" data-ck="tt"><div class="r h"><div class="c-n">称号</div><div class="c-fx">英語名</div><div class="c-x">用語辞典</div></div>${tGroups ? tGroups.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}件</span></div>${l.map(tRow).join('')}`).join('') : titles.map(tRow).join('')}</div>${titleAcq && titles.some(t => titleAcq(t.id)) ? '<p class="note">「入手」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Titles" rel="noopener" target="_blank">Category:Titles</a>）の各称号のページを元に、名前を日本語にした物です（分かる物だけ。元のページが無い物・欄が空の物は出していません）。この欄は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。今のゲームと違う所があり得ます。</p>' : ''}`);
 
   // マウント（チェックリスト・説明つき）
   const mounts = load('mounts').sort((a, b) => a.id - b.id);

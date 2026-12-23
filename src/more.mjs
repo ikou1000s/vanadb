@@ -223,14 +223,15 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   const qn = n => '~' + String(n).toLowerCase().replace(/^.*\bmission \d+(-\d+)?:\s*/, '').replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
   const qmJa = new Map(); // クエスト・ミッションの英語名 → 日本語名（data/quests.json）
   { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = JSON.parse(fs.readFileSync(qF, 'utf8')); for (const g of [...(Q.quests || []), ...(Q.missions || [])]) for (const q of g.list || []) if (q.en && q.ja) { qmJa.set(q.en.trim().toLowerCase(), q.ja); if (!qmJa.has(qn(q.en))) qmJa.set(qn(q.en), q.ja); } } }
+  { const f3 = path.join(DATA, '..', 'src', 'quests_wiki.json'); if (fs.existsSync(f3)) for (const g of JSON.parse(fs.readFileSync(f3, 'utf8')).areas || []) for (const q of g.list || []) if (q.en && q.ja) { if (!qmJa.has(q.en.trim().toLowerCase())) qmJa.set(q.en.trim().toLowerCase(), q.ja); if (!qmJa.has(qn(q.en))) qmJa.set(qn(q.en), q.ja); } }
   // 用語辞典などで確かめた、クエスト・ミッションの英語名 → 日本語名（src/ki_quest_ja.json。data/quests.json に無い名前の分）
   { const f2 = path.join(DATA, '..', 'src', 'ki_quest_ja.json'); if (fs.existsSync(f2)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(f2, 'utf8')))) { if (!qmJa.has(en.trim().toLowerCase())) qmJa.set(en.trim().toLowerCase(), ja); if (!qmJa.has(qn(en))) qmJa.set(qn(en), ja); } }
   const qm = n => qmJa.get(String(n).trim().toLowerCase()) || qmJa.get(qn(n)) || '';
   const KI_PLAIN = /^(:?category:.*|sea serpent grotto|temenos|apollyon|batallia downs|rolanberry fields|thf|summoner|great axe|hand-to-hand|steel cyclone|asuran fists|zeni notorious monsters|trial of the magians|bastok[_ ]missions|treasures of aht urhgan missions)$/i;
-  const _kiAcq = new Map();
-  const kiAcq = id => {
-    if (_kiAcq.has(id)) return _kiAcq.get(id);
-    const o = kiOb[id]; let h = '';
+  // 表（番号 → [クエスト名, ミッション名, 入手の文]）から、番号 → 一言 の関数を作る（だいじなもの・称号で同じ作り）
+  const mkAcq = (tbl, nLines = 2) => { const memo = new Map(); return id => {
+    if (memo.has(id)) return memo.get(id);
+    const o = tbl[id]; let h = '';
     if (o) {
       const [q, m, ob] = o, p = [];
       // 元のウィキの quest・mission の欄には、クエストでない名前（地名・ジョブ・スキル・WS・コンテンツの分類）が入っている物がある → 「クエスト」と付けずに名前だけ出す
@@ -239,11 +240,15 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
       const skip = n => !qm(n) && /^(chocobo|chocobo raising\/.*|artifact armor|outlands|skirmish armor \+1|tactics pearl quest)$/i.test(String(n).trim());
       for (const n of q) if (!skip(n)) p.push(lab(n, 'クエスト'));
       for (const n of m) if (!skip(n)) p.push(lab(n, 'ミッション'));
-      for (const l of ob.slice(0, 2)) { const t = obt().kiLine(l, qm); if (t && !(p.length && /^関連：/.test(t))) p.push(t); }
+      for (const l of ob.slice(0, nLines)) { const t = obt().kiLine(l, qm); if (t && !(p.length && /^関連：/.test(t))) p.push(t); }
       if (p.length) h = `<small class="acq1"><b>入手</b>${[...new Set(p)].join('・')}</small>`;
     }
-    _kiAcq.set(id, h); return h;
-  };
+    memo.set(id, h); return h;
+  }; };
+  const kiAcq = mkAcq(kiOb);
+  // 称号の入手方法（src/title_obtain.json＝tools/titles で FFXIclopedia から集めた物。称号の一覧＝src/extra.mjs で使う）
+  const tiObF = path.join(DATA, '..', 'src', 'title_obtain.json');
+  const titleAcq = mkAcq(fs.existsSync(tiObF) ? JSON.parse(fs.readFileSync(tiObF, 'utf8')) : {}, 3);
   const kiByCat = new Map();
   for (const k of keyItems.values()) { if (!k.ja || k.ja === '.') continue; const c = k.category || 'other'; if (!kiByCat.has(c)) kiByCat.set(c, []); kiByCat.get(c).push(k); }
   const kiCats = [...kiByCat.keys()].sort((a, b) => Object.keys(KI_JA).indexOf(a) - Object.keys(KI_JA).indexOf(b));
@@ -573,5 +578,5 @@ ${autoSk.table(iname)}
 <section class="box" id="ws"><h2>ウェポンスキル・アビリティ</h2><div class="tiles">${tile(`${BASE}ws/index.html`, 'ウェポンスキル', [...wsBySkill.values()].flat().length, '技', 'w')}${tile(`${BASE}ability/index.html`, 'アビリティ', [...abByType.values()].flat().length, '能', 'w')}</div></section>
 <section class="box" id="ki"><h2>だいじなもの（${[...kiByCat.values()].flat().length.toLocaleString()}件）</h2><div class="tiles">${kiCats.map(c => tile(`${BASE}ki/${KI_KEY[c] || 'other'}.html`, KI_JA[c] || c, kiByCat.get(c).length, (KI_JA[c] || c)[0], 'ki')).join('')}</div></section>`;
   const counts = { foods: foods.length, items: [...itemCount.values()].reduce((a, b) => a + b, 0), ki: [...kiByCat.values()].flat().length, spells: [...spCount.values()].reduce((a, b) => a + b, 0), ws: [...wsBySkill.values()].flat().length, ab: [...abByType.values()].flat().length, trust: spCount.get('trust') || 0 };
-  return { home, urls, counts, itemCatOf, byJob, obtStat: () => (_obt ? _obt.trStat() : [0, 0]) };
+  return { home, urls, counts, itemCatOf, byJob, titleAcq, obtStat: () => (_obt ? _obt.trStat() : [0, 0]) };
 }
