@@ -67,6 +67,15 @@ const toTpl = l => {
 };
 const EL = { fire: '火', ice: '氷', wind: '風', earth: '土', lightning: '雷', thunder: '雷', water: '水', light: '光', dark: '闇' };
 
+// 属性の名前のリンク（[[Fire]]・[[Wind]] など）は、魔法の名前（ファイア）や英語のまま出ていた → 属性の字で出す（12/24）。
+// 後ろに +7 などの数字が続く行は耐性（耐火+7）、[[Light|{{Light|Light}}]] elements: は連携の光、[[Weather|{{Ice|Ice Weather}}]] は氷の天候
+const EL_RE = 'Fire|Ice|Wind|Earth|Lightning|Thunder|Water|Light|Dark';
+const elPre = s => s
+  .replace(/\[\[Light\|\{\{Light\|Light\}\}\]\](?= elements:)/g, '[[Light (Skillchain)|Light]]')
+  .replace(new RegExp('\\[\\[(' + EL_RE + ')\\|\\{\\{(?:' + EL_RE + ')\\|[^{}]*\\}\\}\\]\\]', 'g'), '[[$1 (Element)|$1]]')
+  .replace(new RegExp('\\[\\[Weather\\|\\{\\{(' + EL_RE + ')\\|[^{}]*\\}\\}\\]\\]', 'g'), '[[$1 (Weather)|$1]]')
+  .replace(new RegExp('\\[\\[(' + EL_RE + ')\\]\\](?=\\s*[+\\-]\\s*\\d)', 'g'), '[[$1 (Resist)|$1]]')
+  .replace(new RegExp('\\[\\[(' + EL_RE + ')\\]\\]', 'g'), '[[$1 (Element)|$1]]');
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   const f = path.join(ROOT, 'src', 'obtain.json');
@@ -114,7 +123,9 @@ export function makeObtain(ctx) {
     '★dawn': '★暁', '★jungle boogymen': '★特命介錯人', '★factory rejects': '★人形工房', '★kindred spirits': '★蒼の血族', '★divine punishers': '★天誅六人衆', '★demolition squad': '★攻城剛力組',
     '★steamed sprouts': '★居候妖精', "★the worm's turn": '★地竜大王', "★brothers d'aurphe": '★ドーフェ兄弟',
     // 本文のリンク [[Dominion Notes]]（値段の行）も見出しと同じドミニオン札に（12/5。用語辞典 22253）
-    'dominion notes': 'ドミニオン札' };
+    'dominion notes': 'ドミニオン札',
+    // 曜日と天候（12/24。訳の文の中の {N} に英語のまま出ていた）
+    'firesday': '火曜日', 'earthsday': '土曜日', 'watersday': '水曜日', 'windsday': '風曜日', 'iceday': '氷曜日', 'lightningday': '雷曜日', 'lightningsday': '雷曜日', 'lightsday': '光曜日', 'darksday': '闇曜日', 'weather': '天候' };
   const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年' };
   // 「Dominion Op 05 (Altepa)」→「ドミニオンオプス No.5～アルテパ編」（用語辞典 22607：コンプリートリストに「ドミニオンオプス No.X～○○編」で載る。12/4）。用語辞典 32580 謹賀新年/Happy New Year も上の EVT に
   const DOM = { 'altepa': 'アルテパ', 'grauberg': 'グロウベルグ', 'uleguerand': 'ウルガラン', 'uleguerand range': 'ウルガラン' };
@@ -122,6 +133,10 @@ export function makeObtain(ctx) {
   const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
   const linkHtml = (target, text) => {
+    // 属性・耐性・連携・天候（elPre が付けた印と、ウィキの [[Fire (Element)|Fire]]・[[Darkness (Skillchain)|Darkness]]・[[Darkness|Dark]]。12/24）
+    const em = /^(fire|ice|wind|earth|lightning|thunder|water|light|dark|darkness) \((element|resist|skillchain|weather)\)$/i.exec(String(target).replace(/_/g, ' ').trim());
+    if (em) { const e = EL[low(em[1])] || '闇', k = low(em[2]); return k === 'resist' ? '耐' + e : k === 'weather' ? e + 'の天候' : e; }
+    if (/^darkness$/i.test(String(target).trim()) && text && /^dark$/i.test(text.trim())) return '闇';
     // [[:category:Smithing|Smithing]] も名前で引く。見せる文字が違う物（[[:Category:Einherjar|Einherjar Merchant]]）は今までどおり文字のまま
     const isCat = /^:\s*category:/i.test(target);
     // 「Veridical Conflux 9」（ウォークオブエコーズの突入口の幽門石）→「第9ウォーク」（用語辞典 13678 ウォークオブエコーズ：第1〜第15ウォーク＝Veridical Conflux #01〜#15。12/4 09:3x）。[[Veridical Conflux #10]] の # も番号として読む
@@ -153,6 +168,7 @@ export function makeObtain(ctx) {
   const unent1 = s => s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : Number(k.slice(1))) : (ENT[k.toLowerCase()] ?? m)).replace(/&amp;/gi, '&');
   // 1行の書き方（ウィキの記法）を HTML に
   const line = s => {
+    s = elPre(s);
     // 画像の指定（[[File:…|thumb|説明]]）は、画像が無いのに「thumb|説明」と文に出ていた → 出さない。「？」の絵（Qmark.gif）は「？」に。[[:File:…|third floor]] は文の一部なので文字を残す（12/23）
     s = s.replace(/\[\[\s*(?:file|image):\s*qmark\.gif[^\]]*\]\]/gi, '？').replace(/\[\[\s*(?:file|image):[^\]]*\]\]/gi, '').replace(/\[\[:(?:file|image):[^\]|]*\|([^\]]*)\]\]/gi, '$1');
     // 座標（{{Location Tooltip|area=…|map=Map 3|pos=K-8}}）は消えていて、かっこだけ「()」と残っていた → 「地図3のK-8」。Wiki Map はウィキの中だけの番号なので座標だけ。text に地名がある物は地名も出す（12/23）
