@@ -36,7 +36,7 @@ export function writeHandy({ SITE, DATA, items, hasPage, head, foot, esc, BASE, 
       const body = `<p class="lead">属性の天候が出やすいエリアを、属性ごとに多い順に並べた早見表です。天候の効果を使いたい時や、天候が条件の物を待つ時の場所選びに。</p>
 <p class="note">％は、2160日（ヴァナ・ディール日）でひと回りする天候の移り変わりのうち、その天候が出ている時間の割合の目安です（有志が公開しているデータから計算した値で、合計が3%以上のエリアだけ載せています）。季節や時刻で出やすさは変わります。月・時刻ごとの出やすさは、各エリアのページにあります。今の曜日と時刻は<a href="${BASE}time.html">曜日と時間・月齢</a>で見られます。</p>
 ${jump(EL.map((e, i) => ['w' + i, `${e}（${WEATHER_JA[4 + i * 2]}・${WEATHER_JA[5 + i * 2]}）`, per[i].length]))}
-${EL.map((e, i) => per[i].length ? `<h2 id="w${i}">${e}の天候（${WEATHER_JA[4 + i * 2]}・${WEATHER_JA[5 + i * 2]}） <span class="cnt">${per[i].length}エリア</span></h2>${tbl(['エリア', `${WEATHER_JA[4 + i * 2]}`, `${WEATHER_JA[5 + i * 2]}（2重）`, '合計'], per[i].map(([z, a, b]) => [zlink(z), f(a), f(b), `<b>${f(a + b)}</b>`]))}` : '').join('')}`;
+${EL.map((e, i) => per[i].length ? `<h2 id="w${i}">${e}の天候（${WEATHER_JA[4 + i * 2]}・${WEATHER_JA[5 + i * 2]}） <span class="cnt">${per[i].length}エリア</span></h2>${tbl(['エリア', `${WEATHER_JA[4 + i * 2]}`, `${WEATHER_JA[5 + i * 2]}（2重）`, '合計'], per[i].map(([z, a, b]) => [zlink(z), f(a), f(b), `<b>${f(a + b)}</b>`]), ' fitn')}` : '').join('')}`;
       urls.push(page('weather.html', `天候が出やすいエリアの早見表（属性ごと・${n}エリア）`, `FF11の属性の天候（熱波・雨・砂塵・風・雪・雷・オーロラ・妖霧と、その2重の天候）が出やすいエリアを、属性ごとに多い順でまとめた早見表。${n}エリア分。`, '天候が出やすいエリアの早見表', body));
       out.weather = n;
     }

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
+import { fitTables } from './fittable.mjs';
 // [名前, 英語, 属性, どうなるか, 治し方（[[名前]]＝魔法・薬のページへ）]
 const CURE = [
   ['毒', 'Poison', '水', '3秒ごとにHPが減ります。ヒーリングも中断されます。', '[[ポイゾナ]]・[[毒消し]]・[[万能薬]]'],
@@ -93,6 +94,6 @@ ${tbl(NOCURE)}
 <p class="note">「FF11用語辞典」のステータス異常と各状態の記事を参考にしています。公式では確かめていません。</p>
 </main>` + foot;
   if (miss.length) console.log('状態異常：見つからない名前', [...new Set(miss)].join('、'));
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: CURE.length + NOCURE.length };
 }

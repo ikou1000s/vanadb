@@ -13,6 +13,6 @@ export function fitTables(html) {
     if (rows.length > 41) return all;   // 40件を超える早見表は、積むと長くなり過ぎて見比べられない
     if (Math.max(...rows.slice(1).flatMap(r => r.slice(1).map(len))) <= 15) return all;   // 1列目（名前）が長いだけの表は崩さない
     let i = 0;
-    return `<table class="grid stack">${body.replace(/<tr[^>]*>|<td(?=[ >])/g, t => (t[1] === 't' && t[2] === 'r' ? (i = 0, t) : `<td data-h="${attr(rows[0][++i])}"`))}</table>`;
+    return `<table class="grid stack">${body.replace(/<tr[^>]*>|<td((?: [^>]*)?)>([\s\S]*?)<\/td>/g, (t, at, c) => (t.startsWith('<tr') ? (i = 0, t) : `<td data-h="${attr(rows[0][++i])}"${at}><span>${c}</span></td>`))}</table>`;
   });
 }
