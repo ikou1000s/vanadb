@@ -691,3 +691,5 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 .c-n .acq1.mf{margin-top:2px}.c-n .acq1 .grid{font-size:10.5px}
 .tbl.missions .c-n .acq1 a,.tbl.missions .c-n .acq1 b+a{font-size:inherit;font-weight:400}.tbl.missions .c-n .acq1 small{display:inline;font-size:inherit;margin:0}
 table.grid.wrap td{white-space:normal;text-align:left;font-weight:400;line-height:1.7}table.grid.wrap th{white-space:nowrap}table.grid.wrap{width:100%}
+/* スマホ幅：文の長い表（.wrap）は見出しの欄も折り返して、横に動かさずに読めるようにする（2026-12-23） */
+@media(max-width:640px){table.grid.wrap th{white-space:normal}table.grid.wrap td:first-child:nth-last-child(3){white-space:nowrap}table.grid.wrap td:last-child{min-width:11em}}

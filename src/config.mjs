@@ -157,37 +157,37 @@ export function writeConfig({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT })
 <p class="same">${toc}</p>
 ${h2('about')}
 <p>メインメニューを開いて「コンフィグ」を選ぶと、次の分類が並びます（公式のマニュアルに載っている順）。分類の名前を押すと、このページの説明へ移ります。</p>
-<div class="tw"><table class="grid"><tr><th>分類</th><th>変えられる物</th></tr>${CATS.map(([c, v, id]) => `<tr><th><a href="#${id}">${esc(c)}</a></th><td>${esc(v)}</td></tr>`).join('')}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>分類</th><th>変えられる物</th></tr>${CATS.map(([c, v, id]) => `<tr><th><a href="#${id}">${esc(c)}</a></th><td>${esc(v)}</td></tr>`).join('')}</table></div>
 <p class="note">画面の解像度・ウィンドウモード・画質・スクリーンショットの大きさは、ここには無く、<a href="#app">ゲームの外で決める設定</a>にあります。</p>
 ${h2('game')}
-<div class="tw"><table class="grid"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(GAME)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(GAME)}</table></div>
 ${h2('filter')}
 <p>ログウィンドウに出すメッセージを、種類ごとに決めます。行動のメッセージは「だれの行動か」で分かれています。</p>
-<div class="tw"><table class="grid"><tr><th>設定</th><th>働き</th></tr>${rows(FILTER_KIND)}</table></div>
-<div class="tw"><table class="grid"><tr><th>分け方</th><th>入る物</th></tr>${rows(FILTER_WHO)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>設定</th><th>働き</th></tr>${rows(FILTER_KIND)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>分け方</th><th>入る物</th></tr>${rows(FILTER_WHO)}</table></div>
 <p>ペット・飛竜・召喚獣は、主人と同じ扱いです。フィルターには優先順位があり、設定したのに効かない時は、より優先される別の項目が先に効いています。たとえば、別のアライアンスの人が自分にケアルを唱えた時は「自分への～」の項目が先に見られ、「自分への～」がOFFなら「仲間からの～」をONにしていてもメッセージは出て、「自分への～」がONなら「仲間からの～」がOFFでも出ません。</p>
 ${h2('window')}
 <p>「ウィンドウ」には、全体にかかる「共通設定」と、ログウィンドウごとの「ウィンドウ1」「ウィンドウ2」があります。マルチウィンドウがオフの時は、ウィンドウ1の設定が使われます。</p>
-<div class="tw"><table class="grid"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(WINDOW)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(WINDOW)}</table></div>
 ${h2('misc')}
-<div class="tw"><table class="grid"><tr><th>分類</th><th>項目</th><th>選べる物・働き</th></tr>${rows3(MISC)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>分類</th><th>項目</th><th>選べる物・働き</th></tr>${rows3(MISC)}</table></div>
 <p class="note">ロックスタイルは、モンストロス・プレッジ、バリスタ、ブレンナーに参加している間は使えません。効果範囲表示は、モンストロス・プレッジ中とコンフリクト中は出ません。</p>
 ${h2('camera')}
-<div class="tw"><table class="grid"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(CAMERA)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(CAMERA)}</table></div>
 ${h2('global')}
 <p>プレイオンライン全体で効く設定です。</p>
-<div class="tw"><table class="grid"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(GLOBAL)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>項目</th><th>選べる物・働き</th></tr>${rows(GLOBAL)}</table></div>
 ${h2('pad')}
 <p>ゲームパッドのボタンの割り当ては、別のソフト（FINAL FANTASY XI GAMEPAD Config）で決めます。開き方は3つあります。</p>
-<div class="tw"><table class="grid"><tr><th>開き方</th><th>気をつけること</th></tr>
+<div class="tw"><table class="grid wrap"><tr><th>開き方</th><th>気をつけること</th></tr>
 <tr><th>FINAL FANTASY XI Config の左下の「ゲームパッドの設定」</th><td>「適用」→「閉じる」の後、次にゲームを起動した時から効きます。</td></tr>
 <tr><th>ゲームのスタート画面の「コンフィグ」→「ゲームパッドの設定」</th><td>スクリーンモードが「ウィンドウ」の時は開けません。</td></tr>
 <tr><th>ログインした後、メインメニューの「コンフィグ」→「ゲームパッド」</th><td>スクリーンモードが「フルスクリーン」の時は開けません。ここから開いた時だけ、「適用」を押すとすぐに効きます。</td></tr>
 </table></div>
-<div class="tw"><table class="grid"><tr><th>項目</th><th>働き</th></tr>${rows(PAD)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>項目</th><th>働き</th></tr>${rows(PAD)}</table></div>
 ${h2('app')}
 <p>FF11をインストールすると一緒に入るソフト「FINAL FANTASY XI Config」で決める設定です。全般・グラフィック詳細設定・拡張機能・その他の4つのタブがあります。変えた後は「閉じる」で保存し、その後にゲームを起動すると効きます。「初期設定に戻す」で、インストールした直後の状態に戻せます。</p>
-<div class="tw"><table class="grid"><tr><th>タブ</th><th>項目</th><th>働き</th></tr>${rows3(APP)}</table></div>
+<div class="tw"><table class="grid wrap"><tr><th>タブ</th><th>項目</th><th>働き</th></tr>${rows3(APP)}</table></div>
 <p>「ゲーム内設定」の保存で控えに入る物：${esc(BACKUP)}。</p>
 ${links ? `<p class="same">${links}</p>` : ''}
 <p class="note">このページは、公式のゲームマニュアル（メインメニュー「コンフィグ」と「Configアプリケーション」）を元に、${esc(ASOF)}に確かめた事をまとめた物です。項目の名前と働きはマニュアルの通りで、説明文と表の形はこのサイトでまとめました。マニュアルに働きの説明が無い細かい選択肢と、おすすめの設定は載せていません。バージョンアップで項目が変わることがあるので、最新の中身は<a href="https://www.playonline.com/ff11/manual/" rel="noopener" target="_blank">公式のゲームマニュアル</a>で確かめてください。</p>
