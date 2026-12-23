@@ -130,7 +130,7 @@ export function makeObtain(ctx) {
   // 用語辞典 10344 冒険者紹介システム/Vana'diel Adventurer Recruitment Program・36552 ダイヤルキー＃ANV・21818〜21823 トラップ強化任務I/II～アットワ編・ミザレオ編・ブンカール編/Crimson Carpet I/II（…）。12/4 08:2x
   // 続き（同日 06:3x）：用語辞典の「記事名読み …/英語名」で確かめた17語（3837・4355・32068・4814・1338・15871・3939・28105・28106・1476・4813・10241・21517・12494・29184・18532）
   // 12/6 用語辞典で確かめた（軍団戦績＝26700「Legion Point」・インベンター・ワークス＝27999「Inventors' Coalition」）
-  const LINK_JA = { 'hallmarks': 'ホールマーク', 'hallmark': 'ホールマーク', 'gallantry': 'ガラントリー', 'ballista points': 'バリスタポイント', 'ballista point': 'バリスタポイント', 'chocobuck': 'チョココイン', 'chocobucks': 'チョココイン', 'legion': 'レギオン', 'a.m.a.n. trove': 'A.M.A.N. トローブ',
+  const LINK_JA = { 'hallmarks': 'ホールマーク', 'hallmark': 'ホールマーク', 'total hallmarks': 'トータルホールマーク', 'gallantry': 'ガラントリー', 'ballista points': 'バリスタポイント', 'ballista point': 'バリスタポイント', 'chocobuck': 'チョココイン', 'chocobucks': 'チョココイン', 'legion': 'レギオン', 'a.m.a.n. trove': 'A.M.A.N. トローブ',
     'legion points': '軍団戦績', 'legion point': '軍団戦績', "inventors' coalition": 'インベンター・ワークス', "inventor's coalition": 'インベンター・ワークス', 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令',
     'uninvited guests': '招かざる影たち', 'the goblin tailor': '仕立て屋ゴブリン', 'sunshine seeker': 'サンシャインシーカー', 'scouting the ashu talif': 'アシュタリフ号威力偵察',
     'inside the belly': 'ハラキリ', 'beast from the east': '美女と野獣', 'in the name of science': '古の秘術', 'colonization reive': 'コロナイズ・レイヴ', 'lair reive': 'レイア・レイヴ',
@@ -200,6 +200,8 @@ export function makeObtain(ctx) {
     const ch = /^(.+) chapter (\d+)$/i.exec(t); const cid = ch && itemBy.get(low(`${ch[1]} Ch.${ch[2]}`)); if (cid) return linkHtml(`${ch[1]} Ch.${ch[2]}`);
     // リンクの名前を公式・ゲーム中の言い方に（12/4。用語辞典 29188「海（モグガーデン）」：ゲーム中は「漂着物」／4815 アシュタリフ号船長暗殺指令/Targeting the Captain）
     const lk = LINK_JA[low(t)]; if (lk && (!text || low(text) === low(t))) return esc(lk);
+    // 見せる文字が決まった言い方のリンク（12/24）：[[Removed Content|no longer be obtained]]・[[Records of Eminence/…|Total Hallmarks]]・[[Chocobuck|Chocobuck Exchange Vendor]]。訳の表（obtain_ja.json）の側も「入手できなくなった」が入る前提の文にしてある
+    if (text) { const dt = low(text.trim()); if (low(t) === 'removed content' && /^no longer (be obtained|obtainable|available)$/.test(dt)) return '入手できなくなった'; const dj = { 'total hallmarks': 'トータルホールマーク', 'chocobuck exchange vendor': 'チョココインの交換', 'chocobuck exchange center': 'チョココインの交換' }[dt]; if (dj) return esc(dj); }
     // 見せる文字が文の一部になっているリンク（[[Monster Rearing#Parting|parting with a monster]]）は文字のまま（12/3。ほかは今までどおり訳で出す）
     const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
     // 下位ページへのリンクで、見せる文字が地名そのもの（[[Garrison/Xarcabard|Xarcabard]]）は地名の表で引く（12/4。駐屯軍の節で英語のまま出ていた）
