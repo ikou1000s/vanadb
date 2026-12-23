@@ -282,6 +282,8 @@ export function makeObtain(ctx) {
             if (TR[u]) { t = u; j = TR[u]; if (lead) p = { ...p, T: p.T.slice(1) }; break; }
           }
         }
+        // 材料を並べただけの行（[[A]] x3, [[B]] x2, and [[C]]）は「A×3・B×2・C」に（12/23。型が並びごとに違うので、訳の表でなくここで）
+        if (!j && /^\{N1\}(?: x ?\{D\d+\})?(?:,? (?:and )?\{N\d+\}(?: x ?\{D\d+\})?)+\.?$/.test(t) && /\band\b| x ?\{D/.test(t)) j = t.match(/\{[ND]\d+\}/g).map((x, i) => x[1] === 'D' ? '×' + x : (i ? '・' : '') + x).join('');
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
         if (!j) return line(raw);
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
