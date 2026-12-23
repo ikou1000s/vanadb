@@ -290,6 +290,32 @@ export function makeObtain(ctx) {
   // 入手方法ではない節（名前の由来・神話や歴史の豆知識・動画・ほかのページへの案内）と文は出さない（12/23まで英語の読み物のまま出ていた）
   const NOT_OBTAIN = /^(?:Background(?: Info)?|(?:Historical|Historic|Factual) Background|Derivations?|History|Video|See Also|Name|What is Manji\?)$/i;
   const NOT_LINE = /^(?:=+[^=]+=+$|Tabi \(足袋\) are|Ochimusha and Ochiudo|Ochi- more to|The Heishi Shorinken \(|What fascinates me|The sections that follow need|A working link: |A habit is a distinctive|Each of the Item-slot items dropped)/;
+  // 催しの枠（{{Special Event|名前|year = 2005|year 2 = 2006…}}）は何行にもまたがり、丸ごと読み飛ばされて見出しだけが残っていた（12/24まで・61か所）→ 1行にまとめて「エッグハント（2005〜2018年）」
+  // 名前：冒険者さんありがとうキャンペーンは src/ki_quest_ja.json と同じ。モグボナンザ・サンシャインシーカーは LINK_JA と同じ
+  const SEVT = { 'adventurer appreciation campaign': '冒険者さんありがとうキャンペーン', 'adventurer gratitude campaign': '冒険者さん大感謝キャンペーン', 'mog bonanza': 'モグボナンザ', 'sunshine seeker': 'サンシャインシーカー', 'sunshine seekers': 'サンシャインシーカー' };
+  const sevText = body => {
+    const ps = body.split('|').map(x => x.trim()).filter(Boolean); const nm = ps[0] || '';
+    const ys = [...new Set(ps.slice(1).map(p => /^year\s*\d*\s*=\s*(\d{4})$/i.exec(p)).filter(Boolean).map(m => +m[1]))].sort((a, b) => a - b);
+    const run = ys.length > 1 && ys[ys.length - 1] - ys[0] === ys.length - 1;
+    const y = !ys.length ? '' : ys.length === 1 ? `（${ys[0]}年）` : run ? `（${ys[0]}〜${ys[ys.length - 1]}年）` : `（${ys.join('・')}年）`;
+    return (EVT[low(nm)] || SEVT[low(nm)] || nm) + y;
+  };
+  const sevJoin = ls => {
+    if (!ls.some(l => /\{\{\s*Special Event/i.test(l))) return ls;
+    const out = [];
+    for (let i = 0; i < ls.length; i++) {
+      let l = ls[i];
+      if (/\{\{\s*Special Event/i.test(l)) {
+        let d = (l.match(/\{\{/g) || []).length - (l.match(/\}\}/g) || []).length;
+        while (d > 0 && i + 1 < ls.length) { const n = ls[++i]; l += ' ' + n; d += (n.match(/\{\{/g) || []).length - (n.match(/\}\}/g) || []).length; }
+        l = l.replace(/\{\{\s*Special Event\s*\|([^{}]*)\}\}/gi, (m, b) => sevText(b))
+          .replace(/\s*-\s*Available for free from the \[\[Treasure Coffer \(Anniversary\)\]\] by the event Moogle\.?\s*$/i, '：イベントのモーグリのそばの宝箱から無料でもらえる')
+          .replace(/\s*\(Rank (\d)\)\s*$/i, '（$1等）');
+      }
+      out.push(l);
+    }
+    return out;
+  };
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
@@ -298,7 +324,7 @@ export function makeObtain(ctx) {
       const rows = []; let cur = [];
       const flush = () => { if (cur.length) rows.push(cur.join(' ・ ')); cur = []; };
       let depth = 0; // 何行にもまたがる {{ … }} は読み飛ばす
-      for (let l of ls) {
+      for (let l of sevJoin(ls)) {
         const open = (l.match(/\{\{/g) || []).length, close = (l.match(/\}\}/g) || []).length;
         if (depth > 0) { depth += open - close; continue; }
         if (open > close) { depth = open - close; continue; }
