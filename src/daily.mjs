@@ -2,6 +2,7 @@
 // 載せるのは、用語辞典とBG-wikiの2か所で一致した物だけ（出典は ROWS の末尾）。食い違う物・片方だけの物は載せないか、そうと書く。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 
 // [見出しのid, 見出し, 検索の呼び名, 前置き, [[項目, いつ戻るか（日本時間）, 一言, サイト内のリンク or ''], ...]]
 // 出典（2026-12-22 確認）：用語辞典 31474・30514・36551・13841・37367・30342・37976・30424・32088・32202・32281・498・29026・29027・35531・37953・38599・28700、
@@ -67,6 +68,6 @@ ${lead ? `<p>${esc(lead)}</p>` : ''}
 ${body}
 ${NOTES.map((n) => `<p class="note">${n}</p>`).join('\n')}
 </main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: rows };
 }

@@ -5,6 +5,7 @@
 //   リレイザー類の交換ポイント（用語辞典だけ）、レアを持っている時の差し替え（用語辞典だけ）。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 
 // [NPCの名前, エリア, 座標, 地図の番号]
 export const NPCS = [
@@ -93,6 +94,6 @@ ${h2('key')}
 <p>鍵の入手方法は、それぞれの鍵のページにあります。ダイヤルキー#FES のもらい方は<a href="${BASE}season.html#feskey">季節のイベント</a>へ。キャンペーンで毎日1個配られる鍵（#SP・#Ab など）は、その日にログインすると届きます。</p>
 <p class="note">このページは、FF11用語辞典（ゴブリンの不思議箱・デイリーポイント）と BG-wiki（Gobbie Mystery Box）の2か所で一致した事を中心に載せています。公式の告知とは照らしていません。それぞれのダイヤルで出る品の一覧と出やすさは載せていません。</p>
 </main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: NPCS.length + DIALS.length + KEYS.length };
 }

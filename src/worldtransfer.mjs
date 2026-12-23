@@ -4,6 +4,7 @@
 // 載せなかった物：昔の金額と日数の移り変わり、ワールドの混み具合・新しく入れないワールド（今の状況は公式の告知で変わるため）、不定期の移転（昔の仕組み）。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 
 export const ASOF = '2026年12月23日';
 
@@ -82,6 +83,6 @@ ${h2('after')}
 ${links ? `<p class="same">${links}</p>` : ''}
 <p class="note">このページは、公式の案内（キャラクターワールド移転サービス）と FF11用語辞典（ワールド移転）を元に、${esc(ASOF)}に確かめた事をまとめた物です。支払い方法・メンテナンス中・移し忘れ・紹介の特典は公式の案内だけ、移る前のワールドにログインすると失敗することがある点は用語辞典だけが元です。</p>
 </main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: BASICS.length + STEPS.length + LOST.length };
 }

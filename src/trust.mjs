@@ -3,6 +3,7 @@
 // 人数・最初のクエスト・呼べない時の決まりは BG-wiki（Trust）とも照らした。食い違う所（詠唱の秒数・ビシージ・ミーブル・バローズ）は本文か注記に書く。推測で足さない。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 // 最初のクエスト：[国, サイトのクエストのページ, NPC, エリア, 座標, もらえるフェイス]
 const FIRST = [
   ['サンドリア', 'sandoria', 'Gondebaud', '南サンドリア', 'L-6', 'エグセニミル'],
@@ -112,6 +113,6 @@ ${tbl(['ポイントがもらえる物', 'ポイント', '入手'], [
 <p class="note">「FF11用語辞典」のフェイス・新魔法フェイス・星唄の煌めき・フェイスポイントなどの記事を参考にしています。呼べる数・最初のクエスト・呼べない時のおもな決まりは、海外の BG-wiki とも照らしました。公式では確かめていません。</p>
 </main>` + foot;
   if (miss.length) console.log('フェイス：見つからない名前', [...new Set(miss)].join('、'));
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: PLACE.length };
 }

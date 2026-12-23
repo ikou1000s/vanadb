@@ -5,6 +5,7 @@
 // 品とエリアの名前は items・data/zones.lua で番号に直してリンクする。合わない名前はリンク無しの字で出し、組み上げの時に知らせる（毎日の自動作成は止めない）。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 import { readLua } from './lua.mjs';
 
 const EGG = [ // [品番, 説明文, 入手, 黄・黒・青・赤・緑 %]
@@ -277,6 +278,6 @@ ${tbl('勝負服', '効き目', SILK.map(([c, e]) => [it(`勝負服【${c}】`),
 <p class="note">育て方・日数・宝探し・レース・交換品は「FF11用語辞典」の チョコボ育成・チョコボの卵・チョコボのお世話・育成計画・給餌・呼び出しチョコボ・宝探し・チョコボレース・チョコボサーキット・チョココイン などの記事を参考にしています。育成の流れ・交配・呼び出し・レースの仕組みと、穴掘りに効く能力は、公式の解説とバージョンアップ情報でも確かめました。成長の日数と、お世話・育成計画・エサ・毛色の数字は、公式サイトには載っていません。多くは2010年のガイドブックの値として伝わる物で、その後の調整で変わっている所があるかもしれません。迷子のヒナの飼い主・宝探しで出る物・レースの賞金も、公式の情報では確かめられていません。能力の合計の上限は、資料によって数字が違うので載せていません。</p>
 </main>` + foot;
   if (miss.size) console.log('チョコボ育成：名前が合わない', [...miss]);
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: NAV.length };
 }

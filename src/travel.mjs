@@ -3,6 +3,7 @@
 // OPテレポ 1745・ウェイポイント 27531・Proto-Waypoint 27536・禁断の口 13207・アトルガン皇国へ 4021・転送サービス 16540・チョコボ厩舎 4504。推測で足さない。習得レベルはゲームのデータ（spells.lua）とも合う。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 import { readLua } from './lua.mjs';
 // [魔法, 行き先のエリア, マス目, 要るだいじなもの]
 const TELE = [
@@ -133,6 +134,6 @@ ${tbl(['街', '出る所', 'レベル'], STABLE.map(([z, t, l]) => [zone(z), zon
 <p class="note">「FF11用語辞典」の飛空艇・機船・テレポ・OPテレポ・ウェイポイント・禁断の口・アトルガン皇国へなどの記事を参考にしています。公式では確かめていません。料金は、使う前にゲームの画面でも確かめてください。</p>
 </main>` + foot;
   if (miss.length) console.log('移動手段：見つからない名前', [...new Set(miss)].join('、'));
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: 10 };
 }

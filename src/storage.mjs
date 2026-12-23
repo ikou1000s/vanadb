@@ -2,6 +2,7 @@
 // 元は FF11用語辞典の ストレージ 31416・かばん拡張クエスト 1546・モグ金庫 557・モグ金庫拡張クエスト 1548・モグロッカー 19・モグサッチェル 17234・モグサック 22174・モグケース 29624・モグワードローブ 31284・モグの預り帳 22175。推測で足さない。
 import fs from 'node:fs';
 import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 import { readLua } from './lua.mjs';
 // かばん拡張：[クエスト, 拡張後の数, 必要な物]
 const BAG = [
@@ -95,6 +96,6 @@ ${tbl(['拡張後', '渡す物'], LOCKER.map(([n, c, k]) => [`${n}個`, `${item(
 <p class="note">「FF11用語辞典」のストレージ・かばん拡張クエスト・モグ金庫・モグロッカー・モグワードローブなどの記事を参考にしています。公式では確かめていません。モグワードローブ3〜8の料金は、契約の前に公式の案内でも確かめてください。</p>
 </main>` + foot;
   if (miss.length) console.log('収納：見つからない名前', [...new Set(miss)].join('、'));
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: 10 };
 }
