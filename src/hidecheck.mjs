@@ -23,7 +23,7 @@ for (const f of walk(ROOT)) {
   files++;
   let s = fs.readFileSync(f, 'utf8');
   // 作りの途中の文字（値が無い時の undefined など）が文に漏れていないか。公開は止めず、知らせるだけ（2026-12-23・テレポのレベルとデュナミスのNMで漏れていた）
-  if (/\.html$/i.test(f) && path.basename(f) !== 'changes.html') { const m = />[^<]*(undefined|\[object |\bNaN\b|レベル\{|白\{)[^<]*</.exec(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, '')); if (m) leaks.push(`  ${path.relative(ROOT, f)}：${m[0].slice(0, 120)}`); }
+  if (/\.html$/i.test(f) && path.basename(f) !== 'changes.html') { const m = />[^<]*(undefined|\[object |\bNaN\b|レベル\{|白\{|\bthumb\||\b(?:file|image):[^<\s]+\.(?:png|jpg|gif)|\(\))[^<]*</i.exec(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, '')); if (m) leaks.push(`  ${path.relative(ROOT, f)}：${m[0].slice(0, 120)}`); }
   // ライセンスの折りたたみの中は除く
   s = s.replace(/<details>\s*<summary>[^<]*ライセンス[^<]*<\/summary>[\s\S]*?<\/details>/g, '');
   for (const re of NAMES) {

@@ -153,6 +153,18 @@ export function makeObtain(ctx) {
   const unent1 = s => s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : Number(k.slice(1))) : (ENT[k.toLowerCase()] ?? m)).replace(/&amp;/gi, '&');
   // 1行の書き方（ウィキの記法）を HTML に
   const line = s => {
+    // 画像の指定（[[File:…|thumb|説明]]）は、画像が無いのに「thumb|説明」と文に出ていた → 出さない。「？」の絵（Qmark.gif）は「？」に。[[:File:…|third floor]] は文の一部なので文字を残す（12/23）
+    s = s.replace(/\[\[\s*(?:file|image):\s*qmark\.gif[^\]]*\]\]/gi, '？').replace(/\[\[\s*(?:file|image):[^\]]*\]\]/gi, '').replace(/\[\[:(?:file|image):[^\]|]*\|([^\]]*)\]\]/gi, '$1');
+    // 座標（{{Location Tooltip|area=…|map=Map 3|pos=K-8}}）は消えていて、かっこだけ「()」と残っていた → 「地図3のK-8」。Wiki Map はウィキの中だけの番号なので座標だけ。text に地名がある物は地名も出す（12/23）
+    s = s.replace(/\{\{\s*Location Tooltip\s*\|([^{}]*)\}\}/gi, (m, a) => {
+      const v = Object.fromEntries(a.split('|').map(x => x.split('=')).filter(x => x.length > 1).map(([k, ...r]) => [k.trim().toLowerCase(), r.join('=').trim()]));
+      if (!v.pos) return '';
+      if (v.area && v.text && v.text.includes(v.area)) return '{{Location|' + v.area + '|' + v.pos + '}}';
+      const mp = /^Map (\d+)$/i.exec(v.map || ''), fl = /^Floor (\d+)$/i.exec(v.map || '');
+      return (mp ? '地図' + mp[1] + 'の' : fl ? fl[1] + '階の' : '') + v.pos;
+    });
+    // かっこの中のテンポラリアイテムの印（({{temp}})）も「()」と残っていた（12/23）
+    s = s.replace(/\s*\(\s*\{\{temp(?:\|[^{}]*)?\}\}\s*\)/gi, '（テンポラリアイテム）');
     // ほかの言語のウィキへのリンク（[[de:…]]・閉じの欠けた [[ja:…]）、空の [[]]、改行の <br>、途中で切れた [[… は出さない（12/3まで文字のまま出ていた）
     s = wikiTags(s).replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
     let h = esc(unent(s.replace(/&nbsp;/gi, ' '))); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
