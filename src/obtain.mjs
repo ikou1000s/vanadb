@@ -76,6 +76,16 @@ const elPre = s => s
   .replace(new RegExp('\\[\\[Weather\\|\\{\\{(' + EL_RE + ')\\|[^{}]*\\}\\}\\]\\]', 'g'), '[[$1 (Weather)|$1]]')
   .replace(new RegExp('\\[\\[(' + EL_RE + ')\\]\\](?=\\s*[+\\-]\\s*\\d)', 'g'), '[[$1 (Resist)|$1]]')
   .replace(new RegExp('\\[\\[(' + EL_RE + ')\\]\\]', 'g'), '[[$1 (Element)|$1]]');
+// 能力の行（[[Evasion]] +5・Accuracy +3~5）の名前を、ゲーム内の装備の表記に（12/24）。表記に自信のある物だけ。無い名前は今までどおり
+const STAT_JA = { accuracy: '命中', acc: '命中', evasion: '回避', enmity: '敵対心', strength: 'STR', str: 'STR', dexterity: 'DEX', vitality: 'VIT', agility: 'AGI', intelligence: 'INT', mind: 'MND', charisma: 'CHR',
+  'ranged accuracy': '飛命', 'ranged attack': '飛攻', attack: '攻', defense: '防', def: '防', 'magic accuracy': '魔命', 'magical accuracy': '魔命', 'magic attack bonus': '魔攻', dmg: 'Ｄ', delay: '隔',
+  'subtle blow': 'モクシャ', haste: 'ヘイスト', 'store tp': 'ストアTP', 'conserve mp': 'コンサーブMP', 'fast cast': 'ファストキャスト', 'critical hit rate': 'クリティカルヒット', 'triple attack': 'トリプルアタック',
+  'treasure hunter': 'トレジャーハンター', gilfinder: 'ギルファインダー', regen: 'リジェネ', refresh: 'リフレシュ', snapshot: 'スナップショット', zanshin: '残心',
+  'hp recovered while healing': 'ヒーリングHP', 'mp recovered while healing': 'ヒーリングMP',
+  'resist stun': 'レジストスタン', 'resist poison': 'レジストポイズン', 'resist silence': 'レジストサイレス', 'resist slow': 'レジストスロウ', 'resist paralyze': 'レジストパライズ', 'resist petrify': 'レジストペトリ',
+  'resist curse': 'レジストカーズ', 'resist blind': 'レジストブライン', 'resist gravity': 'レジストグラビティ', 'resist charm': 'レジストチャーム',
+  'dark magic skill': '暗黒魔法スキル', 'blue magic skill': '青魔法スキル', 'summoning magic skill': '召喚魔法スキル', 'enhancing magic skill': '強化魔法スキル', 'divine magic skill': '神聖魔法スキル', 'healing magic skill': '回復魔法スキル', 'shield skill': '盾スキル' };
+const statRow = s => { const m = /^\s*[*#:]*\s*(?:\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|([A-Za-z][A-Za-z .]*?))\s*:?\s*([+\-]\s*\d[\d~%+\- ]*)$/.exec(s.replace(/'''?/g, '')); const j = m && STAT_JA[(m[2] || m[1] || m[3]).trim().toLowerCase()]; return j ? j + ' ' + m[4].trim() : ''; };
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   const f = path.join(ROOT, 'src', 'obtain.json');
@@ -169,6 +179,7 @@ export function makeObtain(ctx) {
   // 1行の書き方（ウィキの記法）を HTML に
   const line = s => {
     s = elPre(s);
+    { const st = statRow(s); if (st) return esc(st); }
     // 画像の指定（[[File:…|thumb|説明]]）は、画像が無いのに「thumb|説明」と文に出ていた → 出さない。「？」の絵（Qmark.gif）は「？」に。[[:File:…|third floor]] は文の一部なので文字を残す（12/23）
     s = s.replace(/\[\[\s*(?:file|image):\s*qmark\.gif[^\]]*\]\]/gi, '？').replace(/\[\[\s*(?:file|image):[^\]]*\]\]/gi, '').replace(/\[\[:(?:file|image):[^\]|]*\|([^\]]*)\]\]/gi, '$1');
     // 座標（{{Location Tooltip|area=…|map=Map 3|pos=K-8}}）は消えていて、かっこだけ「()」と残っていた → 「地図3のK-8」。Wiki Map はウィキの中だけの番号なので座標だけ。text に地名がある物は地名も出す（12/23）
