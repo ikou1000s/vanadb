@@ -246,9 +246,13 @@ export function makeObtain(ctx) {
     // まだ残す：Item Recovery Service・Adventurer Campaign（用語辞典で引けていない）。Legion Points・Inventors' Coalition は 12/6 に LINK_JA へ
     "mummers' coalition": 'マッマーズ・ワークス', "mummer's coalition": 'マッマーズ・ワークス', "adoulin mummers' coalition": 'マッマーズ・ワークス', 'chocobo circuit': 'チョコボサーキット', 'campaign battle': 'カンパニエバトル',
     'resistance ops': 'アビセアの任務（工作任務・ドミニオンオプス）', 'linkshell distributors': 'リンクシェルのお店', 'linkshell distributor': 'リンクシェルのお店', 'treasure coffer': '宝箱', 'treasure coffers': '宝箱' };
+  // 入手方法ではない節（名前の由来・神話や歴史の豆知識・動画・ほかのページへの案内）と文は出さない（12/23まで英語の読み物のまま出ていた）
+  const NOT_OBTAIN = /^(?:Background(?: Info)?|(?:Historical|Historic|Factual) Background|Derivations?|History|Video|See Also|Name|What is Manji\?)$/i;
+  const NOT_LINE = /^(?:=+[^=]+=+$|Tabi \(足袋\) are|Ochimusha and Ochiudo|Ochi- more to|The Heishi Shorinken \(|What fascinates me|The sections that follow need|A working link: |A habit is a distinctive|Each of the Item-slot items dropped)/;
   const html = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
+      if (NOT_OBTAIN.test(hd.trim())) return '';
       // ウィキの表：{| |} ! の行は外し、|- で行を区切り、| の行のセルを「・」でつなぐ
       const rows = []; let cur = [];
       const flush = () => { if (cur.length) rows.push(cur.join(' ・ ')); cur = []; };
@@ -266,6 +270,7 @@ export function makeObtain(ctx) {
           for (const c of l.slice(1).split('||')) { const parts = c.split('|'); const v = parts.length > 1 && /=/.test(parts[0]) && !/\[\[|\{\{/.test(parts[0]) ? parts.slice(1).join('|') : c; if (v.trim()) cur.push(v.trim()); }
           continue;
         }
+        if (NOT_LINE.test(l.replace(/^[*#:]+\s*/, ''))) continue;
         flush(); rows.push(l);
       }
       flush();
@@ -297,7 +302,7 @@ export function makeObtain(ctx) {
     const note = `<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から。名前と、よく出る説明の文は日本語にしています（訳が無い文は英語のままです）。この欄は同じ CC BY-SA 3.0 で使えます。</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body}${note}`;
   };
-  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && head(h)).filter(Boolean))] : []; };
+  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && head(h)).filter(Boolean))] : []; };
   // だいじなものの一覧の一言（2026-12-23）。型の訳（src/ki_obtain_ja.json）がある文は日本語で、無い文は出てくる名前だけを「関連：」で並べる（英語の文は出さない）
   // nameJa：クエスト・ミッションの英語名 → 日本語名（無ければ ''）
   const kiTrF = path.join(ROOT, 'src', 'ki_obtain_ja.json');
