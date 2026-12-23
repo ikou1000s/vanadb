@@ -797,6 +797,23 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
 
 // ── トップ：最新の枠 → 防具 → 武器 → ジョブ別 → 性能で探す
 const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足', neck: '首', waist: '腰', back: '背', ear: '耳', ring: '指', shield: '盾', h2h: '拳', dagger: '短', sword: '剣', gsword: '大', axe: '斧', gaxe: '鉞', scythe: '鎌', polearm: '槍', katana: '刀', gkatana: '太', club: '棍', staff: '杖', archery: '弓', marksmanship: '銃', throwing: '投', wind: '笛', string: '琴', handbell: '鈴', fishing: '竿', ammo: '矢', grip: '握' };
+// トップの「そのほか」の節を、用途ごとの小見出しに分ける（2026-12-23 ボス「その他関係も上手く整理しといて」）。表に無いページは最後の組へ
+const MORE_GROUPS = [
+  ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'skill', 'caps', 'trust', 'fame', 'storage']],
+  ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
+  ['移動・場所・時間', ['travel', 'warps', 'zones', 'time']],
+  ['戦いの知識', ['contents', 'status', 'buffs', 'monster-abilities', 'mob-resist']],
+  ['装備の強化・見た目', ['augment', 'latent', 'head', 'series-il']],
+  ['集める・ペット・チョコボ', ['titles', 'mounts', 'jug-pets', 'monstrosity', 'chocobo', 'dig']],
+  ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
+];
+const groupMore = html => {
+  const tiles = [...html.matchAll(/<a class="tile[^"]*" href="[^"]*?([a-z-]+)\.html">.*?<\/a>/g)].map(m => [m[1], m[0]]);
+  const used = new Set(); let out = '<section class="box" id="more"><h2>そのほか</h2>';
+  for (const [ja, keys] of MORE_GROUPS) { const l = keys.map(k => tiles.find(t => t[0] === k)).filter(Boolean); if (!l.length) continue; l.forEach(t => used.add(t[0])); out += `<h3 class="tsub">${ja}</h3><div class="tiles">${l.map(t => t[1]).join('')}</div>`; }
+  const rest = tiles.filter(t => !used.has(t[0])); if (rest.length) out += `<h3 class="tsub">ほかの一覧</h3><div class="tiles">${rest.map(t => t[1]).join('')}</div>`;
+  return out + '</section>';
+};
 const tile = (href, label, n, ic, cls = '') => `<a class="tile ${cls}" href="${href}"><span class="ic">${esc(ic)}</span><span><b>${esc(label)}</b><span class="n">${n.toLocaleString()}件</span></span></a>`;
 const synthAll = loadSynth(DATA, items).synth;
 console.log('合成', loadSynth(DATA, items).stats);
@@ -884,7 +901,7 @@ ${homeSec(more.home, 'magic')}
 ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n || 0, ic, 'w')).join('')}</div></section>
 ${qs2.home}
 ${mp.home}
-${ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits|mounts|zones)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}start.html`, 'はじめての人・復帰した人の道しるべ', sg.count, '道', 'ex hot') + tile(`${BASE}daily.html`, '日課・週課のまとめ', dl.count, '課', 'ex') + tile(`gobbie.html`, 'ゴブリンの不思議箱とダイヤルキー', gb.count, '箱', 'ex') + tile(`${BASE}worldtransfer.html`, 'ワールド移転のやり方と料金', wt.count, '転', 'ex') + tile(`${BASE}config.html`, 'コンフィグ（設定）の項目まとめ', cf.count, '設', 'ex') + tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + (dg.count ? tile(`${BASE}dig.html`, 'チョコボの穴掘り', dg.count, '掘', 'ex') : '') + tile(`${BASE}chocobo.html`, 'チョコボ育成', ra.count, '育', 'ex') + tile(`${BASE}season.html`, '季節のイベント', se.count, '季', 'ex') + tile(`${BASE}fame.html`, '名声の上げ方と名声ランク', fa.count, '名', 'ex') + tile(`${BASE}caps.html`, '能力の上限（キャップ）', cp.count, '限', 'ex') + tile(`${BASE}subjob.html`, 'サポートジョブ・ジョブの取り方', sj.count, '副', 'ex') + tile(`${BASE}travel.html`, '移動手段とワープのまとめ', tv.count, '移', 'ex') + tile(`${BASE}storage.html`, '収納の種類と増やし方', sto.count, '納', 'ex') + tile(`${BASE}trust.html`, 'フェイスの呼べる数と使い方', tg.count, '盟', 'ex') + tile(`${BASE}exp.html`, 'レベル上げと経験値', xp.count, '経', 'ex') + tile(`${BASE}skill.html`, 'スキルの上限とスキル上げ', sk.count, '技', 'ex') + tile(`${BASE}status.html`, '状態異常の効果と治し方', st.count, '治', 'ex') + tile(`${BASE}genkai.html`, '限界突破クエスト（レベル上限）', gk.count, '破', 'ex') + au.home + lk.home + ls.home + '</div></section>')}
+${groupMore(ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}start.html`, 'はじめての人・復帰した人の道しるべ', sg.count, '道', 'ex hot') + tile(`${BASE}daily.html`, '日課・週課のまとめ', dl.count, '課', 'ex') + tile(`${BASE}gobbie.html`, 'ゴブリンの不思議箱とダイヤルキー', gb.count, '箱', 'ex') + tile(`${BASE}worldtransfer.html`, 'ワールド移転のやり方と料金', wt.count, '転', 'ex') + tile(`${BASE}config.html`, 'コンフィグ（設定）の項目まとめ', cf.count, '設', 'ex') + tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + (dg.count ? tile(`${BASE}dig.html`, 'チョコボの穴掘り', dg.count, '掘', 'ex') : '') + tile(`${BASE}chocobo.html`, 'チョコボ育成', ra.count, '育', 'ex') + tile(`${BASE}season.html`, '季節のイベント', se.count, '季', 'ex') + tile(`${BASE}fame.html`, '名声の上げ方と名声ランク', fa.count, '名', 'ex') + tile(`${BASE}caps.html`, '能力の上限（キャップ）', cp.count, '限', 'ex') + tile(`${BASE}subjob.html`, 'サポートジョブ・ジョブの取り方', sj.count, '副', 'ex') + tile(`${BASE}travel.html`, '移動手段とワープのまとめ', tv.count, '移', 'ex') + tile(`${BASE}storage.html`, '収納の種類と増やし方', sto.count, '納', 'ex') + tile(`${BASE}trust.html`, 'フェイスの呼べる数と使い方', tg.count, '盟', 'ex') + tile(`${BASE}exp.html`, 'レベル上げと経験値', xp.count, '経', 'ex') + tile(`${BASE}skill.html`, 'スキルの上限とスキル上げ', sk.count, '技', 'ex') + tile(`${BASE}status.html`, '状態異常の効果と治し方', st.count, '治', 'ex') + tile(`${BASE}genkai.html`, '限界突破クエスト（レベル上限）', gk.count, '破', 'ex') + au.home + lk.home + ls.home + '</div></section>'))}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
 

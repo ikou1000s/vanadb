@@ -12,3 +12,4 @@ data/mobs.json
 # だいじなもののページの控え（tools/ki/fetch.mjs が作る。公開しない）
 tools/ki/raw.json
 tools/titles/raw.json
+tools/missions/raw.json

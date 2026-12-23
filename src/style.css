@@ -688,3 +688,5 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 /* 一覧の行の、入手方法の一言（build.mjs の acqShort） */
 .c-fx .acq1,.c-n .acq1{display:block;margin-top:3px;font-size:11.5px;color:#a9c4e8}
 .c-fx .acq1 b,.c-n .acq1 b{font-weight:normal;font-size:10.5px;color:var(--gold);border:1px solid var(--gold2);border-radius:4px;padding:0 4px;margin-right:5px}
+.c-n .acq1.mf{margin-top:2px}.c-n .acq1 .grid{font-size:10.5px}
+.tbl.missions .c-n .acq1 a,.tbl.missions .c-n .acq1 b+a{font-size:inherit;font-weight:400}.tbl.missions .c-n .acq1 small{display:inline;font-size:inherit;margin:0}
