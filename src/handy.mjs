@@ -19,6 +19,8 @@ export function writeHandy({ SITE, DATA, items, hasPage, head, foot, esc, BASE, 
   const zlink = z => { const n = zja(z); if (!n) return ''; return fs.existsSync(path.join(SITE, 'maps', z + '.html')) ? `<a href="${BASE}maps/${z}.html">${esc(n)}</a>` : esc(n); };
   const ilink = id => { const it = items.get(id); if (!it || !it.ja) return ''; return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : esc(it.ja); };
   const page = (rel, title, desc, h1, body) => { fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ${esc(h1)}</p><h1>${esc(h1)}</h1>${body}</main>` + foot); return `${ORIGIN}/${rel}`; };
+  // 件数の多い早見表（抽選NM・エミネンスのNM）：スマホ幅だけ、1件を2段（名前とエリア／残りの欄）に畳む（style.css の .duo・2026-12-23）
+  const duo = (h, rows, lab = h) => `<div class="tw"><table class="grid duo"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => (i ? `<td${i > 1 ? ` data-h="${lab[i]}"` : ''}>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table></div>`;
   const tbl = (h, rows, cls = '') => `<div class="tw"><table class="grid${cls}"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table></div>`;
   const jump = l => `<nav class="bands">${l.map(([id, ja, n]) => `<a href="#${id}">${esc(ja)}<span>${n}</span></a>`).join('')}</nav>`;
   const urls = [], out = { urls, weather: 0, helm: 0, garden: 0, steal: 0, lot: 0, roe: 0 };
@@ -111,7 +113,7 @@ ${tbl(["盗める品", "エリア：盗める相手"], rows, " wrap")}
         `<b>${esc(name)}</b>`, zlink(z), v.lv ? `${v.lv[0]}${v.lv[1] !== v.lv[0] ? "〜" + v.lv[1] : ""}` : '—', [...new Set(v.ph.map(mn))].map(esc).join('・'), v.ch + '%', v.cd ? dur(v.cd) : '—']));
       const body = `<p class="lead">PH（置き換わる元の敵）が湧く時に、抽選で代わりに出るNMの早見表です。どの敵を倒して待てばよいか、出る確率、出た後しばらく出ない時間を、エリアごとに並べています。</p>
 <p class="note">名前はゲームの中と同じ英語の表記です。「抽選」は、PHが湧き直すたびにNMに置き換わる確率。「出た後の待ち」は、NMが出てから次に抽選が始まるまでの時間です。値は有志が公開しているサーバー再現データの物で、今のゲームと違う所があり得ます。落とす物・技などは、エリアの名前から各エリアのページの「このエリアのNM」を見てください。</p>
-${tbl(["NM", "エリア", "Lv", "PH（倒して待つ敵）", "抽選", "出た後の待ち"], rows)}
+${duo(["NM", "エリア", "Lv", "PH（倒して待つ敵）", "抽選", "出た後の待ち"], rows, ["", "", "Lv", "PH", "抽選", "待ち"])}
 <p class="note">元データ：有志が公開しているデータ（GPL-3.0）。条件で出るNM（トリガー・時間・天候など）は、この表に入れていません。</p>`;
       urls.push(page('nm-lottery.html', `抽選で湧くNMの早見表（PH・確率・待ち時間・${n}体）`, `FF11の、PH（置き換わる元の敵）の抽選で湧くNM${n}体の早見表。エリア・レベル・PHの名前・抽選の確率・出た後の待ち時間。`, '抽選で湧くNMの早見表', body));
       out.lot = n;
@@ -127,7 +129,7 @@ ${tbl(["NM", "エリア", "Lv", "PH（倒して待つ敵）", "抽選", "出た�
       const body = `<p class="lead">エミネンス・レコードに「倒す」記録（Subjugation）があるNMを、エリアと報酬つきで並べた早見表です。</p>
 <p class="note">名前はゲームの中と同じ英語の表記です。報酬は最初に達成した時の物です。値は有志が公開しているデータの物で、今のゲームと違う所があり得ます。</p>
 ${jump([["roe-a", "エミネンス・レコード", a.length], ["roe-b", "ユニティ", b.length]].filter(x => x[2]))}
-${a.length ? `<h2 id="roe-a">エミネンス・レコードの記録 <span class="cnt">${a.length}体</span></h2>${tbl(h, a)}` : ""}${b.length ? `<h2 id="roe-b">ユニティの記録 <span class="cnt">${b.length}体</span></h2>${tbl(h, b)}` : ""}
+${a.length ? `<h2 id="roe-a">エミネンス・レコードの記録 <span class="cnt">${a.length}体</span></h2>${duo(h, a)}` : ""}${b.length ? `<h2 id="roe-b">ユニティの記録 <span class="cnt">${b.length}体</span></h2>${duo(h, b)}` : ""}
 <p class="note">元データ：有志が公開しているデータ（GPL-3.0）。</p>`;
       urls.push(page('roe-nm.html', `エミネンス・レコードで倒すNMの早見表（${a.length + b.length}体）`, `FF11のエミネンス・レコード（ユニティを含む）に討伐の記録があるNM${a.length + b.length}体を、エリア・スパーク・経験値つきでまとめた早見表。`, 'エミネンス・レコードで倒すNMの早見表', body));
       out.roe = a.length + b.length;
