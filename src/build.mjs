@@ -203,6 +203,14 @@ const acqText = id => {
   if (fishOf.has(id)) p.push('釣り');
   return p.length ? '入手：' + p.join('・') + '。' : '';
 };
+// 一覧の行に出す、入手方法の一言（2026-12-23 ボス「簡単にでも入手方法がわかるといいな。結局、用語辞典開いて調べてる」）。
+// 中身は検索用の要約（acqText）と同じ。無ければ外のウィキの見出し（コンテンツ名など）を3つまで。合成で作れる物は「合成」も
+const acqShort = (id, craft) => {
+  const t = acqText(id).replace(/^入手：|。$/g, '');
+  const k = t ? [] : obt().kinds(id).slice(0, 3);
+  const p = [t, ...k, craft ? '合成' : ''].filter(Boolean);
+  return p.length ? `<small class="acq1"><b>入手</b>${esc(p.join('・'))}</small>` : '';
+};
 const asof = JSON.parse(fs.readFileSync(path.join(DATA, 'asof.json'), 'utf8'));
 
 // 部位（Windower の slots のビット）→ 日本語。左右は1つにまとめる
@@ -617,6 +625,10 @@ const rowHtml = e => {
     + `<div class="c-lv">${it.level}</div><div class="c-il">${it.item_level || ''}</div><div class="c-df">${df}</div>`
     + `<div class="c-jb">${jobCells(it.jobs || 0)}</div><div class="c-fx">${fxText(e.text) || '<span class="nl">（性能の文なし）</span>'}</div></div>`;
 };
+// 一覧のページ用：性能の文の下に、入手方法の一言を足した行（装備のページの「性能が近い装備」の表には足さない）
+let _craft = null; // 合成で作れる品（NQ・HQ）
+const craftSet = () => _craft || (_craft = new Set(loadSynth(DATA, items).synth.flatMap(r => [r.result, ...r.hq]).filter(Boolean)));
+const rowHtmlAcq = e => rowHtml(e).replace(/<\/div><\/div>$/, acqShort(e.id, craftSet().has(e.id)) + '</div></div>');
 const tableHead = '<div class="r h"><div class="c-n">名前</div><div class="c-lv">Lv</div><div class="c-il">IL</div><div class="c-df">防／D</div><div class="c-jb">装備できるジョブ</div><div class="c-fx">性能（ゲーム内の表記）</div></div>';
 const jobChips = `<div class="jfilter"><span class="lbl">ジョブで絞る：</span><button type="button" data-job="" class="on">すべて</button>${JOB_LIST.map(j => `<button type="button" data-job="${j.id}" title="${esc(j.ja)}">${esc(j.jas)}</button>`).join('')}</div>`;
 
@@ -651,7 +663,7 @@ ${lt.sk}</details><script>if(/[?&]job=/.test(location.search))document.querySele
 <h2 id="all">全部の一覧</h2>
 ${jobChips}
 <nav class="bands">${groups.map(([label, l]) => `<a href="#${encodeURIComponent(label)}" data-band="${esc(label)}">${esc(label)}<span>${l.length}</span></a>`).join('')}</nav>
-<div class="tbl" data-ck="eq">${tableHead}${groups.map(([label, l]) => `<div class="band" id="${esc(label)}" data-band="${esc(label)}">${esc(label)} <span>${l.length}件</span></div>${l.map(rowHtml).join('')}`).join('')}</div>
+<div class="tbl" data-ck="eq">${tableHead}${groups.map(([label, l]) => `<div class="band" id="${esc(label)}" data-band="${esc(label)}">${esc(label)} <span>${l.length}件</span></div>${l.map(rowHtmlAcq).join('')}`).join('')}</div>
 <p class="none" hidden>このジョブが装備できる物はありません。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 }
@@ -671,7 +683,7 @@ const updateBlock = (u, full) => {
   const eqs = u.ids.map(id => equipById.get(id)).filter(Boolean);
   const others = u.ids.filter(id => !equipById.has(id)).filter(id => { const it = items.get(id); return it && it.ja && it.ja !== '.'; });
   return `<section class="vu-block"><h3>${esc(u.label)} のバージョンアップ</h3>
-<h4>新装備 <span>${eqs.length}件</span></h4>${eqs.length ? `<div class="tbl" data-ck="eq">${tableHead}${eqs.map(rowHtml).join('')}</div>` : '<p class="nl">新しい装備はありません。</p>'}
+<h4>新装備 <span>${eqs.length}件</span></h4>${eqs.length ? `<div class="tbl" data-ck="eq">${tableHead}${eqs.map(rowHtmlAcq).join('')}</div>` : '<p class="nl">新しい装備はありません。</p>'}
 <h4>新アイテム（装備以外） <span>${others.length}件</span></h4>${others.length ? `<ul class="newitems">${others.slice(0, full ? 999 : 12).map(id => `<li><a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a></li>`).join('')}${!full && others.length > 12 ? `<li class="more"><a href="${BASE}new.html">ほか${others.length - 12}件</a></li>` : ''}</ul>` : '<p class="nl">新しいアイテムはありません。</p>'}</section>`;
 };
 fs.writeFileSync(path.join(SITE, 'new.html'), head(`FF11の新装備・新アイテム（バージョンアップごと）｜${SITE_SHORT}`,
@@ -787,7 +799,7 @@ const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足',
 const tile = (href, label, n, ic, cls = '') => `<a class="tile ${cls}" href="${href}"><span class="ic">${esc(ic)}</span><span><b>${esc(label)}</b><span class="n">${n.toLocaleString()}件</span></span></a>`;
 const synthAll = loadSynth(DATA, items).synth;
 console.log('合成', loadSynth(DATA, items).stats);
-const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, acqHtml, acqText, mapZs, gardenData, gardenFeed, guildHtml });
+const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, guildHtml });
 console.log('装備以外', JSON.stringify(more.counts));
 const qs2 = writeQuests({ items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile });
 console.log('クエスト・ミッション', JSON.stringify(qs2.counts));
@@ -798,7 +810,7 @@ const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE
 const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const rm = writeRema({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
-const ge = writeGear({ absol, GRADE, JOB_LIST, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
+const ge = writeGear({ absol, GRADE, JOB_LIST, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml: rowHtmlAcq, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
 const ct = writeContents({ gearPage: ge.pageOf, items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const wp = writeWarps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER });
 console.log('ワープの場所', wp.count);
