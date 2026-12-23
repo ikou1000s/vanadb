@@ -226,14 +226,19 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   // 用語辞典などで確かめた、クエスト・ミッションの英語名 → 日本語名（src/ki_quest_ja.json。data/quests.json に無い名前の分）
   { const f2 = path.join(DATA, '..', 'src', 'ki_quest_ja.json'); if (fs.existsSync(f2)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(f2, 'utf8')))) { if (!qmJa.has(en.trim().toLowerCase())) qmJa.set(en.trim().toLowerCase(), ja); if (!qmJa.has(qn(en))) qmJa.set(qn(en), ja); } }
   const qm = n => qmJa.get(String(n).trim().toLowerCase()) || qmJa.get(qn(n)) || '';
+  const KI_PLAIN = /^(:?category:.*|sea serpent grotto|temenos|apollyon|batallia downs|rolanberry fields|thf|summoner|great axe|hand-to-hand|steel cyclone|asuran fists|zeni notorious monsters|trial of the magians|bastok[_ ]missions|treasures of aht urhgan missions)$/i;
   const _kiAcq = new Map();
   const kiAcq = id => {
     if (_kiAcq.has(id)) return _kiAcq.get(id);
     const o = kiOb[id]; let h = '';
     if (o) {
       const [q, m, ob] = o, p = [];
-      for (const n of q) p.push('クエスト「' + esc(qm(n) || n) + '」');
-      for (const n of m) p.push('ミッション「' + esc(qm(n) || n) + '」');
+      // 元のウィキの quest・mission の欄には、クエストでない名前（地名・ジョブ・スキル・WS・コンテンツの分類）が入っている物がある → 「クエスト」と付けずに名前だけ出す
+      const lab = (n, w) => KI_PLAIN.test(String(n).trim()) && qm(n) ? esc(qm(n)) : w + '「' + esc(qm(n) || n) + '」';
+      // クエストの名前でない語（ウィキの下位ページ・一般の語）で、日本語名も確かめられていない物は出さない
+      const skip = n => !qm(n) && /^(chocobo|chocobo raising\/.*|artifact armor|outlands|skirmish armor \+1|tactics pearl quest)$/i.test(String(n).trim());
+      for (const n of q) if (!skip(n)) p.push(lab(n, 'クエスト'));
+      for (const n of m) if (!skip(n)) p.push(lab(n, 'ミッション'));
       for (const l of ob.slice(0, 2)) { const t = obt().kiLine(l, qm); if (t && !(p.length && /^関連：/.test(t))) p.push(t); }
       if (p.length) h = `<small class="acq1"><b>入手</b>${[...new Set(p)].join('・')}</small>`;
     }
