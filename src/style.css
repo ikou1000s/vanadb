@@ -690,3 +690,4 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 .c-fx .acq1 b,.c-n .acq1 b{font-weight:normal;font-size:10.5px;color:var(--gold);border:1px solid var(--gold2);border-radius:4px;padding:0 4px;margin-right:5px}
 .c-n .acq1.mf{margin-top:2px}.c-n .acq1 .grid{font-size:10.5px}
 .tbl.missions .c-n .acq1 a,.tbl.missions .c-n .acq1 b+a{font-size:inherit;font-weight:400}.tbl.missions .c-n .acq1 small{display:inline;font-size:inherit;margin:0}
+table.grid.wrap td{white-space:normal;text-align:left;font-weight:400;line-height:1.7}table.grid.wrap th{white-space:nowrap}table.grid.wrap{width:100%}

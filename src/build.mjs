@@ -44,6 +44,7 @@ import { writeSkill } from './skill.mjs';
 import { writeStatus } from './status.mjs';
 import { writeTravel } from './travel.mjs';
 import { writeStorage } from './storage.mjs';
+import { writeHandy } from './handy.mjs';
 import { writeTrustGuide } from './trust.mjs';
 import { writeStart } from './start.mjs';
 import { writeDaily } from './daily.mjs';
@@ -801,10 +802,11 @@ const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足',
 const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
-  ['移動・場所・時間', ['travel', 'warps', 'zones', 'time']],
+  ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'status', 'buffs', 'monster-abilities', 'mob-resist']],
   ['装備の強化・見た目', ['augment', 'latent', 'head', 'series-il']],
-  ['集める・ペット・チョコボ', ['titles', 'mounts', 'jug-pets', 'monstrosity', 'chocobo', 'dig']],
+  ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
+  ['採集・栽培・チョコボ', ['helm', 'garden', 'dig', 'chocobo']],
   ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
 ];
 const groupMore = html => {
@@ -844,6 +846,8 @@ const sk = writeSkill({ SITE, DATA, items, ranks: lsb.ranks, JOB_LIST, hasPage: 
 const st = writeStatus({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const tg = writeTrustGuide({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, readLua });
 const sto = writeStorage({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
+const hd = writeHandy({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
+console.log('早見表', hd.weather, hd.helm, hd.garden);
 const tv = writeTravel({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const xp = writeExp({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const cu = writeCurrency({ items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
@@ -901,7 +905,7 @@ ${homeSec(more.home, 'magic')}
 ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n || 0, ic, 'w')).join('')}</div></section>
 ${qs2.home}
 ${mp.home}
-${groupMore(ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}start.html`, 'はじめての人・復帰した人の道しるべ', sg.count, '道', 'ex hot') + tile(`${BASE}daily.html`, '日課・週課のまとめ', dl.count, '課', 'ex') + tile(`${BASE}gobbie.html`, 'ゴブリンの不思議箱とダイヤルキー', gb.count, '箱', 'ex') + tile(`${BASE}worldtransfer.html`, 'ワールド移転のやり方と料金', wt.count, '転', 'ex') + tile(`${BASE}config.html`, 'コンフィグ（設定）の項目まとめ', cf.count, '設', 'ex') + tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + (dg.count ? tile(`${BASE}dig.html`, 'チョコボの穴掘り', dg.count, '掘', 'ex') : '') + tile(`${BASE}chocobo.html`, 'チョコボ育成', ra.count, '育', 'ex') + tile(`${BASE}season.html`, '季節のイベント', se.count, '季', 'ex') + tile(`${BASE}fame.html`, '名声の上げ方と名声ランク', fa.count, '名', 'ex') + tile(`${BASE}caps.html`, '能力の上限（キャップ）', cp.count, '限', 'ex') + tile(`${BASE}subjob.html`, 'サポートジョブ・ジョブの取り方', sj.count, '副', 'ex') + tile(`${BASE}travel.html`, '移動手段とワープのまとめ', tv.count, '移', 'ex') + tile(`${BASE}storage.html`, '収納の種類と増やし方', sto.count, '納', 'ex') + tile(`${BASE}trust.html`, 'フェイスの呼べる数と使い方', tg.count, '盟', 'ex') + tile(`${BASE}exp.html`, 'レベル上げと経験値', xp.count, '経', 'ex') + tile(`${BASE}skill.html`, 'スキルの上限とスキル上げ', sk.count, '技', 'ex') + tile(`${BASE}status.html`, '状態異常の効果と治し方', st.count, '治', 'ex') + tile(`${BASE}genkai.html`, '限界突破クエスト（レベル上限）', gk.count, '破', 'ex') + au.home + lk.home + ls.home + '</div></section>'))}
+${groupMore(ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}start.html`, 'はじめての人・復帰した人の道しるべ', sg.count, '道', 'ex hot') + tile(`${BASE}daily.html`, '日課・週課のまとめ', dl.count, '課', 'ex') + tile(`${BASE}gobbie.html`, 'ゴブリンの不思議箱とダイヤルキー', gb.count, '箱', 'ex') + tile(`${BASE}worldtransfer.html`, 'ワールド移転のやり方と料金', wt.count, '転', 'ex') + tile(`${BASE}config.html`, 'コンフィグ（設定）の項目まとめ', cf.count, '設', 'ex') + tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + (dg.count ? tile(`${BASE}dig.html`, 'チョコボの穴掘り', dg.count, '掘', 'ex') : '') + tile(`${BASE}chocobo.html`, 'チョコボ育成', ra.count, '育', 'ex') + tile(`${BASE}season.html`, '季節のイベント', se.count, '季', 'ex') + tile(`${BASE}fame.html`, '名声の上げ方と名声ランク', fa.count, '名', 'ex') + tile(`${BASE}caps.html`, '能力の上限（キャップ）', cp.count, '限', 'ex') + tile(`${BASE}subjob.html`, 'サポートジョブ・ジョブの取り方', sj.count, '副', 'ex') + tile(`${BASE}travel.html`, '移動手段とワープのまとめ', tv.count, '移', 'ex') + tile(`${BASE}storage.html`, '収納の種類と増やし方', sto.count, '納', 'ex') + tile(`${BASE}trust.html`, 'フェイスの呼べる数と使い方', tg.count, '盟', 'ex') + tile(`${BASE}exp.html`, 'レベル上げと経験値', xp.count, '経', 'ex') + tile(`${BASE}skill.html`, 'スキルの上限とスキル上げ', sk.count, '技', 'ex') + tile(`${BASE}status.html`, '状態異常の効果と治し方', st.count, '治', 'ex') + tile(`${BASE}genkai.html`, '限界突破クエスト（レベル上限）', gk.count, '破', 'ex') + au.home + lk.home + ls.home + (hd.weather ? tile(`${BASE}weather.html`, '天候が出やすいエリア', hd.weather, '天', 'ex') : '') + (hd.helm ? tile(`${BASE}helm.html`, '採集で取れる物（伐採・採掘ほか）', hd.helm, '採', 'ex') : '') + (hd.garden ? tile(`${BASE}garden.html`, '栽培で取れる物', hd.garden, '栽', 'ex') : '') + '</div></section>'))}
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
 
@@ -1037,7 +1041,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     const rate = thinSet.size / pages.length;
     if (rate < 0.3 || rate > 0.7) throw new Error(`検索から外すアイテムの割合が想定外（${(rate * 100).toFixed(0)}%）。条件かデータを確かめる`);
   }
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);
