@@ -371,6 +371,11 @@ export function makeObtain(ctx) {
         flush(); rows.push(l);
       }
       flush();
+      const bfCond = h => (/\d+[ -]?min(ute)?s?\b/i.test(h) && /\b(members?|players?|people|level|uncapped|restriction)\b/i.test(h) && h.length < 400) ? h
+        .replace(/\bno level (?:cap|limit|restriction)s?\b|\bno restrictions?\b|\buncapped\b|\b(?:level any|any level)\b/gi, 'レベル制限なし')
+        .replace(/\blevel (\d+)(?: cap)?\b/gi, 'レベル制限$1')
+        .replace(/(\d+(?:\s*-\s*\d+)?)[ -]?(?:member party|members?|player limit|players?|people)\b/gi, '$1人')
+        .replace(/(\d+)[ -]?min(?:ute)?s?(?: time)?(?: limit| timer)?\b/gi, '$1分') : h;
       const ja = raw => {
         // 末尾に注記の記法（{{…}}）が付くと訳の表に引けなかった（12/3まで）→ 末尾の {T最後} を外して引き直す
         let [t, p] = toTpl(raw); let j = TR[t];
@@ -387,7 +392,7 @@ export function makeObtain(ctx) {
         // 材料を並べただけの行（[[A]] x3, [[B]] x2, and [[C]]）は「A×3・B×2・C」に（12/23。型が並びごとに違うので、訳の表でなくここで）
         if (!j && /^\{N1\}(?: x ?\{D\d+\})?(?:,? (?:and )?\{N\d+\}(?: x ?\{D\d+\})?)+\.?$/.test(t) && /\band\b| x ?\{D/.test(t)) j = t.match(/\{[ND]\d+\}/g).map((x, i) => x[1] === 'D' ? '×' + x : (i ? '・' : '') + x).join('');
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
-        if (!j) return line(raw);
+        if (!j) return bfCond(line(raw)); // 訳の無い行でも、バトルフィールドの条件（レベル制限・人数・時間）だけは日本語に（12/24。サイトのほかの所と同じ「レベル制限なし・6人・30分」の言い方）
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
       };
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
