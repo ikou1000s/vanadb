@@ -13,7 +13,7 @@ const HELM_JA = { HARVESTING: '収穫', EXCAVATION: '発掘', LOGGING: '伐採',
 const HELM_TOOL = { HARVESTING: '草刈鎌', EXCAVATION: 'つるはし', LOGGING: 'まさかり', MINING: 'つるはし', CLAMMING: '潮干狩りセット（だいじなもの）' };
 const GARDEN_EL = ['なし', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
 
-export function writeHandy({ SITE, DATA, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT }) {
+export function writeHandy({ SITE, DATA, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, mobsData, mobName }) {
   const zones = readLua(path.join(DATA, 'zones.lua'));
   const zja = z => (zones.get(Number(z)) || {}).ja || '';
   const zlink = z => { const n = zja(z); if (!n) return ''; return fs.existsSync(path.join(SITE, 'maps', z + '.html')) ? `<a href="${BASE}maps/${z}.html">${esc(n)}</a>` : esc(n); };
@@ -21,7 +21,7 @@ export function writeHandy({ SITE, DATA, items, hasPage, head, foot, esc, BASE, 
   const page = (rel, title, desc, h1, body) => { fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ${esc(h1)}</p><h1>${esc(h1)}</h1>${body}</main>` + foot); return `${ORIGIN}/${rel}`; };
   const tbl = (h, rows, cls = '') => `<div class="tw"><table class="grid${cls}"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table></div>`;
   const jump = l => `<nav class="bands">${l.map(([id, ja, n]) => `<a href="#${id}">${esc(ja)}<span>${n}</span></a>`).join('')}</nav>`;
-  const urls = [], out = { urls, weather: 0, helm: 0, garden: 0 };
+  const urls = [], out = { urls, weather: 0, helm: 0, garden: 0, steal: 0, lot: 0, roe: 0 };
 
   // ── 天候：属性ごとに、その属性の天候が出やすいエリア（弱い天候＋強い天候の合計が多い順・3%以上）
   const wF = path.join(DATA, 'weather.json');
@@ -77,6 +77,60 @@ ${jump([...bySeed].map(([seed, l]) => ['g-' + seed, items.get(seed).ja, l.length
 <p class="note">元データ：有志が公開しているデータ（GPL-3.0）。今のゲームと違う所があり得ます。</p>`;
       urls.push(page('garden.html', `栽培で取れる物の早見表（種${bySeed.size}種類・クリスタルの組み合わせ${g.length}通り）`, `FF11の栽培（モグハウスの植木鉢）で、種と与えるクリスタルの組み合わせごとに取れる物をまとめた早見表。種${bySeed.size}種類・${g.length}通り。`, '栽培で取れる物の早見表', body));
       out.garden = g.length;
+    }
+  }
+  // ── ここから下は data/mobs.json（src/fetch_mobs.mjs）から。モンスター・NMの名前はゲームの中と同じ英語の表記
+  const M = mobsData || {}, mn = n => (mobName ? mobName(n) : n);
+  const zsort = (a, b) => zja(a).localeCompare(zja(b), 'ja');
+  const dur = s => s >= 86400 && s % 3600 === 0 ? `${+(s / 86400).toFixed(1)}日` : s >= 3600 ? `${+(s / 3600).toFixed(1)}時間` : `${Math.round(s / 60)}分`;
+
+  // ── ぬすむ：品ごとに、盗める相手とエリア（＋ぶんどるで付く弱体）
+  if (M.steal && Object.keys(M.steal).length) {
+    const despoil = new Map(); try { for (const [i, , ja] of JSON.parse(fs.readFileSync(path.join(DATA, 'despoil.json'), 'utf8')).list) despoil.set(i, ja); } catch { }
+    const rows = Object.entries(M.steal).map(([id, l]) => { id = Number(id); const a = ilink(id); if (!a) return null;
+      const byZ = new Map(); for (const [m, z] of l) { if (!zja(z)) continue; if (!byZ.has(z)) byZ.set(z, new Set()); byZ.get(z).add(mn(m)); }
+      if (!byZ.size) return null;
+      return [items.get(id).ja, [a + (despoil.has(id) ? `<br><small>ぶんどるで盗むと ${esc(despoil.get(id))}</small>` : ''), [...byZ].sort((x, y) => zsort(x[0], y[0])).map(([z, ms]) => `${zlink(z)}：${[...ms].sort().slice(0, 8).map(esc).join("・")}${ms.size > 8 ? ` ほか${ms.size - 8}種類` : ""}`).join('<br>')]]; }).filter(Boolean).sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(x => x[1]);
+    if (rows.length) {
+      const body = `<p class="lead">シーフの「ぬすむ」で取れる品を、品ごとに、盗める相手とエリアでまとめた早見表です。</p>
+<p class="note">モンスターの名前はゲームの中と同じ英語の表記です。出やすさは載せていません。品の名前から、その品のページ（ほかの入手方法・使い道）へ行けます。「ぶんどる」（レベル77）で盗むと敵に弱体が付く品は、品の名前の下に書いています。</p>
+${tbl(["盗める品", "エリア：盗める相手"], rows, " wrap")}
+<p class="note">元データ：有志が公開しているデータ（GPL-3.0）。今のゲームと違う所があり得ます。</p>`;
+      urls.push(page('steal.html', `ぬすむで取れる物の早見表（${rows.length}品）`, `FF11のシーフの「ぬすむ」で取れる品${rows.length}種類を、盗める相手とエリアつきでまとめた早見表。ぶんどるで付く弱体も。`, 'ぬすむで取れる物の早見表', body));
+      out.steal = rows.length;
+    }
+  }
+
+  // ── 抽選で湧くNM：エリアごとに、PH（置き換わる元の敵）・抽選の確率・出た後に出ない時間
+  if (M.nmInfo) {
+    const byZ = new Map();
+    for (const [k, v] of Object.entries(M.nmInfo)) { if (v.how !== 'lot' || !v.ch || !(v.ph && v.ph.length)) continue; const i = k.indexOf('|'), z = Number(k.slice(0, i)); if (!zja(z)) continue; if (!byZ.has(z)) byZ.set(z, new Map()); const n = mn(k.slice(i + 1)); if (!byZ.get(z).has(n)) byZ.get(z).set(n, v); }
+    const n = [...byZ.values()].reduce((a, m) => a + m.size, 0);
+    if (n) {
+      const rows = [...byZ].sort((a, b) => zsort(a[0], b[0])).flatMap(([z, m]) => [...m].sort((a, b) => a[0].localeCompare(b[0])).map(([name, v]) => [
+        `<b>${esc(name)}</b>`, zlink(z), v.lv ? `${v.lv[0]}${v.lv[1] !== v.lv[0] ? "〜" + v.lv[1] : ""}` : '—', [...new Set(v.ph.map(mn))].map(esc).join('・'), v.ch + '%', v.cd ? dur(v.cd) : '—']));
+      const body = `<p class="lead">PH（置き換わる元の敵）が湧く時に、抽選で代わりに出るNMの早見表です。どの敵を倒して待てばよいか、出る確率、出た後しばらく出ない時間を、エリアごとに並べています。</p>
+<p class="note">名前はゲームの中と同じ英語の表記です。「抽選」は、PHが湧き直すたびにNMに置き換わる確率。「出た後の待ち」は、NMが出てから次に抽選が始まるまでの時間です。値は有志が公開しているサーバー再現データの物で、今のゲームと違う所があり得ます。落とす物・技などは、エリアの名前から各エリアのページの「このエリアのNM」を見てください。</p>
+${tbl(["NM", "エリア", "Lv", "PH（倒して待つ敵）", "抽選", "出た後の待ち"], rows)}
+<p class="note">元データ：有志が公開しているデータ（GPL-3.0）。条件で出るNM（トリガー・時間・天候など）は、この表に入れていません。</p>`;
+      urls.push(page('nm-lottery.html', `抽選で湧くNMの早見表（PH・確率・待ち時間・${n}体）`, `FF11の、PH（置き換わる元の敵）の抽選で湧くNM${n}体の早見表。エリア・レベル・PHの名前・抽選の確率・出た後の待ち時間。`, '抽選で湧くNMの早見表', body));
+      out.lot = n;
+    }
+  }
+
+  // ── エミネンス・レコードで倒すNM（Subjugation）：エリア・報酬
+  if (Array.isArray(M.roe) && M.roe.length) {
+    const mk = uc => M.roe.filter(r => !!r[6] === uc && (r[2] || []).some(z => zja(z))).map(([no, name, zs, sp, xp, it]) => [`<b>${esc(mn(name))}</b>`, zs.filter(z => zja(z)).map(zlink).join('・'), sp ? String(sp) : '—', xp ? String(xp) : '—', (it || []).map(ilink).filter(Boolean).join('・') || '—']);
+    const a = mk(false), b = mk(true);
+    if (a.length + b.length) {
+      const h = ['NM', 'エリア', 'スパーク', '経験値', '品'];
+      const body = `<p class="lead">エミネンス・レコードに「倒す」記録（Subjugation）があるNMを、エリアと報酬つきで並べた早見表です。</p>
+<p class="note">名前はゲームの中と同じ英語の表記です。報酬は最初に達成した時の物です。値は有志が公開しているデータの物で、今のゲームと違う所があり得ます。</p>
+${jump([["roe-a", "エミネンス・レコード", a.length], ["roe-b", "ユニティ", b.length]].filter(x => x[2]))}
+${a.length ? `<h2 id="roe-a">エミネンス・レコードの記録 <span class="cnt">${a.length}体</span></h2>${tbl(h, a)}` : ""}${b.length ? `<h2 id="roe-b">ユニティの記録 <span class="cnt">${b.length}体</span></h2>${tbl(h, b)}` : ""}
+<p class="note">元データ：有志が公開しているデータ（GPL-3.0）。</p>`;
+      urls.push(page('roe-nm.html', `エミネンス・レコードで倒すNMの早見表（${a.length + b.length}体）`, `FF11のエミネンス・レコード（ユニティを含む）に討伐の記録があるNM${a.length + b.length}体を、エリア・スパーク・経験値つきでまとめた早見表。`, 'エミネンス・レコードで倒すNMの早見表', body));
+      out.roe = a.length + b.length;
     }
   }
   return out;
