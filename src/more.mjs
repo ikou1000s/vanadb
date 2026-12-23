@@ -216,6 +216,27 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   }
 
   // ── だいじなもの（種類ごと）
+  // だいじなものの入手方法の一言（src/ki_obtain.json＝tools/ki で FFXIclopedia から集めた、クエスト・ミッション・入手の欄。2026-12-23 ボス「分かるものだけでも載ってたらいい」）
+  const kiObF = path.join(DATA, '..', 'src', 'ki_obtain.json');
+  const kiOb = fs.existsSync(kiObF) ? JSON.parse(fs.readFileSync(kiObF, 'utf8')) : {};
+  // 名前の揺れ（先頭の The・「Aht Urhgan Mission 2: 」・記号）をならした鍵でも引く
+  const qn = n => '~' + String(n).toLowerCase().replace(/^.*\bmission \d+(-\d+)?:\s*/, '').replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
+  const qmJa = new Map(); // クエスト・ミッションの英語名 → 日本語名（data/quests.json）
+  { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = JSON.parse(fs.readFileSync(qF, 'utf8')); for (const g of [...(Q.quests || []), ...(Q.missions || [])]) for (const q of g.list || []) if (q.en && q.ja) { qmJa.set(q.en.trim().toLowerCase(), q.ja); if (!qmJa.has(qn(q.en))) qmJa.set(qn(q.en), q.ja); } } }
+  const qm = n => qmJa.get(String(n).trim().toLowerCase()) || qmJa.get(qn(n)) || '';
+  const _kiAcq = new Map();
+  const kiAcq = id => {
+    if (_kiAcq.has(id)) return _kiAcq.get(id);
+    const o = kiOb[id]; let h = '';
+    if (o) {
+      const [q, m, ob] = o, p = [];
+      for (const n of q) p.push('クエスト「' + esc(qm(n) || n) + '」');
+      for (const n of m) p.push('ミッション「' + esc(qm(n) || n) + '」');
+      for (const l of ob.slice(0, 2)) { const t = obt().kiLine(l, qm); if (t && !(p.length && /^関連：/.test(t))) p.push(t); }
+      if (p.length) h = `<small class="acq1"><b>入手</b>${[...new Set(p)].join('・')}</small>`;
+    }
+    _kiAcq.set(id, h); return h;
+  };
   const kiByCat = new Map();
   for (const k of keyItems.values()) { if (!k.ja || k.ja === '.') continue; const c = k.category || 'other'; if (!kiByCat.has(c)) kiByCat.set(c, []); kiByCat.get(c).push(k); }
   const kiCats = [...kiByCat.keys()].sort((a, b) => Object.keys(KI_JA).indexOf(a) - Object.keys(KI_JA).indexOf(b));
@@ -227,7 +248,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
       write(`ki/${key}${p ? '-' + (p + 1) : ''}.html`, head(`だいじなもの：${ja}（${list.length.toLocaleString()}件${pages > 1 ? `・${p + 1}/${pages}` : ''}）｜${SITE_SHORT}`,
         `FF11のだいじなもの「${ja}」${list.length.toLocaleString()}件の一覧（日本語名・英語名）。` + (pages > 1 ? (sl => `${p + 1}/${pages}ページ：${sl[0].ja}〜${sl[sl.length - 1].ja}。`)(list.slice(p * PAGE, (p + 1) * PAGE)) : ''),`${ORIGIN}/ki/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('だいじなもの', esc(ja))}<h1>だいじなもの：${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>${kiNav(c)}${pager(pages, p, `ki/${key}`)}
-<div class="tbl ki" data-ck="ki"><div class="r h"><div class="c-n">名前</div><div class="c-fx">英語名</div><div class="c-x">用語辞典</div></div>${list.slice(p * PAGE, (p + 1) * PAGE).map(k => `<div class="r" data-id="${k.id}"><div class="c-n"><b>${esc(k.ja)}</b></div><div class="c-fx">${esc(k.en)}</div><div class="c-x"><a href="${ffo(k.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>${pager(pages, p, `ki/${key}`)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+<div class="tbl ki" data-ck="ki"><div class="r h"><div class="c-n">名前</div><div class="c-fx">英語名</div><div class="c-x">用語辞典</div></div>${list.slice(p * PAGE, (p + 1) * PAGE).map(k => `<div class="r" data-id="${k.id}"><div class="c-n"><b>${esc(k.ja)}</b></div><div class="c-fx">${esc(k.en)}${kiAcq(k.id)}</div><div class="c-x"><a href="${ffo(k.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>${list.slice(p * PAGE, (p + 1) * PAGE).some(k => kiAcq(k.id)) ? '<p class="note">「入手」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Key_Items" rel="noopener" target="_blank">Category:Key Items</a>）の各だいじなもののページにある、クエスト・ミッション・入手の欄を元に、名前を日本語にした物です（分かる物だけ。元の欄が空の物は出していません）。この欄は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。今のゲームと違う所があり得ます。</p>' : ''}${pager(pages, p, `ki/${key}`)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     }
   }
 

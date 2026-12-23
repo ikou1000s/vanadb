@@ -8,3 +8,6 @@ data/quests.json
 data/zones.lua
 data/lsb.json
 data/mobs.json
+
+# だいじなもののページの控え（tools/ki/fetch.mjs が作る。公開しない）
+tools/ki/raw.json

@@ -284,5 +284,17 @@ export function makeObtain(ctx) {
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body}${note}`;
   };
   const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && head(h)).filter(Boolean))] : []; };
-  return { html, kinds, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
+  // だいじなものの一覧の一言（2026-12-23）。型の訳（src/ki_obtain_ja.json）がある文は日本語で、無い文は出てくる名前だけを「関連：」で並べる（英語の文は出さない）
+  // nameJa：クエスト・ミッションの英語名 → 日本語名（無ければ ''）
+  const kiTrF = path.join(ROOT, 'src', 'ki_obtain_ja.json');
+  const KTR = fs.existsSync(kiTrF) ? JSON.parse(fs.readFileSync(kiTrF, 'utf8')) : {};
+  const kiLine = (raw, nameJa) => {
+    const [t, p] = toTpl(raw);
+    const nm = v => { const m = /^\[\[([^\]|#]+)/.exec(v); const j = m && nameJa ? nameJa(m[1].trim()) : ''; return j ? '「' + esc(j) + '」' : line(v); };
+    const j = KTR[t];
+    if (j) return esc(j).replace(/\{([ND])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; return v == null ? '' : k === 'D' ? esc(v.replace(/[,.]$/, '')) : nm(v); });
+    const ns = [...new Set(p.N.map(nm).filter(Boolean))].slice(0, 4);
+    return ns.length ? '関連：' + ns.join('・') : '';
+  };
+  return { html, kinds, kiLine, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
 }
