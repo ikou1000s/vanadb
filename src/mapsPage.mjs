@@ -163,7 +163,8 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
       if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}`);
       if (v.fam) a.push(resFam.has(v.fam) ? `<a href="${BASE}mob-resist.html#n-${encodeURIComponent(famJa(v.fam))}">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
       if (v.job) { const j = v.job.map(x => JOB[x]).filter(Boolean); if (j.length) a.push(esc(j[0] + (j[1] && j[1] !== j[0] ? `／${j[1]}` : ''))); }
-      if (v.how === 'lot') a.push(esc(`${v.ph && v.ph.length ? `${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に` : '湧く時に'}${v.ch}%で出る${v.cd ? `・出たら${dur(v.cd)}は出ない` : ''}`));
+      if (v.how === 'lot' && !v.ch) { if (v.ph && v.ph.length) a.push(esc(`${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に抽選で出る`)); }   // 確率の無い物（133体・2026-12-23）は、数字を出さない
+       else if (v.how === 'lot') a.push(esc(`${v.ph && v.ph.length ? `${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に` : '湧く時に'}${v.ch}%で出る${v.cd ? `・出たら${dur(v.cd)}は出ない` : ''}`));
       else if (v.how === 'scr') a.push('条件で出る（トリガー・時間・クエストなど）');
       else if (v.how === 'wea') a.push('天候で出る');
       else if (v.how === 'night') a.push('夜に出る');

@@ -39,7 +39,7 @@ export function writeTravel({ SITE, DATA, items, hasPage, head, foot, esc, BASE,
   const rel = 'travel.html', miss = [];
   const ids = new Map(), sp = new Map(), zs = new Map();
   for (const [id, it] of items) if (it.ja && hasPage(id) && !ids.has(it.ja)) ids.set(it.ja, id);
-  for (const [id, s] of readLua(path.join(DATA, 'spells.lua'))) if (s.ja && !sp.has(s.ja) && fs.existsSync(path.join(SITE, 'spell', id + '.html'))) sp.set(s.ja, [id, Object.values(s.levels || {})[0]]);
+  for (const [id, s] of readLua(path.join(DATA, 'spells.lua'))) if (s.ja && !sp.has(s.ja) && fs.existsSync(path.join(SITE, 'spell', id + '.html'))) sp.set(s.ja, [id, (/\]=(\d+)/.exec(s.levels || '') || [])[1]]);
   for (const [id, z] of readLua(path.join(DATA, 'zones.lua'))) if (z.ja && !zs.has(z.ja)) zs.set(z.ja, id);
   const a = (u, n) => `<a style="white-space:nowrap" href="${BASE}${u}.html">${esc(n)}</a>`;
   const spell = n => { if (sp.has(n)) return a(`spell/${sp.get(n)[0]}`, n); miss.push(n); return esc(n); };
@@ -47,6 +47,8 @@ export function writeTravel({ SITE, DATA, items, hasPage, head, foot, esc, BASE,
   const item = n => { if (ids.has(n)) return a(`item/${ids.get(n)}`, n); miss.push(n); return esc(n); };
   const zone = n => { const id = zs.get(n); if (id === undefined) { miss.push(n); return esc(n); } return fs.existsSync(path.join(SITE, 'maps', id + '.html')) ? a(`maps/${id}`, n) : esc(n); };
   const tbl = (h, rows) => `<div class="tw"><table class="grid"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table></div>`;
+  // 語の短い4〜5列の表：スマホ幅だけ1件を2段に畳む（style.css の .duo・2026-12-23）
+  const duo = (h, rows) => `<div class="tw"><table class="grid duo"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => (i ? `<td${i > 1 ? ` data-h="${h[i]}"` : ''}>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table></div>`;
   const chips = l => `<ul class="chips">${l.map(([z, g]) => `<li>${zone(z)} <small>${g}</small></li>`).join('')}</ul>`;
   const html = head(`移動手段とワープのまとめ｜テレポ・デジョン・飛空艇・船・ウェイポイント・アウトポスト・禁断の口｜${SITE_SHORT}`, 'FF11の移動手段のまとめ。ワープの種類ごとの使えるようになる条件と料金、テレポの行き先、飛空艇と船の出航時刻、アウトポスト・ウェイポイント・禁断の口の場所。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 移動手段とワープのまとめ</p><h1>移動手段とワープのまとめ</h1>
@@ -76,11 +78,11 @@ ${tbl(['手段', '行ける所', '使えるようになる条件', '料金など
 <p>ダンジョンの外へ出るだけなら、${spell('エスケプ')}（黒魔道士レベル${lv('エスケプ')}）でパーティ全員が脱出できます。</p>
 <h2 id="teleport" data-a="テレポ・リコール・テレポイント・テレポリング・リコールリング・ゲートクリスタル・過去テレポ・Teleport・Recall">テレポとリコールの行き先</h2>
 <p>白魔道士の魔法で、パーティごと移動します。行き先のテレポイントを一度調べて、ゲートクリスタルをもらった人だけが飛べます。〔Ｓ〕は過去の世界です。</p>
-${tbl(['魔法', 'レベル', '行き先', 'マス目', '要るだいじなもの'], TELE.map(([n, z, g, k]) => [spell(n), '白' + lv(n), zone(z), g, esc(k)]))}
+${duo(['魔法', 'レベル', '行き先', 'マス目', '要るだいじなもの'], TELE.map(([n, z, g, k]) => [spell(n), '白' + lv(n), zone(z), g, esc(k)]))}
 <p>同じ行き先へ飛べる指輪もあります：${['テレポリングＨ', 'テレポリングＤ', 'テレポリングＭ', 'テレポリングＹ', 'テレポリングＡ', 'テレポリングＶ', 'リコールリングＪ', 'リコールリングＰ', 'リコールリングＭ'].map(item).join('・')}。</p>
 <h2 id="outpost" data-a="アウトポスト・OPテレポ・OP・補給クエスト・コンクェスト・Outpost">アウトポストのワープ</h2>
 <p>所属国とアウトポストの間を飛べます。行き先の地方の補給クエストを終えていて、下のレベルになっていることが条件です。今はサバイバルガイドでも、同じ場所へ行けます。</p>
-${tbl(['地方', 'エリア', 'マス目', '料金', 'レベル'], OP.map(([r, z, g, y, l]) => [esc(r), zone(z), g, `${y}ギル`, `${l}から`]))}
+${duo(['地方', 'エリア', 'マス目', '料金', 'レベル'], OP.map(([r, z, g, y, l]) => [esc(r), zone(z), g, `${y}ギル`, `${l}から`]))}
 <ul>
 <li>所属国から飛ぶ時に話す相手：サンドリアは${zone('北サンドリア')}（L-10）の Jeanvirgaud、バストゥークは${zone('バストゥーク鉱山区')}（K-8）の Conrad、ウィンダスは${zone('ウィンダス港')}（L-4）の Rottata。</li>
 <li>料金は、その地方が自国の支配の時の値です。それ以外の時は3倍になります。ギルの代わりに、10分の1の個人戦績でも払えます。</li>

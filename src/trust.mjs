@@ -41,6 +41,8 @@ export function writeTrustGuide({ SITE, DATA, items, quests, hasPage, head, foot
   const qa = (key, n) => { const h = all.find(([k, q]) => k === key && q.ja === n); if (!h) { miss.push(n); return esc(n); } return `<a href="${BASE}quest/${key}.html#r-${encodeURIComponent(key + ':' + h[1].en)}">${esc(n)}</a>`; };
   const rov = (() => { const f = path.join(SITE, 'mission', 'rov.html'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; })();
   const ms = n => { const m = [...rov.matchAll(/data-id="([^"]+)"><div class="c-no">[^<]*<\/div><div class="c-n"><b>([^<]+)<\/b>/g)].find(x => x[2] === n); if (!m) { miss.push(n); return esc(n); } return a(`mission/rov.html#r-${encodeURIComponent(m[1])}`, n); };
+  // 語の短い4〜5列の表：スマホ幅だけ1件を2段に畳む（style.css の .duo・2026-12-23）
+  const duo = (h, rows) => `<div class="tw"><table class="grid duo"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => (i ? `<td${i > 1 ? ` data-h="${h[i]}"` : ''}>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table></div>`;
   const tbl = (h, rows) => `<div class="tw"><table class="grid"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('')}</table></div>`;
   const html = head(`フェイスの呼べる数と使い方｜4体目・5体目の条件・呼べない時・強くする方法｜${SITE_SHORT}`, 'FF11のフェイスのまとめ。同時に呼べる数を3体から5体に増やす条件、最初に受けるクエスト、呼べない時の理由、使えるコンテンツ、戻すコマンド、フェイスポイントで強くする方法。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › フェイスの呼べる数と使い方</p><h1>フェイスの呼べる数と使い方</h1>
@@ -58,7 +60,7 @@ ${tbl(['同時に呼べる数', '条件', 'もらえる所'], [
 </ul>
 <h2 id="first" data-a="新魔法フェイス・フェイスの始め方・フェイスの取り方・フェイス使用許可証">最初に受けるクエスト</h2>
 <p>三国のどこで受けてもよく、出身や所属の国は関係ありません。レベル5から受けられます。</p>
-${tbl(['クエスト', '受ける相手', '場所', 'もらえるフェイス'], FIRST.map(([c, k, npc, z, g, t]) => [qa(k, `新魔法フェイス（${c}）`), esc(npc), `${zone(z)} ${g}`, trust(t)]))}
+${duo(['クエスト', '受ける相手', '場所', 'もらえるフェイス'], FIRST.map(([c, k, npc, z, g, t]) => [qa(k, `新魔法フェイス（${c}）`), esc(npc), `${zone(z)} ${g}`, trust(t)]))}
 <ul>
 <li>1つ目のクエストだけ、街の外でフェイスを1回呼んでから報告します。2つ目からは、この手順はありません。</li>
 <li>1つ終わると、ほかの国の分も受けられます。</li>

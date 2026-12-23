@@ -17,11 +17,13 @@ function* walk(dir) {
   }
 }
 
-const hits = [];
+const hits = [], leaks = [];
 let files = 0;
 for (const f of walk(ROOT)) {
   files++;
   let s = fs.readFileSync(f, 'utf8');
+  // 作りの途中の文字（値が無い時の undefined など）が文に漏れていないか。公開は止めず、知らせるだけ（2026-12-23・テレポのレベルとデュナミスのNMで漏れていた）
+  if (/\.html$/i.test(f) && path.basename(f) !== 'changes.html') { const m = />[^<]*(undefined|\[object |\bNaN\b|レベル\{|白\{)[^<]*</.exec(s.replace(/<(script|style)[\s\S]*?<\/\1>/g, '')); if (m) leaks.push(`  ${path.relative(ROOT, f)}：${m[0].slice(0, 120)}`); }
   // ライセンスの折りたたみの中は除く
   s = s.replace(/<details>\s*<summary>[^<]*ライセンス[^<]*<\/summary>[\s\S]*?<\/details>/g, '');
   for (const re of NAMES) {
@@ -43,3 +45,4 @@ if (hits.length) {
   process.exit(1);
 }
 console.log(`hidecheck: 全 ${files} ファイルで 0 件`);
+if (leaks.length) console.log(`::warning::hidecheck: 作りの途中の文字が ${leaks.length} ページに出ています\n${leaks.slice(0, 20).join('\n')}`); else console.log('hidecheck: 作りの途中の文字の漏れ 0 件');
