@@ -50,6 +50,7 @@ import { writeSubjob } from './subjob.mjs';
 import { writeExp } from './exp.mjs';
 import { writeChest } from './chest.mjs';
 import { writeSealbf } from './sealbf.mjs';
+import { writeEnm } from './enm.mjs';
 import { writeSkill } from './skill.mjs';
 import { writeStatus } from './status.mjs';
 import { writeTravel } from './travel.mjs';
@@ -820,7 +821,7 @@ const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
-  ['戦いの知識', ['contents', 'sealbf', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
+  ['戦いの知識', ['contents', 'sealbf', 'enm', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
   ['NM・モンスターから取る', ['nm-lottery', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
@@ -850,6 +851,8 @@ ex.home = ex.home.replace('</div></section>', () => lv2.tile + '</div></section>
 const ch2 = writeChest({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, mobsData, mobName, tile });
 ex.home = ex.home.replace('</div></section>', () => ch2.tile + '</div></section>'); ex.urls.push(...ch2.urls); const sealb = writeSealbf({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => sealb.tile + '</div></section>'); ex.urls.push(...sealb.urls); console.log("印章BF", sealb.count, "戦利品あり", sealb.withLoot);
+const enmP = writeEnm({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => enmP.tile + '</div></section>'); ex.urls.push(...enmP.urls); console.log('ENM', enmP.count);
 console.log('宝箱', ch2.count, '地図', ch2.maps, '装備など', ch2.gear, '店の値段', ch2.priced);
 console.log('モンスターの系統', fam2.count, '検索に載せない', fam2.thin, '入口', fam2.link, '青魔法', fam2.blueN);
 const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), trustCount: more.counts.trust });

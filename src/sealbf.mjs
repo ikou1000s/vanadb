@@ -27,7 +27,7 @@ export function writeSealbf({ SITE, DATA, ROOT, items, hasPage, head, foot, esc,
 <h2 id="list">BFの一覧</h2>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="sbl" placeholder="部屋・場所・敵・戦利品で絞る（例：南海の魔神・空蝉の術:弐）"></div>
 <div class="tbl simple2" id="sbl"><div class="r h"><div class="c-n">部屋</div><div class="c-fx">場所・敵・戦利品</div></div>${G.map(g => `<div class="band" id="o${g.orb}" data-band="${esc(bandT(g))}">${esc(bandT(g))} <span>${g.l.length}件</span></div>${g.l.map(row).join('')}`).join('')}</div>
-<p class="same">${a('gear/bcnm.html', '印章BFの装備を性能で見比べる')}${a('contents.html#seal', 'バトルコンテンツの入口')}${a('chest.html', '宝箱とカギの一覧')}${a('genkai.html', '限界突破クエスト')}</p>
+<p class="same">${a('gear/bcnm.html', '印章BFの装備を性能で見比べる')}${a('contents.html#seal', 'バトルコンテンツの入口')}${a('enm.html', 'ENMの一覧')}${a('chest.html', '宝箱とカギの一覧')}${a('genkai.html', '限界突破クエスト')}</p>
 <p class="note">部屋の名前・人数・時間は「FF11用語辞典」、敵と戦利品は有志が公開しているゲームのデータ（GPL-3.0）が元です。人数・時間・レベル制限は、両方にある${L.filter(r => r.src === 1).length}種類で全部一致しました。※は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の各アイテムの入手方法から拾った物で、抜けがあるかもしれません。ギルと出やすさは載せていません。追加で入る品が後から変わっている事もあります。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
   if (miss.length) console.log('印章BF：見つからないエリア', [...new Set(miss)].join('、'));
