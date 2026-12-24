@@ -161,14 +161,23 @@ export function writeAugment(ctx) {
       + `<div class="tbl augp"><div class="r h"><div class="c-n">ランク</div><div class="c-fx">付くオーグメント（最大）</div></div><div class="r"><div class="c-n"><b>${rank(w.q)}</b></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div></div></div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
+  // アンバスケードのジョブマント（22品・12/25）。どのマントも候補と最大値は同じ。元データは FF11用語辞典（src/augcape.json・tools/augwiki/fetch_cape.mjs）
+  const cf = path.join(ROOT, 'src', 'augcape.json'), C = fs.existsSync(cf) ? JSON.parse(fs.readFileSync(cf, 'utf8')) : { ids: {}, mats: [] };
+  const cape = Object.keys(C.ids).map(Number).filter(id => items.get(id)), FSRC = `<a href="${C.src}" rel="noopener" target="_blank">FF11用語辞典の「ジョブマント（アンバスケード）」</a>`;
+  const capeT = i => `<div class="tbl augp"${i ? ` id="${i}"` : ''}><div class="r h"><div class="c-n">渡す素材</div><div class="c-fx">選べる性能（どれか1つ・最大）</div></div>${C.mats.map(m => `<div class="r"><div class="c-n">${ilink(m.item)}<small>最大まで${m.cnt}個</small></div><div class="c-fx">${m.l.map(x => `<span class="aug">${esc(x)}</span>`).join(' ')}</div></div>`).join('')}</div>`;
+  const capeP = 'マウラ（G-9）のNPC「Gorpa-Masorpa」にマントと素材を渡すと付きます。<b>5種類の素材ごとに、性能を1つずつ</b>選べます（全部で5つ）。素材を渡すたびに値が上がり、下は<b>最大まで上げた時の値</b>です。糸と染料で同じ性能を選ぶと、両方が付きます（例：STR+20とSTR+10で、合わせてSTR+30）。';
+  for (const id of cape) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-cape">オーグメント（素材を渡して付ける・最大の値）</h2><p class="note">${capeP}22のジョブのマントで、選べる性能は同じです。元データ：${FSRC}（元データの表に合わせて「%」は付けていません）。<a href="${BASE}augment.html#cape">オーグメント一覧で見る</a></p>${capeT('')}`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
   if (unknown.size) console.log('オーグメント：日本語にできなかった性能名', [...unknown].map(([k, v]) => `${k}×${v}`).join('・'));
 
   const rel = 'augment.html';
-  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・錬成・ジョブピアス・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
-    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成で付ける装備${abd.length + syn.length}品の値と、ソーティのジョブピアス${ear.length}品の最大の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
-<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>錬成</b>＝ヴォイドウォッチの防具にアブダルスコア、免罪装備や四神の装備に免罪符の断片・印章の欠片を合わせて付ける物。<b>ジョブピアス</b>＝ソーティの「？？？ピアス」から出る耳装備で、はじめから付いている物。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。醴泉島などの装備の分は、まだ載せていません（順に足していきます）。</p>
-<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#abd">錬成（アブダルスコア）</a><a href="#syn">錬成（断片・欠片）</a><a href="#ear">ジョブピアス</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
+  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・錬成・ジョブピアス・ジョブマント・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
+    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成で付ける装備${abd.length + syn.length}品の値と、ソーティのジョブピアス${ear.length}品の最大の値と、アンバスケードのジョブマント${cape.length}品に付けられる性能の最大の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・ジョブマント${cape.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
+<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>錬成</b>＝ヴォイドウォッチの防具にアブダルスコア、免罪装備や四神の装備に免罪符の断片・印章の欠片を合わせて付ける物。<b>ジョブピアス</b>＝ソーティの「？？？ピアス」から出る耳装備で、はじめから付いている物。<b>ジョブマント</b>＝アンバスケードの背装備に、素材を渡して付ける物。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。醴泉島などの装備の分は、まだ載せていません（順に足していきます）。</p>
+<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#abd">錬成（アブダルスコア）</a><a href="#syn">錬成（断片・欠片）</a><a href="#ear">ジョブピアス</a><a href="#cape">ジョブマント</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
 <h2 id="odyssey">オデシーの装備をランク30まで強化した時（${ody.length}品）</h2>
 <p>ニャメの防具はType A〜Dから1つを選ぶ方式、ほかは書いてある性能が全部付きます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="od" placeholder="装備の名前・オーグメントで絞る（例：ニャメ、ストアTP）"></div>
@@ -217,6 +226,11 @@ ${syn.map(([id, w]) => [...w.p.map(([g, l]) => [synG(g, 1), l.map(span).join(' '
 <div class="tbl augo" id="er"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">ランク</div></div>
 ${ear.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div><div class="c-bt"><small class="nl">ランク：</small>${rank(w.q)}</div></div>`).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典の表と突き合わせ、違った${ear.filter(([, w]) => w.f).length}品は用語辞典の値に合わせています（元データの値は、その装備のページに書いています）。</p>
+<h2 id="cape">アンバスケードのジョブマントに付ける物（${cape.length}品）</h2>
+<p>${capeP}付けた性能は、素材を渡し直すか${ilink(9225)}で別の性能に変えられます。</p>
+${capeT('cp')}
+<p>選べる性能は、どのジョブのマントも同じです：${cape.map(id => `${esc(C.ids[id])} ${ilink(id)}`).join('・')}</p>
+<p class="note">この節の元データ：${FSRC}。素材5つの記事の表とも突き合わせ、全部一致しています。元データの表に合わせて「%」は付けていません。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
 <h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>
