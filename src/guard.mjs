@@ -5,6 +5,7 @@
 // GitHub の作成記録が失敗になって気づける。外のウィキ（錬成）は一時的な失敗が多いので、警告だけにして止めない。
 import fs from 'node:fs';
 import path from 'node:path';
+import { counts } from './guard_count.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,6 +38,8 @@ const lsbMiss = [];
 try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'lsb.json'), 'utf8')); for (const [k, what, min] of LSB_KEYS) if (Object.keys(o[k] || {}).length < min) lsbMiss.push([`lsb.json の ${k}`, what, true]); } catch {}
 // mobs.json の中の NMの中身（nmInfo。12/15 足した。元の data/mob_skill_lists.yaml などが読めないと空になる）
 try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8')); if (Object.keys(o.nmInfo || {}).length < 2000) lsbMiss.push(['mobs.json の nmInfo', 'NMの中身（レベル・湧き方・技）（LSB）', true]); } catch (e) { /* mobs.json が無い時は下の NEED で止まる */ }
+// 全部の節の数を基準（src/guard_base.json）と比べ、6割を切ったら止める（2026-12-25）。取れなかったファイルを空文字で読み進める取り込みがあり、節の一部だけ消えても「データはある」と数えていた
+try { const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'guard_base.json'), 'utf8')), now = counts(DATA); for (const [f, ks] of Object.entries(base)) for (const [k, n] of Object.entries(ks)) { const m = (now[f] || {})[k] || 0; if (now[f] && m < n * 0.6) lsbMiss.push([`${f} の ${k}`, `${k}（いつもの ${n} に対して ${m}）`, true]); } } catch (e) { console.log('::warning::歯止めの基準が読めない：' + e.message); }
 const miss = NEED.filter(([f]) => !fs.existsSync(path.join(DATA, f)) || fs.statSync(path.join(DATA, f)).size < 100).concat(lsbMiss);
 for (const [f, what, stop] of miss) console.log(`${stop ? '::error::' : '::warning::'}取り込めなかったデータ：${what}（data/${f}）`);
 const stops = miss.filter(x => x[2]);

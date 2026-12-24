@@ -27,8 +27,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 使うと効果が出る装備（2026-12-25〜）
 - enchant.html と装備ページの「使う」の1文（src/enchant.mjs）。items.lua の max_charges・recast_delay・cast_delay と、性能の文の「エンチャント:」「ストック:」「取得…ボーナス:」から作る。使用回数1＝何度でも使える
 
+## 歯止めの基準（2026-12-25〜）
+- src/guard.mjs は data/*.json の節ごとの数を src/guard_base.json と比べ、6割を切ったら公開を止める。元データの形が正しく変わって数が減った時は `node tools/guard_base.mjs` で基準を作り直す
+
 ## 性能の文から逆に引くページ（2026-12-25〜）
-- setbonus.html（コンビネーション・src/setbonus.mjs）・abgear.html（アビリティ・特性・魔法を強化する装備・src/abgear.mjs）・addeffect.html（追加効果・src/addeffect.mjs）。元はゲームの性能の文だけなので、毎月の新しい装備も自動で入る。文に無い数字（性能アップの中身・発動率・揃える数）は足さない
+- setbonus.html（コンビネーション・src/setbonus.mjs）・abgear.html（アビリティ・特性・魔法を強化する装備・src/abgear.mjs）・addeffect.html（追加効果・src/addeffect.mjs）・condgear.html（場所・曜日・天候・相手などの条件・src/condgear.mjs）。元はゲームの性能の文だけなので、毎月の新しい装備も自動で入る。文に無い数字（性能アップの中身・発動率・揃える数）は足さない
 - 前後比較は `node tools/ws/cmp.mjs save 控え.json` → 直して組み立て → `node tools/ws/cmp.mjs diff 控え.json`。組み立て中に本番と比べると「違う」と出るので、終わってから比べる
 
 ## 名前で探すの読み（2026-12-15〜）

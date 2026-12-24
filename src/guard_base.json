@@ -1,0 +1,88 @@
+{
+ "lsb.json": {
+  "sell": 9368,
+  "flags": 14152,
+  "fish": 138,
+  "rods": 20,
+  "blue": 189,
+  "blueMods": 174,
+  "blueTraits": 34,
+  "guild": 1297,
+  "look": 11097,
+  "abil": 616,
+  "ws": 226,
+  "wsStat": 213,
+  "buffKind": 611,
+  "ranks": 33,
+  "traits": 609,
+  "synergy": 7,
+  "zoneRegion": 243,
+  "famName": 208,
+  "famEco": 208,
+  "mabFam": 713,
+  "famRes": 127,
+  "mobRes": 125,
+  "titleGroup": 860,
+  "pets": 98,
+  "jug": 98,
+  "latent": 877,
+  "trustJob": 350
+ },
+ "mobs.json": {
+  "drops": 2845,
+  "steal": 78,
+  "nms": 231,
+  "roe": 162,
+  "nmInfo": 3555
+ },
+ "quests.json": {
+  "quests": 8,
+  "missions": 16
+ },
+ "synth.json": {
+  "（全体）": 4191
+ },
+ "aug.json": {
+  "trials": 759,
+  "pyxis": 27,
+  "names": 2047
+ },
+ "shops.json": {
+  "shops": 254
+ },
+ "helm.json": {
+  "helm": 43
+ },
+ "weather.json": {
+  "zones": 298,
+  "whenPools": 61,
+  "whenOf": 190
+ },
+ "garden.json": {
+  "garden": 360
+ },
+ "guildpoints.json": {
+  "cols": 6,
+  "list": 1210
+ },
+ "furnishing.json": {
+  "cols": 9,
+  "mog": 59,
+  "list": 498
+ },
+ "puppet.json": {
+  "cols": 10,
+  "list": 127
+ },
+ "automaton.json": {
+  "skills": 12,
+  "attachments": 12,
+  "spells": 82
+ },
+ "jpgifts.json": {
+  "list": 1455
+ },
+ "despoil.json": {
+  "list": 7
+ }
+}

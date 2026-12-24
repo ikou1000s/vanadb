@@ -14,7 +14,7 @@ export function writeAddEffect({ items, desc, hasPage, catOf, head, foot, esc, B
   const by = new Map(), all = new Set();
   for (const [id, it] of items) {
     if (!['Weapon', 'Armor'].includes(it.category) || !it.ja || !hasPage(id)) continue;
-    for (const m of String((desc.get(id) || {}).ja || '').matchAll(/(\S*:)?追加効果(?:\([^)]*\))?[:：]([^\n]*)/g)) {
+    for (const m of String((desc.get(id) || {}).ja || '').matchAll(/(\S*:|対[^\s:]+?)?追加効果(?:\([^)]*\))?[:：]([^\n]*)/g)) {
       const pre = (m[1] || '').replace(/:$/, ''), k = m[2].replace(/ アフターグロウ.*$| エンチャント:.*$| 夜間:.*$/, '').replace(/^へヴィ/, 'ヘヴィ').replace(/^眠り$/, '睡眠').trim(); if (!k) continue; // へ（ひらがな）と「眠り」は同じ効果の書き方の違い
       if (!by.has(k)) by.set(k, []); if (!by.get(k).some(x => x[0] === id)) by.get(k).push([id, it, pre]); all.add(id);
     }
