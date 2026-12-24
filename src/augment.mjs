@@ -270,12 +270,19 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-al">オーグメント（アルビオン・スカーム・石ごとの最高値）</h2><p class="note">${alP}${g < 5 ? `この表は、${esc(AL.g[g].n)}の5部位に共通です。` : g < 7 ? `Ｄの上限はこの武器の値で、ほかは${esc(AL.g[g].n)}に共通です。` : ''}${g === 0 ? alY : ''}元データ：${g < 5 ? FFO('アルビオン・スカーム防具', AL.arm) : FFO('アルビオン・スカーム武器', AL.wep)}。<a href="${BASE}augment.html#alluvion">オーグメント一覧で見る</a></p>${alT(g, d)}`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
+  // 鍵の箱・NM・アビセアで、はじめから付いて出る古い装備（12/25・tools/augwiki/keys.mjs）。ほかの節が既にある品は出さない。g が無い品は、値が分からない物
+  const KY = Object.entries(JSON.parse(fs.readFileSync(new URL('./augkeys.json', import.meta.url), 'utf8'))).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id) && !pageHtml.has(id)), kyV = KY.filter(([, x]) => x.g), kyN = KY.filter(([, x]) => !x.g);
+  for (const [id, x] of kyV) {
+    pageHtml.set(id, `<h2 id="aug-key">オーグメント（鍵の箱やNMなどから出る物に付く・報告された最大の値）</h2><p class="note">店売りや合成の物ではなく、下の所から出た物に、はじめから付いている事があります。どれが付くか・値はランダムで、下は<b>候補ごとの、報告された最大の値</b>です（全部が一度に付くわけではありません。「-」は下がる性能）。元データ：${WSRC}を日本語の表記に直した物（ほかの資料とは照らせていません。NMの名前は英語のまま）。${x.m ? `読み取れない候補が${x.m}つあり、省いています。` : ''}<a href="${BASE}augment.html#keys">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">出る所</div><div class="c-fx">付くオーグメントの候補（最大）</div></div>${x.g.map(([h, l]) => `<div class="r"><div class="c-n"><b>${h ? esc(h) : '—'}</b></div><div class="c-fx">${chips(l)}</div></div>`).join('')}</div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
+  for (const [id] of kyN) pageHtml.set(id, '<h2 id="aug-none">オーグメント（値は未確認）</h2><p class="note">オーグメントが付く事がある装備です。付く性能と値は、載せてよい元データで確かめられていないので出していません。ご存じの方は、ページの下の「要望・修正・改善を送る」から教えてください。</p>');
   if (unknown.size) console.log('オーグメント：日本語にできなかった性能名', [...unknown].map(([k, v]) => `${k}×${v}`).join('・'));
 
   const rel = 'augment.html';
   const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・アルビオン・スカーム・錬成・ジョブピアス・ジョブマント・エアリキッド・ワークスグリース・討伐証の防具・醴泉島の装備（Oseem）・シニスターレインの報酬・ジョブのマント（幻光結晶）・レリック装束・リンバス・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
     `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成で付ける装備${abd.length + syn.length}品の値と、ソーティのジョブピアス${ear.length}品の最大の値と、アンバスケードのジョブマント${cape.length}品に付けられる性能の最大の値と、西アドゥリンのBenjamienで強化する装備${air.length}品のランク15の値と、ワークスグリースで付ける装備${hw.length}品の値と、アビセアの討伐証と交換する防具${dom.length}品の候補ごとの最大の値と、ノーグのOseemで付ける醴泉島の装備${oseem.length}品・シニスターレインの報酬${srG.length}品・幻光結晶で付けるジョブのマント${jseG.length}品の候補ごとの最大の値と、レリック装束${relN + r2.length}品に付く効果と、リンバスで強化する装備${lim.length}品のランク30の値と、メイジャンの試練の報酬で決まって付く値（${weapons.length + mg2.length}品）と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・アルビオン・スカーム${al.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・ジョブマント${cape.length}品・エアリキッド${air.length}品・ワークスグリース${hw.length}品・討伐証の防具${dom.length}品・醴泉島の装備${oseem.length}品・シニスターレイン${srG.length}品・ジョブのマント（幻光結晶）${jseG.length}品・レリック装束${relN + r2.length}品・リンバス${lim.length}品・メイジャンの試練${weapons.length + mg2.length}品・そのほか${S3.length}品・アビセアの箱${px.length}品</span></h1>
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・アルビオン・スカーム${al.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・ジョブマント${cape.length}品・エアリキッド${air.length}品・ワークスグリース${hw.length}品・討伐証の防具${dom.length}品・醴泉島の装備${oseem.length}品・シニスターレイン${srG.length}品・ジョブのマント（幻光結晶）${jseG.length}品・レリック装束${relN + r2.length}品・リンバス${lim.length}品・メイジャンの試練${weapons.length + mg2.length}品・そのほか${S3.length + kyV.length}品・アビセアの箱${px.length}品</span></h1>
 <p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>錬成</b>＝ヴォイドウォッチの防具にアブダルスコア、免罪装備や四神の装備に免罪符の断片・印章の欠片を合わせて付ける物。<b>ジョブピアス</b>＝ソーティの「？？？ピアス」から出る耳装備で、はじめから付いている物。<b>ジョブマント</b>＝アンバスケードの背装備に、素材を渡して付ける物。<b>エアリキッド</b>＝メナスインスペクターの装備を、西アドゥリンのNPC「Benjamien」でランク15まで強化した時の値。<b>ワークスグリース</b>＝西アドゥリンのNPC「Heemo-Weemo」が付ける、決まった値。<b>討伐証の防具</b>＝アビセアの覇者エリアで討伐証と交換する防具に、はじめから付いている物。<b>醴泉島の装備</b>＝ノーグのNPC「Oseem」に魂石かダークマターで付けてもらう物で、候補ごとの最大の値。<b>シニスターレイン</b>＝報酬の装備に、はじめから付いている物。<b>ジョブのマント（幻光結晶）</b>＝インカージョンの箱から出る物に付いているか、西アドゥリンのNPC「Detrovio」に付けてもらう物。<b>レリック装束</b>＝打ち直したレリック装束に、はじめから付いている効果と、打ち直す前の+2 にメイジャンの試練で付く効果。<b>リンバス</b>＝テメナスとアポリオンの装備を、ランク30まで強化した時の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。値を確かめられていない装備は、そのページに「未確認」と書いています。</p>
 <p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#alluvion">アルビオン・スカームの装備</a><a href="#abd">錬成（アブダルスコア）</a><a href="#syn">錬成（断片・欠片）</a><a href="#ear">ジョブピアス</a><a href="#cape">ジョブマント</a><a href="#air">エアリキッドで強化する装備</a><a href="#hw">ワークスグリースで付ける装備</a><a href="#dom">討伐証と交換する防具</a><a href="#oseem">Oseemで付ける醴泉島の装備</a><a href="#sr">シニスターレインの報酬</a><a href="#jse">幻光結晶で付けるジョブのマント</a><a href="#relic">レリック装束（打ち直し品）</a><a href="#relic2">レリック装束+2</a><a href="#limbus">リンバスの装備</a><a href="#magian">メイジャンの試練</a><a href="#magian2">メイジャンの試練（道すじが多い武器）</a><a href="#pyxis">アビセアの箱</a><a href="#small">そのほか</a></p>
 <h2 id="odyssey">オデシーの装備をランク30まで強化した時（${ody.length}品）</h2>
@@ -393,14 +400,15 @@ ${weapons.map(([id, l]) => maxOf(l).map((t, i) => { const [n, first] = steps(t);
 <h2 id="magian2">メイジャンの試練で付く・道すじが多い武器と首（${mg2.length}品）</h2>
 <p>選ぶ道すじごとに、仕上がりの性能が違います。中身は、それぞれの装備のページに載せています（かっこの中は、道すじの数）。</p>
 <p>${mg2.map(([id, x]) => `${ilink(id)}<small class="nl">（${x.r.length}）</small>`).join('・')}</p>
-<h2 id="small">そのほか（${S3.length}品）</h2>
+<h2 id="small">そのほか（${S3.length + kyV.length}品）</h2>
 <p>中身は、それぞれの装備のページに載せています。</p>
 <p><b>受け取る時に選べる物</b>：${s3('sel').map(([id]) => ilink(id)).join('・')}</p>
 <p><b>アロイトニックで強化する首</b>：${s3('tor').map(([id]) => ilink(id)).join('・')}</p>
 <p><b>クエスト「とある契約」の武器</b>：${s3('con').map(([id]) => ilink(id)).join('・')}</p>
+<p id="keys"><b>鍵の箱・NM・アビセアで出る古い装備</b>：${kyV.map(([id]) => ilink(id)).join('・')}</p>
 <p><b>箱・鍵・クエストで出る物</b>：${s3('misc').map(([id]) => ilink(id)).join('・')}</p>
 <p><b>メイジャンの試練（資料が1つだけの物）</b>：${s3('mgw').map(([id]) => ilink(id)).join('・')}</p>
-<p class="note">付く事は分かっていても、値を確かめられていない装備が${S4.length}品あります（それぞれのページに「未確認」と書いています）。</p>
+<p class="note">付く事は分かっていても、値を確かめられていない装備が${S4.length + kyN.length}品あります（それぞれのページに「未確認」と書いています）。</p>
 <h2 id="pyxis">アビセアの箱で幅つきで付く（${px.length}品）</h2>
 <p>候補のうちいくつかが付きます（どれが付くか・いくつになるかはランダム）。値は、付く時の最大の値です。</p>
 <div class="tbl aug"><div class="r h"><div class="c-n">装備</div><div class="c-lv">エリア</div><div class="c-fx">候補（最大の値）</div></div>

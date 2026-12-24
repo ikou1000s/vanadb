@@ -38,7 +38,7 @@ Object.assign(NAME, { // 錬成（免罪符の断片・四神の印章の欠片�
   'any primary stat': 'STR〜CHRのどれか', 'any elemental resist': '耐属性（火〜闇）のどれか', 'any status resist': '状態異常のレジストのどれか',
 });
 Object.assign(NAME, { // アビセアの討伐証と交換する防具の分。ゲーム内の説明文か、用語辞典のその装備の記事にある言い方（歌再詠唱時間はメデーリタムの記事）
-  zanshin: '残心', 'resist petrify': 'レジストペトリ', 'resist charm': 'レジストチャーム', 'resist curse': 'レジストカーズ', 'song recast delay': '歌再詠唱時間', 'magic critical hit damage': '魔法クリティカルヒットダメージ', 'divine magic skill': '神聖魔法スキル', 'blood pact ability delay': '契約の履行使用間隔',
+  delay: '隔', zanshin: '残心', 'resist petrify': 'レジストペトリ', 'resist charm': 'レジストチャーム', 'resist curse': 'レジストカーズ', 'song recast delay': '歌再詠唱時間', 'magic critical hit damage': '魔法クリティカルヒットダメージ', 'divine magic skill': '神聖魔法スキル', 'blood pact ability delay': '契約の履行使用間隔',
 });
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）
