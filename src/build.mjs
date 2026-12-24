@@ -51,6 +51,7 @@ import { writeSubjob } from './subjob.mjs';
 import { writeExp } from './exp.mjs';
 import { writeChest } from './chest.mjs';
 import { bfAcq } from './bfacq.mjs';
+import { nmUse } from './nmuse.mjs';
 import { writeSealbf } from './sealbf.mjs';
 import { writeEnm } from './enm.mjs';
 import { writeNmLists } from './nmlists.mjs';
@@ -193,7 +194,7 @@ const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return
 // 外のウィキの入手方法（src/obtain.json）。アイテムのページを作る時に1回だけ用意する
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
-let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); // 印章BF・ENM・宝箱（src/bfacq.mjs）
+let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }); // 印章BF・ENM・宝箱（src/bfacq.mjs）
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -210,7 +211,7 @@ const acqHtml = id => {
   const fw = fishOf.get(id);
   if (fw) h += '<h3>釣りで取れる' + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') : '<li class="nl">釣れる場所は元データに無し</li>') + '</ul><p class="note">釣りスキルの目安 ' + fw.skill + '。エサ・竿と、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
-  h += bfa().html(id, { esc, BASE });
+  h += nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE });
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
   if (steal.length) h += '<h3>ぬすむ</h3><ul class="acq">' + steal.slice(0, 20).map(([m, z]) => '<li><b>' + esc(mobName(m)) + '</b> <span class="zn">' + esc(zoneJaById(z)) + '</span></li>').join('') + '</ul>';
   if (dl.length || steal.length) h += '<p class="note">ドロップ・ぬすむは有志が公開しているデータから。モンスター名は英語、出やすさは目安です。' + (dl.some(x => x[4]) ? '※のNMのドロップは FFXIclopedia（CC BY-SA 3.0）から（出やすさの記載なし）。' : '') + '</p>';
@@ -614,7 +615,7 @@ ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants
 ${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="note"><a href="${lookSeries().urlOf(id)}">このシリーズの見た目（部位ごとの同じ見た目の装備）</a></p>` : ''}${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
 ${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。見た目の固定（ロックスタイル）選びに。${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}${lookSeries().urlOf(id) ? ` ／ <a href="${lookSeries().urlOf(id)}">シリーズで見る</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
 ${au.pageHtml.get(id) || ''}
-<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
+${nmUseHtml(id)}<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
 ${guildHtml(id)}
 <p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${/id="aug-cape"/.test(au.pageHtml.get(id) || '') ? '' : au.pageHtml.has(id) ? (/id="aug-nolan0"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの中身' : /id="aug-(odyssey|nolan)"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの途中のランクの値' : 'と、ほかのオーグメント（オデシーなど）') : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
 ${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
@@ -849,7 +850,7 @@ const groupMore = html => {
 const tile = (href, label, n, ic, cls = '') => `<a class="tile ${cls}" href="${href}"><span class="ic">${esc(ic)}</span><span><b>${esc(label)}</b><span class="n">${n.toLocaleString()}件</span></span></a>`;
 const synthAll = loadSynth(DATA, items).synth;
 console.log('合成', loadSynth(DATA, items).stats);
-const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, guildHtml, blogUses });
+const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, nmUseHtml, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, guildHtml, blogUses });
 console.log('装備以外', JSON.stringify(more.counts));
 const qs2 = writeQuests({ items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile });
 console.log('クエスト・ミッション', JSON.stringify(qs2.counts));

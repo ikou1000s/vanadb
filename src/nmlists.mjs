@@ -21,7 +21,7 @@ export function writeNmLists({ SITE, DATA, ROOT, items, hasPage, head, foot, esc
   const page = (rel, title, desc, h1, cnt, body, label, ic) => { fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide"><p class="crumb">${a('', 'トップ')} › ${h1}</p><h1>${h1} <span class="cnt">${cnt}</span></h1>\n${body}\n</main><script src="${BASE}list.js?v=${VER}"></script>` + foot); urls.push(`${ORIGIN}/${rel}`); out.push(tile(`${BASE}${rel}`, label, parseInt(cnt, 10), ic, 'ex')); };
 
   // ウォンテッド
-  const W = J(ROOT, 'wanted.json'), cls = [...new Set(W.map(r => r.cl))].sort((x, y) => x - y), need = c => (c < 99 ? [3, 1000] : c < 119 ? [30, 5000] : [50, 10000]);
+  const W = J(ROOT, 'wanted.json'), cls = [...new Set(W.map(r => r.cl))].sort((x, y) => x - y), need = c => (c < 99 ? [3, 1000] : c < 119 ? [30, 5000] : [50, 10000]); // src/nmuse.mjs の need と同じ
   const wrow = r => `<div class="r" id="w-${slug(r.en)}"><div class="c-n"><b>${esc(r.en)}</b><small>${esc(r.fam)}</small></div><div class="c-fx">${line('場所', `${zone(r.zone)}（${pos(r.pos)}）`)}${line('ワープ先', r.warp ? pos([r.warp]) : '')}${line('装備', r.gear.map((g, i) => il(g) + (r.up[i] ? `（<a href="${BASE}item/${r.up[i]}.html">${/改$/.test(items.get(r.up[i]).ja) ? '改' : '+1'}</a>）` : '')).join('・'))}${line('強化の素材', IL(r.mat))}</div></div>`;
   page('wanted.html', 'ウォンテッドNMの一覧｜場所・レベル・装備・強化の素材', `FF11の「ユニティ：ウォンテッド」のNM${W.length}体の一覧。コンテンツレベルごとに、呼び出す場所、ワープ先、手に入る装備、「+1」にする強化の素材をまとめました。要るユニティポイントと経験値も。`, 'ウォンテッドNMの一覧', `${W.length}体`,
     `<p class="lead">エミネンス・レコードの「ユニティ：ウォンテッド」で呼び出すNMです。どこへ行けば、どの装備と強化の素材が手に入るかを、弱い順に並べました。</p>

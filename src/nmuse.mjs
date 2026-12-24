@@ -1,0 +1,22 @@
+// 品のページの「使い道」：渡すと出るNM（アビセア・ギアスフェット）と、強化できる装備（ウォンテッドの素材）。「+1」の装備には作り方（2026-12-25・Addness fc1958b6）
+// 元は src/wanted.json・src/geas.json・src/abyssea_nm.json（一覧のページと同じ）
+import fs from 'node:fs';
+import path from 'node:path';
+import { slug } from './nmlists.mjs';
+export const need = cl => (cl < 99 ? [3, 1000] : cl < 119 ? [30, 5000] : [50, 10000]); // 「+1」に要る素材の数とユニティポイント
+export function nmUse({ ROOT, zoneJa }) {
+  const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')), pop = new Map(), mat = new Map(), made = new Map(), add = (m, id, x) => { if (typeof id !== 'number') return; if (!m.has(id)) m.set(id, []); m.get(id).push(x); };
+  for (const r of J('wanted.json')) r.gear.forEach((g, i) => { if (!r.up[i]) return; for (const m of r.mat) { add(mat, m, [g, r.up[i], r.cl]); add(made, r.up[i], [g, m, r.cl, r.en]); } });
+  const G = J('geas.json'); for (const r of G.l) for (const [id, q] of r.need) add(pop, id, { n: r.en, z: G.GR[r.g][0], h: 'geas.html#n-' + slug(r.en), q, any: r.any });
+  for (const x of J('abyssea_nm.json')) for (const id of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), h: `abyssea-nm.html#z${x.z}-${slug(x.en)}`, q: 1, more: x.it.length > 1 });
+  const nm = (id, items) => (items.get(id) || {}).ja || '';
+  return {
+    use: (id, { items, esc, BASE }) => { const p = pop.get(id) || [], m = mat.get(id) || []; if (!p.length && !m.length) return ''; let h = '<h2 id="use">使い道</h2>';
+      if (m.length) h += `<h3>「+1」にできる装備 <span class="cnt">${m.length}品</span></h3><ul class="acq">${m.map(([g, u, cl]) => `<li><b><a href="${BASE}item/${u}.html">${esc(nm(u, items))}</a></b> <span class="nl">（${esc(nm(g, items))}に、この素材${need(cl)[0]}個とユニティポイント${need(cl)[1].toLocaleString('en-US')}）</span></li>`).join('')}</ul>`;
+      const any = p.filter(x => x.any), one = p.filter(x => !x.any); // 共通の品（どれか1つでよい品）は、エリアごとに1行にまとめる
+      if (p.length) h += `<h3>渡すと呼べるNM <span class="cnt">${p.length}体</span></h3><ul class="acq">${one.map(x => `<li><b><a href="${BASE}${x.h}">${esc(x.n)}</a></b> <span class="zn">${esc(x.z)}</span>${x.q > 1 ? ` <span class="nl">（${x.q}個）</span>` : ''}${x.more ? ' <span class="nl">（ほかの品も一緒に渡す）</span>' : ''}</li>`).join('')}${[...new Set(any.map(x => x.z))].map(z => { const l = any.filter(x => x.z === z); return `<li><b><a href="${BASE}geas.html#any">ギアスフェットの一番下の強さのNM ${l.length}体</a></b> <span class="zn">${esc(z)}</span> <span class="nl">（どれを呼ぶ時も使える品の1つ${l[0].q > 1 ? `・${l[0].q}個` : ''}）</span></li>`; }).join('')}</ul>`;
+      return h; },
+    made: (id, { items, esc, BASE }) => { const l = made.get(id); if (!l) return ''; return `<h3>強化で作る</h3><ul class="acq">${l.map(([g, m, cl, en]) => `<li><b><a href="${BASE}item/${g}.html">${esc(nm(g, items))}</a></b>に、<a href="${BASE}item/${m}.html">${esc(nm(m, items))}</a> ${need(cl)[0]}個とユニティポイント${need(cl)[1].toLocaleString('en-US')} <span class="nl">（素材は<a href="${BASE}wanted.html#w-${slug(en)}">ウォンテッドの${esc(en)}</a>から）</span></li>`).join('')}</ul>`; },
+    size: [pop.size, mat.size, made.size],
+  };
+}
