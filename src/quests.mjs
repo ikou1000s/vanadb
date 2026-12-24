@@ -131,6 +131,14 @@ export function writeQuests(ctx) {
     if ((m = /^(?:complete (.+?)(?: once)?\.?|(.+?) (?:completed?))$/i.exec(x)) && (h = msName((m[1] || m[2]).replace(/^.*?mission \d+(?:-\d+)?:? /i, '')))) return h + 'をクリア';
     if ((m = /^must be on the (.+?) mission\.$/i.exec(x)) && (h = msName(m[1]))) return h + 'の途中';
     if ((m = /^complete (.+?) and be on mission (.+)$/i.exec(x)) && msName(m[1]) && msName(m[2])) return msName(m[1]) + 'をクリアし、' + msName(m[2]) + 'の途中';
+    if (/^no other wsnm quest active$/i.test(x)) return 'ほかのWSNMのクエストを受けていないこと';
+    if (/^legend rank in all coalitions$/i.test(x)) return 'すべてのワークスの評価が「レジェンド」';
+    if ((m = /^complete (\d+) separate (?:roe quests )?objectives in records of eminence$/i.exec(x))) return `エミネンス・レコードの目標を${m[1]}個達成`;
+    if ((m = /^mission (\d+-\d+)$/i.exec(x))) return `ミッション${m[1]}`;
+    if ((m = /^(.+?) or (.+?) (?:level |lv\.?)(\d+)(?:\+| minimum)?$/i.exec(x) || (m = /^level (\d+)\+? (.+?) or (.+)$/i.exec(x)) && [0, m[2], m[3], m[1]]) && jb(m[1]) && jb(m[2])) return `${jb(m[1])}か${jb(m[2])}がLv${m[3]}以上`;
+    if (/^the following areas under allied control:$/i.test(x)) return '次のエリアが連合軍支配の時：';
+    if ((m = /^(.+?) under allied control \(any nation\)$/i.exec(x)) && jaOnlyName(zoneTxt(m[1]))) return esc(zoneTxt(m[1])) + 'が連合軍支配の時';
+    if ((m = /^(?:abyssea - )?.+$/i.exec(x)) && /^(.+?)( access)?$/i.test(x)) { const z = x.replace(/^access to | access$/gi, ''); if (jaOnlyName(zoneTxt(z))) return esc(zoneTxt(z)) + (z !== x ? 'に入れること' : ''); }
     if ((h = msName(x.replace(/^(?:.*?mission(?: [\d-]+)?|zm\d+|pm[\d-]+): /i, '')))) return h;
     if (/[\s']/.test(x) && (h = findItem(x))) return h;
     return ''; };
