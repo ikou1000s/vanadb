@@ -24,6 +24,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - ws/番号.html（src/wspages.mjs）。連携の決まり29通りはブログ記事164の計算機と同じ表。点検は `node tools/ws/check.mjs 記事164の控え`（属性と全部の組み合わせを突き合わせ、リンク切れも見る）
 - 装備ページの性能の文に出るWSの名前は wsLinker でリンクになる
 
+## 使うと効果が出る装備（2026-12-25〜）
+- enchant.html と装備ページの「使う」の1文（src/enchant.mjs）。items.lua の max_charges・recast_delay・cast_delay と、性能の文の「エンチャント:」「ストック:」「取得…ボーナス:」から作る。使用回数1＝何度でも使える
+
 ## 名前で探すの読み（2026-12-15〜）
 - 漢字を含む名前に、作る時に読み（カタカナ）を付けて find.json・find-x.json の各行の7つ目に入れる（src/yomi.mjs・kuromoji＝Apache-2.0、辞書 IPADIC）。ブラウザには読みの字だけ渡す
 - 誤読の直し表：**src/yomi_fix.json**（{"語": "読み（カタカナ）"}。名前の一部でも名前そのものでもよい。長い語から先に当てはめる）。足したら build し直すだけ
