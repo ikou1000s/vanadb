@@ -19,3 +19,11 @@ FFXIclopedia（CC BY-SA 3.0）の各アイテムのページの「How to Obtain�
 訳の無い型を多い順に見るには、tools/obtain/count.mjs（obtain.json と訳を読む）を使う。型の作り方は src/obtain.mjs の toTpl と tools/obtain/tpl.mjs で同じにしておく。
 
 2026-12-15：fetch_search.mjs（ウィキの検索で名前が完全一致）で +96品、fetch_alt.mjs（品の名前から作ったページ名の候補と、Ergon Tincture・◯◯ Glyph・Temenos N-F1 などの決まった呼び名で直接引く。入手の節がもうある品は触らない）で +71品。残りの多くはウィキ側も「Information Needed」か入手の節が無い。
+
+## 名前の日本語（src/names_ja.json・2026-12-24）
+
+    OBT_MISS=控え/miss.txt node src/build.mjs                    # 日本語にできなかったリンクの名前を多い順に出す
+    node tools/obtain/ffo_names.mjs 4 控え/miss.txt 控え          # 4回以上出る名前を用語辞典で引く（4本並行・最大55秒・約35件/秒）。結果は 控え/ffo_res.json にたまる
+
+記事の「読み/英語名」と英語名が同じ物だけを src/names_ja.json に入れる。「飛んだが一致しない」は別の物のことがある（Wild Rabbit→野兎の尻尾 など）ので、目で見て選ぶ。モンスター・NPCは用語辞典の記事名も英字なので英語のままでよい。
+2026-12-24 に2回以上出る名前（約1,790件）は引き終えた。残りは1回だけの名前。
