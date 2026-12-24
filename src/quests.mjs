@@ -89,7 +89,52 @@ export function writeQuests(ctx) {
   const locTxt = (zone, loc) => { const g = /\(([A-Z]-\d+)\)/.exec(loc || ''); return esc(zoneTxt(zone)) + (g ? ` <span class="grid">${g[1]}</span>` : ''); };
   // 国名（外のウィキの行は「Jeuno Fame 4」の形）
   const NATION = [["San d'Oria", 'サンドリア'], ['Bastok', 'バストゥーク'], ['Windurst', 'ウィンダス'], ['Jeuno', 'ジュノ'], ['Adoulin', 'アドゥリン'], ['Aht Urhgan', 'アトルガン']];
-  const reqTxt = r => esc(NATION.reduce((t, [e, j]) => t.replace(new RegExp(e + '(?= Fame)', 'g'), j), r)).replace(/Lv\.?\s?(\d+)\+/g, 'Lv$1以上').replace(/\b([A-Z]{3})\b/g, (m, c) => jobByEns.get(c) || m).replace(/Fame/g, '名声').replace(/Rank/g, 'ランク');
+  const reqTxt0 = r => esc(NATION.reduce((t, [e, j]) => t.replace(new RegExp(e + '(?= Fame)', 'g'), j), r)).replace(/Lv\.?\s?(\d+)\+/g, 'Lv$1以上').replace(/\b([A-Z]{3})\b/g, (m, c) => jobByEns.get(c) || m).replace(/Fame/g, '名声').replace(/Rank/g, 'ランク');
+  // 条件の欄を「,」ごとに見て、決まった型だけ日本語にする（2026-12-25）。型に当たらない語は前のまま（reqTxt0）
+  const SKILL_JA = new Map(); if (fs.existsSync(path.join(DATA, 'skills.lua'))) for (const s of readLua(path.join(DATA, 'skills.lua')).values()) if (s.en && s.ja) SKILL_JA.set(zkey(s.en), s.ja);
+  const CITY = [...NATION, ['Selbina/Rabao', 'セルビナ・ラバオ'], ['Rabao/Selbina', 'セルビナ・ラバオ'], ['Selbina', 'セルビナ'], ['Rabao', 'ラバオ'], ['Kazham', 'カザム'], ['Norg', 'ノーグ'], ['Tenshodo', '天晶堂'], ['Bastok/Windurst', 'バストゥーク・ウィンダス'], ['home nation', '所属国']];
+  const city = s => (CITY.find(([e]) => e.toLowerCase() === s.trim().toLowerCase()) || [])[1] || (jaOnlyName(zoneTxt(s.trim())) ? zoneTxt(s.trim()) : '');
+  const jaOnlyName = s => /[ぁ-んァ-ヶ一-龠]/.test(s);
+  const EXP = new Map(Object.entries({ 'wings of the goddess': 'アルタナの神兵', 'treasures of aht urhgan': 'アトルガンの秘宝', 'chains of promathia': 'プロマシアの呪縛', 'rise of zilart': 'ジラートの幻影', 'rise of the zilart': 'ジラートの幻影', 'seekers of adoulin': 'アドゥリンの魔境', 'vision of abyssea': '禁断の地アビセア' }));
+  const COAL = ['', 'ルーキー', 'スタッフ', 'パートナー', 'アドバイザー', 'アーティスト', 'チーフ', 'マイスター', 'レジェンド'];
+  const COAL_EN = { probationer: 2, disciple: 3, contributor: 4, contributer: 4, partner: 5, advisor: 6, magnate: 7, legend: 8 };
+  const msName = n => { const k = zkey(n); const qn = qByZ.get(k); return qn ? qLink(qn) : msByZ.has(k) ? `<a href="${BASE}mission/${msByZ.get(k)[0]}.html">${esc(msByZ.get(k)[1])}</a>` : ''; };
+  const reqOne = x => { let m, h; x = x.trim();
+    if ((m = /^or (.+)$/i.exec(x))) { const o = reqOne(m[1]); return o ? 'または' + o : ''; }
+    if ((m = /^complete (two|three) of the following quests:$/i.exec(x))) return `次のうち${{ two: 2, three: 3 }[m[1].toLowerCase()]}つをクリア：`;
+    const jb = s => jobByEn.get(s.trim().toLowerCase()) || jobByEns.get(s.trim());
+    if ((m = /^(?:job |main job )?(?:level|lv\.?) ?(\d+)(\+?)(?: (?:on current job|minimum|or higher))?$/i.exec(x))) return `Lv${m[1]}以上`;
+    if ((m = /^(?:level|lv\.?) ?(\d+)\+? (.+)$/i.exec(x)) && jb(m[2])) return `${jb(m[2])}Lv${m[1]}以上`;
+    if ((m = /^(.+?) (?:(?:level|lv\.?) ?)?(\d+)\+?(?: minimum)?$/i.exec(x)) && jb(m[1])) return `${jb(m[1])}Lv${m[2]}以上`;
+    if ((m = /^(.+?) skill (\d+)\+?(?: minimum)?$/i.exec(x)) && SKILL_JA.has(zkey(m[1]))) return `${SKILL_JA.get(zkey(m[1])).replace(/スキル$/, '')}スキル${m[2]}以上`;
+    if ((m = /^(?:adventuring fellow|npc) level (\d+) minimum$/i.exec(x))) return `フェローのLv${m[1]}以上`;
+    if ((m = /^level (\d+) in any craft$/i.exec(x))) return `どれかの合成スキルが${m[1]}以上`;
+    if ((m = /^level cap:? (\d+)$/i.exec(x))) return `レベル制限${m[1]}`;
+    if ((m = /^(?:level (\d+) fame|fame (?:level )?(\d+)\+?)$/i.exec(x))) return `名声 ${m[1] || m[2]}`;
+    if ((m = /^fame (\d+) \((.+)\)$/i.exec(x)) && city(m[2])) return `${esc(city(m[2]))} 名声 ${m[1]}`;
+    if ((m = /^(.+?) fame(?: rank)?:? (\d+)$/i.exec(x)) && city(m[1])) return `${esc(city(m[1]))} 名声 ${m[2]}`;
+    if ((m = /^(.+?) fame:?(?: \?)?$/i.exec(x)) && city(m[1])) return `${esc(city(m[1]))}の名声（要る値は不明）`;
+    if ((m = /^(.+?) rank:? (\d+)$/i.exec(x)) && city(m[1])) return `${esc(city(m[1]))}のランク${m[2]}`;
+    if ((m = /^rank (\d+) in home nation$/i.exec(x))) return `所属国のランク${m[1]}`;
+    if (/^sufficient rank points$/i.test(x)) return 'ランクポイントが足りていること';
+    if (/^area under beastmen control$/i.test(x)) return 'その地域が獣人支配の時';
+    if ((m = /^region must be under (san d'oria|bastok|windurst) control$/i.exec(x))) return `その地域が${city(m[1])}支配の時`;
+    if ((m = /^(\d)-(\d) imprimaturs?$/i.exec(x))) return `コールチケット${m[1]}〜${m[2]}枚`;
+    if ((m = /^(?:(inventor|scout)'?s'? )?coalition rank (\d) ?: ?([a-z]+)(?: rank)?$/i.exec(x)) && COAL_EN[m[3].toLowerCase()] === +m[2]) return `${m[1] ? (/^inv/i.test(m[1]) ? 'インベンター・' : 'スカウト・') : ''}ワークスの評価「${COAL[+m[2]]}」`;
+    if ((m = /^(.+?)(?: (?:expansion|required))$/i.exec(x)) && EXP.has(m[1].toLowerCase())) return EXP.get(m[1].toLowerCase());
+    if (EXP.has(x.toLowerCase())) return EXP.get(x.toLowerCase());
+    if ((m = /^(\d)-(\d) party members$/i.exec(x))) return `${m[1]}〜${m[2]}人`;
+    if (/^traverser stone in inventory when checking cavernous maw$/i.test(x) && findItem('Traverser stone')) return `${findItem('Traverser stone')}を持って禁断の口（Cavernous Maw）を調べる`.replace('「禁断の口」', 'Cavernous Maw ');
+    if ((m = /^(.+?) not active$/i.exec(x)) && (h = msName(m[1]))) return h + 'を受けていないこと';
+    if ((m = /^(.+?) active$/i.exec(x)) && (h = msName(m[1]))) return h + 'を受けている間';
+    if ((m = /^flagged automatically after (?:completing )?(?:vw op\. #\d+: )?(.+)$/i.exec(x)) && (h = msName(m[1]))) return h + 'の後に自動で始まる';
+    if ((m = /^(?:complete (.+?)(?: once)?\.?|(.+?) (?:completed?))$/i.exec(x)) && (h = msName((m[1] || m[2]).replace(/^.*?mission \d+(?:-\d+)?:? /i, '')))) return h + 'をクリア';
+    if ((m = /^must be on the (.+?) mission\.$/i.exec(x)) && (h = msName(m[1]))) return h + 'の途中';
+    if ((m = /^complete (.+?) and be on mission (.+)$/i.exec(x)) && msName(m[1]) && msName(m[2])) return msName(m[1]) + 'をクリアし、' + msName(m[2]) + 'の途中';
+    if ((h = msName(x.replace(/^(?:.*?mission(?: [\d-]+)?|zm\d+|pm[\d-]+): /i, '')))) return h;
+    if (/[\s']/.test(x) && (h = findItem(x))) return h;
+    return ''; };
+  const reqTxt = r => { const l = String(r).replace(/Adieu, Lilisette/g, 'Adieu Lilisette').split(/\s*,\s*(?![0-9]{3})/).filter(Boolean); const o = l.map(reqOne); return l.map((x, i) => o[i] || reqTxt0(x)).join('・').replace(/・または/g, 'または').replace(/：・/g, '：'); };
   // 桁区切りのカンマ（3,000 gil）で割れないよう、先に外す（12/15。前は「3・000ギル」と出ていた）
   const nocomma = s => (s || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
   const fmtN = n => Number(n).toLocaleString('en-US');
@@ -111,6 +156,13 @@ export function writeQuests(ctx) {
   const uncut = (s, n) => { const t = s || ''; if (t.length !== n || !t.includes(',')) return [t, '']; return [t.slice(0, t.lastIndexOf(',')), '・ほか']; };
   const enTxt = x0 => {
     const x = x0.trim(); let m;
+    if (/^(?:strengthens the bonds between you|your adventuring fellow\.|based on dominion ?%?|\(average \d+ - \d+ total gil\)|with the chance of nothing\.|multiple rewards|or|several options)$/i.test(x)) return ''; // 文の切れ端
+    if (/^depending on "performance"$/i.test(x)) return '出来ぐあいで変わる';
+    if ((m = /^(.+?) quest:$/i.exec(x)) && msName(m[1])) return msName(m[1]) + '：';
+    if ((m = /^(.+?) summoning spell( or)?$/i.exec(x))) { const s = spellByEn.get(zkey(m[1])); if (s && s.type === 'SummonerPact') return `<a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a>${m[2] ? 'または' : ''}`; }
+    if ((m = /^the avatar (\w+) \(usable by (\d+)\+ summoner(?: \(only while under the effects of astral flow\))?\)$/i.exec(x))) { const s = spellByEn.get(zkey(m[1])); if (s && s.type === 'SummonerPact') return `<a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a>（召喚士Lv${m[2]}以上）`; }
+    if ((m = /^(.+?) \(((?:head|body|hands|legs|feet)|(?!iii)[a-z]{3})\)$/i.exec(x)) && findItem(m[1])) return findItem(m[1]);
+    if ((m = /^grants the weaponskill (.+)$/i.exec(x)) && wsByEn.get(zkey(m[1]))) { const s = wsByEn.get(zkey(m[1])); return `<a href="${BASE}ws/${s.id}.html">${esc(s.ja)}</a>を覚える`; }
     if (/^\d{5} high-purity bayld$/i.test(x)) return '高純度ベヤルド'; // 5桁の数はウィキの書き方の崩れ（品番が混ざった物）
     if (DROP.test(x)) return '';
     if (/^(?:title|rewards:|next:|required:|notable:|completion:|concurrent:|branching off:)$/i.test(x)) return /^title$/i.test(x) ? '称号' : '';
@@ -179,9 +231,9 @@ export function writeQuests(ctx) {
   const qByZ = new Map(), msByZ = new Map(); for (const n of questKey.keys()) { const k = zkey(n); if (k && !qByZ.has(k)) qByZ.set(k, n); }
   for (const a of Q.missions) for (const m of a.list) { const k = zkey(m.en); if (k && m.ja && !msByZ.has(k)) msByZ.set(k, [a.key, m.ja]); }
   const qFind = x => { for (const v of [x, x.replace(/\|$/, ''), x.replace(/\s*\([^)]*\)$/, ''), x.replace(/^.*?(?:Quest|Mission(?: [\d-]+)?|Op\. #\d+):\s*/i, ''), x.replace(/^\*/, '')]) { const k = zkey(v); if (qByZ.has(k)) return qLink(qByZ.get(k)); if (msByZ.has(k)) return `<a href="${BASE}mission/${msByZ.get(k)[0]}.html">${esc(msByZ.get(k)[1])}</a>`; } return ''; };
-  const qOne = x => { if (questKey.has(x)) return qLink(x); const n = NATION.find(([e]) => x === e + ':'); if (n) return n[1] + '：'; const f = qFind(x); if (f) return f; const g = /^(.+) Fame (\d+)$/.exec(x); if (g) return reqTxt(x); return /^(?:none|no|\?+)$/i.test(x) ? '' : (/\s/.test(x) && findItem(x)) || qLink(x); };
+  const qOne = x => { if (questKey.has(x)) return qLink(x); const n = NATION.find(([e]) => x === e + ':'); if (n) return n[1] + '：'; const f = qFind(x); if (f) return f; const g = /^(.+) Fame (\d+)$/.exec(x); if (g) return reqTxt(x); return /^(?:none|no|\?+)$/i.test(x) ? '' : ((/^(.+?) quest:$/i.test(x) && enTxt(x)) || (/\s/.test(x) && findItem(x)) || qLink(x)); };
   // 名前の中に「,」がある物（The Good, the Bad, the Clement）は、つないだ形で先に引く
-  const qList = p => { const l = (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean), out = []; for (let i = 0; i < l.length;) { let n = 1; for (let k = Math.min(4, l.length - i); k > 1; k--) if (qByZ.has(zkey(l.slice(i, i + k).join('')))) { n = k; break; } out.push(n > 1 ? qLink(qByZ.get(zkey(l.slice(i, i + n).join('')))) : qOne(l[i])); i += n; } return out.filter(Boolean); };
+  const qList = p => { const l = (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean), out = []; for (let i = 0; i < l.length;) { let n = 1; for (let k = Math.min(4, l.length - i); k > 1; k--) if (qByZ.has(zkey(l.slice(i, i + k).join(''))) || msByZ.has(zkey(l.slice(i, i + k).join('')))) { n = k; break; } out.push(n > 1 ? qFind(l.slice(i, i + n).join(' ')) : qOne(l[i])); i += n; } return out.filter(Boolean); };
   const qLink = x => questKey.has(x) ? `<a href="${BASE}quest/${questKey.get(x)}.html#r-${encodeURIComponent(questKey.get(x) + ':' + x)}">${esc(questJa.get(x) || x)}</a>` : `<span class="en">${esc(x)}</span>`;
   const prereqTxt = p => { const [t, tail] = uncut(p, 120); return qList(t).join('・').replace(/：・/g, '：') + tail; };
   // 次のクエスト：ウィキの「次」と、ほかのクエストの前提にこのクエストがある物
@@ -268,7 +320,7 @@ ${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).
   const msFill = (key, x) => { const f = MF[key + ':' + x.no]; if (!f) return '';
     const p = [];
     if (f.npc) { const z = f.zone || f.loc ? locTxt(f.zone || String(f.loc).replace(/\s*\([A-Z]-\d+\)\s*$/, ''), f.loc) : ''; p.push('<b>受ける</b>' + esc(f.npc) + (z && jaOnly(z.replace(/<span class="grid">.*?<\/span>/, '')) ? `（${z}）` : '')); }
-    if (f.req) { const l = parts(f.req, reqTxt); if (l.length) p.push('<b>条件</b>' + l.join('・')); }
+    if (f.req) { const l = parts(f.req, reqTxt); if (l.length) p.push('<b>条件</b>' + l.join('・').replace(/・または/g, 'または').replace(/：・/g, '：').replace(/^または/, '')); }
     if (key === 'assault') { const a = []; if (f.area && jaOnly(esc(zoneTxt(f.area)))) a.push(esc(zoneTxt(f.area))); if (f.members) a.push(esc(f.members) + '人'); if (/^\d+$/.test(f.time || '')) a.push('制限時間' + f.time + '分'); if (a.length) p.push('<b>作戦</b>' + a.join('・')); }
     const rw = []; if (f.reward) { const am = /^([\d,]+(?:-[\d,]+)?) Assault Points$/.exec(f.reward); if (am) rw.push('作戦戦績 ' + am[1]); else rw.push(...parts(f.reward, rewardTxt)); }
     if (rw.length) p.push('<b>報酬</b>' + rw.join('・'));

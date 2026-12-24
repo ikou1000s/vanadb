@@ -25,10 +25,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund   # kuromoji（名前で探すの漢字の読みを作る時だけ使う・src/yomi.mjs）
-      - run: node src/fetch.mjs
+      # 手で直して送った時（push）は、その日に取ったデータがあれば使い回す（2026-12-25）。続けて公開すると、取得元が 429 で断り、待ちで10分近くかかっていたため
+      # 毎日5時の回と手動の回は、いつも新しく取る。取り込みのコード（src/fetch*.mjs など）を変えた時は鍵が変わるので取り直す
+      - id: day
+        run: echo "d=$(date -u -d '+4 hours' +%F)" >> "$GITHUB_OUTPUT"   # 日本時間5時で日付が変わる
+      - id: cache
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: data-${{ steps.day.outputs.d }}-${{ hashFiles('src/fetch*.mjs', 'src/net.mjs', 'src/lua.mjs') }}
+      - if: steps.cache.outputs.cache-hit == 'true'
+        run: git checkout -- data   # リポジトリに入っている data のファイルは、今回送った方を使う
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: node src/fetch.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: node src/guard.mjs
+      - if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true   # 同じ日の控えがもうある時は保存できないが、公開は続ける
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: data-${{ steps.day.outputs.d }}-${{ hashFiles('src/fetch*.mjs', 'src/net.mjs', 'src/lua.mjs') }}
       - run: node src/build.mjs
       - run: node src/hidecheck.mjs   # 外へ出さない名前（非公認ツール・元データの名前）が公開ページに出ていたら止める（ノウハウ帳 6節）
       - uses: actions/upload-pages-artifact@v3
