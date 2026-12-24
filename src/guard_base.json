@@ -52,6 +52,9 @@
  "shops.json": {
   "shops": 254
  },
+ "treasure.json": {
+  "list": 45
+ },
  "helm.json": {
   "helm": 43
  },

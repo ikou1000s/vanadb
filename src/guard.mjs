@@ -21,6 +21,7 @@ const NEED = [
   ['aug.json', 'オーグメント（LSB）', true],
   ['shops.json', 'お店（LSB）', true],
   ['helm.json', '採集（LSB）', true],
+  ['treasure.json', '宝箱（LSB）', true],
   ['weather.json', '天候（LSB）', true],
   ['garden.json', '栽培（LSB）', true],
   ['guildpoints.json', 'ギルドポイント（LSB）', true],

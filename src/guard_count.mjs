@@ -1,6 +1,6 @@
 // data/*.json の節（いちばん上の項目）ごとの数。5未満の節は数の揺れが大きいので見ない
 import fs from 'node:fs'; import path from 'node:path';
-const FILES = ['lsb.json', 'mobs.json', 'quests.json', 'synth.json', 'aug.json', 'shops.json', 'helm.json', 'weather.json', 'garden.json', 'guildpoints.json', 'furnishing.json', 'puppet.json', 'automaton.json', 'jpgifts.json', 'despoil.json'];
+const FILES = ['lsb.json', 'mobs.json', 'quests.json', 'synth.json', 'aug.json', 'shops.json', 'helm.json', 'treasure.json', 'weather.json', 'garden.json', 'guildpoints.json', 'furnishing.json', 'puppet.json', 'automaton.json', 'jpgifts.json', 'despoil.json'];
 export function counts(DATA) {
   const out = {};
   for (const f of FILES) { let o; try { o = JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8')); } catch { continue; }

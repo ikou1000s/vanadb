@@ -1,0 +1,73 @@
+// 宝箱（Treasure Chest・Treasure Coffer）とカギ → chest.html と、地図のページの「このエリアの宝箱」（2026-12-25・Addness fc1958b6）
+// 元：data/treasure.json（src/fetch_treasure.mjs）・落とす敵は data/mobs.json・店の値段は mergedShops。
+// 開け方の決まりと、どの箱でどのジョブのAFの箱開けをするかは FF11用語辞典の Treasure Chest 938・Treasure Coffer 939・カギ 3804・シーフツール 3806（想定レベルと主な中身は元データと一致。公式では確かめていない）
+import fs from 'node:fs';
+import path from 'node:path';
+import { readLua } from './lua.mjs';
+import { mergedShops } from './wikiacq.mjs';
+const GEM = id => id >= 784 && id <= 815; // 宝石。どの箱にも入るので後ろに並べる
+const JA = { CHEST: '木箱', COFFER: '宝箱' }, EN = { CHEST: 'Treasure Chest', COFFER: 'Treasure Coffer' };
+// エリア番号 → [AFが入っているジョブ, 「古びた小手」（AFの両手を作る元）のジョブ]。どれも Treasure Coffer
+const AF = { 150: ['黒・暗・狩', 'シ'], 147: ['モ・ナ・獣', '白'], 151: ['シ・赤・暗・吟', ''], 195: ['黒', '戦・赤・ナ・暗'], 197: ['戦・白・吟・狩', 'モ・獣'], 200: ['赤・モ・白・ナ・獣', '黒・狩'], 161: ['戦・シ', '吟'], 176: ['忍', '召'], 159: ['侍・召', ''], 208: ['侍・竜', ''], 205: ['竜', '忍'], 174: ['', '侍'], 169: ['召', ''], 153: ['忍', '竜'] };
+export function loadChest(DATA) { const f = path.join(DATA, 'treasure.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).list || [] : []; }
+const mobsOf = (x, mobsData, mobName) => { const all = (mobsData.drops || {})[x.key] || [], here = [...new Set(all.filter(v => v[1] === x.z).map(v => mobName(v[0])))].sort(); return { here, else: [...new Set(all.map(v => v[1]).filter(z => z !== x.z))] }; };
+const lootOf = (x, ilink) => { const l = [...x.loot].sort((a, b) => GEM(a) - GEM(b)); return l.map(ilink).filter(Boolean); };
+const afText = z => { const a = AF[z]; return a ? [a[0] && `AF（${a[0]}）`, a[1] && `古びた小手（${a[1]}）`].filter(Boolean).join('・') : ''; };
+
+// 地図のページの節
+export function chestOfZone(list, z, { esc, BASE, ilink, kiJa, mobsData, mobName }) {
+  const l = list.filter(x => x.z === z); if (!l.length) return '';
+  return `<h3 id="chest">このエリアの宝箱 <span class="cnt">${l.length}種類</span></h3>${l.map(x => { const m = mobsOf(x, mobsData, mobName), af = x.t === 'COFFER' ? afText(z) : '';
+    return `<h4>${EN[x.t]}<small>（${JA[x.t]}）</small></h4><p>カギ：${ilink(x.key) || ''}${m.here.length ? `<br>カギを落とす敵：${m.here.map(esc).join('・')}` : ''}${x.map ? `<br>地図：${esc(kiJa(x.map))}` : ''}${af ? `<br>${esc(af)}` : ''}</p><ul class="chips">${lootOf(x, ilink).map(i => `<li>${i}</li>`).join('')}<li><span>ギル</span></li></ul>`; }).join('')}<p class="note">開け方とほかのエリアの箱は <a href="${BASE}chest.html">宝箱とカギの一覧</a> に。</p>`;
+}
+
+export function writeChest({ SITE, DATA, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, mobsData, mobName, tile, ROOT, VER }) {
+  const list = loadChest(DATA); if (list.length < 30) return { urls: [], tile: '', count: 0 };
+  const Z = readLua(path.join(DATA, 'zones.lua')), KI = readLua(path.join(DATA, 'key_items.lua')), mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]));
+  const ilink = id => { const it = items.get(id); return it && it.ja && it.ja !== '.' ? (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : esc(it.ja)) : ''; };
+  const zja = z => (Z.get(z) || {}).ja || '', zlink = z => (mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zja(z))}</a>` : `<b>${esc(zja(z))}</b>`), kja = id => (KI.get(id) || {}).ja || '';
+  const price = new Map(); for (const s of mergedShops(DATA, items).shops) if (/Curio Vendor/i.test(s.npc)) for (const [id, p] of s.items) if (p && !price.has(id)) price.set(id, p);
+  // 店で買うのに要るだいじなもの（星唄の煌めき【◯奏】）。外のウィキの入手方法の {{Curio Vendor Moogle|値段|色}} から
+  const OB = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'obtain.json'), 'utf8')), kiEn = new Map([...KI.values()].map(k => [String(k.en).replace(/[\\"]/g, ''), k.ja]));
+  const needOf = id => { const m = /Curio Vendor Moogle\|[\d,]+\|(\w+)/.exec(JSON.stringify(OB[id] || '')); return (m && kiEn.get('Rhapsody in ' + m[1])) || ''; };
+  const n = x => x.toLocaleString('en-US'), row = (l, b) => `<div class="r"><div class="c-n">${l}</div><div class="c-fx">${b}</div></div>`;
+  const tbl = (a, b, rows, id = '') => `<div class="tbl simple2"${id ? ` id="${id}"` : ''}><div class="r h"><div class="c-n">${a}</div><div class="c-fx">${b}</div></div>${rows.join('')}</div>`;
+  const line = (k, v) => (v ? `<div><small>${k}</small> ${v}</div>` : '');
+  const sec = t => list.filter(x => x.t === t).sort((a, b) => a.lv - b.lv || zja(a.z).localeCompare(zja(b.z), 'ja')).map(x => { const m = mobsOf(x, mobsData, mobName);
+    return row(`${zlink(x.z)}<small>想定レベル${x.lv}</small>`, line('カギ', ilink(x.key) + (price.has(x.key) ? `<small>（店で${n(price.get(x.key))}ギル${needOf(x.key) ? `・要る物：${esc(needOf(x.key))}` : ''}）</small>` : '')) + line('落とす敵', m.here.map(esc).join('・') || `<span class="nl">このエリアでは未確認</span>`)
+      + line('中身', lootOf(x, ilink).join('・') + '・ギル') + line('地図', x.map ? `<b>${esc(kja(x.map))}</b>` : '') + line('AF', t === 'COFFER' && AF[x.z] ? esc(afText(x.z)) : '')); });
+  const maps = [...new Set(list.filter(x => x.map).map(x => x.map))].map(k => { const xs = list.filter(x => x.map === k); return row(`<b>${esc(kja(k))}</b>`, `${zlink(xs[0].z)}　${xs.map(x => ilink(x.key)).join('　または　')}`); });
+  const loot = new Map(); for (const x of list) for (const id of x.loot) if (!GEM(id)) { if (!loot.has(id)) loot.set(id, []); loot.get(id).push(x); }
+  const gear = [...loot].filter(([id]) => ilink(id)).sort((a, b) => a[1][0].lv - b[1][0].lv).map(([id, xs]) => row(ilink(id), [...new Set(xs.map(x => `${zlink(x.z)}<small>（${JA[x.t]}）</small>`))].join('・')));
+  const cnt = t => list.filter(x => x.t === t).length, rel = 'chest.html', a = (h, t) => `<a href="${BASE}${h}">${t}</a>`;
+  const html = head(`宝箱とカギの一覧｜箱のカギを落とす敵・中身・地図・AF｜${SITE_SHORT}`, `FF11のダンジョンの宝箱（Treasure Chest・Treasure Coffer）をエリアごとに一覧に。使うカギ、カギを落とす敵、店での値段、中身、手に入る地図、AFの箱開けの場所と、シーフツールでの開け方。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 宝箱とカギの一覧</p><h1>宝箱とカギの一覧</h1>
+<p class="lead">ダンジョンにある宝箱を、エリアごとに並べました。どのカギで開くか、カギはどの敵が落とすか、何が入っているかが分かります。</p>
+<nav class="bands secnav"><a href="#chest">木箱（Chest）<span>${cnt('CHEST')}</span></a><a href="#coffer">宝箱（Coffer）<span>${cnt('COFFER')}</span></a><a href="#map">地図<span>${maps.length}</span></a><a href="#gear">装備・巻物<span>${gear.length}</span></a><a href="#open">開け方</a></nav>
+<h2 id="open" data-a="箱開け・宝箱の開け方・鍵開け・シーフツール・ミミック・幻の宝箱">開け方</h2>
+${tbl('知りたい事', '答え', [
+    row('カギの種類', '「〜の<b>箱</b>のカギ」は Treasure Chest（木箱）、「〜の<b>宝</b>のカギ」は Treasure Coffer 用です。カギはエリアごとに違い、使うと無くなります。'),
+    row('カギの手に入れ方', `そのエリアの敵が落とします。${price.size ? `三国の港にいる Curio Vendor Moogle からも買えます。値段と、買うのに要るだいじなもの（星唄ミッションで手に入る「星唄の煌めき」）は、下の表のカギの横に書いています。` : ''}`),
+    row('箱の場所', '決まったいくつかの場所のどれかに出ます。誰かが開けると、しばらくして別の場所に出直します。'),
+    row('開けられない時', '衰弱中とインビジ中は開けられません。カギを使うと、スニークとデオードは切れます。'),
+    row('幻の宝箱', '誰かがギルやアイテムを取ってからしばらくの間は、箱が幻になって消えます（カギは減りません）。地図・だいじなもの・AFが目当ての時は、幻になりません。'),
+    row('シーフの場合', `メインジョブがシーフなら、カギの代わりに${[1022, 1023, 1115].map(ilink).join('・')}で開けられます。失敗すると衰弱になることがあり、Treasure Coffer ではミミックが出ることもあります。表の「想定レベル」よりシーフのレベルが低いと、失敗しやすくなります。`),
+    row('ギルの分け方', '同じエリアにいるパーティで分けます。フェイスも人数に数えるので、1人の時は呼んでから開けた方が多くもらえます。')])}
+<h2 id="chest" data-a="トレジャーチェスト・Treasure Chest・木箱・箱のカギ・チェスト">Treasure Chest（木箱） <span class="cnt">${cnt('CHEST')}か所</span></h2>
+<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="chl" placeholder="エリア・カギ・敵・中身で絞る（例：ダボイ）"></div>
+${tbl('エリア', 'カギと中身', sec('CHEST'), 'chl')}
+<h2 id="coffer" data-a="トレジャーカファー・トレジャーコッファー・Treasure Coffer・コッファー・宝のカギ・AFの箱開け・AF取り・古びた小手">Treasure Coffer（宝箱） <span class="cnt">${cnt('COFFER')}か所</span></h2>
+<p class="note">「AF」は、そのジョブのアーティファクトのクエストで開ける箱です。クエストを受けた後、そのジョブで開けると手に入ります。「古びた小手」は、AFの両手を作るクエストの品です。</p>
+<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="cfl" placeholder="エリア・カギ・敵・中身で絞る（例：クロウラー・バラード）"></div>
+${tbl('エリア', 'カギと中身', sec('COFFER'), 'cfl')}
+<h2 id="map" data-a="宝箱から出る地図・魔法の地図の取り方">宝箱から出る地図 <span class="cnt">${maps.length}件</span></h2>
+<p>まだ持っていない人が開けると、最初に地図が手に入ります。</p>
+${tbl('地図', 'エリア　／　使うカギ', maps)}
+<h2 id="gear" data-a="宝箱の装備・箱から出る装備">宝箱から出る装備・巻物など <span class="cnt">${gear.length}件</span></h2>
+${tbl('アイテム', '出るエリア', gear)}
+<p class="same">${a('ki/maps.html', '地図のだいじなもの')}${a('jobsets.html', 'AF・レリック・エンピリアン装束の一覧')}${a('steal.html', 'ぬすむで取れる物')}${a('level.html', 'レベルから敵とエリアを探す')}${a('maps/index.html', '地図')}</p>
+<p class="note">カギ・中身・落とす敵は、有志が公開しているゲームのデータ（GPL-3.0）から作っています。敵の名前はゲームの中と同じ英語の表記です。開け方の決まりとAFのジョブは「FF11用語辞典」の Treasure Chest・Treasure Coffer・カギ・シーフツールを参考にしました。公式では確かめていません。出やすさは載せていません。礼拝堂の設計図など、クエストやミッションでだけ出る物は入れていません。アビセアやデュナミス、ソーティなどの箱は別の仕組みです。</p>
+</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+  fs.writeFileSync(path.join(SITE, rel), html);
+  return { urls: [`${ORIGIN}/${rel}`], count: list.length, gear: gear.length, maps: maps.length, priced: price.size, tile: tile(`${BASE}${rel}`, '宝箱とカギの一覧（中身・落とす敵）', list.length, '箱', 'ex hot') };
+}
