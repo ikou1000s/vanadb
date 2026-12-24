@@ -266,7 +266,8 @@ try {
   const r = await fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/ecosystems.yaml'); if (!r.ok) throw new Error('ecosystems.yaml: ' + r.status);
   const spFam = {}; out.famName = {}; out.famEco = {};
   let on = false, eco = '', fam = '', famId = 0;
-  for (const l of (await r.text()).split('\n')) {
+  const ecoText = await r.text();
+  for (const l of ecoText.split('\n')) {
     if (/^ecosystems:/.test(l)) { on = true; continue; } if (!on) continue;
     let m;
     if ((m = /^  (\w[\w-]*):\s*$/.exec(l))) eco = m[1];
@@ -288,15 +289,21 @@ try {
   for (const x of mobPools) { const f = spFam[Number(x[3])], L = Number(x[24]); if (f == null || !lists[L] || out.famName[f] === 'unclassified') continue; for (const s of lists[L]) (mf[s] ||= new Set()).add(f); }
   out.mabFam = Object.fromEntries(Object.entries(mf).map(([s, set]) => [s, [...set]]));
   console.log('モンスターの技の系統', Object.keys(out.mabFam).length, '件');
-  // 系統ごとの耐性（sql/mob_resistances.sql・mob_pools の resist_id）：famRes[系統] = [耐性の番号, その番号の数, 系統のモンスターの数]、mobRes[耐性の番号] = [名前, 31の数]
-  // 31の数＝斬・突・格・打・魔法全般のダメージ（1万分率）、火〜闇のダメージ8、火〜闇の耐性ランク8、麻痺・バインド・静寂・スロウ・毒・睡眠（光）・睡眠（闇）・暗闇・スタン・重力の耐性ランク10
+  // 系統ごとの耐性：famRes[系統] = [耐性の番号, その値の種の数, 系統の種の数]、mobRes[耐性の番号] = [名前, 31の数]
+  // 31の数＝斬・突・格・打・魔法全般のダメージ（1万分率）、火〜闇のダメージ8（使っていない）、火〜闇の耐性ランク8、麻痺・バインド・静寂・スロウ・毒・睡眠（光）・睡眠（闇）・暗闇・スタン・重力の耐性ランク10
+  // 2026-12-25：data/ecosystems.yaml の種（species）ごとの resists から読む。前の sql/mob_resistances.sql は更新が止まっていて、スタンと重力が全部0・約80系統が抜けていた
   try {
-    const res = {}; for (const x of rows(await get('mob_resistances'))) res[Number(x[0])] = [x[1], ...x.slice(2, 33).map(Number)];
-    const cnt = {}; for (const x of mobPools) { const f = spFam[Number(x[3])], r = Number(x[25]); if (f == null || out.famName[f] === 'unclassified' || !res[r] || r === 0) continue; const c = (cnt[f] ||= {}); c[r] = (c[r] || 0) + 1; }
+    const RE = ['fire', 'ice', 'wind', 'earth', 'thunder', 'water', 'light', 'dark'], RS = ['paralyze', 'bind', 'silence', 'slow', 'poison', 'light_sleep', 'dark_sleep', 'blind', 'stun', 'gravity'];
+    const idOf = Object.fromEntries(Object.entries(out.famName).map(([i, k]) => [k, i])), cnt = {}; let on2 = false, f2 = '', o = null, blk = '';
+    const flush = () => { if (o && o.rank_element && o.rank_status && idOf[f2] && f2 !== 'unclassified') { const p = o.dmg_physical || {}, v = [p.slashing || 0, p.piercing || 0, p.h2h || 0, p.blunt || 0, (o.dmg_magic || {}).all || 0, 0, 0, 0, 0, 0, 0, 0, 0, ...RE.map(e => o.rank_element[e]), ...RS.map(e => o.rank_status[e])], k = v.join(','), c = (cnt[f2] ||= {}); c[k] = (c[k] || 0) + 1; } o = null; blk = ''; };
+    for (const l of ecoText.split(/\r?\n/)) { let m; if (/^ecosystems:/.test(l)) { on2 = true; continue; } if (!on2) continue;
+      if ((m = /^      (\w[\w-]*):\s*$/.exec(l))) { flush(); f2 = m[1]; } else if ((m = /^          (\w[\w-]*):\s*$/.exec(l))) { flush(); o = {}; }
+      else if (o && (m = /^                (\w+):\s*$/.exec(l))) blk = m[1]; else if (o && blk && (m = /^                  (\w+):\s*(-?\d+)/.exec(l))) (o[blk] ||= {})[m[1]] = Number(m[2]); }
+    flush();
     out.famRes = {}; out.mobRes = {};
-    for (const [f, c] of Object.entries(cnt)) { const [r, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; const all = Object.values(c).reduce((s, v) => s + v, 0); out.famRes[f] = [Number(r), n, all]; out.mobRes[r] = res[r]; }
+    for (const [f, c] of Object.entries(cnt)) { const [k, n] = Object.entries(c).sort((x, y) => y[1] - x[1])[0]; out.famRes[idOf[f]] = [f, n, Object.values(c).reduce((x, y) => x + y, 0)]; out.mobRes[f] = [f, ...k.split(',').map(Number)]; }
     const bad = Object.values(out.mobRes).filter(v => v.length !== 32 || v.slice(1).some(Number.isNaN)).length;
-    console.log('系統ごとの耐性', Object.keys(out.famRes).length, '系統', Object.keys(out.mobRes).length, '種類', bad ? `読めない行 ${bad}` : '読めない行 0');
+    console.log('系統ごとの耐性', Object.keys(out.famRes).length, '系統', bad ? `読めない行 ${bad}` : '読めない行 0');
     if (bad) { delete out.famRes; delete out.mobRes; }
   } catch (e) { console.log('耐性の取り込みに失敗（耐性の表は出さない）', e.message); }
 } catch (e) { console.log('系統の取り込みに失敗（技の系統は出さない）', e.message); }

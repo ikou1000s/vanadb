@@ -33,7 +33,7 @@ const NEED = [
 ];
 
 // lsb.json の中の節（取り込みの中で try で飛ばされる物）。12/12 に技の組が YAML に移って「モンスターの技の系統」「系統ごとの耐性」が黙って消えかけた（12/13）
-const LSB_KEYS = [['mabFam', 'モンスターの技の系統（LSB）', 500], ['famRes', '系統ごとの耐性（LSB）', 50]];
+const LSB_KEYS = [['mabFam', 'モンスターの技の系統（LSB）', 500], ['famRes', '系統ごとの耐性（LSB）', 150]];
 const lsbMiss = [];
 try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'lsb.json'), 'utf8')); for (const [k, what, min] of LSB_KEYS) if (Object.keys(o[k] || {}).length < min) lsbMiss.push([`lsb.json の ${k}`, what, true]); } catch {}
 try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8')); if (Object.keys(o.fams || {}).length < 120 || Object.values(o.nmInfo || {}).filter(x => x.lv).length < 2000) lsbMiss.push(['mobs.json の fams・レベル', 'ふつうの敵とNMのレベル（LSB）', true]); } catch {}

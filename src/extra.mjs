@@ -1,6 +1,6 @@
 // そのほかの一覧（Windower Resources・BSD）：称号・マウント・メリットポイント・ジョブポイント・ジョブ特性・状態・モンスターの技・モンストロス・エリア
 import fs from 'node:fs';
-import { mergeSkills } from './family.mjs';
+import { mergeSkills, namedFam } from './family.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 
@@ -119,17 +119,17 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
 
   // 系統ごとの耐性（fetch_lsb.mjs の famRes・mobRes＝LSB sql/mob_resistances.sql）
   const famRes = lsbAll.famRes || null, mobRes = lsbAll.mobRes || {};
-  counts.mres = famRes ? Object.keys(famRes).length : 0;
+  counts.mres = famRes ? Object.keys(famRes).filter(f => namedFam((lsbAll.famName || {})[f])).length : 0;
   if (famRes) {
-    const fams2 = Object.keys(famRes).sort((a, b) => ecoJa(a).localeCompare(ecoJa(b), 'ja') || famJa(a).localeCompare(famJa(b), 'ja'));
+    const fams2 = Object.keys(famRes).filter(f => namedFam((lsbAll.famName || {})[f])).sort((a, b) => ecoJa(a).localeCompare(ecoJa(b), 'ja') || famJa(a).localeCompare(famJa(b), 'ja'));
     const phys = v => { const x = 1 + v / 10000; return `<td class="${v > 0 ? 'rw' : v < 0 ? 'rs1' : 'r0'}">${v ? `×${+x.toFixed(3)}` : '—'}</td>`; };
     const rank = v => `<td class="${v >= 11 ? 'rim' : v >= 6 ? 'rs2' : v >= 1 ? 'rs1' : v <= -3 ? 'rw' : 'r0'}">${v >= 11 ? '無効' : v > 0 ? `+${v}` : v}</td>`;
     const EL = ['火', '氷', '風', '土', '雷', '水', '光', '闇'], EF = ['麻痺', 'バインド', '静寂', 'スロウ', '毒', '睡眠（光）', '睡眠（闇）', '暗闇', 'スタン', '重力'];
     const th = `<tr><th>系統</th><th>大分類</th>${['斬', '突', '格', '打'].map(s => `<th>${s}</th>`).join('')}${EL.map(s => `<th>${s}</th>`).join('')}${EF.map(s => `<th>${s}</th>`).join('')}</tr>`;
-    const tr = f => { const [r, n, all] = famRes[f], v = mobRes[r]; return `<tr><th>${esc(famJa(f))}${n < all ? `<small class="nl">（${all}体中${n}体）</small>` : ''}</th><td class="r0">${esc(ecoJa(f))}</td>${v.slice(1, 5).map(phys).join('')}${v.slice(14, 22).map(rank).join('')}${v.slice(22, 32).map(rank).join('')}</tr>`; };
+    const tr = f => { const [r, n, all] = famRes[f], v = mobRes[r]; return `<tr><th>${esc(famJa(f))}${n < all ? `<small class="nl">（${all}種中${n}種）</small>` : ''}</th><td class="r0">${esc(ecoJa(f))}</td>${v.slice(1, 5).map(phys).join('')}${v.slice(14, 22).map(rank).join('')}${v.slice(22, 32).map(rank).join('')}</tr>`; };
     page('mob-resist.html', `モンスターの系統ごとの耐性（${fams2.length}系統）`, `FF11のモンスター${fams2.length}系統の耐性の一覧。斬・突・格・打のダメージの倍率、火〜闇の属性の耐性ランク、麻痺・睡眠・スタンなど弱体の耐性ランク。`, 'モンスターの系統ごとの耐性', `${fams2.length}系統`,
       `<p class="lead">系統（ゴブリン・スケルトンなど）ごとの耐性です。<b>斬・突・格・打</b>は受けるダメージの倍率（×1.25＝よく効く、×0.5＝半分）。<b>属性と弱体</b>は耐性ランクで、−3が最も効きやすく、数字が大きいほど効きにくく、<b>無効</b>（ランク11）は弱体が入らず精霊魔法は1/4になります。</p>
-<p class="note">同じ系統でもNMや場所で違うモンスターがいるので、系統で一番多い値を出しています（「◯体中◯体」はその割合）。吸収（ボムの火など）・個別のNMの耐性はこの表に入りません。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
+<p class="note">同じ系統でもNMや場所で違うモンスターがいるので、系統で一番多い値を出しています（「◯種中◯種」は、系統の中でその値の種の数）。吸収（ボムの火など）・個別のNMの耐性はこの表に入りません。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
 <div class="tw"><table class="grid mres" id="mr">${th}${fams2.map(tr).join('')}</table></div>`);
   }
 

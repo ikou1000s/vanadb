@@ -7,6 +7,9 @@ import { nmSlug } from './mapsPage.mjs';
 
 const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8'));
 const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+// 表とページに出す系統：日本語名のある物と、英語名のままでもよく出てくる物。物語のボス1体だけの系統・設置物は出さない
+const KEEP_EN = new Set(['greater_bird', 'animated_weapons', 'tubes', 'siege_turret', 'corpselight', 'statue']);
+export const namedFam = k => !!FJ.fam[k] || KEEP_EN.has(k);
 export const famJa = k => FJ.fam[k] || enName(k);
 const KILLER = { beast: 'ビースト', plantoid: 'プラントイド', vermin: 'ヴァーミン', lizard: 'リザード', bird: 'バード', amorph: 'アモルフ', aquan: 'アクアン', undead: 'アンデッド', arcana: 'アルカナ', demon: 'デーモン', dragon: 'ドラゴン' };
 const EL = ['火', '氷', '風', '土', '雷', '水', '光', '闇'], EF = ['麻痺', 'バインド', '静寂', 'スロウ', '毒', '睡眠（光）', '睡眠（闇）', '暗闇', 'スタン', '重力'], PH = ['斬', '突', '格', '打'];
@@ -15,7 +18,7 @@ const EL = ['火', '氷', '風', '土', '雷', '水', '光', '闇'], EF = ['麻�
 export function famKeys(lsb, mobsData) {
   const has = new Set(), nm = new Set([...Object.values((mobsData && mobsData.nmInfo) || {}).map(v => v.fam).filter(Boolean), ...Object.keys((mobsData && mobsData.fams) || {})]);
   const N = (lsb && lsb.famName) || {}, sk = new Set(Object.values((lsb && lsb.mabFam) || {}).flat().map(f => N[f]));
-  for (const [id, k] of Object.entries(N)) if ((FJ.fam[k] && (nm.has(k) || sk.has(k))) || (lsb.famRes && lsb.famRes[id])) has.add(k);
+  for (const [id, k] of Object.entries(N)) if (namedFam(k) && (nm.has(k) || sk.has(k) || (lsb.famRes && lsb.famRes[id]))) has.add(k);
   return has;
 }
 
@@ -95,7 +98,7 @@ export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, 
   const names = s => [...new Set([...s].map(skName).filter(usable))].sort((x, y) => x.localeCompare(y, 'ja'));
   const sign = v => (v > 0 ? '+' + v : String(v));
   const cls = v => (v >= 11 ? 'rim' : v >= 6 ? 'rs2' : v >= 1 ? 'rs1' : v <= -3 ? 'rw' : 'r0');
-  const weak = d => { if (!d.res) return []; const e = d.res.v.slice(14, 22), m = Math.min(...e); return m < 0 ? EL.filter((_, i) => e[i] === m) : []; };
+  const weak = d => { if (!d.res) return []; const e = d.res.v.slice(14, 22), m = Math.min(...e); const w = EL.filter((_, i) => e[i] === m); return w.length <= (m < 0 ? 7 : 4) ? w : []; }; // 全部同じ値なら「効きやすい属性」は無し。0以上でも、少ない属性だけ低ければ出す
   const urls = [`${ORIGIN}/mob/index.html`]; let thin = 0, blueN = 0;
   for (const d of list) {
     const eco = ecoJa(d.eco), alias = (FJ.alias || {})[d.k], en = enName(d.k), sk = names(d.sk), only = names(d.nsk).filter(x => !sk.includes(x)), bl = [...sk, ...only].filter(x => blue.has(x)); blueN += bl.length;
@@ -104,11 +107,11 @@ export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, 
     if (v) {
       const hi = PH.filter((_, i) => ph[i] > 1), lo = PH.filter((_, i) => ph[i] < 1);
       if (hi.length) say.push(`<b>${hi.join('・')}</b>のダメージがよく通る`); if (lo.length) say.push(`${lo.join('・')}のダメージは通りにくい`);
-      if (w.length) say.push(`魔法は<b>${w.join('・')}</b>属性が一番効きやすい`);
+      if (w.length) say.push(`魔法は<b>${w.join('・')}</b>属性が${Math.min(...el) < 0 ? '一番効きやすい' : 'ほかの属性よりは効く'}`); else if (new Set(el).size === 1) say.push('魔法の効きやすさは、どの属性も同じ');
       const no = EF.filter((_, i) => ef[i] >= 11); if (no.length) say.push(`${no.join('・')}は入らない`);
     }
     const t = (h, r) => `<div class="tw"><table class="grid mres fam1"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr><tr>${r}</tr></table></div>`, rk = x => `<td class="${cls(x)}">${x >= 11 ? '無効' : sign(x)}</td>`;
-    const resH = v ? `<h2 id="res">弱点と耐性</h2>${say.length ? `<p>${say.join('。')}。</p>` : ''}${ph.every(x => x === 1) ? '<p>斬・突・格・打の通り方に差はありません。</p>' : t(PH, ph.map(x => `<td class="${x > 1 ? 'rw' : x < 1 ? 'rs1' : 'r0'}">${x === 1 ? '—' : '×' + +x.toFixed(3)}</td>`).join(''))}${t(EL, el.map(rk).join(''))}${t(EF, ef.map(rk).join(''))}<p class="note">斬・突・格・打は受けるダメージの倍率、属性と弱体は耐性ランクです（−3が最も効きやすく、数字が大きいほど効きにくい）。${d.res.n < d.res.all ? `この系統の${d.res.all}体のうち${d.res.n}体がこの値で、残りは違う値です。` : ''}NMや場所によって違う敵もいます。<a href="${BASE}mob-resist.html">全部の系統と見比べる</a></p>` : '';
+    const resH = v ? `<h2 id="res">弱点と耐性</h2>${say.length ? `<p>${say.join('。')}。</p>` : ''}${ph.every(x => x === 1) ? '<p>斬・突・格・打の通り方に差はありません。</p>' : t(PH, ph.map(x => `<td class="${x > 1 ? 'rw' : x < 1 ? 'rs1' : 'r0'}">${x === 1 ? '—' : '×' + +x.toFixed(3)}</td>`).join(''))}${t(EL, el.map(rk).join(''))}${t(EF, ef.map(rk).join(''))}<p class="note">斬・突・格・打は受けるダメージの倍率、属性と弱体は耐性ランクです（−3が最も効きやすく、数字が大きいほど効きにくい）。${d.res.n < d.res.all ? `この系統の${d.res.all}種のうち${d.res.n}種がこの値で、残りは違う値です。` : ''}NMや場所によって違う敵もいます。<a href="${BASE}mob-resist.html">全部の系統と見比べる</a></p>` : '';
     const sl = l => l.map(x => `<a href="${BASE}monster-abilities.html#n-${encodeURIComponent(x)}">${esc(x)}</a>`).join('・');
     const skH = sk.length || only.length ? `<h2 id="skill">使う技 <span class="cnt">${sk.length + only.length}種類</span></h2>${sk.length ? `<p>${sl(sk)}</p>` : ''}${only.length ? `<p>${sk.length ? '<b>NMだけに記録がある技：</b>' : 'NMが使う記録のある技：'}${sl(only)}</p>` : ''}` : '';
     const blH = bl.length ? `<h2 id="blue">同じ名前の青魔法</h2><p>${bl.map(x => `<a href="${BASE}spell/${blue.get(x)}.html">${esc(x)}</a>`).join('・')}</p><p class="note">青魔法は、敵がその技を使うところを見て覚えます。魔法のページに、同じ技を使うほかの系統とNMも載せています。</p>` : '';
