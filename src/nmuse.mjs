@@ -11,6 +11,7 @@ export function nmUse({ ROOT, zoneJa }) {
   for (const r of J('wanted.json')) r.gear.forEach((g, i) => { if (!r.up[i]) return; for (const m of r.mat) { add(mat, m, [g, r.up[i], r.cl]); add(made, r.up[i], [g, m, r.cl, r.en]); } });
   const G = J('geas.json'); for (const r of G.l) for (const [id, q] of r.need) add(pop, id, { n: r.en, z: G.GR[r.g][0], h: 'geas.html#n-' + slug(r.en), q, any: r.any });
   for (const x of J('abyssea_nm.json')) for (const id of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), h: `abyssea-nm.html#z${x.z}-${slug(x.en)}`, q: 1, more: x.it.length > 1 });
+  const zn = new Set(LINES.flatMap(l => l[3].map(x => slug(x[2])))); for (const x of J('qmpop.json')) for (const [id, q] of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), h: zn.has(slug(x.en)) || x.en === 'Pandemonium Warden' ? 'znm.html' : 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 && !x.or });
   const nm = (id, items) => (items.get(id) || {}).ja || '';
   return {
     use: (id, { items, esc, BASE }) => { const p = pop.get(id) || [], m = mat.get(id) || []; if (!p.length && !m.length) return ''; let h = '<h2 id="use">使い道</h2>';
@@ -39,5 +40,6 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   // 花鳥風月：エリアは決めず、名前だけで引く（'*|名前'）
   const byJa = new Map(); for (const [id, x] of items) if (x.ja && !byJa.has(x.ja)) byJa.set(x.ja, id);
   for (const [, , , l] of LINES) for (const [, , en, trig] of l) if (byJa.has(trig)) M.set('*|' + key(en), `${a('znm.html', '花鳥風月')}のNM。${il(byJa.get(trig))}を“???”に渡す`);
+  for (const x of J('qmpop.json')) if (!M.has(x.z + '|' + key(x.en)) && !M.has('*|' + key(x.en))) put(x.z, x.en, `${x.it.map(([id, q]) => il(id) + (q > 1 ? `${q}個` : '')).join(x.or ? 'か' : '・')}を“???”に渡す${x.note ? `（${esc(x.note)}）` : ''}`);
   return M;
 }
