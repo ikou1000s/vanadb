@@ -30,9 +30,15 @@ const CUR_JA = { bayld: 'ベヤルド', cruor: 'クルオ', gil: 'ギル', 'conq
  
   woodworking: '木工ギルドポイント', smithing: '鍛冶ギルドポイント', goldsmithing: '彫金ギルドポイント', clothcraft: '裁縫ギルドポイント', leathercraft: '革細工ギルドポイント', bonecraft: '骨細工ギルドポイント', alchemy: '錬金術ギルドポイント', cooking: '調理ギルドポイント' };
 // 「Price:''' 1,800 - 2,200 gil」「{{Price|1800|2200}}」「500 [[Bayld]]」「''3 x [[Montiont Silverpiece]]s''」→ [ギルの値段, ギル以外の字]
+// 「price」の字が無い書き方（2026-12-25）：表のマスの「| 40,000 [[bayld]]*」「| 8 gil」と、文の「for 1 [[Demon's Medal]].」
+function cellPrice(row, itemJa) {
+  const m = /^\|\s*(\d[\d,]*)\s*(?:\[\[([^\]|]+)(?:\|[^\]]*)?\]\]|(gil))s?\s*\*?\s*$/im.exec(row) || /\}\}\s*for\s+(\d[\d,]*)\s+(?:\[\[([^\]|]+)(?:\|[^\]]*)?\]\]|(gil))s?\.?\s*$/im.exec(row);
+  if (m) { const n = Number(m[1].replace(/,/g, '')), w = low(m[2] || m[3]); if (w === 'gil') return [n, '']; const ja = CUR_JA[w] || CUR_JA[w.replace(/s$/, '')] || itemJa.get(w) || itemJa.get(w.replace(/s$/, '')); if (ja) return [0, `${n.toLocaleString()} ${ja}`]; }
+  return null;
+}
 function parsePrice(row, itemJa) {
   const t = /(?:\{\{price\|\s*(\d[\d,]*)|price[^0-9\n{]{0,25}~?\s*(?:\{\{price\|\s*)?(\d[\d,]*))([^\n]{0,80})/i.exec(row);
-  if (!t) return null;
+  if (!t) return cellPrice(row, itemJa);
   const n = Number((t[1] || t[2]).replace(/,/g, ''));
   if (t[1]) return [n, ''];
   const rest = t[3].replace(/'''?|''/g, '').replace(/^\s*(?:\|\s*\d[\d,]*\s*\}\})?\s*(?:[-~]\s*~?\s*\d[\d,]*\s*~?)?\s*(?:x\s+)?/i, '');
@@ -67,7 +73,7 @@ export function wikiShopRows(DATA) {
         const npc = links.pop(); if (!npc) continue;
         if (SKIP_ROW.test(row) || (evSec && /moogle/i.test(npc))) continue;
         const pos = (/\|\s*([A-L]-\d{1,2})\s*$/i.exec(lm[2]) || [])[1] || '';
-        rows.push({ id, z, npc: npc.replace(/\s*\([^)]*\)\s*$/, ''), price: price[0], label: price[1], pos });
+        rows.push({ id, z, npc: npc.replace(/\s*\([^)]*\)\s*$/, ''), price: price[0], label: price[1] || (!price[0] && /\{\{Merchant\|\s*Guild\s*[|}]/i.test(row) ? 'ギルドの店（値段は在庫で変わる）' : ''), pos });
       }
     }
   }
