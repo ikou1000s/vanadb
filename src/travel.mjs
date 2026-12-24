@@ -132,7 +132,7 @@ ${tbl(['街', '出る所', 'レベル'], STABLE.map(([z, t, l]) => [zone(z), zon
 <p>ヴァズを除くテレポイントにも、チョコボを貸してくれる人がいます。</p>
 <h2 id="windurst" data-a="ウィンダスの転送・転送サービス・Tonana">ウィンダスの街の中の転送</h2>
 <ul><li>${zone('ウィンダス森の区')}（K-12）の Pattsu-Yabittsu ⇔ ${zone('ウィンダス水の区')}の北（G-8）の Tonana</li><li>${zone('ウィンダス石の区')}（J-11）の Komulili ⇔ ${zone('ウィンダス港')}（E-7）の Machu-Kuchu</li></ul>
-<p class="same">${a('warps', 'ホームポイントとサバイバルガイドの場所')}　${a('maps/index', '地図の一覧')}　${a('mounts', 'マウントの一覧')}　${a('time', 'ヴァナ時間')}</p>
+<p class="same">${a('warps', 'ホームポイントとサバイバルガイドの場所')}　${a('maps/index', '地図の一覧')}　${a('mounts', 'マウントの一覧')}　${a('time', 'ヴァナ時間')}　<a href="${BASE}enchant.html#move">テレポ・デジョンの効果がある装備</a></p>
 <p class="note">「FF11用語辞典」の飛空艇・機船・テレポ・OPテレポ・ウェイポイント・禁断の口・アトルガン皇国へなどの記事を参考にしています。公式では確かめていません。料金は、使う前にゲームの画面でも確かめてください。</p>
 </main>` + foot;
   if (miss.length) console.log('移動手段：見つからない名前', [...new Set(miss)].join('、'));

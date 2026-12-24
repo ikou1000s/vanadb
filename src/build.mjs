@@ -770,7 +770,7 @@ ${blog}
 ${blogSets}
 ${jugNote}
 ${petNote}
-<p>付けたいオーグメント（ストアTP・ダブルアタックなど）から${esc(j.ja)}の装備を選ぶ時は <a href="${BASE}augstat.html?job=${j.id}">オーグメントの性能から探す</a> が使えます。</p>
+<p>付けたいオーグメント（ストアTP・ダブルアタックなど）から${esc(j.ja)}の装備を選ぶ時は <a href="${BASE}augstat.html?job=${j.id}">オーグメントの性能から探す</a> が、アビリティごとに効き目を上げる装備は <a href="${BASE}abgear.html#${j.ens === 'BRD' ? 'mg-2' : 'job-' + j.ens.toLowerCase()}">アビリティ・魔法を強化する装備</a> が使えます。</p>
 <h2 id="jb-eq">装備 <span class="cnt">${mine.length.toLocaleString()}件（IL119 ${il119}件）</span></h2>
 <div class="tw"><table class="grid"><tr><th>一覧</th><th>件数</th>${stats.map(k => `<th>${esc(k.replace(/%$/, ''))}</th>`).join('')}</tr>
 ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a>${rk(key) ? `<span class="rk" title="${esc(j.ja)}の${esc(ja)}スキルの段位">${rk(key)}</span>` : ''}</th><td>${l.length}</td>${stats.map(k => `<td>${cell(key, l, k)}</td>`).join('')}</tr>`).join('\n')}</table></div>
@@ -881,7 +881,7 @@ ex.home = ex.home.replace('</div></section>', () => en2.tile + '</div></section>
 const sb2 = writeSetBonus({ items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => sb2.tile + '</div></section>'); ex.urls.push(...sb2.urls); console.log('コンビネーション', sb2.count, sb2.kinds, sb2.by);
 const ag2 = writeAbGear({ items, desc, DATA, lsb, hasPage: id => equipById.has(id), JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
-ex.home = ex.home.replace('</div></section>', () => ag2.tile + '</div></section>'); ex.urls.push(...ag2.urls); console.log('アビリティを強化する装備', ag2.count, ag2.gear, ag2.by);
+ex.home = ex.home.replace('</div></section>', () => ag2.tile + '</div></section>'); ex.urls.push(...ag2.urls); console.log('アビリティを強化する装備', ag2.count, ag2.gear, '入口', ag2.link, ag2.by);
 au.home += as2.tile; au.urls.push(...as2.urls); console.log('強化の素材のページ', addAugMats({ items, esc, BASE, SITE, pageHtml: au.pageHtml, catOf, cats: ALL_CATS.map(([k, ja]) => [k, ja]) }));
 console.log('オーグメントの逆引き', as2.count, '品・', as2.stats, '種類');
 const gu = writeGuild({ items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });

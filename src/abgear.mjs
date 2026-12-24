@@ -24,7 +24,7 @@ export function writeAbGear({ items, desc, DATA, lsb, hasPage, JOB_LIST, head, f
       for (const part of body.split('&').map((_, i, a) => a.slice(i).join('&'))) {
         const f = (byHead.get(part[0]) || []).find(([, re]) => re.test(part)); if (!f) continue; const n = f[0];
         if (PLAIN.has(n) && new RegExp('^' + q(n) + '[+\\-:]').test(part)) continue;
-        if (/:リジェネ$/.test(part)) continue; // 「バインド:リジェネ」＝バインド中だけ付く性能
+        if (!key.get(n).ab && /:リジェネ$/.test(part)) continue; // 「バインド:リジェネ」＝バインド中だけ付く性能
         if (/^(魔法)?スキル/.test(part.slice(n.length))) continue;
         if (!hit.has(n)) hit.set(n, new Map()); const h = hit.get(n); if (!h.has(t)) h.set(t, []); if (!h.get(t).some(x => x[0] === id)) h.get(t).push([id, it]); used.add(id);
       }
@@ -57,5 +57,14 @@ export function writeAbGear({ items, desc, DATA, lsb, hasPage, JOB_LIST, head, f
 <p class="same"><a href="${BASE}ability/index.html">アビリティの一覧</a><a href="${BASE}search.html">性能で探す</a><a href="${BASE}setbonus.html">揃えると効果が付く装備</a></p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'abgear.html'), html);
-  return { count: ns.length, gear: used.size, by: B.map(b => b[0] + b[2].length).join('・'), urls: [`${ORIGIN}/abgear.html`], tile: tile(`${BASE}abgear.html`, 'アビリティ・魔法を強化する装備', ns.length, '強', 'ex hot') };
+  // 入口：アビリティの一覧・ジョブのページの行の名前と、魔法のページ
+  let link = 0; const at = n => `${BASE}abgear.html#a-${key.get(n).ab ? 'j' : 's'}${key.get(n).id}`;
+  for (const f of ['ability/index.html', ...JOB_LIST.map(j => `job/${j.ens.toLowerCase()}.html`)]) {
+    const p = path.join(SITE, f); if (!fs.existsSync(p)) continue; const t = fs.readFileSync(p, 'utf8');
+    const u = t.replace(/(<div class="r" data-id="(\d+)">(?:<div class="c-no">[^<]*<\/div>)?<div class="c-n"><b>)([^<]+)(<\/b>)/g, (x, a1, id, ja, b1) => (hit.has(ja) && key.get(ja).ab && key.get(ja).id === +id ? (link++, `${a1}<a href="${at(ja)}" title="強化する装備を見る">${ja}</a>${b1}`) : x));
+    if (u !== t) fs.writeFileSync(p, u);
+  }
+  for (const n of ns) { if (key.get(n).ab) continue; const p = path.join(SITE, 'spell', key.get(n).id + '.html'); if (!fs.existsSync(p)) continue; const t = fs.readFileSync(p, 'utf8'); if (t.split('</main>').length !== 2) continue; link++;
+    fs.writeFileSync(p, t.replace('</main>', () => `<p class="same"><a href="${at(n)}">${esc(n)}を強化する装備</a></p></main>`)); }
+  return { count: ns.length, link, gear: used.size, by: B.map(b => b[0] + b[2].length).join('・'), urls: [`${ORIGIN}/abgear.html`], tile: tile(`${BASE}abgear.html`, 'アビリティ・魔法を強化する装備', ns.length, '強', 'ex hot') };
 }

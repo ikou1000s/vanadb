@@ -70,7 +70,7 @@ ${tbl('生き返り方', '減った経験値が戻る割合', [
 ${tbl('こんな時', '経験値は', [
     row('減らない', '忍者の「微塵がくれ」で倒れた時。魅了されて倒れた時。ミッションのバトルフィールド、ビシージ、バリスタ・ブレンナー、モブリンズメイズモンガー、ウォークオブエコーズ、A.M.A.N.トローブのバトルフィールドなど。'),
     row('減り方が小さくなる', `モグハウスの<a href="${BASE}items/furnishing-mog.html">モグハンス</a>の「経験値」が効いている時は、減る分の5%を守れます。`)])}
-<p class="same"><a href="${BASE}subjob.html">サポートジョブとエキストラジョブの取り方</a>　<a href="${BASE}genkai.html">限界突破クエストの一覧</a></p>
+<p class="same"><a href="${BASE}subjob.html">サポートジョブとエキストラジョブの取り方</a>　<a href="${BASE}genkai.html">限界突破クエストの一覧</a>　<a href="${BASE}enchant.html#exp">経験値が増える指輪など</a></p>
 <p class="note">「FF11用語辞典」の 経験値・経験値ボーナス・経験値アイテム・レベルシンク・経験値ロスト と、BG-wiki の Experience Points・Raise を参考にしています。戦闘不能で減る経験値は2つの元で一致した事を中心にし、「レベル99で約625」とリレイズの説明は BG-wiki だけが元です。合計はこのサイトで足し算した値です。公式では確かめていません。</p>
 </main>` + foot;
   if (miss.length) console.log('経験値：見つからない名前', [...new Set(miss)].join('、'));
