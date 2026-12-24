@@ -55,6 +55,7 @@ import { writeSealbf } from './sealbf.mjs';
 import { writeEnm } from './enm.mjs';
 import { writeNmLists } from './nmlists.mjs';
 import { writeAbyssea } from './abyssea.mjs';
+import { writeVoidwatch } from './voidwatch.mjs';
 import { writeRegimes } from './regimes.mjs';
 import { writeZnm } from './znm.mjs';
 import { writeGarrison } from './garrison.mjs';
@@ -832,7 +833,7 @@ const MORE_GROUPS = [
   ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'hightier', 'sealbf', 'enm', 'garrison', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
-  ['NM・モンスターから取る', ['wanted', 'geas', 'abyssea-nm', 'nm-lottery', 'znm', 'roe-nm', 'steal']],
+  ['NM・モンスターから取る', ['wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'nm-lottery', 'znm', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
   ['宝箱・採集・栽培・チョコボ', ['chest', 'helm', 'garden', 'dig', 'chocobo']],
@@ -873,6 +874,8 @@ const nmP = writeNmLists({ SITE, DATA, ROOT, items, hasPage: id => equipById.has
 ex.home = ex.home.replace('</div></section>', () => nmP.tile + '</div></section>'); ex.urls.push(...nmP.urls); console.log('ウォンテッド・ギアス・上位BF', nmP.count.join('・'));
 const abP = writeAbyssea({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => abP.tile + '</div></section>'); ex.urls.push(...abP.urls); console.log('アビセアNM', abP.count);
+const vwP = writeVoidwatch({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => vwP.tile + '</div></section>'); ex.urls.push(...vwP.urls); console.log('ヴォイドウォッチNM', vwP.count);
 console.log('宝箱', ch2.count, '地図', ch2.maps, '装備など', ch2.gear, '店の値段', ch2.priced);
 console.log('モンスターの系統', fam2.count, '検索に載せない', fam2.thin, '入口', fam2.link, '青魔法', fam2.blueN);
 const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), trustCount: more.counts.trust });
