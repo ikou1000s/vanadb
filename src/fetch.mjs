@@ -1,5 +1,6 @@
 // Windower Resources から最新のデータを取ってくる（週1で実行）
 // 使い方: node src/fetch.mjs
+import './net.mjs'; // 429 の時に待って取り直す
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
