@@ -1,6 +1,7 @@
 // FF11 装備データベース（試作）を作る
 // 使い方: node src/build.mjs   … data/*.lua（Windower Resources）から site/ を作り直す
 // データの取り込み: node src/fetch.mjs
+import './fscache.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
