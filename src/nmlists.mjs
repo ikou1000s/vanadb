@@ -1,0 +1,85 @@
+// NM・部屋から引く一覧3つ（2026-12-25・Addness fc1958b6）：ウォンテッド wanted.html／ギアスフェット geas.html／上位バトルフィールド hightier.html
+// 元：src/wanted.json・src/geas.json（tools/nmlist/make.mjs）、src/hightier.json（tools/nmlist/hightier.mjs）
+import fs from 'node:fs';
+import path from 'node:path';
+import { readLua } from './lua.mjs';
+const J = (R, f) => JSON.parse(fs.readFileSync(path.join(R, 'src', f), 'utf8'));
+export const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export function writeNmLists({ SITE, DATA, ROOT, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
+  const Zs = [...readLua(path.join(DATA, 'zones.lua')).values()], KI = readLua(path.join(DATA, 'key_items.lua')), mapZ = new Set(J(ROOT, 'maps.json').map(x => x[1])), miss = [];
+  const zone = n => { const l = Zs.filter(z => z.ja === n), z = l.find(z => mapZ.has(z.id)); if (!l.length) miss.push(n); return z ? `<a href="${BASE}maps/${z.id}.html">${esc(n)}</a>` : esc(n); };
+  const il = id => { const it = items.get(id); if (!it || !it.ja) { miss.push('品' + id); return ''; } return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : esc(it.ja); };
+  const wear = id => { const it = items.get(id); return !!(it && (it.category === 'Weapon' || it.category === 'Armor')); }, IL = l => l.map(x => (typeof x === 'number' ? il(x) : esc(x))).filter(Boolean).join('・');
+  const kiPage = {}; for (const f of fs.readdirSync(path.join(SITE, 'ki'))) for (const m of fs.readFileSync(path.join(SITE, 'ki', f), 'utf8').matchAll(/data-id="(\d+)"/g)) kiPage[m[1]] = f;
+  const kl = id => { const n = (KI.get(id) || {}).ja || ''; if (!n) miss.push('だいじなもの' + id); return kiPage[id] ? `<a href="${BASE}ki/${kiPage[id]}#r-${id}">${esc(n)}</a>` : esc(n); };
+  const kn = n => { const k = [...KI.values()].find(k => k.ja === n); return k ? kl(k.id) : (miss.push(n), esc(n)); };
+  const a = (h, t) => `<a href="${BASE}${h}">${t}</a>`, n = x => x.toLocaleString('en-US'), line = (k, v) => (v ? `<div><small>${k}</small> ${v}</div>` : ''), qa = (q, v) => `<div class="r"><div class="c-n">${q}</div><div class="c-fx">${v}</div></div>`;
+  const tbl = (h1, h2, body, id = '') => `<div class="tbl simple2"${id ? ` id="${id}"` : ''}><div class="r h"><div class="c-n">${h1}</div><div class="c-fx">${h2}</div></div>${body}</div>`;
+  const band = (id, t, c) => `<div class="band" id="${id}" data-band="${esc(t)}">${esc(t)} <span>${c}件</span></div>`, filt = (id, ex) => `<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="${id}" placeholder="${ex}"></div>`;
+  const pos = l => { const g = new Map(); for (const [m, p] of l) { if (!g.has(m)) g.set(m, []); g.get(m).push(p); } return [...g].map(([m, p]) => (m ? `地図${m}枚目の ` : '') + p.join('・')).join('、'); };
+  const src = '名前・場所・数値・戦利品は「FF11用語辞典」の記事が元です。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。', out = [], urls = [];
+  const page = (rel, title, desc, h1, cnt, body, label, ic) => { fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide"><p class="crumb">${a('', 'トップ')} › ${h1}</p><h1>${h1} <span class="cnt">${cnt}</span></h1>\n${body}\n</main><script src="${BASE}list.js?v=${VER}"></script>` + foot); urls.push(`${ORIGIN}/${rel}`); out.push(tile(`${BASE}${rel}`, label, parseInt(cnt, 10), ic, 'ex')); };
+
+  // ウォンテッド
+  const W = J(ROOT, 'wanted.json'), cls = [...new Set(W.map(r => r.cl))].sort((x, y) => x - y), need = c => (c < 99 ? [3, 1000] : c < 119 ? [30, 5000] : [50, 10000]);
+  const wrow = r => `<div class="r" id="w-${slug(r.en)}"><div class="c-n"><b>${esc(r.en)}</b><small>${esc(r.fam)}</small></div><div class="c-fx">${line('場所', `${zone(r.zone)}（${pos(r.pos)}）`)}${line('ワープ先', r.warp ? pos([r.warp]) : '')}${line('装備', r.gear.map((g, i) => il(g) + (r.up[i] ? `（<a href="${BASE}item/${r.up[i]}.html">${/改$/.test(items.get(r.up[i]).ja) ? '改' : '+1'}</a>）` : '')).join('・'))}${line('強化の素材', IL(r.mat))}</div></div>`;
+  page('wanted.html', 'ウォンテッドNMの一覧｜場所・レベル・装備・強化の素材', `FF11の「ユニティ：ウォンテッド」のNM${W.length}体の一覧。コンテンツレベルごとに、呼び出す場所、ワープ先、手に入る装備、「+1」にする強化の素材をまとめました。要るユニティポイントと経験値も。`, 'ウォンテッドNMの一覧', `${W.length}体`,
+    `<p class="lead">エミネンス・レコードの「ユニティ：ウォンテッド」で呼び出すNMです。どこへ行けば、どの装備と強化の素材が手に入るかを、弱い順に並べました。</p>
+<nav class="bands secnav">${cls.map(c => `<a href="#c${c}">CL${c}<span>${W.filter(r => r.cl === c).length}</span></a>`).join('')}</nav>
+<h2 id="cost" data-a="ウォンテッドのポイント・ユニティポイント・ウォンテッドの報酬・ウォンテッドの経験値">レベルごとのポイントと報酬</h2>
+<p>CLはコンテンツレベル（強さの目安）です。「+1」の列は、1つ強化するのに要る素材の数とユニティポイントです。</p>
+<div class="tw"><table class="grid"><tr><th>CL</th><th>受ける時のポイント</th><th>エミネンス</th><th>経験値</th><th>キャパシティ</th><th>「+1」にする</th></tr>${cls.map(c => { const r = W.find(r => r.cl === c), u = need(c); return `<tr><th>${c}</th><td>${n(r.cost)}</td><td>${n(r.spk)}</td><td>${n(r.exp)}</td><td>${r.cap ? n(r.cap) : 'なし'}</td><td>素材${u[0]}個と${n(u[1])}</td></tr>`; }).join('')}</table></div>
+<h2 id="rule" data-a="ウォンテッドのやり方・ウォンテッドのワープ・Ethereal Junction">決まり</h2>
+${tbl('知りたい事', '答え', qa('始め方', 'ユニティに入り、エミネンス・レコードで「ユニティ：ウォンテッド」の目標を受けます。その場所の“Ethereal Junction”を調べると、NMが出ます。') + qa('人数と時間', '1人から18人まで、15分以内です。フェイスを呼べます。7人以上のパーティでは、敵のHPが増えます。') + qa('ワープ', 'ユニティ・コンコードの案内人に100ポイントを払うと、NMのいるエリアへ飛べます。行ったことの無いエリアでも飛べます。アトルガンやプロマシアなどのエリアには、だいじなものやミッションの条件があります。') + qa('報酬', '目標を受けた人のカバンに、箱が届きます。中身は、装備・強化の素材・合成の素材・ギルのどれかです。') + qa('ポイントを払わない人', '一緒に戦えて、経験値はもらえます。箱は届きません。') + qa('CL145の相手', 'Tumult Curator は、Thu\'ban・Sarama・Shedu の3体の目標を済ませると出ます。'))}
+<h2 id="list">NMの一覧</h2>
+${filt('wtl', '名前・エリア・装備で絞る（例：ボヤーダ樹・ゼラチナスリング）')}
+${tbl('NM', '場所と手に入る物', cls.map(c => { const l = W.filter(r => r.cl === c); return band('c' + c, `CL${c}`, l.length) + l.map(wrow).join(''); }).join(''), 'wtl')}
+<p class="same">${a('gear/wanted.html', 'ウォンテッドの装備を性能で見比べる')}${a('geas.html', 'ギアスフェットNMの一覧')}${a('roe-nm.html', 'エミネンスで倒すNM')}${a('contents.html#wanted', 'ウォンテッドとは')}</p>
+<p class="note">${src}コンテンツレベルは、外のウィキ（FFXIclopedia）と照らせた55体のうち54体で一致しました。強化に要る数は、同じウィキで「+1」のある112品のうち109品が表の数で、残り3品は数の書かれた記事がありませんでした。</p>`, 'ウォンテッドNMの一覧（場所・装備）', '賞');
+
+  // ギアスフェット
+  const G = J(ROOT, 'geas.json'), wm = new Map(); for (const r of W) for (const m of r.mat) wm.set(m, r);
+  const NPC = { 'エスカ-ジ・タ': ['F-10', 'Affi'], 'エスカ-ル・オン': ['H-11', 'Dremi'], 醴泉島: ['F-12', 'Shiftrix'] }, gz = [...new Set(G.GR.map(g => g[0]))];
+  const gt = ([z, c, t]) => `${z}　${c ? 'CL' + c : 'レベル不明'}${t ? `（${t}）` : ''}`, gb = i => 'g' + i;
+  const needL = r => r.need.map(([x, q]) => { const w = wm.get(x); return (typeof x === 'number' ? il(x) : esc(x)) + (q > 1 ? `×${q}` : '') + (w ? `（<a href="${BASE}wanted.html#w-${slug(w.en)}">${esc(w.en)}</a>の素材）` : ''); });
+  const grow = r => { const eq = r.loot.filter(wear), ot = r.loot.filter(x => !wear(x)); return `<div class="r" id="n-${slug(r.en)}"><div class="c-n"><b>${esc(r.en)}</b><small>${esc(r.fam)}</small></div><div class="c-fx">${line('渡す品', r.any ? `<a href="#any${G.GR[r.g][0] === '醴泉島' ? 3 : G.GR[r.g][0] === 'エスカ-ル・オン' ? 2 : 1}">共通の品のどれか1つ</a>` : needL(r).join('・'))}${line('だいじなもの', typeof r.ki === 'number' ? kl(r.ki) : esc(r.ki))}${line('装備', IL(eq))}${line('そのほか', IL(ot))}${line('ぬすむ', IL(r.steal))}${line('神符', esc(r.vor.replace(/^防\+/, '防御+').replace(/\+(?=[^+]*\+)/g, '・').replace(/\+$/, 'アップ')))}${line('称号', esc(r.title.join('・')))}</div></div>`; };
+  const anyOf = z => G.l.find(r => r.any && G.GR[r.g][0] === z);
+  page('geas.html', 'ギアスフェットNMの一覧｜呼び出しに渡す品・戦利品・神符', `FF11のギアスフェットのNM${G.l.length}体の一覧。エスカ-ジ・タ、エスカ-ル・オン、醴泉島のNMごとに、呼び出すのに渡す品、もらえるだいじなもの、落とす装備、倒した後に使える神符をまとめました。`, 'ギアスフェットNMの一覧', `${G.l.length}体`,
+    `<p class="lead">エスカ-ジ・タ、エスカ-ル・オン、醴泉島で呼び出すNMです。何を渡せば呼べて、どの装備を落とすかを、エリアと強さの順に並べました。</p>
+<nav class="bands secnav">${G.GR.map((g, i) => `<a href="#${gb(i)}">${esc(gt(g))}<span>${G.l.filter(r => r.g === i).length}</span></a>`).join('')}</nav>
+<h2 id="rule" data-a="ギアスフェットのやり方・グリスリートリンケット・トリビュレンズ・レディアレンズ">呼び出し方</h2>
+${tbl('知りたい事', '答え', qa('はじめに要る物', `参加する全員が、${kn('トリビュレンズ')}か${kn('レディアレンズ')}を持ちます。エスカシルト1,000か10,000と交換です。`) + qa('渡す相手', gz.map(z => `${zone(z)}（${NPC[z][0]}）の ${NPC[z][1]}`).join('、') + ' です。下の表の品を渡すと、そのNMを呼ぶだいじなものがもらえます。') + qa('呼び出す', 'だいじなものを持って、エリアの中の“???”を調べます。パーティでは、リーダーが持っていれば呼べます。だいじなものは、NMが出た時に無くなります。') + qa('人数', '1人から18人までで、フェイスを呼べます。7人以上では、敵のHPが増えます（18人で2.16倍）。') + qa('強い相手を呼ぶには', 'エスカ-ジ・タなどのCL119を1体でも倒すとCL125に、CL125を倒すとCL135に挑めます。') + qa('装備の強化', `${zone('ノーグ')}（I-7）の Nolan が、グレーリキッドで鍛えます。醴泉島の装備は、同じ場所の Oseem です。${a('augment.html', 'オーグメントの一覧')}`))}
+<h2 id="any" data-a="ギアスフェットの共通の品・CL119のトリガー・CL129のトリガー">一番下の強さは、共通の品のどれか1つ</h2>
+${tbl('エリア', '渡す品（どれか1つ）', gz.map((z, i) => `<div class="r" id="any${i + 1}"><div class="c-n"><b>${zone(z)}</b><small>CL${G.GR[anyOf(z).g][1]}</small></div><div class="c-fx">${needL(anyOf(z)).join('・')}</div></div>`).join(''))}
+<h2 id="list">NMの一覧</h2>
+${filt('gsl', '名前・渡す品・装備で絞る（例：麒麟・アヤペクの甲殻・サンゴマ）')}
+${tbl('NM', '渡す品と手に入る物', G.GR.map((g, i) => { const l = G.l.filter(r => r.g === i), com = [...new Set(l.flatMap(r => r.com))]; return band(gb(i), gt(g), l.length) + `<div class="r com"><div class="c-n"><b>どのNMも落とす物</b></div><div class="c-fx">${IL(com)}</div></div>` + l.map(grow).join(''); }).join(''), 'gsl')}
+<p class="same">${a('gear/geas.html', 'ギアスフェットの装備を性能で見比べる')}${a('wanted.html', 'ウォンテッドNMの一覧')}${a('ki/geasfete.html', 'ギアスフェットのだいじなもの')}${a('contents.html#geas', 'ギアスフェットとは')}</p>
+<p class="note">${src}戦利品は外のウィキ（FFXIclopedia）とも照らし、両方に書かれている物はほぼ一致しました。どちらかにだけある物も少しあります。レベル不明は、用語辞典で「？」になっている物です。</p>`, 'ギアスフェットNMの一覧（呼び方・戦利品）', '誓');
+
+  // 上位バトルフィールド
+  const H = J(ROOT, 'hightier.json'), S = J(ROOT, 'sealbf.json').filter(r => /^★/.test(r.ja)), low = r => /^(セルビナ)$/.test(r.zone);
+  const hrow = r => { const eq = r.loot.filter(wear), ot = r.loot.filter(x => !wear(x)); return `<div class="r" id="h-${slug(r.en)}"><div class="c-n"><b>★${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone) + (r.sub ? `（${esc(r.sub.replace(/ から$/, 'から'))}）` : ''))}${line('近いホームポイント', esc(r.hp.replace(/ #(\d)～#(\d)$/, 'の$1〜$2番').replace(/ #(\d)$/, 'の$1番')))}${line('要る物', `${kl(r.ki)}（メリットポイント${r.mp}）`)}${line('敵', r.boss.map(esc).join('・'))}${line('装備', IL(eq))}${line('そのほか', IL(ot))}${line('称号', esc(r.title))}</div></div>`; };
+  const srow = r => `<div class="r"><div class="c-n"><b>${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone))}${line('要る物', il(r.orb))}${line('装備など', IL(r.loot) || '未確認')}</div></div>`;
+  const hs = [['mission', 'ミッションの上位版', H.filter(r => r.kind === 'ミッション'), hrow], ['avatar', '召喚獣の上位版', H.filter(r => r.kind === '召喚獣'), hrow], ['seal', '印章BFの上位版', S, srow]], tot = H.length + S.length;
+  page('hightier.html', '上位バトルフィールドの一覧｜場所・要るだいじなもの・戦利品', `FF11の上位バトルフィールド（上位ミッションBF・召喚獣・印章BFの★の部屋）${tot}種類の一覧。場所、近いホームポイント、要るファントムクォーツとメリットポイント、敵、戦利品の装備をまとめました。`, '上位バトルフィールドの一覧', `${tot}種類`,
+    `<p class="lead">名前の頭に★が付く、難しさを選べるバトルフィールドです。どこで何を持って入り、どの装備が手に入るかを並べました。</p>
+<nav class="bands secnav">${hs.map(([id, t, l]) => `<a href="#${id}">${t}<span>${l.length}</span></a>`).join('')}</nav>
+<h2 id="rule" data-a="ファントムクォーツの交換・ファントムクォーツの場所・上位BFの入り方・Trisvain・Raving Opossum・Mimble-Pimble">入り方</h2>
+${tbl('知りたい事', '答え', qa('要る物', 'ミッションと召喚獣の上位版は、入る全員が「ファントムクォーツ」を持ちます。印章BFの上位版は、オーブを1人が渡します。') + qa('交換する人', `${zone('北サンドリア')}（J-7）の Trisvain、${zone('バストゥーク港')}（J-11）の Raving Opossum、${zone('ウィンダス港')}（L-5）の Mimble-Pimble です。メリットポイントと交換します。`) + qa('交換の条件', 'レベル95以上のジョブで、元になるミッションやクエストを済ませていること。★神威は、★アーク・ガーディアン1〜5を全部「ふつう」以上で倒すと交換できます。') + qa('人数と時間', '6人まで・30分です。★神威だけ18人まで入れます。') + qa('難しい方を選ぶには', '「ふつう」を1度勝つと、「むずかしい」と「とてもむずかしい」を選べます。セルビナから入る所は、はじめから選べます。') + qa('称号', '「とてもむずかしい」で勝つともらえます。'))}
+<h2 id="level" data-a="上位BFのコンテンツレベル・上位BFの難易度・上位BFのレム物語">難しさごとのレベルと報酬</h2>
+<p>レム物語と、レリック武器などの強化の素材は、勝つと全員がもらえます。★神威は2倍です。</p>
+<div class="tw"><table class="grid"><tr><th>難しさ</th><th>レベル</th><th>セルビナから入る所</th><th>レム物語</th><th>武器の強化素材</th></tr>${[['とてもやさしい', '113', '119', 1, 0], ['やさしい', '116', '124', 1, 1], ['ふつう', '119', '129', 2, 1], ['むずかしい', '119以上', '134', 3, 2], ['とてもむずかしい', '119以上', '134以上', 4, 2]].map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}個</td><td>${r[4] ? r[4] + '個' : 'なし'}</td></tr>`).join('')}</table></div>
+${filt('htl', '名前・場所・装備で絞る（例：マリグナス・海獅子の巣窟）')}
+<div class="tbl simple2" id="htl"><div class="r h"><div class="c-n">部屋</div><div class="c-fx">場所と手に入る物</div></div>${hs.map(([id, t, l, f]) => band(id, t, l.length) + l.map(f).join('')).join('')}</div>
+<p class="same">${a('gear/hightier.html', '上位バトルフィールドの装備を性能で見比べる')}${a('sealbf.html', '印章BFの一覧')}${a('contents.html#hightier', '上位バトルフィールドとは')}</p>
+<p class="note">部屋・場所・要る物・報酬の数は「FF11用語辞典」、戦利品は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の品のページが元です。戦利品には抜けがあるかもしれません。催しの時だけ出る物は外しました。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>`, '上位バトルフィールドの一覧（場所・戦利品）', '★');
+  if (miss.length) console.log('NMの一覧：見つからない名前', [...new Set(miss)].join('、'));
+  return { urls, tile: out.join(''), count: [W.length, G.l.length, tot] };
+}
+// 品の側から引く（src/bfacq.mjs から）
+export function nmAcq(ROOT, add) {
+  for (const r of J(ROOT, 'wanted.json')) for (const id of [...r.gear, ...r.up.filter(Boolean), ...r.mat]) add(id, { k: 'ウォンテッド', t: r.en, z: r.zone, h: `wanted.html#w-${slug(r.en)}` });
+  const G = J(ROOT, 'geas.json'); for (const r of G.l) for (const id of [...r.loot, ...r.steal]) if (typeof id === 'number') add(id, { k: 'ギアスフェット', t: r.en, z: G.GR[r.g][0], h: `geas.html#n-${slug(r.en)}` });
+  for (const r of J(ROOT, 'hightier.json')) for (const id of r.loot) add(id, { k: '上位バトルフィールド', t: '★' + r.ja, z: r.zone, h: `hightier.html#h-${slug(r.en)}` });
+}

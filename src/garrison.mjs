@@ -29,7 +29,7 @@ export function writeGarrison({ SITE, DATA, ROOT, items, hasPage, mobsData, mobN
 <div class="r"><div class="c-n">負けになる時</div><div class="c-fx">味方のNPCが全滅するか、30分が過ぎた時です。</div></div>
 <div class="r"><div class="c-n">報酬</div><div class="c-fx">終わったら全員がガードに話しかけます。生き残ったNPCが多いほど、もらえる物が増えます。</div></div></div>
 <h2 id="list">エリアの一覧</h2>
-<div class="tbl simple2" id="grl"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">渡す品と相手</div></div>${caps.map(c => { const l = ZONES.filter(z => z[2] === c); return `<div class="band" id="c${c}" data-band="${cap(c)}">${cap(c)} <span>${l.length}件</span></div><div class="r"><div class="c-n"><b>戦利品</b></div><div class="c-fx">${(LOOT[c] || []).map(il).filter(Boolean).join('・')}・ギル</div></div>${l.map(row).join('')}`; }).join('')}</div>
+<div class="tbl simple2" id="grl"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">渡す品と相手</div></div>${caps.map(c => { const l = ZONES.filter(z => z[2] === c); return `<div class="band" id="c${c}" data-band="${cap(c)}">${cap(c)} <span>${l.length}件</span></div><div class="r com"><div class="c-n"><b>戦利品</b></div><div class="c-fx">${(LOOT[c] || []).map(il).filter(Boolean).join('・')}・ギル</div></div>${l.map(row).join('')}`; }).join('')}</div>
 <p class="same">${a('gear/garrison.html', 'ガリスンの装備を性能で見比べる')}${a('sealbf.html', '印章BFの一覧')}${a('enm.html', 'ENMの一覧')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">渡す品・ボス・戦利品・落とす敵は有志が公開しているゲームのデータ（GPL-3.0）、流れと決まりは「FF11用語辞典」のガリスンの記事が元です。渡す品とレベル制限は、${ZONES.length}エリアとも2つの元で一致しました。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot;

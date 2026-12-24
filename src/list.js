@@ -156,9 +156,9 @@
     [].forEach.call(document.querySelectorAll('.sertbl [data-j]'), function (r) { r.hidden = !!bit && !(Number(r.getAttribute('data-j')) & bit); });
     // 帯ごとの件数と、空の帯を隠す
     [].forEach.call(document.querySelectorAll('.tbl .band'), function (b) {
-      var n = 0, el = b.nextElementSibling;
-      while (el && !el.classList.contains('band')) { if (!el.hidden && el.classList.contains('r')) n++; el = el.nextElementSibling; }
-      b.hidden = !n; var sp = b.querySelector('span'); if (sp) sp.textContent = n + '件';
+      var n = 0, nc = 0, el = b.nextElementSibling; // nc：帯の全部に共通の行（class com）。件数には入れない
+      while (el && !el.classList.contains('band')) { if (!el.hidden && el.classList.contains('r')) { n++; if (el.classList.contains('com')) nc++; } el = el.nextElementSibling; }
+      b.hidden = !n; var sp = b.querySelector('span'); if (sp) sp.textContent = (n - nc) + '件';
       [].forEach.call(document.querySelectorAll('.bands a'), function (a) { if (a.getAttribute('data-band') === b.getAttribute('data-band')) { a.hidden = !n; a.querySelector('span').textContent = n; } });
     });
     if (box) [].forEach.call(box.querySelectorAll('button'), function (x) { x.classList.toggle('on', x.getAttribute('data-job') === (job || '')); });
