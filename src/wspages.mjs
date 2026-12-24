@@ -18,11 +18,45 @@ const RANK_KEY = { 格闘: 'hand_to_hand', 短剣: 'dagger', 片手剣: 'sword',
 // 先の第1属性から順に、後の属性を順に見て、最初に当たった組（記事164と同じ順）
 export const pair = (a, b) => { for (const x of a) for (const y of b) { const r = RULES.find(z => z[0] === x && z[1] === y); if (r) return r[2]; } return ''; };
 
-// 精霊魔法のページに出す「マジックバーストになる連携」。el＝属性の名前（火・氷・風・土・雷・水）
-export function mbHtml(el, { SC_JA, esc, BASE, name }) {
+// マジックバースト（MB）になる魔法か。元はFF11用語辞典「マジックバースト」の一覧（1074）と「ブルーバースト」（3242）。一覧に無い魔法は、なるかどうか確かめていないので null
+// 返す値：dmg＝ダメージの魔法／weak＝弱体・吸収・歌（当たりやすくなる）／blue＝魔法系の青魔法（ブルーバーストかアジュールローが要る）
+const MB_WEAK = /^(スロウ|パライズ|サイレス|アドル|グラビデ|ポイズン|ポイゾガ|スリプル|スリプガ|ブライン|ブレイク|ブレクガ|バインド|ディストラ|フラズル|イナンデーション|フラッシュ|アブゾ|スタン$|哀車の術|呪縛の術|捕縄の術|暗闇の術|毒盛の術|幽林の術|魔物のララバイ|魔物達のララバイ|魔法のフィナーレ|(戦場|修羅)のエレジー|恋情のノクターン|[炎氷風土雷水光闇]のスレノディ)/;
+const MB_DMG = /^(バニシュ|ホーリー|ディア(II|III|ガ)?$|バイオ|ドレイン|アスピル|デス$|メルトン$|[火氷風土雷水]遁の術|魔物のレクイエム)/;
+export function mbKind(s, skillJa, blue) {
+  if (!(s.element >= 0 && s.element <= 7) || !((s.targets || 0) & 32) || s.unlearnable) return null;
+  if (s.type === 'BlueMagic') return blue && blue.sc && blue.sc.length ? null : 'blue';
+  if (skillJa === '精霊魔法' || MB_DMG.test(s.ja)) return 'dmg';
+  return MB_WEAK.test(s.ja) ? 'weak' : null;
+}
+const mbChip = (SC_JA, esc) => { const en = new Map(Object.entries(SC_JA).map(([e, j]) => [j, e])); return p => `<span class="sc sc-${esc(en.get(p) || p)}">${esc(p)}</span>`; };
+const recipes = (r, chip) => RULES.filter(z => z[2] === r).map(([a, b]) => `<span style="white-space:nowrap">${chip(a)} → ${chip(b)}</span>`).join('　');
+const lv = r => LVL[r] || 1;
+// 魔法のページに出す「マジックバーストになる連携」。el＝属性の名前
+export function mbHtml(el, kind, { SC_JA, esc, BASE, name, what }) {
   const l = ORDER.filter(r => MB[r].split('・').includes(el)); if (!l.length) return '';
-  const en = new Map(Object.entries(SC_JA).map(([e, j]) => [j, e])), chip = p => `<span class="sc sc-${esc(en.get(p) || p)}">${esc(p)}</span>`;
-  return `<h2 id="mb">マジックバーストになる連携</h2><p>${esc(name)}は${esc(el)}属性の精霊魔法です。次の連携が出た直後に当てると、マジックバースト（MB）になります。</p><div class="tbl simple2"><div class="r h"><div class="c-n">連携</div><div class="c-fx">作り方（先の技の属性 → 後の技の属性）</div></div>${l.map(r => `<div class="r"><div class="c-n">${chip(r)}<small>レベル${LVL[r] || 1}</small></div><div class="c-fx">${RULES.filter(z => z[2] === r).map(([a, b]) => `<span style="white-space:nowrap">${chip(a)} → ${chip(b)}</span>`).join('　')}</div></div>`).join('')}</div><p class="note">どの技がどの属性を持つかは <a href="${BASE}ws/index.html">ウェポンスキルの一覧</a> で、技ごとの相手はそれぞれのページで見られます。</p>`;
+  const chip = mbChip(SC_JA, esc);
+  const more = kind === 'blue' ? '青魔法は、先に<b>ブルーバースト</b>か<b>アジュールロー</b>を使っておかないと、連携に合わせてもマジックバーストになりません。ブレスの青魔法は、当たりやすくなるだけでダメージは増えません。'
+    : kind === 'weak' ? 'マジックバーストにすると敵に当たりやすくなります（弱体の効き目そのものは強くなりません）。' : '';
+  return `<h2 id="mb">マジックバーストになる連携</h2><p>${esc(name)}は${esc(el)}属性の${esc(what)}です。次の連携が出た直後に当てると、マジックバースト（MB）になります。${more}</p><div class="tbl simple2"><div class="r h"><div class="c-n">連携</div><div class="c-fx">作り方（先の技の属性 → 後の技の属性）</div></div>${l.map(r => `<div class="r"><div class="c-n">${chip(r)}<small>レベル${lv(r)}</small></div><div class="c-fx">${recipes(r, chip)}</div></div>`).join('')}</div><p class="note">どの連携でどの魔法がMBになるかは <a href="${BASE}mb.html">連携とマジックバーストの早見表</a>、どの技がどの属性を持つかは <a href="${BASE}ws/index.html">ウェポンスキルの一覧</a> で見られます。</p>`;
+}
+// 連携とマジックバーストの早見表 → mb.html。spells＝[魔法, 種類(dmg/weak/blue), 属性の名前, 魔法の分類の名前]
+export function writeMbPage({ spells, SC_JA, esc, BASE, ORIGIN, SITE_SHORT, head, foot, write, crumb }) {
+  const chip = mbChip(SC_JA, esc), EL = ['火', '氷', '風', '土', '雷', '水', '光', '闇'], a = s => `<a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a>`;
+  const seen = new Set(), list = spells.filter(([s]) => !seen.has(s.ja) && seen.add(s.ja)), cats = [...new Set(list.map(x => x[3]))].sort((x, y) => (y === '精霊魔法') - (x === '精霊魔法'));
+  if (list.length < 250) throw new Error('MBになる魔法が少なすぎる：' + list.length);
+  const cell = el => cats.map(c => [c, list.filter(x => x[2] === el && x[3] === c)]).filter(x => x[1].length).map(([c, l]) => { const h = l.map(x => a(x[0])).join('・'); return l.length > 12 && c !== '精霊魔法' ? `<details class="abmore"><summary>${esc(c)}（${l.length}件）を見る</summary>${h}</details>` : `<b>${esc(c)}</b>　${h}`; }).join('<br>').replace(/<\/details><br>/g, '</details>');
+  write('mb.html', head(`連携とマジックバーストの早見表｜連携の作り方29通りとMBになる魔法｜${SITE_SHORT}`, `FF11の連携14種類の作り方29通りと、マジックバースト（MB）になる属性、その属性の魔法${list.length}件（精霊・神聖・暗黒・弱体・忍術・歌・青魔法）を一覧で。`, `${ORIGIN}/mb.html`)
+    + `<main class="wide">${crumb('連携とマジックバーストの早見表')}<h1>連携とマジックバーストの早見表</h1>
+<p class="lead">連携が出た直後に、その連携に合う属性の魔法を当てるとマジックバースト（MB）になり、ダメージが増えて、敵にも当たりやすくなります。</p>
+<h2 id="chain">連携の作り方と、MBになる属性 <span class="cnt">29通り</span></h2>
+<div class="tbl simple2"><div class="r h"><div class="c-n">連携</div><div class="c-fx">MBになる属性と、作り方（先の技の属性 → 後の技の属性）</div></div>${ORDER.map(r => `<div class="r"><div class="c-n">${chip(r)}<small>レベル${lv(r)}</small></div><div class="c-fx"><b>MB：${MB[r].split('・').map(e => `<a href="#el-${EL.indexOf(e)}">${e}</a>`).join('・')}</b><br>${recipes(r, chip)}</div></div>`).join('')}</div>
+<p class="note">どの技がどの属性を持つかは <a href="${BASE}ws/index.html">ウェポンスキルの一覧</a> で、技ごとに次の相手・前の相手を見られます。</p>
+<h2 id="spell">属性ごとの、MBになる魔法 <span class="cnt">${list.length}件</span></h2>
+<div class="tbl simple2"><div class="r h"><div class="c-n">属性</div><div class="c-fx">合う連携と、その属性の魔法</div></div>${EL.map((e, i) => `<div class="r" id="el-${i}"><div class="c-n"><b>${e}</b></div><div class="c-fx">${ORDER.filter(r => MB[r].split('・').includes(e)).map(chip).join(' ')}<br>${cell(e)}</div></div>`).join('')}</div>
+<ul class="note"><li>弱体や歌は、MBにすると当たりやすくなります。効き目そのものは強くなりません。</li><li>青魔法は、先にブルーバースト（青魔道士Lv25）かアジュールローを使っておかないとMBになりません。物理の青魔法は入れていません。ブレスの青魔法は、当たりやすくなるだけでダメージは増えません。</li><li>スレノディの属性は、名前の属性と違います（炎のスレノディは水属性）。</li><li>ここに無い敵向けの魔法（ディスペル・リポーズ・ジオ◯◯など）は、MBになるかを確かめられていないので載せていません。</li></ul>
+<p class="src">連携の決まりと魔法の属性はゲームのデータと有志の公開データから、MBになる魔法の種類は <a href="https://wiki.ffo.jp/html/1074.html" rel="noopener" target="_blank">FF11用語辞典「マジックバースト」</a> で確かめました。</p>
+</main>` + foot);
+  return list.length;
 }
 
 const FORM = /^((?:潜在能力|デュナミス|ソーティ):)?(.+?)(:ダメージ\+\d+%)?$/;

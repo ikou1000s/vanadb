@@ -923,7 +923,7 @@ ${sy.home.replace(/<\/div><\/section>\s*$/, syn.home + fi.home + gu.home + '</di
 ${homeSec(more.home, 'ki')}
 ${homeSec(more.home, 'magic')}
 <section class="box" id="ws"><h2>スキル・成長性</h2><div class="tiles">${[
-  ['ws/index.html', 'ウェポンスキル', more.counts.ws, '技'], ['traits.html', 'ジョブ特性', ex.counts.traits, '特'], ['ability/index.html', 'アビリティ', more.counts.ab, '能'],
+  ['ws/index.html', 'ウェポンスキル', more.counts.ws, '技'], ['mb.html', '連携とマジックバースト', 29, '連'], ['traits.html', 'ジョブ特性', ex.counts.traits, '特'], ['ability/index.html', 'アビリティ', more.counts.ab, '能'],
   ['merits.html', 'メリットポイント', ex.counts.merits, 'メ'], ['jobpoints.html', 'ジョブポイント', ex.counts.jp, 'JP'], ['trust-ascend.html', 'フェイスアセンド', asc.count, '盟'], ['mounts.html', 'マウント', ex.counts.mounts, '騎'],
 ].map(([u, ja, n, ic]) => tile(`${BASE}${u}`, ja, n || 0, ic, 'w')).join('')}</div></section>
 ${qs2.home}
