@@ -28,6 +28,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 | [LandSandBoat/server](https://github.com/LandSandBoat/server) | GPL-3.0 | ドロップ・ぬすむ・お店・合成・HELM・潮干狩り・オーグメント・見た目・Rare/Ex・売値・天気・からくり・調度品・園芸・ギルドポイント・JPギフトなど | src/fetch_lsb.mjs・fetch_mobs.mjs・fetch_shops.mjs ほか fetch_*.mjs |
 | [Tsukasa-17/Journal-FFXI-JP](https://github.com/Tsukasa-17/Journal-FFXI-JP) | GPL-3.0 | クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬） | src/fetch_quests.mjs |
 | [FFXIclopedia](https://ffxiclopedia.fandom.com/) | CC BY-SA 3.0 | ※印の入手方法・オデシー・Nolan・ユニティ・Oboroで強化する装備のオーグメント（src/augwiki.json・tools/augwiki/）・錬成・一部NM（src/wiki_nms.json）・クエストの補足・シナジー・釣り | src/wikiacq.mjs・wikisynth.mjs・fetch_synergy.mjs ほか |
+| [FF11用語辞典](https://wiki.ffo.jp/) | 転載・改変・引用は自由（載せた文も同じ扱いにする） | オーグメントの値の一部（首48品＝tools/augwiki/ffo_necks.json、食い違いの直し）。自動取得は search.cgi と wiki.cgi を使わず、記事は1秒に1回・同時接続なし（https://wiki.ffo.jp/crawler.html） | tools/augwiki/ |
 | 公式ゲームマニュアル（PlayOnline） | 取り込まない（手本） | テキストコマンドの説明は自分の言葉で書く | src/commands.mjs |
 | FF11用語辞典（wiki.ffo.jp）・BG Wiki・FFXIAH | 取り込まない（リンクだけ） | 「くわしく見る」のリンク。用語辞典は説明を書く時の確かめと出典表示だけ | — |
 

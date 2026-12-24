@@ -152,7 +152,8 @@ for (const [ids, p, a, b2] of OFIX) for (const id of ids) {
   if (!l) { console.log('直す所が見つからない（ウィキが直った？）', id, p, a); continue; }
   const i = l.findIndex(y => y.join('|') === a); if (b2) l[i] = b2.split('|'); else l.splice(i, 1); out[id].f = 1;
 }
-for (const id of obo0) if (!out[id]) out[id] = { k: 'oboro0' }; // 値の記載が無い首：強化できる事だけを書く
+const NECK = JSON.parse(fs.readFileSync(new URL('./ffo_necks.json', import.meta.url), 'utf8')); // ウィキに値が無い首48品は、FF11用語辞典の値（ボス 12/24「載せてよい」。転載・改変・引用は自由、載せた文も同じ扱いにする条件。ページに出典を出す）
+for (const id of obo0) if (!out[id]) out[id] = NECK[id] ? { k: 'oboro', g: 'neck', r: NECK[id].r, s: [NECK[id].w, NECK[id].u], p: [['', NECK[id].l]] } : { k: 'oboro0' };
 console.log('Oboro 値あり', obo, '品／値の記載なし', obo0.length, '品');
 console.log('Nolan 値あり', nolan, '品／値の記載なし', noVal.length, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }

@@ -118,10 +118,11 @@ export function writeAugment(ctx) {
     esc: ['', () => `${byJa('深成岩')}・${byJa('餅鉄')}・${byJa('リフトボウルダー')}のどれかを渡して強化します。`],
   }; OBO.neck = OBO.dd;
   const obo = Object.entries(W).filter(([id, w]) => w.k === 'oboro' && items.get(+id)).map(([id, w]) => [+id, w]), obo0 = Object.entries(W).filter(([id, w]) => w.k === 'oboro0' && items.get(+id)).map(([id]) => +id);
+  const FFO = (n, u) => `<a href="${esc(u)}" rel="noopener" target="_blank">FF11用語辞典「${esc(n)}」</a>`;
   const lack = w => w.p.some(p => p[1].flat().some(x => x[2] === '?'));
   for (const [id, w] of obo) {
     const types = w.p.length > 1;
-    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-oboro">オーグメント（ジュノ港のOboroで強化・最大の値）</h2><p class="note">ジュノ港のNPC「Oboro」に頼んで強化した時の、ランク${w.r}（最大）の値です。${OBO[w.g][1]()}${types ? 'Type A〜Cは選ぶ方式で、付くのは選んだ1つの分です。' : '下の性能が全部付きます。'}${w.m ? '<b>メインウェポンに装備した時だけ</b>有効です。' : ''}途中のランクの値は載せていません。元データ：${WSRC}を日本語の表記に直した物。${w.f ? '元データに値が無い所や、FF11用語辞典と違った所は、用語辞典の値に合わせています。' : ''}${lack(w) ? '「値は未確認」は、付く事だけが元データにある性能です。' : ''}<a href="${BASE}augment.html#oboro">オーグメント一覧で見る</a></p>`
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-oboro">オーグメント（ジュノ港のOboroで強化・最大の値）</h2><p class="note">ジュノ港のNPC「Oboro」に頼んで強化した時の、ランク${w.r}（最大）の値です。${OBO[w.g][1]()}${types ? 'Type A〜Cは選ぶ方式で、付くのは選んだ1つの分です。' : '下の性能が全部付きます。'}${w.m ? '<b>メインウェポンに装備した時だけ</b>有効です。' : ''}途中のランクの値は載せていません。${w.s ? `出典：${FFO(...w.s)}の表の値（転載・改変・引用が自由な文章として公開されている物で、この欄も同じ条件で使えます）。` : `元データ：${WSRC}を日本語の表記に直した物。`}${w.f ? '元データに値が無い所や、FF11用語辞典と違った所は、用語辞典の値に合わせています。' : ''}${lack(w) ? '「値は未確認」は、付く事だけが元データにある性能です。' : ''}<a href="${BASE}augment.html#oboro">オーグメント一覧で見る</a></p>`
       + `<div class="tbl augp"><div class="r h"><div class="c-n">${types ? '選ぶ型' : '強化'}</div><div class="c-fx">付くオーグメント（最大）</div></div>${w.p.map(([t, l]) => `<div class="r"><div class="c-n"><b>${t ? `Type ${t}` : `ランク${w.r}`}</b></div><div class="c-fx">${l.flat().map(x => span([x])).join(' ')}</div></div>`).join('')}</div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
@@ -151,13 +152,13 @@ ${nol.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><d
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="un" placeholder="装備の名前・オーグメント・素材で絞る（例：楯無、ストアTP、色褪せた皮）"></div>
 <div class="tbl augo" id="un"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">強化の素材</div></div>
 ${uni.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div><div class="c-bt"><small class="nl">素材：</small>${ilink(w.m)}</div></div>`).join('')}</div>
-<p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った3品は用語辞典の値に合わせています。マリソン+1とナリス+1は用語辞典に記事が無く、元データの値のままです。</p>
+<p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った3品は用語辞典の値に合わせています。</p>
 <h2 id="oboro">ジュノ港のOboroで最大ランクまで強化した時（${obo.length}品）</h2>
-<p>デュナミス～ダイバージェンス～のジョブ専用の武器と首、WSのダメージが付く武器などです。Type A〜Cがある物は1つを選ぶ方式、無い物は書いてある性能が全部付きます。「メイン」と書いた物は、メインウェポンに装備した時だけ有効です。首のうち${obo0.length}品は、最大の値を確かめられていないので載せていません。</p>
+<p>デュナミス～ダイバージェンス～のジョブ専用の武器と首、WSのダメージが付く武器などです。Type A〜Cがある物は1つを選ぶ方式、無い物は書いてある性能が全部付きます。「メイン」と書いた物は、メインウェポンに装備した時だけ有効です。${obo0.length ? `首のうち${obo0.length}品は、最大の値を確かめられていないので載せていません。` : ''}</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="ob" placeholder="装備の名前・オーグメントで絞る（例：クロセアモース、ストアTP）"></div>
 <div class="tbl augo" id="ob"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">最大ランク</div></div>
 ${obo.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx">${t ? `<b>Type ${t}</b> ` : ''}${l.flat().map(x => span([x])).join(' ')}</div><div class="c-bt"><small class="nl">最大：</small>ランク${w.r}${w.m ? '・メイン' : ''}</div></div>`).join('')).join('')}</div>
-<p class="note">この節の元データ：${WSRC}。FF11用語辞典の同じランクの値と突き合わせ、違った所と元データに値が無い所は用語辞典の値に合わせています。「値は未確認」は、付く事だけが元データにある性能です。</p>
+<p class="note">この節の元データ：${WSRC}。FF11用語辞典の同じランクの値と突き合わせ、違った所と元データに値が無い所は用語辞典の値に合わせています。首のうち元データに値が無い${obo.filter(([, w]) => w.s).length}品は、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の値です（転載・改変・引用が自由な文章として公開されている物で、この分も同じ条件で使えます）。「値は未確認」は、付く事だけが元データにある性能です。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
 <h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>

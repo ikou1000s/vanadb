@@ -22,7 +22,7 @@ Object.assign(NAME, { // Oboro の分（用語辞典の段の表の言い方。W
   'song spellcasting time': '歌の詠唱時間', 'song effects: double attack': '歌数:ダブルアタック', 'elemental weapon skill damage': '属性ウェポンスキルダメージ', 'chain affinity recast': 'ブルーチェーン再使用時間', 'burst affinity recast': 'ブルーバースト再使用時間',
   'additional ammo damage': '矢弾追加ダメージ', 'additional ammo accuracy': '矢弾追加命中', 'mana wall': 'マナウォール', 'magic burst accuracy': 'マジックバースト命中', 'drain and aspir potency': 'ドレインとアスピル吸収量', 'regen potency': 'リジェネ回復量',
   'tp during evasion': '回避時TP', 'phantom roll duration': 'ファントムロール効果時間', 'phantom roll xi: recover hp and mp': 'ファントムロール11:HPとMP回復', 'phantom roll': 'ファントムロール',
-  'enhancing magic effect duration': '強化魔法効果時間', 'enfeebling magic effect duration': '弱体魔法効果時間', 'helix effect duration': '計略魔法効果時間', 'luopan duration': '羅盤効果時間', 'absorbs dt': '被ダメージ吸収率',
+  'ffo magic burst': 'マジックバースト', 'kick attacks': '蹴撃', 'enhancing magic effect duration': '強化魔法効果時間', 'enfeebling magic effect duration': '弱体魔法効果時間', 'helix effect duration': '計略魔法効果時間', 'luopan duration': '羅盤効果時間', 'absorbs dt': '被ダメージ吸収率',
   'ws:shijin spiral': '四神円舞:ダメージ', 'ws:exenterator': 'エクゼンテレター:ダメージ', 'ws:requiescat': 'レクイエスカット:ダメージ', 'ws:upheaval': 'アップヒーバル:ダメージ', 'ws:stardiver': 'スターダイバー:ダメージ', 'ws:entropy': 'エントロピー:ダメージ',
   'ws:blade: shun': '瞬:ダメージ', 'ws:tachi: shoha': '十二之太刀・照破:ダメージ', 'ws:realmrazer': 'レルムレイザー:ダメージ', 'ws:shattersoul': 'シャッターソウル:ダメージ', 'ws:resolution': 'レゾルーション:ダメージ', 'ws:ruinator': 'ルイネーター:ダメージ',
 });
