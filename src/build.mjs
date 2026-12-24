@@ -54,6 +54,7 @@ import { writeSealbf } from './sealbf.mjs';
 import { writeEnm } from './enm.mjs';
 import { writeRegimes } from './regimes.mjs';
 import { writeZnm } from './znm.mjs';
+import { writeGarrison } from './garrison.mjs';
 import { writeSkill } from './skill.mjs';
 import { writeStatus } from './status.mjs';
 import { writeTravel } from './travel.mjs';
@@ -827,7 +828,7 @@ const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
-  ['戦いの知識', ['contents', 'sealbf', 'enm', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
+  ['戦いの知識', ['contents', 'sealbf', 'enm', 'garrison', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
   ['NM・モンスターから取る', ['nm-lottery', 'znm', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
@@ -863,6 +864,8 @@ const regP = writeRegimes({ SITE, DATA, ROOT, head, foot, esc, BASE, ORIGIN, SIT
 ex.home = ex.home.replace('</div></section>', () => regP.tile + '</div></section>'); ex.urls.push(...regP.urls); console.log('自主訓練', regP.zones, regP.count);
 const znmP = writeZnm({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobsData, mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => znmP.tile + '</div></section>'); ex.urls.push(...znmP.urls); console.log('花鳥風月', znmP.count);
+const garP = writeGarrison({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobsData, mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => garP.tile + '</div></section>'); ex.urls.push(...garP.urls); console.log('ガリスン', garP.count);
 console.log('宝箱', ch2.count, '地図', ch2.maps, '装備など', ch2.gear, '店の値段', ch2.priced);
 console.log('モンスターの系統', fam2.count, '検索に載せない', fam2.thin, '入口', fam2.link, '青魔法', fam2.blueN);
 const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), trustCount: more.counts.trust });
