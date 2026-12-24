@@ -212,14 +212,25 @@ export function writeAugment(ctx) {
     pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-oseem">オーグメント（ノーグのOseemで付ける・候補ごとの最大の値）</h2><p class="note">${osHow}${osNote}この表は、醴泉島の${k === 'a' ? '防具25品' : '武器14品'}に共通の物です。${k === 'w' && !h ? '「片手武器」「両手武器」のどちらの値になるかは、この武器では確かめられていません。' : ''}${id === 20505 ? 'カンデムアには「ペット:攻」が付かない（2016年の公式フォーラムの回答）ので、省いています。' : ''}元データ：${OSRC}。<a href="${BASE}augment.html#oseem">オーグメント一覧で見る</a></p>${osT(k, h, id)}`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
+  // シニスターレインの報酬36品と、Detrovio（幻光結晶）で付けるジョブのマント22品（12/25）。値は用語辞典の品ごとの記事。n＝英語の資料（ウィキ）に値の節が無く、照らせていない物／d＝食い違いの注記
+  const P = Object.entries(JSON.parse(fs.readFileSync(new URL('./augffo.json', import.meta.url), 'utf8'))).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), srG = P.filter(([, x]) => x.k === 'sr'), jseG = P.filter(([, x]) => x.k === 'jse');
+  const chips = l => l.map(x => `<span class="aug">${esc(x)}</span>`).join(' '), refr = ilink(9049);
+  const srP = '「シニスターレイン」の報酬で、オーグメントが付いた物を選べる事があります。付くのは下の候補のうち1つ〜全部で、どれが付くか・値はランダムです。', jseP = `インカージョンのNMが落とす箱から出る物には、はじめから付いている事があります。西アドゥリンのINV.ワークスにいるNPC「Detrovio」に${refr}と一緒に渡して、付け直す事もできます（同盟戦績が必要。元のままにする事も選べますが、結晶は無くなります）。付くのは下の候補のうち1つ〜全部で、どれが付くか・値はランダムです。`;
+  for (const [id, x] of P) {
+    const sr = x.k === 'sr';
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-${x.k}">オーグメント（${sr ? 'シニスターレインの報酬に付く' : '幻光結晶で付ける'}・候補ごとの最大の値）</h2><p class="note">${sr ? srP : jseP}下は<b>${sr ? '確認されている最大の値' : '候補ごとの最大の値'}</b>です。元データ：${FFO(items.get(id).ja, `https://wiki.ffo.jp/html/${x.no}.html`)}。${x.n ? '英語の資料に値の記載が無く、ほかの資料とは照らせていません。' : ''}${x.d || ''}<a href="${BASE}augment.html#${x.k}">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">付き方</div><div class="c-fx">付くオーグメントの候補（最大）</div></div><div class="r"><div class="c-n"><b>1つ〜全部</b></div><div class="c-fx">${chips(x.l)}</div></div></div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
+  const ffoT = (l, i) => `<div class="tbl augo" id="${i}"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメントの候補（1つ〜全部・最大）</div></div>
+${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${chips(x.l)}${x.n ? ' <small class="nl">辞典だけが根拠</small>' : ''}</div></div>`).join('')}</div>`;
   if (unknown.size) console.log('オーグメント：日本語にできなかった性能名', [...unknown].map(([k, v]) => `${k}×${v}`).join('・'));
 
   const rel = 'augment.html';
-  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・錬成・ジョブピアス・ジョブマント・エアリキッド・ワークスグリース・討伐証の防具・醴泉島の装備（Oseem）・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
-    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成で付ける装備${abd.length + syn.length}品の値と、ソーティのジョブピアス${ear.length}品の最大の値と、アンバスケードのジョブマント${cape.length}品に付けられる性能の最大の値と、西アドゥリンのBenjamienで強化する装備${air.length}品のランク15の値と、ワークスグリースで付ける装備${hw.length}品の値と、アビセアの討伐証と交換する防具${dom.length}品の候補ごとの最大の値と、ノーグのOseemで付ける醴泉島の装備${oseem.length}品の候補ごとの最大の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・ジョブマント${cape.length}品・エアリキッド${air.length}品・ワークスグリース${hw.length}品・討伐証の防具${dom.length}品・醴泉島の装備${oseem.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
-<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>錬成</b>＝ヴォイドウォッチの防具にアブダルスコア、免罪装備や四神の装備に免罪符の断片・印章の欠片を合わせて付ける物。<b>ジョブピアス</b>＝ソーティの「？？？ピアス」から出る耳装備で、はじめから付いている物。<b>ジョブマント</b>＝アンバスケードの背装備に、素材を渡して付ける物。<b>エアリキッド</b>＝メナスインスペクターの装備を、西アドゥリンのNPC「Benjamien」でランク15まで強化した時の値。<b>ワークスグリース</b>＝西アドゥリンのNPC「Heemo-Weemo」が付ける、決まった値。<b>討伐証の防具</b>＝アビセアの覇者エリアで討伐証と交換する防具に、はじめから付いている物。<b>醴泉島の装備</b>＝ノーグのNPC「Oseem」に魂石かダークマターで付けてもらう物で、候補ごとの最大の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。レリック装束など、まだ載せていない装備もあります（順に足していきます）。</p>
-<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#abd">錬成（アブダルスコア）</a><a href="#syn">錬成（断片・欠片）</a><a href="#ear">ジョブピアス</a><a href="#cape">ジョブマント</a><a href="#air">エアリキッドで強化する装備</a><a href="#hw">ワークスグリースで付ける装備</a><a href="#dom">討伐証と交換する防具</a><a href="#oseem">Oseemで付ける醴泉島の装備</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
+  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・錬成・ジョブピアス・ジョブマント・エアリキッド・ワークスグリース・討伐証の防具・醴泉島の装備（Oseem）・シニスターレインの報酬・ジョブのマント（幻光結晶）・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
+    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成で付ける装備${abd.length + syn.length}品の値と、ソーティのジョブピアス${ear.length}品の最大の値と、アンバスケードのジョブマント${cape.length}品に付けられる性能の最大の値と、西アドゥリンのBenjamienで強化する装備${air.length}品のランク15の値と、ワークスグリースで付ける装備${hw.length}品の値と、アビセアの討伐証と交換する防具${dom.length}品の候補ごとの最大の値と、ノーグのOseemで付ける醴泉島の装備${oseem.length}品・シニスターレインの報酬${srG.length}品・幻光結晶で付けるジョブのマント${jseG.length}品の候補ごとの最大の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・ジョブマント${cape.length}品・エアリキッド${air.length}品・ワークスグリース${hw.length}品・討伐証の防具${dom.length}品・醴泉島の装備${oseem.length}品・シニスターレイン${srG.length}品・ジョブのマント（幻光結晶）${jseG.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
+<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>錬成</b>＝ヴォイドウォッチの防具にアブダルスコア、免罪装備や四神の装備に免罪符の断片・印章の欠片を合わせて付ける物。<b>ジョブピアス</b>＝ソーティの「？？？ピアス」から出る耳装備で、はじめから付いている物。<b>ジョブマント</b>＝アンバスケードの背装備に、素材を渡して付ける物。<b>エアリキッド</b>＝メナスインスペクターの装備を、西アドゥリンのNPC「Benjamien」でランク15まで強化した時の値。<b>ワークスグリース</b>＝西アドゥリンのNPC「Heemo-Weemo」が付ける、決まった値。<b>討伐証の防具</b>＝アビセアの覇者エリアで討伐証と交換する防具に、はじめから付いている物。<b>醴泉島の装備</b>＝ノーグのNPC「Oseem」に魂石かダークマターで付けてもらう物で、候補ごとの最大の値。<b>シニスターレイン</b>＝報酬の装備に、はじめから付いている物。<b>ジョブのマント（幻光結晶）</b>＝インカージョンの箱から出る物に付いているか、西アドゥリンのNPC「Detrovio」に付けてもらう物。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。レリック装束など、まだ載せていない装備もあります（順に足していきます）。</p>
+<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#abd">錬成（アブダルスコア）</a><a href="#syn">錬成（断片・欠片）</a><a href="#ear">ジョブピアス</a><a href="#cape">ジョブマント</a><a href="#air">エアリキッドで強化する装備</a><a href="#hw">ワークスグリースで付ける装備</a><a href="#dom">討伐証と交換する防具</a><a href="#oseem">Oseemで付ける醴泉島の装備</a><a href="#sr">シニスターレインの報酬</a><a href="#jse">幻光結晶で付けるジョブのマント</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
 <h2 id="odyssey">オデシーの装備をランク30まで強化した時（${ody.length}品）</h2>
 <p>ニャメの防具はType A〜Dから1つを選ぶ方式、ほかは書いてある性能が全部付きます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="od" placeholder="装備の名前・オーグメントで絞る（例：ニャメ、ストアTP）"></div>
@@ -301,6 +312,15 @@ ${osT('a', 0, 0)}
 <p>${osW.map(([id]) => ilink(id)).join('・')}</p>
 ${osT('w', -1, 0)}
 <p class="note">この節の元データ：${OSRC}（転載・改変・引用が自由な文章として公開されている物で、この欄も同じ条件で使えます）。「ペット:命中+25 飛命+25」は、元データでは「命中&amp;飛攻」ですが、英語の資料に合わせて直しています。${ilink(20505)}には「ペット:攻」は付きません。</p>
+<h2 id="sr">シニスターレインの報酬に付く（${srG.length}品）</h2>
+<p>${srP}</p>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="srt" placeholder="装備の名前・オーグメントで絞る（例：サムヌー、リフレシュ）"></div>
+${ffoT(srG, 'srt')}
+<h2 id="jse">幻光結晶で付けるジョブのマント（${jseG.length}品）</h2>
+<p>${jseP}</p>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="jst" placeholder="マントの名前・オーグメントで絞る（例：ヨカゼ、ストアTP）"></div>
+${ffoT(jseG, 'jst')}
+<p class="note">この2つの節の元データ：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の装備ごとの記事（転載・改変・引用が自由な文章として公開されている物で、この欄も同じ条件で使えます）。FFXIclopedia に値がある物は突き合わせています。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
 <h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>
