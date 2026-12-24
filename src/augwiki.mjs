@@ -8,13 +8,16 @@ const NAME = {
   'physical damage limit': '物理ダメージ上限', 'damage taken': '被ダメージ', 'magic damage': '魔法ダメージ', 'magic burst damage ii': 'マジックバーストダメージII', counter: 'カウンター', daken: '打剣', recycle: 'リサイクル', snapshot: 'スナップショット', 'true shot': 'トゥルーショット',
   refresh: 'リフレシュ', regen: 'リジェネ', '"regen" potency': 'リジェネ回復量', 'cure potency': 'ケアル回復量', '"waltz" potency': 'ワルツ回復量', '"drain" and "aspir" potency': 'ドレインとアスピル吸収量', 'increases "blood pact" damage': '契約の履行ダメージ',
   'enfeebling magic skill': '弱体魔法スキル', 'chance of successful block': '盾発動率', 'skillchain damage': '連携ダメージ', 'special attack damage': '特殊技ダメージ',
+  haste: 'ヘイスト', 'physical damage taken': '被物理ダメージ', 'magic damage taken': '被魔法ダメージ', 'conserve mp': 'コンサーブMP', 'fast cast': 'ファストキャスト', 'rapid shot': 'ラピッドショット', 'dual wield': '二刀流', 'cure spellcasting time': 'ケアル詠唱時間', 'potency of cure effect received': '被ケアル回復量',
+  'all songs': '全歌', 'blood boon': 'ブラッドブーン', 'automaton melee skill': '白兵戦スキル', 'automaton ranged skill': '射撃戦スキル', 'automaton magic skill': '魔法戦スキル',
+  'dark magic skill': '暗黒魔法スキル', 'healing magic skill': '回復魔法スキル', 'elemental magic skill': '精霊魔法スキル', 'enhancing magic skill': '強化魔法スキル', 'summoning magic skill': '召喚魔法スキル', 'blue magic skill': '青魔法スキル', 'string instrument skill': '弦楽器スキル', 'wind instrument skill': '管楽器スキル',
   'increases resistance to all status ailments': '全状態異常のレジスト', 'occasionally increases resistance to status ailments': '全状態異常のレジスト',
 };
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）
 export const statJa = ([who, n, v]) => {
   const k = n.toLowerCase(), pre = WHO[who] || '';
-  if (k === 'spell interruption rate down') return `${pre}詠唱中断率${v.replace(/[+%]/g, '')}%ダウン`;
+  if (k === 'spell interruption rate down') return `${pre}詠唱中断率${v.replace(/[+\-%]/g, '')}%ダウン`;
   let j = NAME[k]; if (who && k === 'dmg') j = 'ダメージ'; // ペットの DMG は武器のＤではなく与えるダメージ
   if (!j) { unknown.set(n, (unknown.get(n) || 0) + 1); j = `${n} `; }
   return `${pre}${j}${v}`;

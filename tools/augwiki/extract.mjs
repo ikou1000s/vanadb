@@ -41,6 +41,49 @@ for (const [t, x] of Object.entries(D)) {
   if (ng || !paths.length || paths.some(p => !p[1].length)) { bad.push([t, ng || '値なし']); continue; }
   for (const id of x.ids) out[id] = { k: 'odyssey', boss: boss ? boss[1] : '', p: paths };
 }
+// ---- ノーグの Nolan（グレーリキッド・Type A〜D から1つ・ランク15）----
+// 書き方が2つ（「*Path A: {{stat|…}}」と、表の「|A: |STR+10 ACC+20」）あるので、飾りを外して「名前＋数字」の並びにしてから読む
+const SHORT = { atk: 'Attack', acc: 'Accuracy', ratk: 'Ranged Attack', racc: 'Ranged Accuracy', macc: 'Magic Accuracy', eva: 'Evasion', meva: 'Magic Evasion', da: 'Double Attack', ta: 'Triple Attack', stp: 'Store TP', pdt: 'Physical damage taken', mdt: 'Magic damage taken', dt: 'Damage taken', 'dmg taken': 'Damage taken', 'crit hit': 'Critical hit rate',
+  'spell interruption': 'Spell interruption rate down', 'spell interruption rate': 'Spell interruption rate down', 'string skill': 'String Instrument skill', 'cure casting time': 'Cure spellcasting time' };
+export const plain = raw => {
+  let s = raw.replace(/<br\s*\/?>/gi, ' ').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1');
+  s = s.replace(/\{\{stat\|([^{}]*)\}\}/gi, (m, st) => ` ${st.split('|').map(x => x.trim()).filter(x => x !== '""').join(' ')} `).replace(/'''|"/g, '').replace(/\s+/g, ' ').trim();
+  const out = []; let who = '', m;
+  while (s) {
+    if ((m = /^(pet|avatar|automaton|auto|wyvern)\b\s*:?\s*(?=[A-Za-z])/i.exec(s))) { who = m[1].toLowerCase().replace(/^auto$/, 'automaton'); s = s.slice(m[0].length); continue; }
+    if (!(m = /^([A-Za-z][A-Za-z .]*?)\s*([+\-]?)\s*(\d+%?)\s*/.exec(s))) return null;
+    out.push([who, SHORT[m[1].toLowerCase()] || m[1], (m[2] || '+') + m[3]]); s = s.slice(m[0].length);
+  }
+  return out.length ? out : null;
+};
+let nolan = 0; const noVal = [];
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/\[\[Nolan/.test(sec) || !x.ids.length) continue;
+  const flat = sec.replace(/'''/g, ''), hit = [...flat.matchAll(/^(?:\*\s*(?:Path|Type)\s*:?\s*([A-D])\s*:?|\|\s*([A-D]):\s*\n\|)\s*(.+(?:\n(?![*|]).+)*)$/gm)];
+  if (!/[+\-]\d/.test(sec.replace(/\[\[[^\]]*\]\]|\{\{Location[^}]*\}\}/g, ''))) { noVal.push(...x.ids); continue; }
+  const paths = hit.map(m => [m[1] || m[2], plain(m[3])]);
+  if (paths.map(p => p[0]).join('') !== 'ABCD' || paths.some(p => !p[1])) { bad.push([t, 'Nolan', JSON.stringify(hit.filter((m, i) => !paths[i][1]).map(m => m[3])).slice(0, 200) + paths.map(p => p[0]).join('')]); continue; }
+  for (const id of x.ids) { if (out[id]) { bad.push([t, id + ' が二重']); continue; } out[id] = { k: 'nolan', p: paths }; nolan++; }
+}
+// 用語辞典のランク15の段と違った所（check_nolan.mjs で出した物）。ゲームの表記を写している辞典の値に合わせ、f:1 を付けてページにも書く
+const NFIX = [
+  [[20519], 'B', '|Accuracy|+10', ['|Accuracy|+15']], [[20520], 'C', 'pet|Attack|+15', ['pet|Attack|+25']], [[20520], 'D', 'pet|Magic Accuracy|+25', ['pet|Accuracy|+25']],
+  [[20524], 'B', '|Store TP|+5', ['|Store TP|+3']], [[20524], 'D', '|All Automaton Skills|+20', ['|Automaton melee skill|+20', '|Automaton ranged skill|+20', '|Automaton magic skill|+20']],
+  [[20598, 20700], 'B', '|Accuracy|+15', ['|Accuracy|+10']], [[20599], 'C', '|DMG|+15', ['|MP|+60']], [[20797], 'D', 'pet|mab|+20', ['pet|mab|+15']], [[20895], 'D', '|Attack|+15', ['|mab|+15']],
+  [[20937], 'A', '|Attack|+15', ['|Attack|+20']], [[20937], 'C', '|Attack|+15', ['|Attack|+20']], [[20937], 'D', '|Attack|+15', ['|Attack|+20']],
+  [[20939], 'D', 'pet|Store TP|+5', ['|Store TP|+5']], [[21084], 'A', '|MP|+15', ['|MP|+80']], [[21085], 'D', 'pet|Fast Cast|+5', ['|Fast Cast|+5']], [[21149], 'C', 'pet|mab|+30', ['pet|mab|+20']],
+  [[21273], 'A', '|Ranged Accuracy|+15', ['|Ranged Accuracy|+25']], [[21273], 'D', '|Store TP|+7', ['|Store TP|+5']], [[26791], 'D', '|STR|+9', ['|STR|+10']],
+  [[26793, 26949, 27099, 27284, 27459], 'A', '|Accuracy|+10', ['|Accuracy|+15']], [[27102], 'D', '|Blood Boon|+5', ['|Blood Boon|+4']],
+  [[27284], 'D', '|Attack|+20', ['|Attack|+25']], [[27284], 'D', '|Ranged Attack|+25', ['|Ranged Attack|+20']],
+];
+for (const w of Object.values(out)) if (w.k === 'nolan') for (const [, l] of w.p) for (const x of l) if (/^(fast cast|double attack|critical hit rate)$/i.test(x[1])) x[2] = x[2].replace('%', ''); // ゲームの表記では％が付かない
+for (const [ids, p, a, b] of NFIX) for (const id of ids) {
+  const l = ((out[id] || { p: [] }).p.find(x => x[0] === p) || [])[1], i = l ? l.findIndex(x => x.join('|') === a) : -1;
+  if (i < 0) { console.log('直す所が見つからない（ウィキが直った？）', id, p, a); continue; }
+  l.splice(i, 1, ...b.map(x => x.split('|'))); out[id].f = 1;
+}
+for (const id of noVal) if (!out[id]) out[id] = { k: 'nolan0' }; // 値の記載が無い装備：強化できる事だけを書く
+console.log('Nolan 値あり', nolan, '品／値の記載なし', noVal.length, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
-console.log('オデシー', Object.keys(out).length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));
+console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));
