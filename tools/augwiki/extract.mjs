@@ -315,6 +315,16 @@ for (const [id, n, no, a, b, c] of [ // ウィキに節か値が無い5品：用
 ]) { if (!out[id]) air++; else if (out[id].k !== 'air' || out[id].p.some(q => q[1].length)) console.log('ウィキに値が入った？', id); out[id] = { k: 'air', s: [n, `https://wiki.ffo.jp/html/${no}.html`], p: [['A', al(a)], ['B', al(b)], ['C', al(c)]] }; }
 for (const [id, w] of [[20763, 'A'], [20906, 'AC'], [20862, 'AB'], [21276, 'A'], [28663, 'B'], [28649, 'B'], [28157, 'C'], [28296, 'C']]) out[id].w = w;
 console.log('エアリキッド', air, '品');
+// ---- 西アドゥリンの Heemo-Weemo（ワークスグリース・決まった値が1つ付くだけ）---- w＝用語辞典の一式の表に値が無く、ウィキだけが根拠（check_hw.mjs で出した10品）
+let hw = 0;
+for (const [t, x] of Object.entries(D)) {
+  if (!/\[\[Heemo-Weemo\]\]/.test(x.text) || !x.ids.length || out[x.ids[0]]) continue;
+  const L = x.text.split('\n'), i = L.findIndex(l => /\[\[Heemo-Weemo\]\]/.test(l)), m = /augmented with (.*?) by \[\[Heemo-Weemo\]\]/.exec(L[i]);
+  const src = m ? m[1] : /^\*\{\{stat\|/.test(L[i + 1] || '') ? L[i + 1] : '', v = [...src.matchAll(/\{\{stat\|([hm]p)\|(\+\d+)\}\}|\[\[([HM]P)\]\] (\+\d+)/gi)].map(y => ['', (y[1] || y[3]).toUpperCase(), y[2] || y[4]]);
+  if (!v.length || src.replace(/\{\{stat\|[hm]p\|\+\d+\}\}|\[\[[HM]P\]\] \+\d+|and|[*\s]/gi, '')) { bad.push([t, 'Heemo-Weemo', src || L[i]]); continue; }
+  for (const id of x.ids) { out[id] = { k: 'hw', p: [['', v]] }; if (/^(Karieyh|Thurandaut) .*\+1$/.test(t)) out[id].w = '1'; hw++; }
+}
+console.log('ワークスグリース', hw, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
 console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));

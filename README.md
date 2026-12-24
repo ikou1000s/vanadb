@@ -14,7 +14,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 中身
 - データの元：Windower Resources（GitHub・BSD-3）。毎月のバージョンアップに追随。性能はゲーム内の説明文から分解（src/build.mjs の parseStats）。「ペット:」以降はペット、それ以外の「◯◯:」（潜在能力など）以降は条件付きとして絞り込みに入れない。
 - ブログとのつなぎ：fc2-updater/gear_index.html（記事173の元）から「装備名→使っているセット」を読み、装備ページにリンクを出す（src/blog.mjs）。
-- 画像は使わない（FF11の画像の利用条件が未確認）。オーグメントは最大値だけ（メイジャン・アビセアの箱＝data/aug.json、オデシー・ノーグのNolan・ユニティ・ジュノ港のOboro・西アドゥリンのDivainy-Gamainy・錬成（アブダルスコア・免罪符の断片・印章の欠片）・ソーティのジョブピアス・西アドゥリンのBenjamien（エアリキッド）＝src/augwiki.json、アンバスケードのジョブマント＝src/augcape.json。「性能で探す」には混ぜない）。
+- 画像は使わない（FF11の画像の利用条件が未確認）。オーグメントは最大値だけ（メイジャン・アビセアの箱＝data/aug.json、オデシー・ノーグのNolan・ユニティ・ジュノ港のOboro・西アドゥリンのDivainy-Gamainy・錬成（アブダルスコア・免罪符の断片・印章の欠片）・ソーティのジョブピアス・西アドゥリンのBenjamien（エアリキッド）とHeemo-Weemo（ワークスグリース）＝src/augwiki.json、アンバスケードのジョブマント＝src/augcape.json。「性能で探す」には混ぜない）。
 - 遊んで確かめる物（ドロップ率・手応え）は載せない（ブログ・攻略サイトの役割）。
 
 ## 名前で探すの読み（2026-12-15〜）
@@ -27,7 +27,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 | [Windower/Resources](https://github.com/Windower/Resources) | BSD 3-Clause | 装備・アイテムの名前と性能の文 | src/fetch.mjs |
 | [LandSandBoat/server](https://github.com/LandSandBoat/server) | GPL-3.0 | ドロップ・ぬすむ・お店・合成・HELM・潮干狩り・オーグメント・見た目・Rare/Ex・売値・天気・からくり・調度品・園芸・ギルドポイント・JPギフトなど | src/fetch_lsb.mjs・fetch_mobs.mjs・fetch_shops.mjs ほか fetch_*.mjs |
 | [Tsukasa-17/Journal-FFXI-JP](https://github.com/Tsukasa-17/Journal-FFXI-JP) | GPL-3.0 | クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬） | src/fetch_quests.mjs |
-| [FFXIclopedia](https://ffxiclopedia.fandom.com/) | CC BY-SA 3.0 | ※印の入手方法・オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・Benjamien・錬成で強化する装備とジョブピアスのオーグメント（src/augwiki.json・tools/augwiki/）・錬成・一部NM（src/wiki_nms.json）・クエストの補足・シナジー・釣り | src/wikiacq.mjs・wikisynth.mjs・fetch_synergy.mjs ほか |
+| [FFXIclopedia](https://ffxiclopedia.fandom.com/) | CC BY-SA 3.0 | ※印の入手方法・オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアスのオーグメント（src/augwiki.json・tools/augwiki/）・錬成・一部NM（src/wiki_nms.json）・クエストの補足・シナジー・釣り | src/wikiacq.mjs・wikisynth.mjs・fetch_synergy.mjs ほか |
 | [FF11用語辞典](https://wiki.ffo.jp/) | 転載・改変・引用は自由（載せた文も同じ扱いにする） | オーグメントの値の一部（首48品＝tools/augwiki/ffo_necks.json、ジョブマント22品＝src/augcape.json、錬成の一覧＝tools/augwiki/ffo_syn.json、エアリキッドの5品＝tools/augwiki/extract.mjs、食い違いの直し）。自動取得は search.cgi と wiki.cgi を使わず、記事は1秒に1回・同時接続なし（https://wiki.ffo.jp/crawler.html） | tools/augwiki/ |
 | 公式ゲームマニュアル（PlayOnline） | 取り込まない（手本） | テキストコマンドの説明は自分の言葉で書く | src/commands.mjs |
 | FF11用語辞典（wiki.ffo.jp）・BG Wiki・FFXIAH | 取り込まない（リンクだけ） | 「くわしく見る」のリンク。用語辞典は説明を書く時の確かめと出典表示だけ | — |
