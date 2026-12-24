@@ -42,6 +42,14 @@ for (const n of t7.slice(c0 + 1, c1).join('、').split(/[、,]/).filter(Boolean)
 const dm = body('ドゥエオマーモール'), di = dm.findIndex(x => /確認されているオーグメントは以下の表/.test(x)), ex = { [one('ドゥエオマーモール')]: { k: 'con', no: no('ドゥエオマーモール'), g: [['', dm.slice(di + 1, di + 5).map(x => x.replace(/~([+-]?)/g, '〜$1'))]] } };
 if (!ex[one('ドゥエオマーモール')].g[0][1].every(x => /[+-]\d/.test(x))) throw new Error('ドゥエオマーモール');
 for (const n of ['ケペルケックス', 'ケペルジャケット', 'エザンスマント', 'ウォーボウ+1', '破軍']) ex[one(n)] = { k: 'none' };
-fs.writeFileSync('src/augsets.json', JSON.stringify({ sk, ob: { no: no('Oboro製ジョブ専用装備'), ids: ob }, nk, ex }) + '\n');
+// アウゲー武器（2026/6/10 追加・リンバスの免罪武器。16種×3段）：装備の記事のランクの表で、値が書いてある一番上の段だけを読む。最大はランク30で、そこまで書いてあるのは一部
+const ag = {};
+for (const k of ['アウゲーナックル', 'アウゲーナイフ', 'アウゲーソード', 'アウゲーセイバー', 'アウゲークレイモア', 'アウゲーアクス', 'アウゲーチョッパー', 'アウゲーサイズ', 'アウゲーハルバード', '五光の忍刀', '五光の刀', 'アウゲーモール', 'アウゲースタッフ', 'アウゲーボウ', 'アウゲーグリップ', 'アウゲーシールド']) {
+  const t = body(k), at = t.lastIndexOf('Rank'); let r = 0, l = []; if (at < 0) throw new Error(k + ' に表が無い');
+  for (let i = at; i < t.length; i++) if (/^\d+$/.test(t[i]) && +t[i] > r && +t[i] <= 30 && /[+-]\d+%?$/.test(t[i + 1] || '')) { r = +t[i]; l = []; for (let j = i + 1; /[+-]\d+%?$/.test(t[j] || ''); j++) l.push(t[j].replace(/^D\+/, 'Ｄ+').replace(/^攻撃\+/, '攻+')); }
+  for (const n of /^五光/.test(k) ? [k, k.replace('五光', '聖光'), k.replace('五光', '極光')] : [k, k.replace('アウゲー', 'ダデュコ'), k.replace('アウゲー', 'テロパノ')]) ag[one(n)] = { no: no(k), r, l };
+}
+console.log('アウゲー武器', Object.keys(ag).length, Object.values(ag).filter((x, i) => i >= 0 && x.l.length).map(x => x.r).join());
+fs.writeFileSync('src/augsets.json', JSON.stringify({ sk, ob: { no: no('Oboro製ジョブ専用装備'), ids: ob }, nk, ag, ex }) + '\n');
 console.log('スカーム', Object.keys(sk).length, '／Oboro', Object.keys(ob).length, '（装備の記事とも一致', chk + '）／七宝', Object.keys(nk.ids).length, 'IL115でない名前：' + miss.join(' ')); console.log(JSON.stringify(nk));
 for (const id of [20539, 28654, 28301, 28297]) console.log(items.get(id).ja, JSON.stringify(sk[id].g));

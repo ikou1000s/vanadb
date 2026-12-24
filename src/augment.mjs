@@ -274,6 +274,14 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-mg2">オーグメント（メイジャンの試練で付く・道すじごとの仕上がり）</h2><p class="note">メイジャンの試練を進めると、${x.r.length > 1 ? '選んだ道すじごとに' : ''}毎回同じ値が付きます。下は、この装備のまま進められる<b>最後の試練を終えた時</b>の${wp ? `性能です（${x.r.length === 1 && /^Ｄ\+\d+$/.test(x.r[0][1]) ? '武器のＤに、この分が足されます' : 'Ｄと隔は、付いた後の合計'}。途中の段は省いています）` : 'オーグメントです'}。元データ：${FFO(iname(id), ffoU(x.no))}（${WSRC}の同じ番号の試練と数字を突き合わせています${odd ? '。＊＝値が違う所で、用語辞典の値を載せています' : ''}${un ? '。△＝照らせていない所' : ''}）。<a href="${BASE}augment.html#magian2">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">最後の試練</div><div class="c-fx">${wp ? '仕上がりの性能' : '付くオーグメント'}</div></div>${x.r.map(([t, s, c]) => `<div class="r"><div class="c-n"><b>${t}</b></div><div class="c-fx">${esc(s)}${c === 2 ? '＊' : c ? '' : '△'}</div></div>`).join('')}</div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
+  // アウゲー武器（リンバスの免罪武器・48品。12/25・tools/augwiki/sets.mjs の ag）。r＝用語辞典に値がある一番上のランク（最大は30）。10未満は値を出さず、付く性能の種類だけ
+  const agE = Object.entries(AS.ag).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), agV = agE.filter(([, x]) => x.r >= 10), agA = no => `<a href="https://wiki.ffo.jp/html/${no}.html" rel="noopener" target="_blank">FF11用語辞典</a>`;
+  const agP = `リンバス（テメナス・アポリオン）の入口のNPC「Temenos Furnace」「Apollyon Furnace」に、${byJa('五光の輝石')}と粒子（テメナス粒子・アポリオン粒子）を使って付け、ランク30（最大）まで強化します。オーグメントは、同じ種類の上の段の装備へ引き継げます（引き継ぎ元の装備は無くなり、引き継ぎ先にオーグメントが付いていない時だけ）。`;
+  const agR = x => x.r === 30 ? 'ランク30' : `ランク${x.r}（最大の30は未確認）`;
+  for (const [id, x] of agE) {
+    if (x.r >= 10) { pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-auge">オーグメント（リンバスで強化・${x.r === 30 ? '最大の値' : 'ランク' + x.r + 'の値'}）</h2><p class="note">${agP}下の性能が全部付きます。${x.r === 30 ? '' : `<b>最大のランク30の値は確かめられていない</b>ので、記録のあるランク${x.r}の値を出しています（最大では、これより大きくなります）。`}元データ：${agA(x.no)}（表は3つの段でまとめて1つ）。<a href="${BASE}augment.html#auge">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">ランク</div><div class="c-fx">付くオーグメント</div></div><div class="r"><div class="c-n"><b>${agR(x)}</b></div><div class="c-fx">${setV(x.l)}</div></div></div>`); if (!byItem.has(id)) byItem.set(id, null); }
+    else pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-none">オーグメント（値は未確認）</h2><p class="note">${agP}${x.l.length ? `付く性能は ${x.l.map(y => esc(y.replace(/[+-]\d+%?$/, ''))).join('・')} で、最大の値は確かめられていません（${agA(x.no)}）。` : '付く性能と値は、まだ確かめられていません。'}ご存じの方は、ページの下の「要望・修正・改善を送る」から教えてください。</p>`);
+  }
   // 小さな組39品（12/25・tools/augwiki/rest.mjs）。sel＝選べる・tor＝アロイトニック（ランク15）・con＝クエスト「とある契約」（報告された幅）
   const S0 = Object.entries({ ...JSON.parse(fs.readFileSync(new URL('./augrest.json', import.meta.url), 'utf8')), ...AS.ex }).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), S3 = S0.filter(([, x]) => x.k !== 'none'), S4 = S0.filter(([id, x]) => x.k === 'none' && !pageHtml.has(id)), s3 = k => S3.filter(([, x]) => x.k === k), tonic = Object.values(Object.fromEntries([...items.values()].filter(x => /^アロイトニック/.test(x.ja || '')).map(x => [x.ja, x.id]))).map(i => ilink(i)).join('・');
   for (const [id] of S4) pageHtml.set(id, '<h2 id="aug-none">オーグメント（値は未確認）</h2><p class="note">オーグメントが付く事がある装備です。付く性能と値は、載せてよい元データで確かめられていないので出していません。ご存じの方は、ページの下の「要望・修正・改善を送る」から教えてください。</p>');
@@ -320,6 +328,7 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     gRow('jse', 'ジョブのマント（インカージョン）', jseG.length, `<b>Detrovio</b>（西アドゥリンのINV.ワークス）に${ilink(9049)}と同盟戦績。付く性能と値はランダム`),
     gRow('cape', 'ジョブマント（アンバスケード）', cape.length, `<b>Gorpa-Masorpa</b>（マウラ G-9）に${C.mats.map(m => ilink(m.item)).join('・')}。素材ごとに性能を1つずつ選べる`),
     gRow('unity', 'ユニティで強化する装備', uni.length, `<b>ユニティ・コンコードのNPC</b>（三国・西アドゥリン）に${[4086, 4087, 4088].map(i => ilink(i)).join('・')}のどれかとユニティポイント。ランク15まで上げる`),
+    gRow('auge', 'アウゲー・ダデュコ・テロパノなどの武器（リンバス）', agE.length, `<b>Temenos Furnace・Apollyon Furnace</b>（テメナス・アポリオンの入口）で、${byJa('五光の輝石')}と粒子を使う。ランク30まで上げる`),
     gRow('limbus', 'リンバスの耳・指・背の装備', lim.length, `<b>Temenos Furnace・Apollyon Furnace</b>（テメナス・アポリオンの入口）に${ilink(9999)}か${ilink(10000)}。ランク30まで上げる`),
   ]) + gT('戦い・錬成・試練で付ける', [
     gRow('odyssey', 'オデシーの装備', ody.length, 'シェオル ジェールのNMと戦って貯まるポイント（RP）で、ランク30まで上げる'),
@@ -459,6 +468,10 @@ ${r2.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(i
 <p>テメナスとアポリオンの入口のNPCに、${ilink(9999)}か${ilink(10000)}と一緒に渡して強化します。書いてある性能が全部付きます。</p>
 <div class="tbl augo"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（ランク30）</div></div>${lim.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${limV(x)}</div></div>`).join('')}</div>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
+<h2 id="auge">アウゲー・ダデュコ・テロパノなどの武器（リンバス・${agE.length}品）</h2>
+<p>${agP}${agE.length}品のうち${agE.filter(([, x]) => x.r === 30).length}品はランク30の値、${agE.filter(([, x]) => x.r >= 10 && x.r < 30).length}品は記録のある途中のランクの値です。残りは、まだ値を確かめられていません：${agE.filter(([, x]) => x.r < 10).map(([id]) => ilink(id)).join('・')}</p>
+<div class="tbl augo"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント</div><div class="c-bt">ランク</div></div>${agV.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${setV(x.l)}</div><div class="c-bt">${agR(x)}</div></div>`).join('')}</div>
+<p class="note">この節の元データ：<a href="https://wiki.ffo.jp/html/40157.html" rel="noopener" target="_blank">FF11用語辞典「アウゲー武器」</a>と、それぞれの装備の記事（転載・改変・引用が自由な文章として公開されている物です）。</p>
 <h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>
 <div class="tbl aug" id="mg"><div class="r h"><div class="c-n">武器</div><div class="c-lv">最後の試練</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">はじめに持ち込む物</div></div>
