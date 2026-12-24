@@ -287,6 +287,34 @@ for (const [id, a, b] of [
   w.f = 1; if (a) { (w.o = w.o || []).push([...y]); y.splice(0, 3, ...b.split('|')); } else l[0].push(b.split('|'));
 }
 console.log('ジョブピアス', ear, '品');
+// ---- 西アドゥリンの Benjamien（エアリキッド・Type A〜C から1つ・ランク15）---- w＝用語辞典に最大の値が無く、ウィキだけが根拠の型。s＝用語辞典だけが根拠（[記事名, URL]）
+let air = 0;
+const OWN = /^(str|dex|vit|agi|int|mnd|chr|physical damage taken)$/i; // 「ペット:」の後ろに並んでいても、装備した人に付く性能（用語辞典の表で確かめた）
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/\[\[Benjamien\]\]/.test(sec) || !x.ids.length || out[x.ids[0]]) continue;
+  const hit = [...sec.matchAll(/^\*(?:''')?(?:Type|Path) ([ABC])\s*:?\s*(?:''')?:?\s*(.*)$/gm)];
+  const paths = hit.map(m => {
+    let r = m[2].replace(/\{\{(Information Needed|Verification)\}\}/g, '').trim(); if (x.ids[0] === 21288) r = m[1] === 'A' ? r.replace('|Ranged |', '|Ranged Accuracy|') : r.replace('|Ranged |', '|Ranged Accuracy|').replace('|Ranged |', '|Ranged Attack|'); // ウィキの書き落とし（用語辞典で確かめた）
+    const q = r.replace(/\+\?\?|-\?\?%?/g, '+999'), l = r ? plain(q) : [];
+    return [m[1], l && l.map(([w, n, v]) => [OWN.test(n) ? '' : w, n, v === '+999' ? '?' : /^double attack$/i.test(n) ? v.replace('%', '') : v])];
+  });
+  if (paths.map(p => p[0]).join('') !== 'ABC' || paths.some(p => !p[1])) { bad.push([t, 'Benjamien', JSON.stringify(hit.map(m => m[2])).slice(0, 200)]); continue; }
+  for (const id of x.ids) { out[id] = { k: 'air', p: paths }; air++; }
+}
+// 用語辞典にしか値が無い物と、ウィキと違った物（check_air.mjs で出した物）。[品番, 型, 性能の並び]。辞典の値に合わせて f:1
+const al = s2 => s2 ? s2.split(' / ').map(y => y.split('|')) : [];
+for (const [id, p, l] of [
+  [20536, 'C', '|Attack|+15 / |DEX|+7 / |Store TP|+7'], [21177, 'C', '|DEX|? / |Accuracy|?'], [27724, 'C', '|Attack|+15 / |STR|+12 / |Store TP|+3'],
+  ...[27870, 28158, 28295].map(id => [id, 'B', '|Accuracy|+15 / |STR|+7 / |Physical damage taken|-3%']),
+]) { const q = out[id] && out[id].k === 'air' && out[id].p.find(y => y[0] === p); if (!q) { console.log('直す所が見つからない（ウィキが直った？）', id, p); continue; } q[1] = al(l); out[id].f = 1; }
+for (const [id, n, no, a, b, c] of [ // ウィキに節か値が無い5品：用語辞典の表の値（転載・改変・引用が自由な文章）
+  [20813, 'エムシガー', 30994, '', '|Accuracy|+10 / |DEX|+7 / |DMG|+3', '|Attack|? / |Accuracy|? / pet|Attack|?'], [20949, 'クマロ', 31000, '|Attack|+15 / |STR|+12 / |DMG|+5', '|Accuracy|? / |DEX|?', '|Attack|? / pet|Attack|?'],
+  [21040, '燭台切光忠', 31003, '|Attack|+15 / |STR|+12 / |DMG|+5', '|Accuracy|+15 / |DEX|+12 / |DMG|+5', '|Attack|+15 / |Store TP|+10 / |Magic damage taken|-3%'],
+  [28016, 'カークソ装備', 31195, '|Attack|+15 / |Evasion|+15 / |Double Attack|+2', '|Accuracy|+15 / |STR|+7 / |Physical damage taken|-3%', '|Ranged Attack|+15 / |Store TP|+3 / |Snapshot|+3'],
+  [28059, 'ボクワス装備', 28873, '|Magic Accuracy|+13 / |MND|+10 / |INT|+10', '|mab|+13 / |INT|+10 / |MND|+10', '|Accuracy|+15 / |Attack|+10 / |DEX|+10'],
+]) { if (!out[id]) air++; else if (out[id].k !== 'air' || out[id].p.some(q => q[1].length)) console.log('ウィキに値が入った？', id); out[id] = { k: 'air', s: [n, `https://wiki.ffo.jp/html/${no}.html`], p: [['A', al(a)], ['B', al(b)], ['C', al(c)]] }; }
+for (const [id, w] of [[20763, 'A'], [20906, 'AC'], [20862, 'AB'], [21276, 'A'], [28663, 'B'], [28649, 'B'], [28157, 'C'], [28296, 'C']]) out[id].w = w;
+console.log('エアリキッド', air, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
 console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));
