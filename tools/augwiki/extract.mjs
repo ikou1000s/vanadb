@@ -268,6 +268,25 @@ for (const [id, l] of [
 }
 for (const [no, a] of Object.entries(JSON.parse(fs.readFileSync(new URL('./ffo_syn.json', import.meta.url), 'utf8')))) if (a.ids) for (const id of a.ids) out[id].d = [a.n, `https://wiki.ffo.jp/html/${no}.html`, a.l];
 console.log('錬成（断片・欠片）', syn, '品');
+// ---- ジョブピアス（ソーティ）---- 右耳に着けた時だけ働く。書いてある性能が全部付き、値だけが幅の中で決まる。q＝0（NQ）／1（+1）／2（+2）
+let ear = 0;
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/only work when worn on the right ear/.test(sec) || !x.ids.length || out[x.ids[0]]) continue;
+  const ls = sec.split('\n').map(l => l.trim()).filter(l => /^\*/.test(l)), r = ls.map(dline), i = r.findIndex(l => !l || l.some(y => y[2] === '?'));
+  if (!ls.length || i >= 0) { bad.push([t, 'ジョブピアス', ls[i] || '値なし']); continue; }
+  for (const id of x.ids) { out[id] = { k: 'ear', q: +(/\+([12])$/.exec(t) || [, 0])[1], p: [['', r]] }; ear++; }
+}
+// 用語辞典の表と違った所（check_ear.mjs で出した物）：[品番, 今の値（null は足すだけ）, 直した値]。辞典の値に合わせて f:1、元の値は o に残してページに書く。ペルタスピアス+2 は辞典が小さい方の値だけなので、ウィキの幅のまま
+for (const [id, a, b] of [
+  [25427, null, '|Magic Accuracy|+15'], [25428, null, '|Magic Accuracy|+20'], [25428, '|mnd|+15', '|dex|+15'], [25440, '|Enmity|-8', '|Enmity|-10'], [25536, '|Enmity|-8', '|Enmity|-10'],
+  [25463, '|Weapon Skill Damage|+4%', '|Weapon Skill Damage|+3%'], [25464, '|Accuracy|+15', '|Accuracy|+20'], [25464, '|Magic Accuracy|+15', '|Magic Accuracy|+20'], [25488, '|Accuracy|+15', '|Accuracy|+20'], [25488, '|Magic Accuracy|+15', '|Magic Accuracy|+20'],
+  [25506, 'pet|Store TP|+15', 'pet|Store TP|+10'], [25518, '|Double Attack|+8%', '|Critical hit rate|+8%'], [25542, '|Magic Accuracy|+15', '|Magic Accuracy|+20'],
+]) {
+  const w = out[id], l = w && w.p[0][1], y = a && l && l.flat().find(z => z.join('|').toLowerCase() === a.toLowerCase());
+  if (!l || (a && !y)) { console.log('直す所が見つからない（ウィキが直った？）', id, a); continue; }
+  w.f = 1; if (a) { (w.o = w.o || []).push([...y]); y.splice(0, 3, ...b.split('|')); } else l[0].push(b.split('|'));
+}
+console.log('ジョブピアス', ear, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
 console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));
