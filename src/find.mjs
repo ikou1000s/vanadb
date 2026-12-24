@@ -83,7 +83,7 @@ export function writeFind(ctx) {
     if (fs.existsSync(mF)) {
       const NY = readNmYomi(ctx.ROOT);
       const M = ctx.mobsData || JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
-      const mn = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
+      const mn = ctx.mobName; // 名前の整え方は build.mjs の mobName と同じ物を使う（別々に持つと飛び先がずれる）
       const zja = z => { const x = Z.get(+z); return x && x.ja && x.ja !== 'unknown' ? x.ja : ''; };
       const roe = new Map(); for (const [no, n, zs, , , , uc] of M.roe || []) for (const z of zs) { const k = z + '|' + mn(n); roe.set(k, (roe.get(k) || '') + (uc ? 'u' : 'r')); }
       const all = new Map(); for (const [z, l] of Object.entries(M.nms || {})) for (const n of l) all.set(z + '|' + mn(n), [+z, mn(n)]);

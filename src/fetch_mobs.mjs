@@ -46,6 +46,19 @@ const nmOk = Object.keys(skillLists).length >= 400 && Object.keys(spellId).lengt
 if (!nmOk) console.log(`NMの中身の元（技の組${Object.keys(skillLists).length}・魔法${Object.keys(spellId).length}・種${Object.keys(famOfSp).length}）が少ない`);
 out.nmInfo = {};
 const arr = s => (s || '').replace(/[[\]]/g, '').split(',').map(x => x.trim()).filter(Boolean);
+// ふつうの敵（NM・催し・戦闘用のエリアだけの敵を除く）：fams[系統][エリア番号] = [[名前, 最低Lv, 最高Lv, 技の組の名前], …]。famSk＝技の組の名前 → 技の番号（mob/◯◯.html と青魔法のページ用・2026-12-25）
+out.fams = {}; out.famSk = {};
+function famsOf(tp, zid, allLv) {
+  for (const b of blocks(tp)) {
+    const k = /^  ([A-Za-z0-9_'\-]+):\s*$/m.exec(b); if (!k || !allLv[k[1]]) continue; const one = re => (re.exec(b) || [])[1];
+    if (/^    type:.*(notorious|event|battlefield|fished|pet)/m.test(b)) continue;
+    const fam = famOfSp[one(/^    species:\s*(\S+)/m)]; if (!fam || fam === 'unclassified') continue;
+    const name = (one(/^    display_name:\s*(.+)$/m) || k[1]).trim().replace(/_/g, ' '), sl = one(/^    skill_list:\s*(\S+)/m) || '', l = allLv[k[1]];
+    if (sl && skillLists[sl] && skillLists[sl].length) out.famSk[sl] = skillLists[sl];
+    const z = ((out.fams[fam] = out.fams[fam] || {})[zid] = out.fams[fam][zid] || []), h = z.find(x => x[0] === name);
+    if (h) { if (l[1]) { h[1] = h[2] ? Math.min(h[1], l[0]) : l[0]; h[2] = Math.max(h[2], l[1]); } } else z.push([name, l[0], l[1], out.famSk[sl] ? sl : '']);
+  }
+}
 function nmInfoOf(my, zid) {
   const [tp, rest = ''] = my.split(/\nspawns:\s*\n/);
   const [sp, slots = ''] = rest.split(/\nslots:\s*\n/);
@@ -72,13 +85,17 @@ function nmInfoOf(my, zid) {
     const re = Number(one(/^        respawn:\s*(\d+)/m) || 0); if (re >= 900) o.re = re;
     tmpl[k[1]] = o;
   }
-  if (!Object.keys(tmpl).length) return;
-  // 湧く場所ごとのテンプレートとレベル
+  // 湧く場所ごとのテンプレートとレベル（template と level の間に script・at・region などの行が挟まるので、かたまりごとに読む。2026-12-25 直し：前は挟まる物のレベルを落としていた）
   const spawnT = {}, lv = {};
-  for (const m of sp.matchAll(/^  (\d+):\s*\n    template:\s*(\S+)(?:\n    region:.*)?(?:\n    level:\s*\[(\d+),\s*(\d+)\])?/gm)) {
-    spawnT[m[1]] = m[2];
-    if (tmpl[m[2]] && m[3]) { const l = lv[m[2]] || [999, 0]; lv[m[2]] = [Math.min(l[0], +m[3]), Math.max(l[1], +m[4])]; }
+  const allLv = {}; // ふつうの敵も含めたテンプレートごとのレベル
+  for (const bl of ('\n' + sp).split(/\n(?=  \d+:\s*(?:\n|$))/)) {
+    const id = (/^\s*(\d+):/.exec(bl) || [])[1], t = (/^    template:\s*(\S+)/m.exec(bl) || [])[1]; if (!id || !t) continue;
+    spawnT[id] = t; const l0 = /^    level:\s*\[(\d+),\s*(\d+)\]/m.exec(bl); if (!l0) continue;
+    if (+l0[2] <= 1) { allLv[t] = allLv[t] || [0, 0]; continue; } // 「1〜1」は仮の値なので、レベルは出さない（いる事だけ）
+    const l = allLv[t] && allLv[t][1] ? allLv[t] : [999, 0]; allLv[t] = [Math.min(l[0], +l0[1]), Math.max(l[1], +l0[2])]; if (tmpl[t]) lv[t] = allLv[t];
   }
+  famsOf(tp, zid, allLv);
+  if (!Object.keys(tmpl).length) return;
   // 抽選（slots の組。NMの行に chance・cooldown、ほかの行がPH）
   const lot = {};
   for (const g of ('\n' + slots).split(/\n  - members:\s*\n/)) {

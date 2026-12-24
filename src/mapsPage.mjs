@@ -160,7 +160,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     return k => {
       const v = nmInfoZN.get(k); if (!v) return '';
       const a = [];
-      if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}`);
+      if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}${v.lvw ? `（別の資料ではLv${v.lvw[0]}${v.lvw[1] !== v.lvw[0] ? `〜${v.lvw[1]}` : ''}）` : ''}`);
       if (v.fam) a.push(famPage.has(v.fam) ? `<a href="${BASE}mob/${v.fam}.html">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
       if (v.job) { const j = v.job.map(x => JOB[x]).filter(Boolean); if (j.length) a.push(esc(j[0] + (j[1] && j[1] !== j[0] ? `／${j[1]}` : ''))); }
       if (v.how === 'lot' && !v.ch) { if (v.ph && v.ph.length) a.push(esc(`${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に抽選で出る`)); }   // 確率の無い物（133体・2026-12-23）は、数字を出さない

@@ -42,6 +42,10 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   // それまでは地図のページ用（nmWiki）だけで、LSB にもういるNMはドロップごと飛ばしていた＝ウィキにだけドロップがある品 約1,500品の入手方法が空だった。
   // 形は LSB と同じ [敵の名前, エリア, 出やすさ, NM=1] に、5番目に 'w'（外のウィキから）。出やすさはウィキに無いので空。LSB に同じ敵・エリアがあれば足さない。
   const lsbName = new Map(); for (const [z, l] of Object.entries(mobsData.nms)) for (const n of l) { const kk = +z + '|' + nk(n); if (!lsbName.has(kk)) lsbName.set(kk, n); }
+  // レベルの突き合わせ（2026-12-25）：LSB のNMのレベルが、ウィキの同じ名前・同じエリアのレベルと4以上離れている時は、両方を出せるように lvw（ウィキの値）を付ける
+  { const byK = new Map(); for (const [key, v] of Object.entries(mobsData.nmInfo || {})) { const i = key.indexOf('|'); byK.set(key.slice(0, i) + '|' + nk(key.slice(i + 1)), v); } let far = 0, ok = 0;
+    for (const [t, o] of Object.entries(W)) for (const [zn, l] of Object.entries(o.lv || {})) { const v = byK.get(zoneBy.get(znorm(zn)) + '|' + nk(t)); if (!v || !v.lv || !l) continue; const [c, d] = Array.isArray(l) ? l : [l, l]; if (!(c > 0 && d > 0)) continue; if (v.lv[0] - d > 3 || c - v.lv[1] > 3) { v.lvw = [c, d]; far++; } else ok++; }
+    console.log('NMのレベルをウィキと突き合わせ：合う', ok, '離れている', far); if (ok < far * 3) throw new Error('NMのレベルがウィキと合わない物が多すぎる：合う' + ok + '・離れている' + far); }
   mobsData.drops = mobsData.drops || {};
   const dropHave = new Map();
   const addDrop = (id, n, z) => {

@@ -36,6 +36,7 @@ const NEED = [
 const LSB_KEYS = [['mabFam', 'モンスターの技の系統（LSB）', 500], ['famRes', '系統ごとの耐性（LSB）', 50]];
 const lsbMiss = [];
 try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'lsb.json'), 'utf8')); for (const [k, what, min] of LSB_KEYS) if (Object.keys(o[k] || {}).length < min) lsbMiss.push([`lsb.json の ${k}`, what, true]); } catch {}
+try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8')); if (Object.keys(o.fams || {}).length < 120 || Object.values(o.nmInfo || {}).filter(x => x.lv).length < 2000) lsbMiss.push(['mobs.json の fams・レベル', 'ふつうの敵とNMのレベル（LSB）', true]); } catch {}
 // mobs.json の中の NMの中身（nmInfo。12/15 足した。元の data/mob_skill_lists.yaml などが読めないと空になる）
 try { const o = JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8')); if (Object.keys(o.nmInfo || {}).length < 2000) lsbMiss.push(['mobs.json の nmInfo', 'NMの中身（レベル・湧き方・技）（LSB）', true]); } catch (e) { /* mobs.json が無い時は下の NEED で止まる */ }
 // 全部の節の数を基準（src/guard_base.json）と比べ、6割を切ったら止める（2026-12-25）。取れなかったファイルを空文字で読み進める取り込みがあり、節の一部だけ消えても「データはある」と数えていた

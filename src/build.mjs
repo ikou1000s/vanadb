@@ -119,7 +119,8 @@ const mobsData = fs.existsSync(path.join(DATA, 'mobs.json')) ? JSON.parse(fs.rea
 const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
 const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
-const mobName = n => n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '');
+// 敵の名前の後ろに付く、データの中だけの印（ジョブ・past＝過去のエリア・エリアの略号・番号）を外す。アークエンジェルの2文字（EV・GK など）は区別に要るので残す（2026-12-25 に past・略号・番号も外すようにした）
+const mobName = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
 // LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
 const wikiNmAdded = addWikiNms(mobsData, { ROOT, items, zones: zonesW, mobName });
 console.log('ウィキから足したNM', wikiNmAdded);
@@ -127,6 +128,9 @@ console.log('ウィキから足したNM', wikiNmAdded);
 // 出やすい順 → エリアの番号 → 敵の名前 の順に並べる
 { const CR = Object.keys(CHANCE_JA); const r = c => { const i = CR.indexOf(c); return i < 0 ? CR.length : i; };
   for (const l of Object.values(mobsData.drops || {})) l.sort((a, b) => r(a[2]) - r(b[2]) || Number(a[1]) - Number(b[1]) || (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0) || (a[3] ? 1 : 0) - (b[3] ? 1 : 0));
+  // 印を外すと同じ敵・同じエリアになる物は1つに（一番出やすい方を残す）
+  for (const [id, l] of Object.entries(mobsData.drops || {})) { const seen = new Set(); mobsData.drops[id] = l.filter(v => { const k = mobName(v[0]) + '|' + v[1]; return seen.has(k) ? false : seen.add(k); }); }
+  for (const [id, l] of Object.entries(mobsData.steal || {})) { const seen = new Set(); mobsData.steal[id] = l.filter(v => { const k = mobName(v[0]) + '|' + v[1]; return seen.has(k) ? false : seen.add(k); }); }
   // ぬすむ（[敵, エリア]）も同じ理由でエリアの番号 → 敵の名前の順に
   for (const l of Object.values(mobsData.steal || {})) l.sort((a, b) => Number(a[1]) - Number(b[1]) || (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0)); }
 const questsData = fs.existsSync(path.join(DATA, 'quests.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'quests.json'), 'utf8')) : { quests: [] };
@@ -1007,7 +1011,7 @@ fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-'
 `);
 
 writeItemPages();
-const fd = writeFind({ gearFind: ge.find, ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData, yomi: await makeYomi(ROOT) }); // yomi＝漢字の名前の読み（npm ci で kuromoji を入れておく）
+const fd = writeFind({ gearFind: ge.find, ROOT, SITE, ORIGIN, head, foot, SITE_SHORT, BASE, VER, mobsData, mobName, yomi: await makeYomi(ROOT) }); // yomi＝漢字の名前の読み（npm ci で kuromoji を入れておく）
 console.log('名前で探す', fd.count, Object.entries(fd.counts).map(([k, n]) => k + ' ' + n).join('・'));
 // 歯止め：名前で探すの件数が、種類ごとに src/find_min.json の線（前に数えた件数の9割）より減ったら止めて公開しない
 // （元データの形が変わって一覧が空になった・読み方がずれた時に、検索から黙って消えるのを防ぐ。2026-12-15）
