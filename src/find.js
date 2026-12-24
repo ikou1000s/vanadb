@@ -113,7 +113,7 @@
   const rowByName = n => {
     for (const r of document.querySelectorAll('.tbl .r:not(.h)')) { const c = r.querySelector('.c-n'), b = c && (c.querySelector('b,a,code') || c); if (b && b.textContent.trim() === n) return r; }
     for (const h of document.querySelectorAll('h4')) { const t = h.firstChild; if (t && t.nodeType === 3 && t.textContent.trim() === n) return h; }
-    for (const th of document.querySelectorAll('tr > th:first-child')) if (th.textContent.trim() === n) return th.parentNode;
+    for (const th of document.querySelectorAll('tr > th:first-child')) { const t = th.firstChild; if (th.textContent.trim() === n || (t && t.nodeType === 3 && t.textContent.trim() === n)) return th.parentNode; } // 「ゴブリン（3体中2体）」のように小さい字が付く行も、名前だけで当てる
     return null;
   };
   // ── 一覧のページで #r-… の行へ飛んで光らせる（検索から来た時）

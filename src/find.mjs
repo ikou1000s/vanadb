@@ -196,11 +196,12 @@ export function writeFind(ctx) {
     }
   }
   // モンスターの系統ごとの耐性（表の行の頭 <th> が系統の名前）
+  const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8')), famAlias = new Map(Object.entries(FJ.alias || {}).map(([k, v]) => [FJ.fam[k], v])); // 前の呼び名（ラビットなど）でも見つかるように
   { const p = path.join(SITE, 'mob-resist.html');
     if (fs.existsSync(p)) { const seen = new Set();
-      for (const m of fs.readFileSync(p, 'utf8').matchAll(/<tr><th>([^<]+)<\/th><td[^>]*>([^<]*)<\/td>/g)) {
+      for (const m of fs.readFileSync(p, 'utf8').matchAll(/<tr><th>([^<]+)(?:<small[^>]*>[^<]*<\/small>)?<\/th><td[^>]*>([^<]*)<\/td>/g)) {
         const n = un(m[1]).trim(); if (seen.has(n)) continue; seen.add(n);
-        xrows.push([2, `mob-resist.html#n-${encodeURIComponent(n)}`, n, '', kindOf('モンスターの系統（耐性）'), un(m[2]).trim()]);
+        xrows.push([2, `mob-resist.html#n-${encodeURIComponent(n)}`, n, famAlias.get(n) || '', kindOf('モンスターの系統（耐性）'), un(m[2]).trim()]);
       } } }
   // お店（地図のページの「お店で買える物」の店の名前。NPCの名前は英語のまま）→ 地図のページのその店へ（#n-）
   { const mD = path.join(SITE, 'maps'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
