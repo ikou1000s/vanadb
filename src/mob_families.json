@@ -1,7 +1,7 @@
 {
   "_": "モンスターの系統・大分類の日本語名（LandSandBoat の data/ecosystems.yaml の英語名 → 日本語）。自信の無い物は入れない＝英語のまま出る",
   "eco": {
-    "amorph": "アモルフ", "aquan": "アクアン", "arcana": "アルカナ", "beast": "ビースト", "beastmen": "獣人", "bird": "鳥",
+    "amorph": "アモルフ", "aquan": "アクアン", "arcana": "アルカナ", "beast": "ビースト", "beastmen": "獣人", "bird": "バード", "archaic_machine": "アルカイック", "empty": "エンプティ", "luminian": "ルミニアン", "luminion": "ルミニアン", "voragean": "ヴォラジアン",
     "demon": "デーモン", "dragon": "ドラゴン", "elemental": "エレメンタル", "humanoid": "人", "lizard": "リザード",
     "plantoid": "プラントイド", "undead": "アンデッド", "vermin": "ヴァーミン"
   },

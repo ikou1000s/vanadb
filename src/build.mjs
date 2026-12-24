@@ -14,6 +14,7 @@ import { writeSetBonus } from './setbonus.mjs';
 import { writeAbGear } from './abgear.mjs';
 import { writeAddEffect } from './addeffect.mjs';
 import { writeCondGear } from './condgear.mjs';
+import { writeFamilies } from './family.mjs';
 import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
@@ -812,7 +813,7 @@ const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
-  ['戦いの知識', ['contents', 'status', 'buffs', 'monster-abilities', 'mob-resist']],
+  ['戦いの知識', ['contents', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
   ['NM・モンスターから取る', ['nm-lottery', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
@@ -820,7 +821,7 @@ const MORE_GROUPS = [
   ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
 ];
 const groupMore = html => {
-  const tiles = [...html.matchAll(/<a class="tile[^"]*" href="[^"]*?([a-z-]+)\.html">.*?<\/a>/g)].map(m => [m[1], m[0]]);
+  const tiles = [...html.matchAll(/<a class="tile[^"]*" href="[^"]*?([a-z-]+)\.html">.*?<\/a>/g)].map(m => [m[1], m[0]]); // index＝mob/index.html（モンスターの系統）
   const used = new Set(); let out = '<section class="box" id="more"><h2>そのほか</h2>';
   for (const [ja, keys] of MORE_GROUPS) { const l = keys.map(k => tiles.find(t => t[0] === k)).filter(Boolean); if (!l.length) continue; l.forEach(t => used.add(t[0])); out += `<h3 class="tsub">${ja}</h3><div class="tiles">${l.map(t => t[1]).join('')}</div>`; }
   const rest = tiles.filter(t => !used.has(t[0])); if (rest.length) out += `<h3 class="tsub">ほかの一覧</h3><div class="tiles">${rest.map(t => t[1]).join('')}</div>`;
@@ -836,6 +837,8 @@ console.log('クエスト・ミッション', JSON.stringify(qs2.counts));
 const ex = writeExtra({ titleAcq: more.titleAcq, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent: { conds: latentConds, group: latentGroup, GROUPS: LATENT_GROUPS } });
 const mp = writeMaps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, items, mobsData, mobName, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('地図', mp.count);
+const fam2 = writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => fam2.tile + '</div></section>'); ex.urls.push(...fam2.urls); console.log('モンスターの系統', fam2.count, '検索に載せない', fam2.thin, '入口', fam2.link, '青魔法', fam2.blueN);
 const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), trustCount: more.counts.trust });
 const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });

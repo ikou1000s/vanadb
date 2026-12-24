@@ -1,0 +1,91 @@
+// モンスターの系統1つずつのページ → mob/◯◯.html と mob/index.html（2026-12-25・Addness fc1958b6）
+// 元は data/lsb.json（famName・famEco・famRes・mobRes・mabFam）と data/mobs.json の nmInfo。日本語名は src/mob_families.json
+import fs from 'node:fs';
+import path from 'node:path';
+import { readLua } from './lua.mjs';
+import { nmSlug } from './mapsPage.mjs';
+
+const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8'));
+const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+export const famJa = k => FJ.fam[k] || enName(k);
+const KILLER = { beast: 'ビースト', plantoid: 'プラントイド', vermin: 'ヴァーミン', lizard: 'リザード', bird: 'バード', amorph: 'アモルフ', aquan: 'アクアン', undead: 'アンデッド', arcana: 'アルカナ', demon: 'デーモン', dragon: 'ドラゴン' };
+const EL = ['火', '氷', '風', '土', '雷', '水', '光', '闇'], EF = ['麻痺', 'バインド', '静寂', 'スロウ', '毒', '睡眠（光）', '睡眠（闇）', '暗闇', 'スタン', '重力'], PH = ['斬', '突', '格', '打'];
+
+// ページを作る系統：日本語名があるか耐性の行がある物のうち、耐性・技・NMのどれかがある物。地図のページもこれを見てリンクする
+export function famKeys(lsb, mobsData) {
+  const has = new Set(), nm = new Set(Object.values((mobsData && mobsData.nmInfo) || {}).map(v => v.fam).filter(Boolean));
+  const N = (lsb && lsb.famName) || {}, sk = new Set(Object.values((lsb && lsb.mabFam) || {}).flat().map(f => N[f]));
+  for (const [id, k] of Object.entries(N)) if ((FJ.fam[k] && (nm.has(k) || sk.has(k))) || (lsb.famRes && lsb.famRes[id])) has.add(k);
+  return has;
+}
+
+export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
+  const lua = f => readLua(path.join(DATA, f)), N = lsb.famName, keys = famKeys(lsb, mobsData);
+  const MAB = lua('monster_abilities.lua'), Z = lua('zones.lua'), blue = new Map([...lua('spells.lua').values()].filter(s => s.type === 'BlueMagic' && !s.unlearnable && s.ja).map(s => [s.ja, s.id]));
+  const mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]));
+  if (keys.size < 150) throw new Error('モンスターの系統が少なすぎる：' + keys.size);
+  const dup = [...keys].map(famJa).filter((x, i, a) => a.indexOf(x) !== i); if (dup.length) throw new Error('系統の名前が重なっている：' + dup.join('・'));
+  const D = new Map([...keys].map(k => [k, { k, ja: famJa(k), sk: new Set(), nsk: new Set(), nm: new Map(), n: 0 }]));
+  for (const [id, k] of Object.entries(N)) if (D.has(k)) { D.get(k).eco = lsb.famEco[id]; if (lsb.famRes[id]) { const [r, n, all] = lsb.famRes[id]; D.get(k).res = { v: lsb.mobRes[r], n, all }; } }
+  for (const [t, fs2] of Object.entries(lsb.mabFam)) for (const f of fs2) if (D.has(N[f])) D.get(N[f]).sk.add(+t);
+  for (const [kk, v] of Object.entries(mobsData.nmInfo)) {
+    const d = v.fam && D.get(v.fam); if (!d) continue; const i = kk.indexOf('|'), z = +kk.slice(0, i), n = mobName(kk.slice(i + 1));
+    for (const s of v.sk || []) d.nsk.add(s);
+    if (!d.nm.has(z)) d.nm.set(z, new Map()); if (!d.nm.get(z).has(n)) { d.nm.get(z).set(n, v); d.n++; }
+  }
+  const ecoJa = e => FJ.eco[e] || '', dir = path.join(SITE, 'mob'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const list = [...D.values()].sort((a, b) => a.ja.localeCompare(b.ja, 'ja')), ecos = [...new Set(list.map(d => ecoJa(d.eco)))].sort((a, b) => !a - !b || a.localeCompare(b, 'ja'));
+  const a = d => `<a href="${BASE}mob/${d.k}.html">${esc(d.ja)}</a>`;
+  const skName = id => (MAB.get(id) || {}).ja, usable = j => j && j !== '.' && !/^[\x00-\x7f]+$/.test(j);
+  const names = s => [...new Set([...s].map(skName).filter(usable))].sort((x, y) => x.localeCompare(y, 'ja'));
+  const sign = v => (v > 0 ? '+' + v : String(v));
+  const cls = v => (v >= 11 ? 'rim' : v >= 6 ? 'rs2' : v >= 1 ? 'rs1' : v <= -3 ? 'rw' : 'r0');
+  const weak = d => { if (!d.res) return []; const e = d.res.v.slice(14, 22), m = Math.min(...e); return m < 0 ? EL.filter((_, i) => e[i] === m) : []; };
+  const urls = [`${ORIGIN}/mob/index.html`]; let thin = 0, blueN = 0;
+  for (const d of list) {
+    const eco = ecoJa(d.eco), alias = (FJ.alias || {})[d.k], en = enName(d.k), sk = names(d.sk), only = names(d.nsk).filter(x => !sk.includes(x)), bl = [...sk, ...only].filter(x => blue.has(x)); blueN += bl.length;
+    const v = d.res && d.res.v, ph = v && v.slice(1, 5).map(x => 1 + x / 10000), el = v && v.slice(14, 22), ef = v && v.slice(22, 32), w = weak(d);
+    const say = []; // 数字の要点を文にする
+    if (v) {
+      const hi = PH.filter((_, i) => ph[i] > 1), lo = PH.filter((_, i) => ph[i] < 1);
+      if (hi.length) say.push(`<b>${hi.join('・')}</b>のダメージがよく通る`); if (lo.length) say.push(`${lo.join('・')}のダメージは通りにくい`);
+      if (w.length) say.push(`魔法は<b>${w.join('・')}</b>属性が一番効きやすい`);
+      const no = EF.filter((_, i) => ef[i] >= 11); if (no.length) say.push(`${no.join('・')}は入らない`);
+    }
+    const t = (h, r) => `<div class="tw"><table class="grid mres"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr><tr>${r}</tr></table></div>`, rk = x => `<td class="${cls(x)}">${x >= 11 ? '無効' : sign(x)}</td>`;
+    const resH = v ? `<h2 id="res">弱点と耐性</h2>${say.length ? `<p>${say.join('。')}。</p>` : ''}${t(PH, ph.map(x => `<td class="${x > 1 ? 'rw' : x < 1 ? 'rs1' : 'r0'}">${x === 1 ? '—' : '×' + +x.toFixed(3)}</td>`).join(''))}${t(EL, el.map(rk).join(''))}${t(EF, ef.map(rk).join(''))}<p class="note">斬・突・格・打は受けるダメージの倍率、属性と弱体は耐性ランクです（−3が最も効きやすく、数字が大きいほど効きにくい）。${d.res.n < d.res.all ? `この系統の${d.res.all}体のうち${d.res.n}体がこの値で、残りは違う値です。` : ''}NMや場所によって違う敵もいます。<a href="${BASE}mob-resist.html">全部の系統と見比べる</a></p>` : '';
+    const sl = l => l.map(x => `<a href="${BASE}monster-abilities.html#n-${encodeURIComponent(x)}">${esc(x)}</a>`).join('・');
+    const skH = sk.length || only.length ? `<h2 id="skill">使う技 <span class="cnt">${sk.length + only.length}種類</span></h2>${sk.length ? `<p>${sl(sk)}</p>` : ''}${only.length ? `<p>${sk.length ? '<b>NMだけに記録がある技：</b>' : 'NMが使う記録のある技：'}${sl(only)}</p>` : ''}` : '';
+    const blH = bl.length ? `<h2 id="blue">同じ名前の青魔法</h2><p>${bl.map(x => `<a href="${BASE}spell/${blue.get(x)}.html">${esc(x)}</a>`).join('・')}</p><p class="note">青魔法は敵が使った技を受けたり見たりして覚えるので、覚える相手を探す時の目安になります。覚えられるレベルや相手は、それぞれの魔法のページで確かめてください。</p>` : '';
+    const zs = [...d.nm].map(([z, m]) => [z, (Z.get(z) || {}).ja || '', m]).filter(x => x[1]).sort((x, y) => x[1].localeCompare(y[1], 'ja'));
+    const row = ([z, zj, m]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}</div><div class="c-fx">${[...m].sort((x, y) => x[0].localeCompare(y[0])).map(([n, i]) => `${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}">${esc(n)}</a>` : esc(n)}${i.lv ? `<small>（Lv${i.lv[0]}${i.lv[1] !== i.lv[0] ? `〜${i.lv[1]}` : ''}）</small>` : ''}`).join('・')}</div></div>`;
+    const th = '<div class="r h"><div class="c-n">エリア</div><div class="c-fx">NM</div></div>';
+    const nmH = zs.length ? `<h2 id="nm">この系統のNM <span class="cnt">${d.n}体</span></h2><div class="tbl simple2">${th}${zs.slice(0, zs.length > 30 ? 25 : 30).map(row).join('')}</div>${zs.length > 30 ? `<details class="abmore"><summary>残りの${zs.length - 25}エリアを見る</summary><div class="tbl simple2">${th}${zs.slice(25).map(row).join('')}</div></details>` : ''}<p class="note">NMの名前を押すと、湧き方・技・落とす物を載せた地図のページへ移ります。ふつうの敵がいる場所は、まだ載せていません。</p>` : '';
+    const sib = eco ? list.filter(x => x !== d && ecoJa(x.eco) === eco) : [], kl = KILLER[d.eco];
+    const what = [v && '弱点と耐性', skH && '使う技', blH && '青魔法', nmH && 'NMの場所'].filter(Boolean);
+    let html = head(`${d.ja}の${what.join('・')}｜モンスターの系統｜${SITE_SHORT}`, `FF11のモンスター「${d.ja}」（${en}）の${what.join('・')}。${w.length ? `効きやすい属性は${w.join('・')}。` : ''}${sk.length + only.length ? `使う技${sk.length + only.length}種類。` : ''}${d.n ? `NM${d.n}体。` : ''}`, `${ORIGIN}/mob/${d.k}.html`)
+      + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}mob/index.html">モンスターの系統</a> › ${esc(d.ja)}</p><h1>${esc(d.ja)}<small class="nl">${d.ja === en ? '' : `　${esc(en)}`}</small></h1>
+<p class="lead">${eco ? `大分類は<b>${esc(eco)}</b>です。` : ''}${kl ? `<a href="${BASE}traits.html#n-${encodeURIComponent(kl + 'キラー')}">${kl}キラー</a>が効きます。` : ''}${alias ? `「${esc(alias)}」とも呼ばれます。` : ''}</p>
+${resH}${skH}${blH}${nmH}${sib.length ? `<h2 id="same">同じ大分類（${esc(eco)}）の系統</h2><p>${sib.map(a).join('・')}</p>` : ''}
+<p class="src">耐性・技・NMは、有志が公開しているゲームのデータ（GPLv3）から。NMの一部は外のウィキ（FFXIclopedia）からです。ゲーム内で1体ずつ確かめた値ではありません。</p>
+</main>` + foot;
+    if (v || d.n >= 10) urls.push(`${ORIGIN}/mob/${d.k}.html`); else { thin++; html = html.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">'); } // 中身の少ない系統は検索に載せない
+    fs.writeFileSync(path.join(dir, d.k + '.html'), html);
+  }
+  const g = ecos.map(e => [e || 'そのほか', list.filter(d => ecoJa(d.eco) === e)]);
+  fs.writeFileSync(path.join(dir, 'index.html'), head(`モンスターの系統の一覧｜弱点・使う技・NMの場所を${list.length}系統で｜${SITE_SHORT}`, `FF11のモンスターを${list.length}の系統に分けた一覧。系統ごとに、効きやすい属性・使う技・覚えられる青魔法・NMがいるエリアを見られます。`, `${ORIGIN}/mob/index.html`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › モンスターの系統</p><h1>モンスターの系統 <span class="cnt">${list.length}系統</span></h1>
+<p class="lead">系統の名前を押すと、弱点と耐性・使う技・同じ名前の青魔法・その系統のNMがいるエリアを見られます。</p>
+<nav class="bands">${g.map(([e, l], i) => `<a href="#eco-${i}" data-band="${esc(e)}">${esc(e)}<span>${l.length}</span></a>`).join('')}</nav>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="fam" placeholder="系統の名前・属性で絞る（例：ゴブリン・ラビット・氷）"></div>
+<div class="tbl simple2" id="fam"><div class="r h"><div class="c-n">系統</div><div class="c-fx">効きやすい属性・載せている中身</div></div>${g.map(([e, l], i) => `<div class="band" id="eco-${i}" data-band="${esc(e)}">${esc(e)} <span>${l.length}系統</span></div>${l.map(d => `<div class="r" data-id="${d.k}"><div class="c-n">${a(d)}<small>${[d.ja === enName(d.k) ? '' : enName(d.k), (FJ.alias || {})[d.k] || ''].filter(Boolean).map(esc).join('・')}</small></div><div class="c-fx">${[weak(d).length ? `<b>${weak(d).join('・')}</b>属性が効きやすい` : '', d.res ? '耐性の表' : '', new Set([...d.sk, ...d.nsk]).size ? `技${names(new Set([...d.sk, ...d.nsk])).length}種類` : '', d.n ? `NM${d.n}体` : ''].filter(Boolean).join(' ／ ') || '—'}</div></div>`).join('')}`).join('')}</div>
+<p class="same"><a href="${BASE}mob-resist.html">耐性を1つの表で見比べる</a><a href="${BASE}monster-abilities.html">モンスターの技の一覧</a><a href="${BASE}nm-lottery.html">抽選で湧くNM</a><a href="${BASE}magic/blue.html">青魔法の一覧</a></p>
+</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+  // 技の一覧と耐性の一覧の系統の名前から、ここへ入れるようにする
+  const byJa = new Map(list.map(d => [esc(d.ja), d.k])); let link = 0;
+  for (const [f, re, to] of [['monster-abilities.html', /<span class="fam">([^<]*)<\/span>/g, (k, n) => `<a class="fam" href="${BASE}mob/${k}.html">${n}</a>`], ['mob-resist.html', /(?<=<tr><th>)([^<]+)/g, (k, n) => `<a href="${BASE}mob/${k}.html">${n}</a>`]]) {
+    const p = path.join(SITE, f); fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace(re, (m, n) => (byJa.has(n) ? (link++, to(byJa.get(n), n)) : m)));
+  }
+  if (link < 500) throw new Error('系統のページへの入口が少なすぎる：' + link);
+  return { count: list.length, thin, link, blueN, urls, tile: tile(`${BASE}mob/index.html`, 'モンスターの系統（弱点・技・NM）', list.length, '系', 'ex hot') };
+}

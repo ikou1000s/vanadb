@@ -58,3 +58,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 公開：GitHub ikou1000s/vanadb（公開リポジトリ）→ GitHub Actions が毎日5時に fetch＋build して GitHub Pages へ（.github/workflows/deploy.yml）。ドメイン vanadb.com（Cloudflare・ikou1000s・2027/11/26まで自動更新）。ブログの逆引きは build の時に fc2-updater から data/blog_gear_index.html に写す→変わったら commit・push すると反映
 - AdSense・Search Console の登録
 - 次の区分：アイテム・魔法・WS → 入手方法 → マップ・クエスト
+
+## 全体の点検（2026-12-25）
+
+`node src/build.mjs` のあと `node tools/check/site.mjs`（約20秒・読むだけ）。リンク切れ・ページ内の飛び先・題名と説明の重複・サイトマップとの食い違い・どこからも入れないページを見る。大きく変えた時は公開の前に走らせる。

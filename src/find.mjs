@@ -195,14 +195,9 @@ export function writeFind(ctx) {
       xrows.push([2, o.url === 'id' ? `${f}#r-${encodeURIComponent(r.id)}` : `${f}#n-${encodeURIComponent(r.ja)}`, r.ja, en === r.ja ? '' : en, kindOf(kind), sub]);
     }
   }
-  // モンスターの系統ごとの耐性（表の行の頭 <th> が系統の名前）
-  const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8')), famAlias = new Map(Object.entries(FJ.alias || {}).map(([k, v]) => [FJ.fam[k], v])); // 前の呼び名（ラビットなど）でも見つかるように
-  { const p = path.join(SITE, 'mob-resist.html');
-    if (fs.existsSync(p)) { const seen = new Set();
-      for (const m of fs.readFileSync(p, 'utf8').matchAll(/<tr><th>([^<]+)(?:<small[^>]*>[^<]*<\/small>)?<\/th><td[^>]*>([^<]*)<\/td>/g)) {
-        const n = un(m[1]).trim(); if (seen.has(n)) continue; seen.add(n);
-        xrows.push([2, `mob-resist.html#n-${encodeURIComponent(n)}`, n, famAlias.get(n) || '', kindOf('モンスターの系統（耐性）'), un(m[2]).trim()]);
-      } } }
+  // モンスターの系統（mob/◯◯.html）。前の呼び名（ラビットなど）と英語でも見つかるように
+  { const p = path.join(SITE, 'mob', 'index.html');
+    if (fs.existsSync(p)) for (const m of fs.readFileSync(p, 'utf8').matchAll(/<div class="c-n"><a href="[^"]*?(mob\/[a-z_]+\.html)">([^<]+)<\/a><small>([^<]*)<\/small><\/div><div class="c-fx">([\s\S]*?)<\/div>/g)) xrows.push([2, m[1], un(m[2]), un(m[3]), kindOf('モンスターの系統'), un(m[4].replace(/<[^>]+>/g, ''))]); }
   // お店（地図のページの「お店で買える物」の店の名前。NPCの名前は英語のまま）→ 地図のページのその店へ（#n-）
   { const mD = path.join(SITE, 'maps'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
     if (fs.existsSync(mD)) { const Z = fs.existsSync(zF) ? readLua(zF) : new Map();

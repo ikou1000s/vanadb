@@ -1,6 +1,7 @@
 // 地図：ゲーム内の地図をそのまま（手を加えず）エリアごとに見せる → maps/index.html・maps/<エリア番号>.html
 // 絵は家PCのFF11の地図ファイルから書き出した物（src/maps/*.webp・src/maps.json＝[名前, エリア番号, 階]）。毎日の組み立てでは作り直さない。
 import fs from 'node:fs';
+import { famKeys } from './family.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { loadWarps, warpsOfZone } from './warps.mjs';
@@ -147,8 +148,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     const FJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_families.json'), 'utf8'));
     const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
     const famJa = k => FJ.fam[k] || enName(k);
-    // 耐性の一覧（mob-resist.html）に行のある系統だけリンク
-    const resFam = new Set(Object.keys((lsb && lsb.famRes) || {}).map(id => ((lsb && lsb.famName) || {})[id]).filter(Boolean));
+    const famPage = famKeys(lsb, ctx.mobsData); // ページのある系統だけリンク（src/family.mjs の mob/◯◯.html）
     const JOB = { war: '戦士', mnk: 'モンク', whm: '白魔道士', blm: '黒魔道士', rdm: '赤魔道士', thf: 'シーフ', pld: 'ナイト', drk: '暗黒騎士', bst: '獣使い', brd: '吟遊詩人', rng: '狩人', sam: '侍', nin: '忍者', drg: '竜騎士', smn: '召喚士', blu: '青魔道士', cor: 'コルセア', pup: 'からくり士', dnc: '踊り子', sch: '学者', geo: '風水士', run: '魔導剣士' };
     const IM = { light_sleep: '睡眠', dark_sleep: '睡眠', gravity: '重力', bind: 'バインド', silence: '静寂', paralyze: '麻痺', blind: '暗闇', slow: 'スロウ', poison: '毒', stun: 'スタン', elegy: 'エレジー', requiem: 'レクイエム', petrify: '石化', terror: 'テラー' };
     const lua = f => fs.existsSync(path.join(DATA, f)) ? readLua(path.join(DATA, f)) : new Map();
@@ -161,7 +161,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
       const v = nmInfoZN.get(k); if (!v) return '';
       const a = [];
       if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}`);
-      if (v.fam) a.push(resFam.has(v.fam) ? `<a href="${BASE}mob-resist.html#n-${encodeURIComponent(famJa(v.fam))}">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
+      if (v.fam) a.push(famPage.has(v.fam) ? `<a href="${BASE}mob/${v.fam}.html">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
       if (v.job) { const j = v.job.map(x => JOB[x]).filter(Boolean); if (j.length) a.push(esc(j[0] + (j[1] && j[1] !== j[0] ? `／${j[1]}` : ''))); }
       if (v.how === 'lot' && !v.ch) { if (v.ph && v.ph.length) a.push(esc(`${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に抽選で出る`)); }   // 確率の無い物（133体・2026-12-23）は、数字を出さない
        else if (v.how === 'lot') a.push(esc(`${v.ph && v.ph.length ? `${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に` : '湧く時に'}${v.ch}%で出る${v.cd ? `・出たら${dur(v.cd)}は出ない` : ''}`));
