@@ -614,6 +614,7 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 /* モンスターの系統ごとの耐性（mob-resist.html）：効きやすい＝青、効きにくい＝橙〜赤、無効＝灰 */
 .grid.mres th,.grid.mres td{padding:5px 8px}
 .grid.mres tr th:first-child{position:sticky;left:0;background:var(--bg,#0d1626);z-index:1}
+.grid.mres.fam1 tr:first-child th:first-child{position:static;text-align:center;background:linear-gradient(180deg,#24406f,#1b3159);color:#cfe0ff}
 .grid.mres small{display:block;font-size:11px;font-weight:normal}
 .grid.mres td.r0{color:var(--sub)}
 .grid.mres td.rw{color:#8fd0ff;font-weight:800}
