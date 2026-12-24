@@ -16,7 +16,7 @@ export const GENRES = [
 const TOP = ['ストアTP', 'ダブルアタック', 'ウェポンスキルのダメージ', '魔攻', '魔命', 'マジックバーストダメージ', 'ファストキャスト', '被ダメージ', '被物理ダメージ', 'ケアル回復量', 'スナップショット', 'ペット:ダブルアタック']; // 何も選んでいない時に出す上位
 
 export function writeAugStat(ctx) {
-  const { ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, pageHtml, catOf, cats, jobs } = ctx;
+  const { ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, pageHtml, catOf, cats, jobs, baseOf } = ctx;
   const un = s => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim();
   const SKIP = /^aug(-(mg2|pyxis|relic|rel2|none|.*0))?$/, secs = [], secIx = new Map(), hit = []; // hit＝[性能, 品番, 数, 見せる値, 節, 選ぶ型]
   for (const [id, html] of pageHtml) {
@@ -48,10 +48,12 @@ export function writeAugStat(ctx) {
     if (!by.has(n)) by.set(n, new Map()); const m = by.get(n), key = id + ' ' + s, o = m.get(key); // 同じ装備・同じ付け方では一番大きい物だけ
     if (!o || Math.abs(v) > Math.abs(o[1])) m.set(key, [id, v, show, s, lab]);
   }
+  // 装備そのものの値（ゲーム内の説明文から分けた物）。敵対心は上がる・下がるの向きが同じ時だけ。詠唱中断率は書き方が違うので出さない。Ｄは武器のＤ
+  const base = (id, n) => { const m = baseOf(id), k = n.replace(/^(敵対心)[+-]$/, '$1'), v = k === 'Ｄ' ? items.get(id).damage || 0 : m[k] ?? m[k + '%'] ?? 0; return n === '敵対心+' ? Math.max(0, v) : n === '敵対心-' ? Math.min(0, v) : v; };
   const it = id => items.get(id), rank = (a, b) => Math.abs(b[1]) - Math.abs(a[1]) || (it(b[0]).item_level || 0) - (it(a[0]).item_level || 0) || it(b[0]).level - it(a[0]).level || a[0] - b[0];
   const stats = [...by].map(([n, m]) => [n, [...m.values()].sort(rank)]).map(([n, l]) => [n, l, new Set(l.map(x => x[0])).size]).sort((a, b) => b[2] - a[2]);
   const ids = [...new Set(stats.flatMap(([, l]) => l.map(x => x[0])))], cx = new Map(cats.map(([k], i) => [k, i])), labs = [], lx = new Map(), lab = s => { if (!lx.has(s)) { lx.set(s, labs.length); labs.push(s); } return lx.get(s); };
-  const data = { jobs, cats, secs, items: Object.fromEntries(ids.map(id => { const x = it(id); return [id, [x.ja, x.en, x.item_level || 0, x.level, x.jobs || 0, cx.get(catOf.get(id)[0])]]; })), stats: stats.map(([n, l, c]) => [n, c, l.map(([id, , show, s, t]) => [id, show, s, lab(t)])]), labs, genres: GENRES };
+  const data = { jobs, cats, secs, items: Object.fromEntries(ids.map(id => { const x = it(id); return [id, [x.ja, x.en, x.item_level || 0, x.level, x.jobs || 0, cx.get(catOf.get(id)[0])]]; })), stats: stats.map(([n, l, c]) => [n, c, l.map(([id, v, show, s, t]) => { const b = base(id, n); return [id, show, s, lab(t), ...(b ? [b] : [])]; })]), labs, genres: GENRES };
   fs.writeFileSync(path.join(SITE, 'augstat.json'), JSON.stringify(data)); fs.copyFileSync(path.join(ROOT, 'src', 'augstat.js'), path.join(SITE, 'augstat.js'));
   const st = new Map(stats.map(x => [x[0], x])), link = n => `${BASE}augstat.html?stat=${encodeURIComponent(n)}`;
   const miss = [...GENRES.flatMap(g => g[1]), ...TOP].filter(n => !st.has(n)); if (miss.length) console.log('オーグメントの逆引き：データに無い性能名', miss.join('・'));
@@ -60,10 +62,11 @@ export function writeAugStat(ctx) {
   const html = head(`オーグメントの性能から装備を探す（${ids.length.toLocaleString()}品）｜ストアTP・ダブルアタック・魔攻・被ダメージなど｜${SITE_SHORT}`,
     `FF11のオーグメントを、性能から逆に引けます。ストアTP・ダブルアタック・魔攻・ファストキャスト・被ダメージなど、付けたい性能を選ぶと、それが付く装備${ids.length.toLocaleString()}品を最大の値が大きい順に並べます。ジョブと部位でも絞れます。`, `${ORIGIN}/augstat.html`)
     + `<main class="finder"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}augment.html">オーグメント</a> › 性能から探す</p><h1>オーグメントの性能から装備を探す <span class="cnt">${ids.length.toLocaleString()}品・${stats.length}種類の性能</span></h1>
-<p class="lead">付けたい性能のボタンを押すと、その性能がオーグメントで付く装備が、<b>付いた時の最大の値</b>の大きい順に並びます。数字はオーグメントの分だけで、装備そのものの性能は入っていません（そちらは<a href="${BASE}search.html">性能で探す</a>）。</p>
+<p class="lead">付けたい性能のボタンを押すと、その性能がオーグメントで付く装備が、<b>付いた時の最大の値</b>の大きい順に並びます。「合計」は、装備そのものの値とオーグメントの最大の値を足した物です。オーグメントが付かない装備も含めて探す時は<a href="${BASE}search.html">性能で探す</a>へ。</p>
 <div class="ctl"><div class="row"><label>性能</label><div class="statpick" id="apick"></div></div>
 <div class="row"><label>ジョブ</label><div id="ajobs" class="chips"></div></div>
 <div class="row"><label>部位・武器</label><select id="acat"><option value="">（全部）</option></select><label class="ck" style="width:auto;white-space:nowrap"><input id="ail" type="checkbox">IL119・Lv99の装備だけ</label></div>
+<div class="row"><label>並び</label><select id="asort"><option value="">オーグメントの値が大きい順</option><option value="sum">装備そのものとの合計が大きい順</option></select></div>
 <div class="row"><label>名前</label><input id="aq" type="search" placeholder="装備の名前・付け方の一部（例：ニャメ、オデシー）"></div></div>
 <p id="acount" class="count"></p><div id="alist" class="tbl foods"><div class="r h"><div class="c-n">性能</div><div class="c-fx">一番大きい装備（IL119・Lv99から5つ）</div></div>${top}</div>
 <p class="more"><button id="amore" hidden>もっと見る</button></p>
