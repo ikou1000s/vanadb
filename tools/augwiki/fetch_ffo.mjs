@@ -13,9 +13,11 @@ await Promise.all(Array.from({ length: 3 }, async () => {
     const id = q.shift(), ja = (items.get(id) || {}).ja; if (!ja) continue;
     try {
       const get = n => fetch(url(n), { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
-      let r = await get(ja); const nq = ja.replace(/(\+1|改)$/, '');
-      if (!/\/html\/\d+/.test(r.url) && nq !== ja) r = await get(nq); // 「+1」の記事が無い物は、元の名前の記事にまとめて書いてある
-      const h = await r.text(), w = ((/<title>([^<]*)/i.exec(h) || [])[1] || '').trim();
+      let r = await get(ja); const nq = ja.replace(/(\+[12]|改)$/, '');
+      if (!/\/html\/\d+/.test(r.url) && nq !== ja) r = await get(nq); // 「+1」「+2」の記事が無い物は、元の名前の記事にまとめて書いてある
+      let h = await r.text(); const mv = /location\.replace\("(https:\/\/wiki\.ffo\.jp\/html\/\d+\.html)"/.exec(h); // 「自動的に遷移します」の記事は、行き先を読む
+      if (mv) { r = await fetch(mv[1], { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) }); h = await r.text(); }
+      const w = ((/<title>([^<]*)/i.exec(h) || [])[1] || '').trim();
       if (/\/html\/\d+/.test(r.url)) out[id] = { w, u: r.url, t: lines(h) }; else ng.push([id, ja, w, r.url.slice(0, 80)]);
     } catch (e) { ng.push([id, ja, e.message]); }
     await new Promise(z => setTimeout(z, 300));

@@ -17,6 +17,15 @@ Object.assign(NAME, { // ユニティの分（用語辞典の段の表と、ゲ�
   'sword enhancement spell damage': '魔法剣ダメージ', 'magic burst damage': 'マジックバーストダメージ', 'parrying skill': '受け流しスキル', 'shield skill': '盾スキル', 'potency of cure effects received': '被ケアル回復量',
   'avatar perpetuation cost': '召喚獣維持費', 'enhancing magic received duration': '被強化魔法効果時間', 'resist bind': 'レジストバインド', 'resist silence': 'レジストサイレス',
 });
+Object.assign(NAME, { // Oboro の分（用語辞典の段の表の言い方。WSの名前はゲーム内の表記）
+  'chance of double damage': 'オートアタック2倍撃確率', 'occasionally deals double damage': 'オートアタック2倍撃確率', 'chance of follow-up attack': 'オートアタック追撃確率', 'ranged double damage': '遠隔2倍撃確率', 'ranged follow-up attack': '遠隔追撃確率',
+  'song spellcasting time': '歌の詠唱時間', 'song effects: double attack': '歌数:ダブルアタック', 'elemental weapon skill damage': '属性ウェポンスキルダメージ', 'chain affinity recast': 'ブルーチェーン再使用時間', 'burst affinity recast': 'ブルーバースト再使用時間',
+  'additional ammo damage': '矢弾追加ダメージ', 'additional ammo accuracy': '矢弾追加命中', 'mana wall': 'マナウォール', 'magic burst accuracy': 'マジックバースト命中', 'drain and aspir potency': 'ドレインとアスピル吸収量', 'regen potency': 'リジェネ回復量',
+  'tp during evasion': '回避時TP', 'phantom roll duration': 'ファントムロール効果時間', 'phantom roll xi: recover hp and mp': 'ファントムロール11:HPとMP回復', 'phantom roll': 'ファントムロール',
+  'enhancing magic effect duration': '強化魔法効果時間', 'enfeebling magic effect duration': '弱体魔法効果時間', 'helix effect duration': '計略魔法効果時間', 'luopan duration': '羅盤効果時間', 'absorbs dt': '被ダメージ吸収率',
+  'ws:shijin spiral': '四神円舞:ダメージ', 'ws:exenterator': 'エクゼンテレター:ダメージ', 'ws:requiescat': 'レクイエスカット:ダメージ', 'ws:upheaval': 'アップヒーバル:ダメージ', 'ws:stardiver': 'スターダイバー:ダメージ', 'ws:entropy': 'エントロピー:ダメージ',
+  'ws:blade: shun': '瞬:ダメージ', 'ws:tachi: shoha': '十二之太刀・照破:ダメージ', 'ws:realmrazer': 'レルムレイザー:ダメージ', 'ws:shattersoul': 'シャッターソウル:ダメージ', 'ws:resolution': 'レゾルーション:ダメージ', 'ws:ruinator': 'ルイネーター:ダメージ',
+});
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）
 export const statJa = ([who, n, v]) => {
@@ -24,6 +33,7 @@ export const statJa = ([who, n, v]) => {
   if (k === 'spell interruption rate down') return `${pre}詠唱中断率${v.replace(/[+\-%]/g, '')}%ダウン`;
   let j = NAME[k]; if (who && k === 'dmg') j = 'ダメージ'; // ペットの DMG は武器のＤではなく与えるダメージ
   if (!j) { unknown.set(n, (unknown.get(n) || 0) + 1); j = `${n} `; }
+  if (v === '?') return `${pre}${j.trim()}（値は未確認）`;
   return `${pre}${j}${v}`;
 };
 // 1行（同じ対象が続く時は、対象の名前を最初だけに付ける）

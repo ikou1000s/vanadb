@@ -107,6 +107,53 @@ for (const [id, a, v] of [[25856, '|Accuracy|+40', '+60'], [25856, '|Triple Atta
   if (x) { x[2] = v; out[id].f = 1; } else console.log('直す所が見つからない（ウィキが直った？）', id, a);
 }
 console.log('ユニティ', unity, '品');
+// ---- ジュノ港の Oboro ---- g：ws＝WSのダメージが付く武器（ランク15）／dd＝ダイバージェンスのジョブ専用武器（Type A〜C）／neck＝同じ首／esc＝素材で強化する2品。r＝最大ランク・m＝メインウェポンに装備した時だけ
+const WS = /^(Shijin Spiral|Exenterator|Requiescat|Upheaval|Stardiver|Entropy|Blade: Shun|Tachi: Shoha|Realmrazer|Shattersoul|Resolution|Ruinator):?\s*damage$/i;
+const oline = raw => {
+  let s = raw.replace(/\{\{Information Needed\}\}/gi, '??').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\{\{stat\|([^{}]*)\}\}/gi, (m, st) => ' ' + st.split('|').map(x => x.trim()).filter(x => x !== '""').join(' ') + ' ').replace(/'''|"|,/g, '').replace(/\s+/g, ' ').trim();
+  const out = []; let who = '', m;
+  while (s) {
+    if ((m = /^(pet|automaton|luopan)\s*:?\s+(?!duration)/i.exec(s))) { who = m[1].toLowerCase(); s = s.slice(m[0].length); continue; }
+    if (!(m = /^([A-Za-z][A-Za-z .:-]*?)\s*([+\-]?)\s*(\d+%?|\?\?%?)\s*/.exec(s))) return null;
+    let n = m[1], v = /\?/.test(m[3]) ? '?' : (m[2] || '+') + m[3]; const w = WS.exec(n); if (w) n = 'ws:' + w[1]; if (/^dmg$/i.test(n)) who = '';
+    if (/^(haste|fast cast)$/i.test(n)) v = v.replace('%', ''); out.push([who, n, v]); s = s.slice(m[0].length);
+  }
+  return out.length ? out : null;
+};
+const MAIN = new Set([20594, 20695, 20977, 21082, 21753, 21526, 21575, 21576, 21577, 21578, 21581, 21625, 21626, 21627, 21628, 21629, 21630, 21631, 21632, 21633, 22038]); // ウィキか用語辞典に「メインウェポンに装備した時だけ」とある物
+let obo = 0; const obo0 = [];
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/Oboro/.test(sec) || !x.ids.length || out[x.ids[0]]) continue;
+  const b = sec.split('\n').map(l => l.trim()).filter(l => /^\*/.test(l) && /[+\-]\s*(\d|\?\?)/.test(l.replace(/\[\[[^\]]*\]\]/g, '')));
+  if (!b.length) { obo0.push(...x.ids); continue; }
+  const paths = [], neck = x.ids[0] >= 25400 && x.ids[0] < 25600; let ng = '';
+  for (const l of b) {
+    const p = /^\*+\s*'''Type\s*:?\s*([A-C])\s*:?'''\s*[-:]?\s*(.*)$/.exec(l), r = oline(p ? p[2] : l.replace(/^\*+\s*/, '').replace(/^'''Main Weapon Only:'''/, '').replace(/^\[\d\]\s*/, '')); if (!r) { ng = l; break; }
+    if (p) paths.push([p[1], [r]]); else { if (!paths.length) paths.push(['', []]); paths[0][1].push(r); }
+  }
+  if (ng) { bad.push([t, 'Oboro', ng]); continue; }
+  const g = paths[0][0] ? 'dd' : neck ? 'neck' : [20535, 20720].includes(x.ids[0]) ? 'esc' : 'ws', rk = /\((?:Rank |R)?(15|20|25)\)|R(15|20|25)\b/.exec(sec);
+  for (const id of x.ids) { out[id] = { k: 'oboro', g, r: neck ? (/\+2$/.test(t) ? 25 : /\+1$/.test(t) ? 20 : 15) : rk ? +(rk[1] || rk[2]) : 15, ...(MAIN.has(id) ? { m: 1 } : {}), p: paths }; obo++; }
+}
+// 用語辞典の段の表と違った所（check_oboro.mjs で出した物）：[品番たち, 型, 今の値, 直した値（null は消す）]。辞典の値に合わせて f:1 を付ける
+const OFIX = [
+  [[20515, 20695, 21753], '', '|Ranged Accuracy|+30', '|Magic Accuracy|+30'], [[20843, 20890, 20935, 20977, 21025], '', '|Ranged Accuracy|+30', '|Accuracy|+30'], [[20535], '', 'pet|Accuracy|+20', 'pet|Accuracy|+70'],
+  [[22038], 'A', '|DMG|+11', '|DMG|+8'], [[22038], 'B', '|DMG|+11', '|DMG|+8'], [[22038], 'C', '|Magic Burst damage|+10', '|Magic Burst damage II|+10'],
+  [[22091], 'C', '|Manawell|+15%', '|Mana Wall|+15%'], [[22092], 'C', '|Manawell|+20%', '|Mana Wall|+20%'], [[22093], 'C', '|Manawell|+25%', '|Mana Wall|+25%'],
+  ...[[22147, 30], [22148, 40], [22149, 50]].flatMap(([id, v]) => [[[id], 'A', `|Chance of double damage|+${v}%`, `|Ranged double damage|+${v}%`], [[id], 'B', `|Chance of follow-up attack|+${v}%`, `|Ranged follow-up attack|+${v}%`]]),
+  [[22148], 'A', '|Store TP|+40', '|Store TP|+20'], [[22148], 'B', '|Subtle Blow II|+40', '|Subtle Blow II|+20'],
+  // ウィキが「+??」で、辞典に値がある物
+  [[21577], 'C', '|Song Effects: Double Attack|?', '|Song Effects: Double Attack|+3%'], [[21628], 'C', '|Refresh|?', '|Refresh|+2'], [[21629], 'C', '|Refresh|?', '|Refresh|+3'],
+  [[22147], 'C', '|Additional ammo damage|?', '|Additional ammo damage|+200%'], [[22147], 'C', '|Additional Ammo Accuracy|?', '|Additional Ammo Accuracy|+100'], [[22148], 'C', '|Additional ammo damage|?', '|Additional ammo damage|+250%'], [[22148], 'C', '|Additional Ammo Accuracy|?', '|Additional Ammo Accuracy|+125'],
+];
+for (const id of [21578, 21630]) out[id].r = 25; // ウィキの書き間違い（+2相当の品は25まで）
+for (const [ids, p, a, b2] of OFIX) for (const id of ids) {
+  const ls = ((out[id] || { p: [] }).p.find(q => q[0] === p) || [])[1] || [], l = ls.find(q => q.some(y => y.join('|') === a));
+  if (!l) { console.log('直す所が見つからない（ウィキが直った？）', id, p, a); continue; }
+  const i = l.findIndex(y => y.join('|') === a); if (b2) l[i] = b2.split('|'); else l.splice(i, 1); out[id].f = 1;
+}
+for (const id of obo0) if (!out[id]) out[id] = { k: 'oboro0' }; // 値の記載が無い首：強化できる事だけを書く
+console.log('Oboro 値あり', obo, '品／値の記載なし', obo0.length, '品');
 console.log('Nolan 値あり', nolan, '品／値の記載なし', noVal.length, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
