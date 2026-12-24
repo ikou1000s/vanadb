@@ -24,7 +24,7 @@ export function writeRema(ctx) {
     .map(it => (hasPage(it.id) ? `<a style="white-space:nowrap" href="${BASE}item/${it.id}.html">${esc(ver(it))}</a>` : `<span style="white-space:nowrap">${esc(ver(it))}</span>`)).join('　');
   const nm = ([n, ids]) => { const it = items.get(ids[0]); return it && hasPage(it.id) ? `<a href="${BASE}item/${it.id}.html">${esc(n)}</a>` : `<b>${esc(n)}</b>`; };
   // イオニックだけ：作るのに渡す証・欠片と、使えるようになるウェポンスキル（e[2]・e[3]）
-  const aeo = e => (e[2] ? `<br><small>渡す物：${e[2].map(([n, id]) => (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(n)}</a>` : esc(n))).join('・')}${e[3] ? `<br>ウェポンスキル：<a href="${BASE}ws/index.html#r-${e[3][1]}">${esc(e[3][0])}</a>` : ''}</small>` : '');
+  const aeo = e => (e[2] ? `<br><small>渡す物：${e[2].map(([n, id]) => (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(n)}</a>` : esc(n))).join('・')}${e[3] ? `<br>ウェポンスキル：<a href="${BASE}ws/${e[3][1]}.html">${esc(e[3][0])}</a>` : ''}</small>` : '');
   const row = (title, last) => { const it = items.get(last[1][last[1].length - 1]) || {}; return `<div class="r"><div class="c-n">${title}<small>${esc(it.en || '')}${it.jobs ? '・' + esc(jobNames(it.jobs)) : ''}</small></div><div class="c-fx">${vers(last[1])}${aeo(last)}</div></div>`; };
   let count = 0;
   const secs = CATS.map(([k, short, full, note]) => {

@@ -65,14 +65,14 @@ export function writeFind(ctx) {
     if (!fs.existsSync(d)) continue;
     const seen = new Set();
     for (const f of fs.readdirSync(d).sort()) {
-      if (!f.endsWith('.html') || (f === 'index.html' && (dir === 'quest' || dir === 'mission'))) continue;
+      if (!f.endsWith('.html') || (f === 'index.html' && (dir === 'quest' || dir === 'mission')) || (dir === 'ws' && f !== 'index.html')) continue;
       const html = fs.readFileSync(path.join(d, f), 'utf8');
       const h1 = sub(un(pick(html, /<h1>([^<]*)/).trim()));
       for (const r of readRows(html)) {
         if (r.id == null || blank(r.ja)) continue;
         // 同じ名前のだいじなもの（トラバーサー石など）は1件に。クエスト・ミッションは場所ごとに別
         const key = kind + '|' + r.ja + (dir === 'ki' ? '' : '|' + f); if (seen.has(key)) continue; seen.add(key);
-        rows.push([2, `${dir}/${f}#r-${encodeURIComponent(r.id)}`, r.ja, r.small || (dir === 'ki' ? r.fx : ''), kindOf(kind), h1]);
+        rows.push([2, dir === 'ws' ? `ws/${r.id}.html` : `${dir}/${f}#r-${encodeURIComponent(r.id)}`, r.ja, r.small || (dir === 'ki' ? r.fx : ''), kindOf(kind), h1]);
       }
     }
   }

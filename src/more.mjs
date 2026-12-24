@@ -6,6 +6,7 @@ import { readLua } from './lua.mjs';
 import { makeObtain } from './obtain.mjs';
 import { raiseHtml } from './raising.mjs';
 import { loadFurnishing, mogJa } from './furnishing.mjs';
+import { writeWsPages } from './wspages.mjs';
 import { loadPuppet, loadAutoSkills, PUP_EL, PUP_SLOT } from './puppet.mjs';
 
 const ELEMENT_JA = { 0: '火', 1: '氷', 2: '風', 3: '土', 4: '雷', 5: '水', 6: '光', 7: '闇', 15: '—' };
@@ -18,7 +19,7 @@ const JA_TYPES = [['JobAbility', 'job', 'ジョブアビリティ'], ['PetComman
   ['Scholar', 'stratagem', '戦術魔道書'], ['Rune', 'rune', 'ルーン'], ['Ward', 'ward', 'ワード'], ['Effusion', 'effusion', 'エフューズ'], ['BloodPactRage', 'bp-rage', '契約の履行：神獣'], ['BloodPactWard', 'bp-ward', '契約の履行：験術'], ['Monster', 'monster', 'モンストロス']];
 
 export function writeMore(ctx) {
-  const { items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth, tile, VER, rxBadges, rxTags, lsb, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, guildHtml } = ctx;
+  const { items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth, tile, VER, rxBadges, rxTags, lsb, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, guildHtml, blogUses } = ctx;
   // 種 → 与えるクリスタルの組み合わせごとの取れる物（栽培）
   const gardenBySeed = new Map(); for (const g of (gardenData || { garden: [] }).garden) { if (!gardenBySeed.has(g.seed)) gardenBySeed.set(g.seed, []); gardenBySeed.get(g.seed).push(g); }
   const furn = loadFurnishing(DATA);
@@ -422,11 +423,14 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
   const wsSort = (a, b) => { const x = wsHow(a), y = wsHow(b); return (x[3] - y[3]) || (x[0] - y[0]) || (a.id - b.id); };
   write('ws/index.html', head(`ウェポンスキルの一覧（${[...wss.values()].length}件）｜覚えるスキル値・使えるジョブ・連携属性｜${SITE_SHORT}`, 'FF11のウェポンスキルを武器の種類ごとに、覚えるスキル値の順で一覧。使えるジョブ、クエスト・メリポ・エンピリアンなどの覚え方、連携属性（光・闇・核熱・分解…）つき。', `${ORIGIN}/ws/index.html`)
     + `<main class="wide">${crumb('ウェポンスキル')}<h1>ウェポンスキル <span class="cnt">${[...wsBySkill.values()].flat().length}件</span></h1>
-<p class="lead">武器の種類ごとに、覚えるスキル値の順です。印の意味：<span class="tag ab-qu">クエスト</span>クエストで覚える　<span class="tag ab-mp">メリポ</span>メリットポイントで覚える　<span class="tag ab-mo">メインのみ</span>サポートジョブでは使えない　<span class="tag ab-wp">武器で習得</span>エンピリアン・ミシックなどの武器でWSポイントを貯めて覚える　<span class="tag ab-wp">レリック</span><span class="tag ab-wp">専用の武器</span>その武器を持つと使える。</p>
+<p class="lead">武器の種類ごとに、覚えるスキル値の順です。印の意味：<span class="tag ab-qu">クエスト</span>クエストで覚える　<span class="tag ab-mp">メリポ</span>メリットポイントで覚える　<span class="tag ab-mo">メインのみ</span>サポートジョブでは使えない　<span class="tag ab-wp">武器で習得</span>エンピリアン・ミシックなどの武器でWSポイントを貯めて覚える　<span class="tag ab-wp">レリック</span><span class="tag ab-wp">専用の武器</span>その武器を持つと使える。名前を押すと、連携になる相手の技と、そのWSの名前が性能に書かれている装備が出ます。</p>
 <nav class="catnav"><div><span class="lbl">武器</span>${wsSkills.map(s => `<a href="#${wsKey(s)}">${esc(s)}</a>`).join('')}</div></nav>
-${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkill.get(s).length}件</span></h2><div class="tbl ws" data-ck="ws"><div class="r h"><div class="c-no">スキル</div><div class="c-n">名前</div><div class="c-jb">使えるジョブ</div><div class="c-wm">修正</div><div class="c-tp">TP補正（TP1000 / 2000 / 3000）</div><div class="c-sc">連携属性</div><div class="c-x">用語辞典</div></div>${wsBySkill.get(s).sort(wsSort).map(w => { const h = wsHow(w); return `<div class="r" data-id="${w.id}"><div class="c-no">${h[0] || '—'}</div><div class="c-n"><b>${esc(w.ja)}</b>${wsTag(h)}<small>${esc(w.en)}</small></div><div class="c-jb">${jobGrid(lsb.ws && lsb.ws[w.id] ? lsb.ws[w.id][1] : 0)}</div><div class="c-wm">${wsMod(w)}</div><div class="c-tp">${wsTp(w)}</div><div class="c-sc">${scCell(w) || '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; }).join('')}</div>`).join('')}
+${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkill.get(s).length}件</span></h2><div class="tbl ws" data-ck="ws"><div class="r h"><div class="c-no">スキル</div><div class="c-n">名前</div><div class="c-jb">使えるジョブ</div><div class="c-wm">修正</div><div class="c-tp">TP補正（TP1000 / 2000 / 3000）</div><div class="c-sc">連携属性</div><div class="c-x">用語辞典</div></div>${wsBySkill.get(s).sort(wsSort).map(w => { const h = wsHow(w); return `<div class="r" data-id="${w.id}"><div class="c-no">${h[0] || '—'}</div><div class="c-n"><b><a href="${BASE}ws/${w.id}.html">${esc(w.ja)}</a></b>${wsTag(h)}<small>${esc(w.en)}</small></div><div class="c-jb">${jobGrid(lsb.ws && lsb.ws[w.id] ? lsb.ws[w.id][1] : 0)}</div><div class="c-wm">${wsMod(w)}</div><div class="c-tp">${wsTp(w)}</div><div class="c-sc">${scCell(w) || '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; }).join('')}</div>`).join('')}
 <p class="src">覚えるスキル値・使えるジョブ・覚え方・修正・TP補正の数字は、有志が公開しているデータから（短勁・ピアシングアロー・スプリットショットの防御無視はBG-Wikiの数字）。何がTPで変わるかは、海外のFF11 wiki（BG-Wiki）の各WSの説明から拾っています。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。修正・TP補正の数字は目安です（資料によって少し違います）。「ダメージ」はダメージの倍率（fTP）、「回復」は回復量の倍率、「防御無視」は敵の防御力を無視する割合です。表に出ていない所でも、TPで変わることがあります。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+
+  const wsp = writeWsPages({ wss, groups: new Map(wsSkills.map(s => [s, wsBySkill.get(s)])), items, desc, hasPage: id => equipById.has(id) || itemCatOf.has(id), ranks: lsb.ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo });
+  console.log('WSのページ', JSON.stringify(wsp));
 
   // ── アビリティ（ジョブごと・覚えるレベルの順）
   // 覚え方の元：LandSandBoat の abilities.sql（lsb.abil[id] = [ジョブ, Lv, 再使用の秒, 取り方の印]）
@@ -520,7 +524,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
     const wsMine = [...wsBySkill.entries()].map(([sk, l]) => [sk, l.filter(w => lsb.ws && lsb.ws[w.id] && (lsb.ws[w.id][1] & bit)).sort(wsSort)]).filter(([, l]) => l.length)
       .sort((a, b) => wsSkills.indexOf(a[0]) - wsSkills.indexOf(b[0]));
     const wsN = wsMine.reduce((a, [, l]) => a + l.length, 0);
-    const wsHtml = wsMine.map(([sk, l]) => `<h4>${esc(sk)} <span class="cnt">${l.length}件</span></h4><div class="tbl jws"><div class="r h"><div class="c-no">スキル</div><div class="c-n">名前</div><div class="c-wm">修正</div><div class="c-tp">TP補正（1000 / 2000 / 3000）</div><div class="c-sc">連携属性</div></div>${l.map(w => { const h = wsHow(w); return `<div class="r"><div class="c-no">${h[0] || '—'}</div><div class="c-n"><b>${esc(w.ja)}</b>${wsTag(h)}<small>${esc(w.en)}</small></div><div class="c-wm">${wsMod(w)}</div><div class="c-tp">${wsTp(w)}</div><div class="c-sc">${scCell(w) || '<span class="nl">—</span>'}</div></div>`; }).join('')}</div>`).join('');
+    const wsHtml = wsMine.map(([sk, l]) => `<h4>${esc(sk)} <span class="cnt">${l.length}件</span></h4><div class="tbl jws"><div class="r h"><div class="c-no">スキル</div><div class="c-n">名前</div><div class="c-wm">修正</div><div class="c-tp">TP補正（1000 / 2000 / 3000）</div><div class="c-sc">連携属性</div></div>${l.map(w => { const h = wsHow(w); return `<div class="r"><div class="c-no">${h[0] || '—'}</div><div class="c-n"><b><a href="${BASE}ws/${w.id}.html">${esc(w.ja)}</a></b>${wsTag(h)}<small>${esc(w.en)}</small></div><div class="c-wm">${wsMod(w)}</div><div class="c-tp">${wsTp(w)}</div><div class="c-sc">${scCell(w) || '<span class="nl">—</span>'}</div></div>`; }).join('')}</div>`).join('');
     // ジョブ特性（覚えるLvの順・ランク）
     const tr = ((lsb && lsb.traits) || []).filter(t => t[1] === j.id).sort((a, b) => (a[2] - b[2]) || (a[0] - b[0]) || (a[3] - b[3]));
     const maxRank = new Map(); for (const t of tr) maxRank.set(t[0], Math.max(maxRank.get(t[0]) || 0, t[3]));

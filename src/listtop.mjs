@@ -50,7 +50,7 @@ export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BE
     const l = [...by].sort((a, b) => pos(a[0]) - pos(b[0]));
     if (l.length) sk += `<h2 id="rank">${esc(ja)}スキルの段位</h2><p class="note">段位が高いほどスキルの上限が高く、命中や攻撃が伸びます。ここに無いジョブは、${esc(ja)}のスキルを持っていません。段位ごとの上限の値は <a href="${BASE}skill.html">スキルの上限とスキル上げ</a> にあります。</p><table class="lttop">${l.map(([r, js]) => `<tr><th>${esc(r)}</th><td>${js.map(j => `<a href="${BASE}job/${j.ens.toLowerCase()}.html">${esc(j.ja)}</a>`).join('・')}</td></tr>`).join('')}</table>`;
   }
-  if (wsList && wsList.length) sk += `<h2 id="ws">${esc(ja)}のウェポンスキル <span class="cnt">${wsList.length}件</span></h2><p>${wsList.map(w => esc(w.ja)).join('・')}</p><p class="note">覚えるスキル値・使えるジョブ・修正・TP補正・連携属性は <a href="${BASE}ws/index.html#ws-${skillId}">ウェポンスキルの一覧（${esc(ja)}）</a> にあります。</p>`;
+  if (wsList && wsList.length) sk += `<h2 id="ws">${esc(ja)}のウェポンスキル <span class="cnt">${wsList.length}件</span></h2><p>${wsList.map(w => `<a href="${BASE}ws/${w.id}.html">${esc(w.ja)}</a>`).join('・')}</p><p class="note">覚えるスキル値・使えるジョブ・修正・TP補正・連携属性は <a href="${BASE}ws/index.html#ws-${skillId}">ウェポンスキルの一覧（${esc(ja)}）</a> にあります。</p>`;
   return { top, sk, nav: [
     top && '<a href="#top">性能ごとの上位</a>', sk.includes('id="rank"') && '<a href="#rank">スキルの段位</a>', sk.includes('id="ws"') && '<a href="#ws">ウェポンスキル</a>', '<a href="#all">全部の一覧</a>'].filter(Boolean).join('') };
 }
