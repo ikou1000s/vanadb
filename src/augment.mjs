@@ -96,10 +96,18 @@ export function writeAugment(ctx) {
   }
   // ノーグの Nolan で強化する装備（アーケイン・グリプト・Type A〜D から1つ・ランク15。12/24）。値の記載が元データに無い物は、強化できる事だけを書く
   const liq = [9084, 9085, 9086].map(i => ilink(i)).join('・');
-  const nol = Object.entries(W).filter(([id, w]) => w.k === 'nolan' && items.get(+id)).map(([id, w]) => [+id, w]), nol0 = Object.entries(W).filter(([id, w]) => w.k === 'nolan0' && items.get(+id)).map(([id]) => +id);
+  const nol = Object.entries(W).filter(([id, w]) => w.k === 'nolan' && items.get(+id)).map(([id, w]) => [+id, w]), NS = Object.entries(JSON.parse(fs.readFileSync(new URL('./augnolan.json', import.meta.url), 'utf8'))).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), nsHas = new Set(NS.map(x => x[0])), nol0 = Object.entries(W).filter(([id, w]) => w.k === 'nolan0' && items.get(+id) && !nsHas.has(+id)).map(([id]) => +id);
   for (const [id, w] of nol) {
     pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-nolan">オーグメント（ノーグのNolanで強化・最大の値）</h2><p class="note">ノーグ（I-7）のNPC「Nolan」に${liq}を渡して強化した時の、ランク15（最大）の値です。Type A〜Dは選ぶ方式で、付くのは選んだ1つの分です。途中のランクの値は載せていません。元データ：${WSRC}を日本語の表記に直した物。${w.f ? '元データとFF11用語辞典で値が違った所は、用語辞典の値に合わせています。' : ''}<a href="${BASE}augment.html#nolan">オーグメント一覧で見る</a></p>`
       + `<div class="tbl augp"><div class="r h"><div class="c-n">選ぶ型</div><div class="c-fx">付くオーグメント（最大）</div></div>${w.p.map(([t, l]) => `<div class="r"><div class="c-n"><b>Type ${t}</b></div><div class="c-fx">${l.map(x => span([x])).join(' ')}</div></div>`).join('')}</div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
+  // 免罪装備のうち、上の元データに値が無い101品（12/25・tools/augwiki/nolan_set.mjs）。値は FF11用語辞典の「◯◯装備」の記事
+  const nsSet = new Map([[34605, 'エミチョ'], [34606, 'ルストラ'], [34607, 'スヴレン'], [34608, 'アゴシ'], [34609, '羅王'], [34610, 'アポジ'], [34611, 'カマイン'], [34612, '龍王'], [34613, 'アデマ'], [34614, 'アマリク'], [34615, 'ケカス']]);
+  const nsA = no => `<a href="https://wiki.ffo.jp/html/${no}.html" rel="noopener" target="_blank">FF11用語辞典「${nsSet.get(no)}装備」</a>`, nsV = l => l.map(x => `<span class="aug">${esc(x)}</span>`).join(' ');
+  for (const [id, x] of NS) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-nolan">オーグメント（ノーグのNolanで強化・最大の値）</h2><p class="note">ノーグ（I-7）のNPC「Nolan」に${liq}を渡して強化した時の、ランク15（最大）の値です。Type A〜Dは選ぶ方式で、付くのは選んだ1つの分です。Type A〜Cは同じ一式の5部位で共通、Type Dは部位ごとに違います。途中のランクの値は載せていません。元データ：${nsA(x.no)}${x.odd ? '（Type D は、値が違う資料もあります）' : ''}。<a href="${BASE}augment.html#nolan">オーグメント一覧で見る</a></p>`
+      + `<div class="tbl augp"><div class="r h"><div class="c-n">選ぶ型</div><div class="c-fx">付くオーグメント（最大）</div></div>${x.p.map(([t, l]) => `<div class="r"><div class="c-n"><b>Type ${t}</b></div><div class="c-fx">${nsV(l)}</div></div>`).join('')}</div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
   for (const id of nol0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-nolan0">オーグメント（ノーグのNolanで強化）</h2><p class="note">ノーグ（I-7）のNPC「Nolan」に${liq}を渡すと、オーグメントを付けて強化できます。最大の値は、載せてよい元データで確かめられていないので出していません。</p>`);
@@ -127,16 +135,34 @@ export function writeAugment(ctx) {
     if (!byItem.has(id)) byItem.set(id, null);
   }
   for (const id of obo0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-oboro0">オーグメント（ジュノ港のOboroで強化）</h2><p class="note">ジュノ港のNPC「Oboro」に頼むと、オーグメントを付けて強化できます。${OBO.neck[1]()}最大の値は、載せてよい元データで確かめられていないので出していません。</p>`);
-  // 西アドゥリンの Divainy-Gamainy（スカーミッシュの霊石・12/24）。値はランダムなので、候補ごとの最大だけ。組：all＝必ず付く／one＝どれか1つ／opt＝付かないか、どれか1つ／opt2＝2つまで／hq＝+1・+2の石の時だけ候補に入る
-  const DGL = { all: '必ず付く', one: 'どれか1つ', opt: '付かないか、どれか1つ', opt2: '付かないか、2つまで', hq: '+1・+2の石の時だけ、上の候補に加わる' }, DGS = { all: '必ず', one: '1つ', opt: '0〜1つ', opt2: '0〜2つ', hq: '+1・+2の石だけ' };
+  // 西アドゥリンの Divainy-Gamainy（スカームの霊石・12/24）。値はランダムなので、候補ごとの最大だけ。組：all＝必ず付く／one＝どれか1つ／opt＝付かないか、どれか1つ／opt2＝2つまで／hq＝+1・+2の石の時だけ候補に入る
+  // 値は src/augsets.json の sk（12/25・tools/augwiki/sets.mjs。FF11用語辞典の装備の記事にある「上限と下限」の表。1枠目は必ず付く）
+  const AS = JSON.parse(fs.readFileSync(new URL('./augsets.json', import.meta.url), 'utf8')), AL = JSON.parse(fs.readFileSync(new URL('./augalluvion.json', import.meta.url), 'utf8'));
+  const setV = l => l.map(x => `<span class="aug">${esc(x)}</span>`).join(' '), DGS = ['1枠目（必ず）', '2枠目', '3枠目'];
   const stone = m => `${ilink(m)}（+1・+2もあり）`;
-  const dgv = Object.entries(W).filter(([id, w]) => w.k === 'divainy' && items.get(+id)).map(([id, w]) => [+id, w]), AL = JSON.parse(fs.readFileSync(new URL('./augalluvion.json', import.meta.url), 'utf8')), dgv0 = Object.entries(W).filter(([id, w]) => w.k === 'divainy0' && !AL.ids[id] && items.get(+id)).map(([id, w]) => [+id, w]);
-  for (const [id, w] of dgv) {
-    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-divainy">オーグメント（Divainy-Gamainyで付ける・最大の値）</h2><p class="note">西アドゥリン（J-10）のNPC「Divainy-Gamainy」に${stone(w.m)}と同盟戦績（ベヤルド）を渡すと、アーケイン・グリプト（オーグメント）を刻めます。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です（幅は載せていません）。+1・+2の石ほど、大きい値が付きやすくなります。元データ：${WSRC}を日本語の表記に直した物。${w.f ? '元データとFF11用語辞典で値が違った所は、用語辞典の値に合わせています。' : ''}${lack(w) ? '「値は未確認」は、付く事だけが元データにある性能です。' : ''}<a href="${BASE}augment.html#divainy">オーグメント一覧で見る</a></p>`
-      + `<div class="tbl augp"><div class="r h"><div class="c-n">付き方</div><div class="c-fx">候補（最大の値）</div></div>${w.p.map(([g, l]) => `<div class="r"><div class="c-n"><b>${DGL[g]}</b></div><div class="c-fx">${l.map(span).join(' ')}</div></div>`).join('')}</div>`);
+  const dgv = Object.entries(AS.sk).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), dgv0 = Object.entries(W).filter(([id, w]) => /^divainy/.test(w.k) && !AL.ids[id] && !AS.sk[id] && items.get(+id)).map(([id, w]) => [+id, w]);
+  for (const [id, x] of dgv) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-divainy">オーグメント（Divainy-Gamainyで付ける・最大の値）</h2><p class="note">西アドゥリン（J-10）のNPC「Divainy-Gamainy」に${stone(x.m)}と同盟戦績（ベヤルド）を渡すと、アーケイン・グリプト（オーグメント）を刻めます。1枠目は必ず付き、2枠目からは候補の中からどれが付くか（付かない事もあります）・値はランダムです。下は<b>付く時の最大の値</b>です。+1・+2の石ほど、大きい値が付きやすくなります。元データ：<a href="https://wiki.ffo.jp/html/${x.no}.html" rel="noopener" target="_blank">FF11用語辞典の「上限と下限」の表</a>。<a href="${BASE}augment.html#divainy">オーグメント一覧で見る</a></p>`
+      + `<div class="tbl augp"><div class="r h"><div class="c-n">付く枠</div><div class="c-fx">候補（最大の値）</div></div>${x.g.map((l, i) => `<div class="r"><div class="c-n"><b>${DGS[i]}</b></div><div class="c-fx">${setV(l)}</div></div>`).join('')}</div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
   for (const [id, w] of dgv0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-divainy0">オーグメント（Divainy-Gamainyで付ける）</h2><p class="note">西アドゥリン（J-10）のNPC「Divainy-Gamainy」に${w.m ? stone(w.m) : '霊石'}と同盟戦績（ベヤルド）を渡すと、アーケイン・グリプト（オーグメント）を刻めます。付く値は、載せてよい元データで確かめられていないので出していません。</p>`);
+  // Oboro製ジョブ専用装備のうち、上の元データに値が無い20品（12/25・同じ tools/augwiki/sets.mjs）。ランク15で3つとも付く
+  const obA = `<a href="https://wiki.ffo.jp/html/${AS.ob.no}.html" rel="noopener" target="_blank">FF11用語辞典「Oboro製ジョブ専用装備」</a>`;
+  const obJ = Object.entries(AS.ob.ids).map(([id, l]) => [+id, l]).filter(([id]) => items.get(id) && !W[id]);
+  for (const [id, l] of obJ) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-oboro">オーグメント（ジュノ港のOboroで強化・最大の値）</h2><p class="note">ジュノ港のNPC「Oboro」に頼んで強化した時の、ランク15（最大）の値です。だいじなもの「星唄の煌めき【終奏】」を持っている時に、${byJa('深成岩')}・${byJa('餅鉄')}・${byJa('リフトボウルダー')}のどれか1種類を、合わせて300個渡します（途中で種類は変えられません）。下の性能が全部付きます。途中のランクの値は載せていません。元データ：${obA}。<a href="${BASE}augment.html#oboro">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">強化</div><div class="c-fx">付くオーグメント（最大）</div></div><div class="r"><div class="c-n"><b>ランク15</b></div><div class="c-fx">${setV(l)}</div></div></div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
+  // 七支公装備（IL115）に、だいじなもの「七宝」で付ける物（12/25・同じ道具）。共通の枠から1つと、渡した七宝の枠から1つを選ぶ
+  const nkA = `<a href="https://wiki.ffo.jp/html/${AS.nk.no}.html" rel="noopener" target="_blank">FF11用語辞典「七宝」</a>`, nk = Object.entries(AS.nk.ids).map(([id, t]) => [+id, t]).filter(([id]) => items.get(id));
+  const nkL = (t, rng) => AS.nk[t].map(([g, l]) => [g === '共通' ? '共通（1つ選ぶ）' : g, g === '共通' && t === 'w' && !rng ? l.filter(x => x !== '飛命+30') : l]);
+  const nkT = (t, rng) => `<div class="tbl augp"><div class="r h"><div class="c-n">渡す七宝</div><div class="c-fx">選べるオーグメント</div></div>${nkL(t, rng).map(([g, l]) => `<div class="r"><div class="c-n"><b>${esc(g)}</b></div><div class="c-fx">${setV(l)}</div></div>`).join('')}</div>`;
+  const nkP = '西アドゥリン（J-9）のNPC「Prah Janimhar」に装備を渡し、だいじなもの「七宝」のどれか1つを使うと付きます。<b>共通の枠から1つと、使った七宝の枠から1つ</b>の、合わせて2つを選べます。値は決まっています。使った七宝は無くなり、別の七宝でまた付け直せます。';
+  for (const [id, t] of nk) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-naakual">オーグメント（七宝で付ける・2つ選べる）</h2><p class="note">${nkP}元データ：${nkA}。<a href="${BASE}augment.html#naakual">オーグメント一覧で見る</a></p>${nkT(t, items.get(id).slots === 4)}`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
   // 錬成でアブダルスコアを合わせて付ける装備（ヴォイドウォッチの防具・12/24）。付く性能は1つで決まっていて、錬成の結果がHQだと値が大きい。w＝用語辞典に値が無く、元データだけが根拠
   const abd = Object.entries(W).filter(([id, w]) => w.k === 'abd' && items.get(+id)).map(([id, w]) => [+id, w]);
   for (const [id, w] of abd) {
@@ -249,7 +275,7 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     if (!byItem.has(id)) byItem.set(id, null);
   }
   // 小さな組39品（12/25・tools/augwiki/rest.mjs）。sel＝選べる・tor＝アロイトニック（ランク15）・con＝クエスト「とある契約」（報告された幅）
-  const S0 = Object.entries(JSON.parse(fs.readFileSync(new URL('./augrest.json', import.meta.url), 'utf8'))).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), S3 = S0.filter(([, x]) => x.k !== 'none'), S4 = S0.filter(([id, x]) => x.k === 'none' && !pageHtml.has(id)), s3 = k => S3.filter(([, x]) => x.k === k), tonic = Object.values(Object.fromEntries([...items.values()].filter(x => /^アロイトニック/.test(x.ja || '')).map(x => [x.ja, x.id]))).map(i => ilink(i)).join('・');
+  const S0 = Object.entries({ ...JSON.parse(fs.readFileSync(new URL('./augrest.json', import.meta.url), 'utf8')), ...AS.ex }).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), S3 = S0.filter(([, x]) => x.k !== 'none'), S4 = S0.filter(([id, x]) => x.k === 'none' && !pageHtml.has(id)), s3 = k => S3.filter(([, x]) => x.k === k), tonic = Object.values(Object.fromEntries([...items.values()].filter(x => /^アロイトニック/.test(x.ja || '')).map(x => [x.ja, x.id]))).map(i => ilink(i)).join('・');
   for (const [id] of S4) pageHtml.set(id, '<h2 id="aug-none">オーグメント（値は未確認）</h2><p class="note">オーグメントが付く事がある装備です。付く性能と値は、載せてよい元データで確かめられていないので出していません。ご存じの方は、ページの下の「要望・修正・改善を送る」から教えてください。</p>');
   const S3T = { sel: '選べる', tor: 'アロイトニックで強化・最大の値', con: 'クエスト「とある契約」で付く・報告された幅', misc: '報告された幅', mgw: 'メイジャンの試練で付く' };
   const s3P = x => (x.k === 'sel' ? (x.box === 'アルタナミッション' ? 'アルタナミッションの最終章「忘らるる君へ」で受け取る時に、下の1つめと2つめから、1つずつ選んで付けられます。' : `追加シナリオ「${esc(x.box)}」の報酬を受け取る時に、下から2つを選んで付けられます（同じ物を2つは選べません）。変えたい時は、捨ててから取り直します。`)
@@ -281,40 +307,47 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
 
   const rel = 'augment.html';
   const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・アルビオン・スカーム・錬成・ジョブピアス・ジョブマント・エアリキッド・ワークスグリース・討伐証の防具・醴泉島の装備（Oseem）・シニスターレインの報酬・ジョブのマント（幻光結晶）・レリック装束・リンバス・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
-    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成で付ける装備${abd.length + syn.length}品の値と、ソーティのジョブピアス${ear.length}品の最大の値と、アンバスケードのジョブマント${cape.length}品に付けられる性能の最大の値と、西アドゥリンのBenjamienで強化する装備${air.length}品のランク15の値と、ワークスグリースで付ける装備${hw.length}品の値と、アビセアの討伐証と交換する防具${dom.length}品の候補ごとの最大の値と、ノーグのOseemで付ける醴泉島の装備${oseem.length}品・シニスターレインの報酬${srG.length}品・幻光結晶で付けるジョブのマント${jseG.length}品の候補ごとの最大の値と、レリック装束${relN + r2.length}品に付く効果と、リンバスで強化する装備${lim.length}品のランク30の値と、メイジャンの試練の報酬で決まって付く値（${weapons.length + mg2.length}品）と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・アルビオン・スカーム${al.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・ジョブマント${cape.length}品・エアリキッド${air.length}品・ワークスグリース${hw.length}品・討伐証の防具${dom.length}品・醴泉島の装備${oseem.length}品・シニスターレイン${srG.length}品・ジョブのマント（幻光結晶）${jseG.length}品・レリック装束${relN + r2.length}品・リンバス${lim.length}品・メイジャンの試練${weapons.length + mg2.length}品・そのほか${S3.length + kyV.length}品・アビセアの箱${px.length}品</span></h1>
+    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length + NS.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length + obJ.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成で付ける装備${abd.length + syn.length}品の値と、ソーティのジョブピアス${ear.length}品の最大の値と、アンバスケードのジョブマント${cape.length}品に付けられる性能の最大の値と、西アドゥリンのBenjamienで強化する装備${air.length}品のランク15の値と、ワークスグリースで付ける装備${hw.length}品の値と、アビセアの討伐証と交換する防具${dom.length}品の候補ごとの最大の値と、ノーグのOseemで付ける醴泉島の装備${oseem.length}品・シニスターレインの報酬${srG.length}品・幻光結晶で付けるジョブのマント${jseG.length}品の候補ごとの最大の値と、レリック装束${relN + r2.length}品に付く効果と、リンバスで強化する装備${lim.length}品のランク30の値と、メイジャンの試練の報酬で決まって付く値（${weapons.length + mg2.length}品）と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length + NS.length}品・ユニティ${uni.length}品・Oboro${obo.length + obJ.length}品・Divainy-Gamainy${dgv.length}品・七宝${nk.length}品・アルビオン・スカーム${al.length}品・錬成${abd.length + syn.length}品・ジョブピアス${ear.length}品・ジョブマント${cape.length}品・エアリキッド${air.length}品・ワークスグリース${hw.length}品・討伐証の防具${dom.length}品・醴泉島の装備${oseem.length}品・シニスターレイン${srG.length}品・ジョブのマント（幻光結晶）${jseG.length}品・レリック装束${relN + r2.length}品・リンバス${lim.length}品・メイジャンの試練${weapons.length + mg2.length}品・そのほか${S3.length + kyV.length}品・アビセアの箱${px.length}品</span></h1>
 <p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>錬成</b>＝ヴォイドウォッチの防具にアブダルスコア、免罪装備や四神の装備に免罪符の断片・印章の欠片を合わせて付ける物。<b>ジョブピアス</b>＝ソーティの「？？？ピアス」から出る耳装備で、はじめから付いている物。<b>ジョブマント</b>＝アンバスケードの背装備に、素材を渡して付ける物。<b>エアリキッド</b>＝メナスインスペクターの装備を、西アドゥリンのNPC「Benjamien」でランク15まで強化した時の値。<b>ワークスグリース</b>＝西アドゥリンのNPC「Heemo-Weemo」が付ける、決まった値。<b>討伐証の防具</b>＝アビセアの覇者エリアで討伐証と交換する防具に、はじめから付いている物。<b>醴泉島の装備</b>＝ノーグのNPC「Oseem」に魂石かダークマターで付けてもらう物で、候補ごとの最大の値。<b>シニスターレイン</b>＝報酬の装備に、はじめから付いている物。<b>ジョブのマント（幻光結晶）</b>＝インカージョンの箱から出る物に付いているか、西アドゥリンのNPC「Detrovio」に付けてもらう物。<b>レリック装束</b>＝打ち直したレリック装束に、はじめから付いている効果と、打ち直す前の+2 にメイジャンの試練で付く効果。<b>リンバス</b>＝テメナスとアポリオンの装備を、ランク30まで強化した時の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。値を確かめられていない装備は、そのページに「未確認」と書いています。</p>
-<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#alluvion">アルビオン・スカームの装備</a><a href="#abd">錬成（アブダルスコア）</a><a href="#syn">錬成（断片・欠片）</a><a href="#ear">ジョブピアス</a><a href="#cape">ジョブマント</a><a href="#air">エアリキッドで強化する装備</a><a href="#hw">ワークスグリースで付ける装備</a><a href="#dom">討伐証と交換する防具</a><a href="#oseem">Oseemで付ける醴泉島の装備</a><a href="#sr">シニスターレインの報酬</a><a href="#jse">幻光結晶で付けるジョブのマント</a><a href="#relic">レリック装束（打ち直し品）</a><a href="#relic2">レリック装束+2</a><a href="#limbus">リンバスの装備</a><a href="#magian">メイジャンの試練</a><a href="#magian2">メイジャンの試練（道すじが多い武器）</a><a href="#pyxis">アビセアの箱</a><a href="#small">そのほか</a></p>
+<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#naakual">七宝で付ける七支公の装備</a><a href="#alluvion">アルビオン・スカームの装備</a><a href="#abd">錬成（アブダルスコア）</a><a href="#syn">錬成（断片・欠片）</a><a href="#ear">ジョブピアス</a><a href="#cape">ジョブマント</a><a href="#air">エアリキッドで強化する装備</a><a href="#hw">ワークスグリースで付ける装備</a><a href="#dom">討伐証と交換する防具</a><a href="#oseem">Oseemで付ける醴泉島の装備</a><a href="#sr">シニスターレインの報酬</a><a href="#jse">幻光結晶で付けるジョブのマント</a><a href="#relic">レリック装束（打ち直し品）</a><a href="#relic2">レリック装束+2</a><a href="#limbus">リンバスの装備</a><a href="#magian">メイジャンの試練</a><a href="#magian2">メイジャンの試練（道すじが多い武器）</a><a href="#pyxis">アビセアの箱</a><a href="#small">そのほか</a></p>
 <h2 id="odyssey">オデシーの装備をランク30まで強化した時（${ody.length}品）</h2>
 <p>ニャメの防具はType A〜Dから1つを選ぶ方式、ほかは書いてある性能が全部付きます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="od" placeholder="装備の名前・オーグメントで絞る（例：ニャメ、ストアTP）"></div>
 <div class="tbl augo" id="od"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">ポイントを貯めるNM</div></div>
 ${ody.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx">${t ? `<b>Type ${t}</b> ` : ''}${l.map(span).join(' ')}</div><div class="c-bt"><small class="nl">NM：</small>${esc(w.boss)}</div></div>`).join('')).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。性能名をゲーム内の日本語の表記に直しています。</p>
-<h2 id="nolan">ノーグのNolanでランク15まで強化した時（${nol.length}品）</h2>
-<p>ノーグ（I-7）のNPC「Nolan」に${liq}を渡して強化します。どれもType A〜Dから1つを選ぶ方式です。免罪装備のうち${nol0.length}品は、最大の値を確かめられていないので載せていません。</p>
+<h2 id="nolan">ノーグのNolanでランク15まで強化した時（${nol.length + NS.length}品）</h2>
+<p>ノーグ（I-7）のNPC「Nolan」に${liq}を渡して強化します。どれもType A〜Dから1つを選ぶ方式です。${nol0.length ? `免罪装備のうち${nol0.length}品は、最大の値を確かめられていないので載せていません。` : ''}</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="nl" placeholder="装備の名前・オーグメントで絞る（例：ニビル、ストアTP）"></div>
 <div class="tbl augo" id="nl"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div></div>
-${nol.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>Type ${t}</b> ${l.map(x => span([x])).join(' ')}</div></div>`).join('')).join('')}</div>
-<p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った所は用語辞典の値に合わせています。</p>
+${nol.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>Type ${t}</b> ${l.map(x => span([x])).join(' ')}</div></div>`).join('')).join('')}${NS.map(([id, x]) => x.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>Type ${t}</b> ${nsV(l)}</div></div>`).join('')).join('')}</div>
+<p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った所は用語辞典の値に合わせています。後ろの${NS.length}品（免罪装備）は、FF11用語辞典の一式の記事（${[...new Set(NS.map(x => x[1].no))].map(nsA).join('・')}）の値です。</p>
 <h2 id="unity">ユニティでランク15まで強化した時（${uni.length}品）</h2>
 <p>三国か西アドゥリンのユニティ・コンコードのNPCに、下の素材とユニティポイント30,000を渡して付け、同じ素材で強化します。書いてある性能が全部付きます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="un" placeholder="装備の名前・オーグメント・素材で絞る（例：楯無、ストアTP、色褪せた皮）"></div>
 <div class="tbl augo" id="un"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">強化の素材</div></div>
 ${uni.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div><div class="c-bt"><small class="nl">素材：</small>${ilink(w.m)}</div></div>`).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った3品は用語辞典の値に合わせています。</p>
-<h2 id="oboro">ジュノ港のOboroで最大ランクまで強化した時（${obo.length}品）</h2>
+<h2 id="oboro">ジュノ港のOboroで最大ランクまで強化した時（${obo.length + obJ.length}品）</h2>
 <p>デュナミス～ダイバージェンス～のジョブ専用の武器と首、WSのダメージが付く武器などです。Type A〜Cがある物は1つを選ぶ方式、無い物は書いてある性能が全部付きます。「メイン」と書いた物は、メインウェポンに装備した時だけ有効です。${obo0.length ? `首のうち${obo0.length}品は、最大の値を確かめられていないので載せていません。` : ''}</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="ob" placeholder="装備の名前・オーグメントで絞る（例：クロセアモース、ストアTP）"></div>
 <div class="tbl augo" id="ob"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">最大ランク</div></div>
-${obo.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx">${t ? `<b>Type ${t}</b> ` : ''}${l.flat().map(x => span([x])).join(' ')}</div><div class="c-bt"><small class="nl">最大：</small>ランク${w.r}${w.m ? '・メイン' : ''}</div></div>`).join('')).join('')}</div>
-<p class="note">この節の元データ：${WSRC}。FF11用語辞典の同じランクの値と突き合わせ、違った所と元データに値が無い所は用語辞典の値に合わせています。首のうち元データに値が無い${obo.filter(([, w]) => w.s).length}品は、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の値です（転載・改変・引用が自由な文章として公開されている物で、この分も同じ条件で使えます）。「値は未確認」は、付く事だけが元データにある性能です。</p>
+${obo.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx">${t ? `<b>Type ${t}</b> ` : ''}${l.flat().map(x => span([x])).join(' ')}</div><div class="c-bt"><small class="nl">最大：</small>ランク${w.r}${w.m ? '・メイン' : ''}</div></div>`).join('')).join('')}${obJ.map(([id, l]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${setV(l)}</div><div class="c-bt"><small class="nl">最大：</small>ランク15</div></div>`).join('')}</div>
+<p class="note">この節の元データ：${WSRC}。FF11用語辞典の同じランクの値と突き合わせ、違った所と元データに値が無い所は用語辞典の値に合わせています。首のうち元データに値が無い${obo.filter(([, w]) => w.s).length}品は、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の値です（転載・改変・引用が自由な文章として公開されている物で、この分も同じ条件で使えます）。ジョブ専用装備の${obJ.length}品は${obA}の値です。「値は未確認」は、付く事だけが元データにある性能です。</p>
 <h2 id="divainy">西アドゥリンのDivainy-Gamainyで付ける時（${dgv.length}品）</h2>
-<p>スカーミッシュの武器・防具などに、西アドゥリン（J-10）のNPC「Divainy-Gamainy」へ霊石と同盟戦績（ベヤルド）を渡して刻む「アーケイン・グリプト」です。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です。「必ず」は毎回付く性能、「1つ」は候補からどれか1つ、「0〜1つ」は付かない事もある候補、「+1・+2の石だけ」は+1・+2の石の時だけ、すぐ前の候補に加わる物です。+1・+2の石ほど大きい値が付きやすくなります。${dgv0.length ? `ほかに${dgv0.length}品は、付く値を確かめられていないので載せていません。` : ''}</p>
-<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="dv" placeholder="装備の名前・オーグメント・石で絞る（例：ヘーリオス、ストアTP、黒霊石）"></div>
+<p>スカームの武器・防具などに、西アドゥリン（J-10）のNPC「Divainy-Gamainy」へ霊石と同盟戦績（ベヤルド）を渡して刻む「アーケイン・グリプト」です。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です。1枠目は必ず付き、2枠目・3枠目は候補の中からどれかが付く（付かない事もある）物です。+1・+2の石ほど大きい値が付きやすくなります。${dgv0.length ? `ほかに${dgv0.length}品は、付く値を確かめられていないので載せていません。` : ''}</p>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="dv" placeholder="装備の名前・オーグメント・石で絞る（例：オトロニフ、ストアTP、黒霊石）"></div>
 <div class="tbl augo" id="dv"><div class="r h"><div class="c-n">装備</div><div class="c-fx">候補（最大の値）</div><div class="c-bt">渡す石</div></div>
-${dgv.map(([id, w]) => w.p.map(([g, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>${DGS[g]}</b> ${l.map(span).join(' ')}</div><div class="c-bt"><small class="nl">石：</small>${ilink(w.m)}</div></div>`).join('')).join('')}</div>
-<p class="note">この節の元データ：${WSRC}。性能名を日本語の表記に直しています。値はFF11用語辞典と1品ずつは照合していません。「値は未確認」は、付く事だけが元データにある性能です。</p>
+${dgv.map(([id, x]) => x.g.map((l, i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>${DGS[i]}</b> ${setV(l)}</div><div class="c-bt"><small class="nl">石：</small>${ilink(x.m)}</div></div>`).join('')).join('')}</div>
+<p class="note">この節の元データ：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の、それぞれの装備の記事にある「上限と下限」の表（転載・改変・引用が自由な文章として公開されている物です）。ハゴンデスの「飛攻」「飛命」だけは${WSRC}。</p>
+<h2 id="naakual">七支公の装備に、七宝で付ける時（${nk.length}品）</h2>
+<p>${nkP}</p>
+<p><b>武器</b>：${nk.filter(x => x[1] === 'w').map(([id]) => ilink(id)).join('・')}（「飛命+30」は遠隔武器だけ）</p>
+${nkT('w', true)}
+<p><b>防具</b>：${nk.filter(x => x[1] === 'a').map(([id]) => ilink(id)).join('・')}</p>
+${nkT('a')}
+<p class="note">この節の元データ：${nkA}（転載・改変・引用が自由な文章として公開されている物です）。</p>
 <h2 id="abd">錬成でアブダルスコアを合わせて付ける時（${abd.length}品）</h2>
 <p>ヴォイドウォッチの防具（ラブン・フギン・天龍・パエアン・イアソ・スプリナなど）に、錬成（皆伝）で${ilink(3558)}を合わせて付ける分です。付く性能は装備ごとに1つで決まっていて、下は<b>一番大きい時の値</b>です（錬成の結果がHQでないと、少し小さい値になる事があります）。付けたオーグメントは、錬成（名取）でその装備だけを入れると外せます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="ab" placeholder="装備の名前・オーグメントで絞る（例：天龍、ヘイスト）"></div>
@@ -415,6 +448,6 @@ ${weapons.map(([id, l]) => maxOf(l).map((t, i) => { const [n, first] = steps(t);
 ${px.map(p => `<div class="r" data-id="${p.id}"><div class="c-n">${ilink(p.id)}<small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-lv">${esc(zone(p.zone))}</div><div class="c-fx">${MAX}${p.augs.map(x => `<span class="aug" title="${esc(range(x))}">${esc(ja(x[4], x[0]))}</span>`).join(' ')}</div></div>`).join('')}</div>
 <p class="note">メイジャンの試練とアビセアの箱の元データ：有志が公開しているデータ。英語の表記を、ゲーム内の日本語の略し方（攻・飛攻・D・隔など）に置き換えています。字にマウスを乗せると元の英語が出ます。今のゲームと違う所があり得ます（試練の番号・回数は参考）。</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
-  const home = tile(`${BASE}augment.html`, 'オーグメント', tr.length + px.length + ody.length + nol.length + uni.length + obo.length, '強', 'ex');
-  return { home, urls: [`${ORIGIN}/${rel}`], count: tr.length + px.length + ody.length + nol.length + uni.length + obo.length, byItem, pageHtml };
+  const home = tile(`${BASE}augment.html`, 'オーグメント', tr.length + px.length + ody.length + nol.length + NS.length + uni.length + obo.length + obJ.length, '強', 'ex');
+  return { home, urls: [`${ORIGIN}/${rel}`], count: tr.length + px.length + ody.length + nol.length + NS.length + uni.length + obo.length + obJ.length, byItem, pageHtml };
 }
