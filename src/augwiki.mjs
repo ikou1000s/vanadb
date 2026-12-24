@@ -26,7 +26,7 @@ Object.assign(NAME, { // Oboro の分（用語辞典の段の表の言い方。W
   'ws:shijin spiral': '四神円舞:ダメージ', 'ws:exenterator': 'エクゼンテレター:ダメージ', 'ws:requiescat': 'レクイエスカット:ダメージ', 'ws:upheaval': 'アップヒーバル:ダメージ', 'ws:stardiver': 'スターダイバー:ダメージ', 'ws:entropy': 'エントロピー:ダメージ',
   'ws:blade: shun': '瞬:ダメージ', 'ws:tachi: shoha': '十二之太刀・照破:ダメージ', 'ws:realmrazer': 'レルムレイザー:ダメージ', 'ws:shattersoul': 'シャッターソウル:ダメージ', 'ws:resolution': 'レゾルーション:ダメージ', 'ws:ruinator': 'ルイネーター:ダメージ',
 });
-Object.assign(NAME, { // Divainy-Gamainy（アーケイン・グリプト）の分。用語辞典のスカーミッシュの装備の記事にある言い方。Song Recast Delay は言い方を確かめられず英語のまま
+Object.assign(NAME, { // Divainy-Gamainy（アーケイン・グリプト）の分。用語辞典のスカーミッシュの装備の記事にある言い方
   'waltz potency': 'ワルツ回復量', 'ninjutsu skill': '忍術スキル', 'magic critical hit rate': '魔法クリティカルヒット', souleater: 'ソウルイーター',
 });
 Object.assign(NAME, { 'conserve tp': 'コンサーブTP', 'critical hit damage': 'クリティカルヒットダメージ' }); // 錬成（アブダルスコア）の分。用語辞典の錬成レシピの欄の言い方
@@ -36,6 +36,9 @@ Object.assign(NAME, { // 錬成（免罪符の断片・四神の印章の欠片�
   'resist sleep': 'レジストスリープ', 'resist blind': 'レジストブライン', 'resist stun': 'レジストスタン', 'resist virus': 'レジストウィルス', 'resist gravity': 'レジストグラビティ', 'resist slow': 'レジストスロウ', 'resist poison': 'レジストポイズン', 'resist paralyze': 'レジストパライズ',
   'res:fire': '耐火', 'res:ice': '耐氷', 'res:wind': '耐風', 'res:earth': '耐土', 'res:lightning': '耐雷', 'res:water': '耐水', 'res:light': '耐光', 'res:dark': '耐闇',
   'any primary stat': 'STR〜CHRのどれか', 'any elemental resist': '耐属性（火〜闇）のどれか', 'any status resist': '状態異常のレジストのどれか',
+});
+Object.assign(NAME, { // アビセアの討伐証と交換する防具の分。ゲーム内の説明文か、用語辞典のその装備の記事にある言い方（歌再詠唱時間はメデーリタムの記事）
+  zanshin: '残心', 'resist petrify': 'レジストペトリ', 'resist charm': 'レジストチャーム', 'resist curse': 'レジストカーズ', 'song recast delay': '歌再詠唱時間', 'magic critical hit damage': '魔法クリティカルヒットダメージ', 'divine magic skill': '神聖魔法スキル', 'blood pact ability delay': '契約の履行使用間隔',
 });
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）

@@ -325,6 +325,29 @@ for (const [t, x] of Object.entries(D)) {
   for (const id of x.ids) { out[id] = { k: 'hw', p: [['', v]] }; if (/^(Karieyh|Thurandaut) .*\+1$/.test(t)) out[id].w = '1'; hw++; }
 }
 console.log('ワークスグリース', hw, '品');
+// ---- アビセアの討伐証と交換する防具（Dominion Tactician・候補から1〜3つ）---- 幅のうち一番大きい値だけを残す。w: 1＝用語辞典に値が無い／2＝用語辞典にあるのは一部だけ。f＝用語辞典の方が大きい・ウィキに無い性能を足した
+const A={'breath dmg. taken':'Breath damage taken','magic atk. bonus':'mab','mag.atk.bns.':'mab','mag. evasion':'Magic Evasion','magic def. bonus':'mdb',hmp:'MP recovered while healing',hhp:'HP recovered while healing','increases critical hit damage':'Critical hit damage','enhances dual wield effect':'Dual Wield','summoning magic skill':'Summoning magic skill','store tp':'Store TP'};
+const cand=raw=>{let s=raw.replace(/^[*\s]+/,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/\{\{Resist\|(\w+)\|([+-]\d+)\}\}/gi,'res:$1 $2').replace(/\{\{stat\|([^{}]*)\}\}/gi,(m,p)=>' '+p.split('|').filter(x=>x!=='""').join(' ')+' ').replace(/'''|"/g,'').replace(/\s+/g,' ').trim();
+ const out=[];let who='',m;while(s){if((m=/^pet\b\s*:?\s*/i.exec(s))){who='pet';s=s.slice(m[0].length);continue}
+ if(!(m=/^([A-Za-z][A-Za-z:.\/ ]*?)\s*([+-]?)\s*(\d+)(%?)(?:\s*([~-])\s*(?:([+-]?)(\d+))?(%?))?\s*(?=[A-Za-z]|$)/.exec(s)))return null;
+ const open=m[5]&&!m[7],a=+m[3],b=m[7]?+m[7]:a,g=m[2]||'+',h=m[6]||g,v=open?'?':(b>=a?h+b:g+a)+(m[4]||m[8]?'%':'');for(const n of m[1].split('/')){const k=n.trim();out.push([who,A[k.toLowerCase()]||k,v])}s=s.slice(m[0].length)}return out.length?out:null};
+let dom = 0;
+for (const [t, x] of Object.entries(D)) {
+  if (!/Battle Troph/.test(x.text) || !/Dominion Tactician/.test(x.text)) continue;
+  const m = /===Augments===\n([\s\S]*?)\n==/.exec(x.text), l = m ? m[1].split('\n').filter(y => /^\*/.test(y)).map(cand) : [], b = /Battle Trophy: (\d)/.exec(x.text);
+  if (!l.length || !b || l.some(y => !y)) { bad.push([t, 'Dominion Tactician']); continue; }
+  for (const id of x.ids) { out[id] = { k: 'dom', b: +b[1], w: '1', p: [['', l]] }; dom++; }
+}
+for (const [id, add] of Object.entries({ // 用語辞典の記事に書かれた幅の最大。同じ性能の行は置き換え、無い性能は足す
+  11794: '|Attack|+4 / |Subtle Blow|+3 / |res:dark|+2', 11795: '|Evasion|+2 / |HP|-11,|MP|+11 / |Conserve MP|+3', 11796: '', 11797: '|HP|-14,|MP|+14 / |Enmity|-3 / |Summoning magic skill|+5 / pet|DEF|+6',
+  11834: '|Double Attack|+6', 11837: '|Attack|+3 / |HP|+12 / |Spell interruption rate down|+3% / |Subtle Blow|+3 / |Ranged Accuracy|+3', 11839: '|VIT|+5 / |CHR|+5 / |Subtle Blow|+4', 11840: '', 11841: '',
+  11842: '|Enmity|-3 / |Magic Evasion|+2 / |MP recovered while healing|+2', 11892: '|HP|+7', 11895: '|Healing magic skill|+6 / |Enmity|-5 / |HP recovered while healing|+1 / |Magic Evasion|+1 / |Magic Accuracy|+3', 11939: '', 11943: '|Subtle Blow|+3 / |STR|-3,|VIT|-3', 11944: '|Magic Accuracy|+6 / |Enmity|-6',
+})) {
+  const w = out[id]; if (!w || w.k !== 'dom') { console.log('直す所が見つからない（ウィキが直った？）', id); continue; }
+  if (/^(11834|11841|11892|11939)$/.test(id)) w.w = '2'; else delete w.w; if (add) w.f = 1;
+  for (const c of add ? add.split(' / ') : []) { const l = c.split(',').map(y => y.split('|')), q = w.p[0][1], i = q.findIndex(y => y[0][0] === l[0][0] && y[0][1].toLowerCase() === l[0][1].toLowerCase()); if (i < 0) q.push(l); else q[i] = l; }
+}
+console.log('討伐証の防具', dom, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
 console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));
