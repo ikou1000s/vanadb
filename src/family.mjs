@@ -67,7 +67,7 @@ export function writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, es
 <nav class="bands">${B.map(([a, b, r]) => `<a href="#lv${a}" data-band="${nm(a, b)}">${nm(a, b)}<span>${r.length}</span></a>`).join('')}</nav>
 <div class="row"><label>エリア・系統</label><input type="search" class="tfilter" data-for="lvt" placeholder="エリアや系統の名前で絞る（例：クフィム・ゴブリン）"></div>
 <div class="tbl simple2" id="lvt"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">そのレベルの敵の系統</div></div>${B.map(([a, b, r]) => `<div class="band" id="lv${a}" data-band="${nm(a, b)}">${nm(a, b)} <span>${r.length}エリア</span></div>${r.map(([z, zj, f]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}</div><div class="c-fx">${f.map(([k, [lo, hi]]) => `${esc(famJa(k))}<small>（${lo === hi ? lo : `${lo}〜${hi}`}）</small>`).join('・')}</div></div>`).join('')}`).join('')}</div>
-<p class="same"><a href="${BASE}exp.html">レベル上げと経験値</a><a href="${BASE}mob/index.html">モンスターの系統（弱点・技）</a><a href="${BASE}skill.html">スキル</a><a href="${BASE}maps/index.html">地図</a></p>
+<p class="same"><a href="${BASE}training.html">自主訓練の一覧</a><a href="${BASE}exp.html">レベル上げと経験値</a><a href="${BASE}mob/index.html">モンスターの系統（弱点・技）</a><a href="${BASE}skill.html">スキル</a><a href="${BASE}maps/index.html">地図</a></p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   return { rows, bands: B.length, urls: [`${ORIGIN}/level.html`], tile: tile(`${BASE}level.html`, 'レベルから敵とエリアを探す（狩り場）', B.length, '狩', 'ex hot') };
 }

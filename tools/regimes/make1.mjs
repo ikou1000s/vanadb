@@ -1,0 +1,9 @@
+// 自主訓練（Field Manual・Grounds Tome）の一覧の元を作る 1/2： LSB の scripts/globals/regimes.lua と scripts/zones/*/mobs（部分 clone：git clone --depth 1 --filter=blob:none --no-checkout → sparse-checkout。lsbrepo/ に置く）→ regimes.json（2026-12-25）
+import fs from 'node:fs'; import path from 'node:path'; const S = 'lsbrepo/scripts/zones/';
+const t = fs.readFileSync('lsbrepo/scripts/globals/regimes.lua', 'utf8').split('\n'); let ty = '', z = ''; const P = [];
+for (const l of t) { let m; if (/\[xi\.regime\.type\.(FIELDS|GROUNDS)\]\s*=/.test(l)) ty = /type\.(\w+)/.exec(l)[1]; else if (m = /\[xi\.zone\.(\w+)\s*\]\s*=/.exec(l)) z = m[1]; else if (m = /^\s*\{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\s*\}/.exec(l)) P.push({ ty, z, n: m.slice(1, 5).map(Number), lo: +m[5], hi: +m[6], xp: +m[7], id: +m[8] }); }
+const K = {}; const k = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+for (const d of fs.readdirSync(S)) { const p = S + d + '/mobs'; if (!fs.existsSync(p)) continue; for (const f of fs.readdirSync(p, { recursive: true })) { if (!String(f).endsWith('.lua')) continue; const s = fs.readFileSync(path.join(p, String(f)), 'utf8'); for (const m of s.matchAll(/checkRegime\(\s*player,\s*mob,\s*(\d+),\s*(\d+),\s*xi\.regime\.type\.(\w+)/g)) { const key = m[3] + k(d) + m[1]; ((K[key] ||= {})[m[2]] ||= new Set()).add(path.basename(String(f), '.lua').replace(/_/g, ' ')); } } }
+let ok = 0, miss = []; for (const p of P) { const h = K[p.ty + k(p.z) + p.id] || {}; p.mobs = p.n.map((n, i) => n ? [...(h[i + 1] || [])] : []); if (p.n.every((n, i) => !n || p.mobs[i].length)) ok++; else miss.push(p.ty + ' ' + p.z + ' ' + p.id); }
+console.log(P.length, 'ページ', new Set(P.map(p => p.ty + p.z)).size, 'エリア・対象が全部分かる', ok, miss.length, miss.slice(0, 12)); console.log(P.slice(0, 2).map(p => JSON.stringify(p)).join('\n')); const c = {}; for (const p of P) c[p.ty] = (c[p.ty] || 0) + 1; console.log(c);
+fs.writeFileSync('regimes.json', JSON.stringify(P));

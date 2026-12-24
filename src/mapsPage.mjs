@@ -5,6 +5,7 @@ import { famKeys, zoneMobs, zoneMobsHtml } from './family.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { loadChest, chestOfZone } from './chest.mjs';
+import { loadRegimes, regimesOfZone } from './regimes.mjs';
 import { loadWarps, warpsOfZone } from './warps.mjs';
 import { loadDig, digOfZone } from './digging.mjs';
 import { mergedShops, mergedHelm, wikiShopNote, WIKI_SRC } from './wikiacq.mjs';
@@ -245,6 +246,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   };
   const dig = loadDig(ROOT); // チョコボの穴掘りで掘れる物（src/digging.json）
   const warps = loadWarps(ROOT); // ホームポイントとサバイバルガイドの場所（src/warps.json）
+  const regimes = loadRegimes(ROOT); // 自主訓練（src/regimes.mjs）
   const chests = loadChest(DATA), chestKi = readLua(path.join(DATA, 'key_items.lua')), chestCtx = { esc, BASE, mobsData: ctx.mobsData || {}, mobName: ctx.mobName, kiJa: id => (chestKi.get(id) || {}).ja || '', // 宝箱（src/chest.mjs）
     ilink: id => { const it = ctx.items && ctx.items.get(id); return it && it.ja && it.ja !== '.' ? (!ctx.hasPage || ctx.hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : esc(it.ja)) : ''; } };
   const aboutOf = z => {
@@ -264,6 +266,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
         + `<ul class="chips">${can.map(([t, b]) => `<li>${b ? '○' : '×'} ${t}</li>`).join('')}${more.map(t => `<li>○ ${t}</li>`).join('')}</ul><p class="note">ゲームのデータにあるエリアごとの設定から作っています。ほかのエリアと見比べるなら <a href="${BASE}zones.html">エリアの一覧</a>。</p>`; }
     h += zoneMobsHtml(zoneMob.get(z), famKey, { esc, BASE });
     h += chestOfZone(chests, z, chestCtx);
+    h += regimesOfZone(regimes, z, { esc, BASE });
     const d = [...(dropZ.get(z) || new Map())].sort((a, b) => (a[1].nm - b[1].nm) || (b[1].mobs.size - a[1].mobs.size) || a[0] - b[0]);
     if (d.length) h += `<h3>このエリアで落とすアイテム <span class="cnt">${d.length}件</span></h3>${d.length > 40 ? `<p class="note">落とすモンスターの多い順に40件。</p>` : ''}<ul class="acq drops">${d.slice(0, 40).map(([id, e]) => `<li><a href="${BASE}item/${id}.html">${esc(e.ja)}</a> <small>${[...e.mobs].slice(0, 3).map(esc).join('・')}${e.mobs.size > 3 ? ` ほか${e.mobs.size - 3}` : ''}${e.nm ? '（NM）' : ''}</small></li>`).join('')}</ul>`;
     const nms = [...(nmZ.get(z) || [])].sort((a, b) => (roeZN.has(z + '|' + b) - roeZN.has(z + '|' + a)) || a.localeCompare(b));
