@@ -153,16 +153,18 @@ export function makeObtain(ctx) {
     'dominion notes': 'ドミニオン札',
     // 曜日と天候（12/24。訳の文の中の {N} に英語のまま出ていた）
     'firesday': '火曜日', 'earthsday': '土曜日', 'watersday': '水曜日', 'windsday': '風曜日', 'iceday': '氷曜日', 'lightningday': '雷曜日', 'lightningsday': '雷曜日', 'lightsday': '光曜日', 'darksday': '闇曜日', 'weather': '天候' };
-  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年' };
+  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年', "valentione's day": 'ヴァレンティオン・デー' };
   // 「Dominion Op 05 (Altepa)」→「ドミニオンオプス No.5～アルテパ編」（用語辞典 22607：コンプリートリストに「ドミニオンオプス No.X～○○編」で載る。12/4）。用語辞典 32580 謹賀新年/Happy New Year も上の EVT に
   const DOM = { 'altepa': 'アルテパ', 'grauberg': 'グロウベルグ', 'uleguerand': 'ウルガラン', 'uleguerand range': 'ウルガラン' };
   const dom = t => { const m = /^dominion op (\d+) \((.+)\)$/i.exec(String(t).trim()); const z = m && DOM[low(m[2])]; return z ? `ドミニオンオプス No.${+m[1]}～${z}編` : ''; };
   const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
+  // ノマドモグボナンザの回の名前（用語辞典で 21〜24周年・新春2021/2022/2024/2025 を確かめた形。12/24）
+  const nomad = t => { let m = /^(\d+)(?:st|nd|rd|th) vana'versary nomad mog bonanza$/i.exec(String(t).trim()); if (m) return `${m[1]}周年記念ノマドモグボナンザ`; m = /^new year's nomad mog bonanza (\d{4})$/i.exec(String(t).trim()); return m ? `新春ノマドモグボナンザ${m[1]}` : ''; };
   const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
   // 用語の辞書（12/24）：リンクの名前が英語のまま出ていた物を、手元のデータの日本語名で引く。先に入れた名前が勝つ
   // ①ジョブ（data/jobs.lua）②クエスト・ミッション（data/quests.json）③用語辞典で確かめた名前（src/ki_quest_ja.json）④状態・アビリティは下に書いた名前だけ（data/buffs.lua・job_abilities.lua）
   // 入れない物：地域・魔法・状態の名前と重なるクエスト名（Jeuno・Requiem・Fly High）、称号・魔法（モンスターやNPCの名前と重なる）。NPC・モンスターの名前は日本語名のデータが無いので英語のまま
-  const TERM = new Map(); {
+  const TERM = new Map(), NAMES = new Map(); {
     const put = (en, ja) => { const k = low(en); if (k && ja && !TERM.has(k)) TERM.set(k, ja); };
     const luaF = n => fs.existsSync(path.join(DATA, n)) ? [...readLua(path.join(DATA, n)).values()] : [];
     for (const j of luaF('jobs.lua')) if (j.id > 0 && j.en !== 'Monstrosity') put(j.en, j.ja);
@@ -170,6 +172,8 @@ export function makeObtain(ctx) {
     const qf = path.join(DATA, 'quests.json'); const Q = fs.existsSync(qf) ? JSON.parse(fs.readFileSync(qf, 'utf8')) : {};
     for (const k of ['quests', 'missions']) for (const g of Q[k] || []) for (const x of g.list || []) if (x.en && x.ja && !NOQ.has(low(x.en))) put(x.en, x.ja);
     const kf = path.join(ROOT, 'src', 'ki_quest_ja.json'); if (fs.existsSync(kf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(kf, 'utf8')))) put(en, ja);
+    // ⑤用語辞典で英語名が一致した名前（src/names_ja.json：バトルフィールド・ENM・アビセアのクエスト・公式イベントなど。12/24）
+    const nf = path.join(ROOT, 'src', 'names_ja.json'); if (fs.existsSync(nf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(nf, 'utf8')))) if (en !== '_説明') { put(en, ja); NAMES.set(low(en), ja); }
     const pick = (n, names) => { for (const b of luaF(n)) if (b.en && names.includes(low(b.en))) put(b.en, b.ja); };
     pick('buffs.lua', ['signet', 'sanction', 'sigil', 'ionis', 'allied tags']); pick('job_abilities.lua', ['scavenge']); // ぬすむ・ぶんどるは「Despoiled」のように語尾が付く文があるので入れない
     // サイトのほかの所と同じ言い方（モグハウス・ゴブリンの不思議箱＝src/gobbie.mjs・楽な相手＝訳の文）
@@ -193,7 +197,8 @@ export function makeObtain(ctx) {
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
-    const c = camp(t) || evt(t) || dom(t); if (c) return esc(c);
+    if (text && evt(t)) { const y = /^(\d{4})$/.exec(text.trim()); if (y) return y[1] + '年'; if (/^beyond$/i.test(text.trim())) return 'その後のイベントでも'; } // 「[[Valentione's Day 2007|2007]]」は年だけ（12/24）
+    const c = camp(t) || evt(t) || dom(t) || nomad(t); if (c) return esc(c);
     // 「Mog Bonanza 2018」「Mog Bonanza 2018-2」（ウィキのページ名。-2 はその年の2回目。12/24）
     const mb = /^mog bonanza (\d{4})(-2)?$/i.exec(t); if (mb && (!text || low(text) === low(t))) return esc(`モグボナンザ（${mb[1]}年${mb[2] ? '・2回目' : ''}）`);
     // ウィキの「Rem's Tale Chapter 4」は品名の表では「Rem's Tale Ch.4」（12/4）
@@ -212,6 +217,8 @@ export function makeObtain(ctx) {
     if (!text || low(text) === low(t)) { const tj = TERM.get(low(t)); if (tj) return esc(tj); }
     if (text && low(text.trim()) !== low(t)) { const tx = text.trim(), a = low(t), b = low(tx);
       if (a.startsWith(b + '/') || a.replace(/#/g, '') === b.replace(/#/g, '') || (b === 'legion' && a === 'maquette abdhaljs-legion')) { const r = linkHtml(tx); if (r !== esc(tx) && r !== esc(tx.replace(/#.*$/, '').trim())) return r; } }
+    if (text && NAMES.has(low(text.trim()))) return esc(NAMES.get(low(text.trim())));
+    { const pm = !text && /^(.+?) \((?:[a-z' ]*mission [\d-]+|san d'oria|bastok|windurst|ksnm|bcnm|enm|quest|battlefield)\)$/i.exec(t); const pj = pm && TERM.get(low(pm[1])); if (pj) return esc(pj); }
     if (process.env.OBT_MISS) { const mk = (text || t).trim(); MISS.set(mk, (MISS.get(mk) || 0) + 1); } // 訳の引けなかったリンクの名前を数える（OBT_MISS=出力先のファイル。12/24）
     return esc(text || t);
   };
