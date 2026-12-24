@@ -28,7 +28,7 @@ export function writeOdyssey(ctx) {
   const rel = 'odyssey.html';
   const html = head(`オデシー（シェオル ジェール）の装備の一覧｜${SITE_SHORT}`, 'FF11のオデシー「シェオル ジェール」で手に入る装備の一覧。ニャメ・サクパタ・グレティ・イケンガ・アグゥ・ブンジ・ムパカの防具と、武器・アクセサリー。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オデシーの装備</p><h1>オデシー（シェオル ジェール）の装備 <span class="cnt">${count}品</span></h1>
-<p class="lead">オデシーのバトルフィールド「シェオル ジェール」で手に入る装備です。名前を押すと性能のページが開きます。性能はオーグメント（追加の性能）が付く前の物で、オーグメントの中身や強化の手順はここには載せていません。</p>
+<p class="lead">オデシーのバトルフィールド「シェオル ジェール」で手に入る装備です。名前を押すと性能のページが開きます。性能はオーグメント（追加の性能）が付く前の物です。強化で付くオーグメントの最大の値は、それぞれのページと<a href="${BASE}augment.html#odyssey">オーグメント一覧</a>にあります。</p>
 <h2 id="armor">防具（7シリーズ） <span class="cnt">${O.sets.length}種</span></h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">シリーズ（使えるジョブ）</div><div class="c-fx">頭・胴・両手・両脚・両足</div></div>${setRows}</div>
 <h2 id="gear">武器・アクセサリー <span class="cnt">${O.gear.length}品</span></h2>

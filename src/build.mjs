@@ -588,7 +588,7 @@ ${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）
 ${au.pageHtml.get(id) || ''}
 <h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}
 ${guildHtml(id)}
-<p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${au.pageHtml.has(id) ? 'と、ほかのオーグメント（オデシーなど）' : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
+<p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${au.pageHtml.has(id) ? (/id="aug-odyssey"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの途中のランクの値' : 'と、ほかのオーグメント（オデシーなど）') : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
 ${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
 ${jsOf.has(id) ? `<p class="same"><a href="${BASE}jobsets.html#${jsOf.get(id)[0]}">${jsOf.get(id)[1]}の一覧（ジョブごと）</a></p>` : ''}${odyOf.has(id) ? `<p class="same"><a href="${BASE}odyssey.html">オデシー（シェオル ジェール）の装備の一覧</a></p>` : ''}${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（${remaOf.get(id)[0] === 'aeonic' ? '渡す証と欠片' : '強化の段階ごと'}）</a></p>` : ''}${raiseHtml(it.ja, BASE, id)}${ihenHtml(it.ja, BASE)}
 ${sameLinks ? `<h2>同じ${cat && cat[3] === 'weapon' ? '種類' : '部位'}（${esc(kind)}）を性能の大きい順で見る</h2><p class="same">${sameLinks}</p>` : ''}
@@ -866,7 +866,7 @@ const sy = writeSynth({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_S
 console.log('合成レシピ', sy.count);
 const fi = writeFishing({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('釣り', fi.count);
-const au = writeAugment({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
+const au = writeAugment({ ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('オーグメント', au.count);
 const gu = writeGuild({ items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('ギルドの納品', gu.count);
@@ -920,7 +920,7 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <li>装備・アイテムの名前と性能の文：有志が公開しているゲームデータ（BSD 3-Clause）</li>
 <li>ドロップ・ぬすむ・お店・合成・採集・オーグメント・見た目が同じ装備など：有志が公開しているサーバー再現データ（GPL-3.0）。モンスター名は英語のまま、出やすさは目安です。</li>
 <li>クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬）：有志が公開している日本語のクエスト一覧データ（GPL-3.0）</li>
-<li>※印の入手方法・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
+<li>※印の入手方法・オデシーの装備のオーグメント・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
 <li>テキストコマンドの説明：公式のゲームマニュアルを手本に、自分の言葉で書いています。用語の説明の一部は FF11用語辞典を確かめて書き、ページに出典を付けています。NMの名前のカタカナの読みも、FF11用語辞典の記事名の読みからです。</li>
 <li>各ページの「くわしく見る」の外のサイト（FF11用語辞典・BG Wiki・FFXIAH）は、リンクだけで記事の中身は取り込んでいません。</li>
 </ul>
