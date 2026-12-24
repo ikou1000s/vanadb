@@ -430,7 +430,8 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
 
   const wsp = writeWsPages({ wss, groups: new Map(wsSkills.map(s => [s, wsBySkill.get(s)])), items, desc, hasPage: id => equipById.has(id) || itemCatOf.has(id), ranks: lsb.ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo });
-  console.log('WSのページ', JSON.stringify(wsp));
+  for (const u of wsp.thin) { const i = urls.indexOf(u); if (i >= 0) urls.splice(i, 1); }
+  console.log('WSのページ', wsp.count, '装備', wsp.gear, 'ブログ', wsp.blog, '検索に載せない', wsp.thin.length);
 
   // ── アビリティ（ジョブごと・覚えるレベルの順）
   // 覚え方の元：LandSandBoat の abilities.sql（lsb.abil[id] = [ジョブ, Lv, 再使用の秒, 取り方の印]）

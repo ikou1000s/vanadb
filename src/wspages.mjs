@@ -56,6 +56,7 @@ export function writeWsPages(ctx) {
     return (hi.length ? make(hi) : '') + (lo.length ? (hi.length ? `<details class="abmore"><summary>レベル1の連携になる相手 <span class="cnt">${cnt(lo)}件</span></summary>${make(lo)}</details>` : make(lo)) : '');
   };
 
+  const thin = []; // 覚え方も修正も分からない技（NPCなどの技）は、検索に載せない
   for (const w of all) {
     const k = kind.get(w.id), h = wsHow(w), x = lsb.ws && lsb.ws[w.id], p = props.get(w.id), mask = x ? x[1] : 0;
     const jobs = JOB_LIST.filter(j => mask & (1 << j.id));
@@ -84,7 +85,8 @@ export function writeWsPages(ctx) {
     const bl = w.ja.length >= 4 ? [...sets.values()].filter(u => u.set.includes(w.ja)) : []; if (bl.length) n.blog++;
     const blog = bl.length ? `<h2 id="set">ブログの装備セット</h2><p class="same">${bl.map(u => `<a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a>`).join('')}</p>` : '';
     const sib = groups.get(k).filter(o => o !== w);
-    write(`ws/${w.id}.html`, head(`${w.ja}（${k}のWS）｜修正・TP補正・連携の相手｜${SITE_SHORT}`, `FF11のウェポンスキル「${w.ja}」（${k}）。${p.length ? `連携属性は${p.join('・')}。` : ''}覚え方、使えるジョブ、修正項目、TP補正${p.length ? `と、連携になる技（次に撃つ技${next.length}件・先に撃つ技${prev.length}件）` : ''}。`, `${ORIGIN}/ws/${w.id}.html`)
+    const bare = !x && !(lsb.wsStat && lsb.wsStat[w.id]); if (bare) thin.push(`${ORIGIN}/ws/${w.id}.html`);
+    write(`ws/${w.id}.html`, (bare ? s => s.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">') : s => s)(head(`${w.ja}（${k}のWS）｜修正・TP補正・連携の相手｜${SITE_SHORT}`, `FF11のウェポンスキル「${w.ja}」（${k}）。${p.length ? `連携属性は${p.join('・')}。` : ''}覚え方、使えるジョブ、修正項目、TP補正${p.length ? `と、連携になる技（次に撃つ技${next.length}件・先に撃つ技${prev.length}件）` : ''}。`, `${ORIGIN}/ws/${w.id}.html`)
       + `<main class="item">${crumb(`<a href="${BASE}ws/index.html">ウェポンスキル</a>`, `<a href="${BASE}ws/index.html#${wsKey(k)}">${esc(k)}</a>`, esc(w.ja))}
 <section class="ihead"><div class="nm"><h1>${esc(w.ja)}</h1><small>${esc(w.en)}</small></div>
 <div class="badges"><a class="bd cat" href="${BASE}ws/index.html#${wsKey(k)}">${esc(k)}のWS</a>${h[0] ? `<span class="bd">スキル ${h[0]}</span>` : ''}${wsTag(h)}${scCell(w)}</div>
@@ -95,8 +97,8 @@ ${chain}
 ${gearHtml}${blog}${reach}
 <h2 id="same">${esc(k)}のほかのウェポンスキル <span class="cnt">${sib.length}件</span></h2><p class="same">${sib.map(a).join('')}</p>
 <p class="src">覚え方・使えるジョブ・修正・TP補正の数字は、有志が公開しているデータから。修正・TP補正の数字は目安です（資料によって少し違います）。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。数字の見方は <a href="${BASE}ws/index.html">ウェポンスキルの一覧</a>の下にあります。</p>
-</main>` + foot);
+</main>` + foot));
   }
   if (RULES.length !== 29 || all.length < 200) throw new Error('WSのページの元データの数が違う');
-  return { count: all.length, ...n };
+  return { count: all.length, ...n, thin };
 }
