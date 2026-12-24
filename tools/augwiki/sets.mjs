@@ -50,6 +50,16 @@ for (const k of ['アウゲーナックル', 'アウゲーナイフ', 'アウゲ
   for (const n of /^五光/.test(k) ? [k, k.replace('五光', '聖光'), k.replace('五光', '極光')] : [k, k.replace('アウゲー', 'ダデュコ'), k.replace('アウゲー', 'テロパノ')]) ag[one(n)] = { no: no(k), r, l };
 }
 console.log('アウゲー武器', Object.keys(ag).length, Object.values(ag).filter((x, i) => i >= 0 && x.l.length).map(x => x.r).join());
-fs.writeFileSync('src/augsets.json', JSON.stringify({ sk, ob: { no: no('Oboro製ジョブ専用装備'), ids: ob }, nk, ag, ex }) + '\n');
+// リンバスの免罪防具（2025/12/10 追加・スペリア付き・5系統×5部位×3段＝75品）：「◯◯装束」の記事の表のランク30（最大）の段。3つの段で表は1つ。品番の並びは src/absolved.mjs と同じ（系統15件ずつ・頭胴両手両脚両足×3段）
+const ab = {};
+for (const [k, id0, stone, stats, un] of [['ホープ', 24120, 10001, ['ダブルアタック', '物理ダメージ上限']], ['トラスト', 24135, 10002, ['トリプルアタック', '被ファランクス']], ['ブレーブ', 24150, 10003, ['魔攻', '契約の履行ダメージ'], 1], ['ジャスト', 24165, 10004, ['ストアTP', 'トリプルアタック']], ['慈悲', 24180, 10005, ['クワッドアタック', '敵対心']]]) {
+  const t = body(k + '装束'), at = t.lastIndexOf('30'), all = [], parts = [], names = t.slice(t.lastIndexOf('Rank'), at + 12).join(' ');
+  for (const s of stats) if (!names.includes(s)) throw new Error(k + '装束 に性能名が無い ' + s);
+  for (const x of t.slice(at + 1, at + 9)) { const m = /^頭([+-]\d+%?) 胴([+-]\d+%?) 両手([+-]\d+%?) 両脚([+-]\d+%?) 両足([+-]\d+%?)$/.exec(x); if (m) parts.push(m.slice(1)); else if (!parts.length && /^(ペット:)?(命中|魔命)\+30/.test(x)) all.push(x); }
+  if (parts.length !== 2 || !all.length) throw new Error(k + '装束 の表の形 ' + parts.length + all.length);
+  for (let i = 0; i < 15; i++) { const id = id0 + i, p = Math.floor(i / 3); if (i === 0 && !items.get(id).ja.startsWith(k)) throw new Error('品番 ' + id); ab[id] = { no: no(k + '装束'), m: stone, l: [...all, ...stats.map((s, j) => s + parts[j][p])], ...(un ? { un } : {}) }; }
+}
+console.log('免罪防具', Object.keys(ab).length); for (const i of [24120, 24138, 24156, 24174, 24192]) console.log(items.get(i).ja, ab[i].l.join(' ｜ '));
+fs.writeFileSync('src/augsets.json', JSON.stringify({ sk, ob: { no: no('Oboro製ジョブ専用装備'), ids: ob }, nk, ag, ab, ex }) + '\n');
 console.log('スカーム', Object.keys(sk).length, '／Oboro', Object.keys(ob).length, '（装備の記事とも一致', chk + '）／七宝', Object.keys(nk.ids).length, 'IL115でない名前：' + miss.join(' ')); console.log(JSON.stringify(nk));
 for (const id of [20539, 28654, 28301, 28297]) console.log(items.get(id).ja, JSON.stringify(sk[id].g));

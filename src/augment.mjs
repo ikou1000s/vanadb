@@ -282,6 +282,14 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     if (x.r >= 10) { pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-auge">オーグメント（リンバスで強化・${x.r === 30 ? '最大の値' : 'ランク' + x.r + 'の値'}）</h2><p class="note">${agP}下の性能が全部付きます。${x.r === 30 ? '' : `<b>最大のランク30の値は確かめられていない</b>ので、記録のあるランク${x.r}の値を出しています（最大では、これより大きくなります）。`}元データ：${agA(x.no)}（表は3つの段でまとめて1つ）。<a href="${BASE}augment.html#auge">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">ランク</div><div class="c-fx">付くオーグメント</div></div><div class="r"><div class="c-n"><b>${agR(x)}</b></div><div class="c-fx">${setV(x.l)}</div></div></div>`); if (!byItem.has(id)) byItem.set(id, null); }
     else pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-none">オーグメント（値は未確認）</h2><p class="note">${agP}${x.l.length ? `付く性能は ${x.l.map(y => esc(y.replace(/[+-]\d+%?$/, ''))).join('・')} で、最大の値は確かめられていません（${agA(x.no)}）。` : '付く性能と値は、まだ確かめられていません。'}ご存じの方は、ページの下の「要望・修正・改善を送る」から教えてください。</p>`);
   }
+  // リンバスの免罪防具75品（ホープ・トラスト・ブレーブ・ジャスト・慈悲と上の2段。12/25・sets.mjs の ab）。un＝用語辞典にも「未確認」と書いてある系統
+  const abE = Object.entries(AS.ab).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), abN = { 24120: 'ホープ装束', 24135: 'トラスト装束', 24150: 'ブレーブ装束', 24165: 'ジャスト装束', 24180: '慈悲装束' }, abK = id => abN[24120 + Math.floor((id - 24120) / 15) * 15];
+  const abA = (id, x) => `<a href="https://wiki.ffo.jp/html/${x.no}.html" rel="noopener" target="_blank">FF11用語辞典「${abK(id)}」</a>`;
+  const abP = m => `リンバス（テメナス・アポリオン）の入口のNPC「Temenos Furnace」「Apollyon Furnace」に、${m}と粒子（テメナス粒子・アポリオン粒子）を使って付け、ランク30（最大）まで強化します。オーグメントは、同じ部位の上の段の装備へ引き継げます（引き継ぎ元の装備は無くなり、引き継ぎ先にオーグメントが付いていない時だけ）。`;
+  for (const [id, x] of abE) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-abs">オーグメント（リンバスで強化・最大の値）</h2><p class="note">${abP(ilink(x.m))}下は<b>ランク30（最大）</b>の値で、全部が付きます。${x.un ? '魔攻と契約の履行ダメージは、元データにも「未確認」と書いてある値です。' : ''}途中のランクの値は載せていません。元データ：${abA(id, x)}（表は3つの段でまとめて1つ。ほかの資料とは照らせていません）。<a href="${BASE}augment.html#absolved">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">ランク</div><div class="c-fx">付くオーグメント（最大）</div></div><div class="r"><div class="c-n"><b>30${x.un ? '（魔攻と契約の履行は未確認）' : ''}</b></div><div class="c-fx">${setV(x.l)}</div></div></div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
   // 小さな組39品（12/25・tools/augwiki/rest.mjs）。sel＝選べる・tor＝アロイトニック（ランク15）・con＝クエスト「とある契約」（報告された幅）
   const S0 = Object.entries({ ...JSON.parse(fs.readFileSync(new URL('./augrest.json', import.meta.url), 'utf8')), ...AS.ex }).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), S3 = S0.filter(([, x]) => x.k !== 'none'), S4 = S0.filter(([id, x]) => x.k === 'none' && !pageHtml.has(id)), s3 = k => S3.filter(([, x]) => x.k === k), tonic = Object.values(Object.fromEntries([...items.values()].filter(x => /^アロイトニック/.test(x.ja || '')).map(x => [x.ja, x.id]))).map(i => ilink(i)).join('・');
   for (const [id] of S4) pageHtml.set(id, '<h2 id="aug-none">オーグメント（値は未確認）</h2><p class="note">オーグメントが付く事がある装備です。付く性能と値は、載せてよい元データで確かめられていないので出していません。ご存じの方は、ページの下の「要望・修正・改善を送る」から教えてください。</p>');
@@ -328,6 +336,7 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     gRow('jse', 'ジョブのマント（インカージョン）', jseG.length, `<b>Detrovio</b>（西アドゥリンのINV.ワークス）に${ilink(9049)}と同盟戦績。付く性能と値はランダム`),
     gRow('cape', 'ジョブマント（アンバスケード）', cape.length, `<b>Gorpa-Masorpa</b>（マウラ G-9）に${C.mats.map(m => ilink(m.item)).join('・')}。素材ごとに性能を1つずつ選べる`),
     gRow('unity', 'ユニティで強化する装備', uni.length, `<b>ユニティ・コンコードのNPC</b>（三国・西アドゥリン）に${[4086, 4087, 4088].map(i => ilink(i)).join('・')}のどれかとユニティポイント。ランク15まで上げる`),
+    gRow('absolved', 'ホープ・トラスト・ブレーブ・ジャスト・慈悲の防具（リンバス）', abE.length, `<b>Temenos Furnace・Apollyon Furnace</b>（テメナス・アポリオンの入口）で、${[10001, 10002, 10003, 10004, 10005].map(i => ilink(i)).join('・')}のどれか（系統で決まる）と粒子を使う。ランク30まで上げる`),
     gRow('auge', 'アウゲー・ダデュコ・テロパノなどの武器（リンバス）', agE.length, `<b>Temenos Furnace・Apollyon Furnace</b>（テメナス・アポリオンの入口）で、${byJa('五光の輝石')}と粒子を使う。ランク30まで上げる`),
     gRow('limbus', 'リンバスの耳・指・背の装備', lim.length, `<b>Temenos Furnace・Apollyon Furnace</b>（テメナス・アポリオンの入口）に${ilink(9999)}か${ilink(10000)}。ランク30まで上げる`),
   ]) + gT('戦い・錬成・試練で付ける', [
@@ -468,6 +477,10 @@ ${r2.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(i
 <p>テメナスとアポリオンの入口のNPCに、${ilink(9999)}か${ilink(10000)}と一緒に渡して強化します。書いてある性能が全部付きます。</p>
 <div class="tbl augo"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（ランク30）</div></div>${lim.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${limV(x)}</div></div>`).join('')}</div>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
+<h2 id="absolved">リンバスの免罪防具をランク30まで強化した時（${abE.length}品）</h2>
+<p>${abP('系統ごとの輝石')}どの部位も、同じ系統の3つの段で値は同じです。</p>
+<div class="tbl augo"><div class="r h"><div class="c-n">装備（3つの段）</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">使う輝石</div></div>${abE.filter((x, i) => i % 3 === 0).map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${[id, id + 1, id + 2].map(i => ilink(i)).join('<br>')}</div><div class="c-fx">${setV(x.l)}${x.un ? '<small class="nl">（魔攻と契約の履行ダメージは未確認の値）</small>' : ''}</div><div class="c-bt">${ilink(x.m)}</div></div>`).join('')}</div>
+<p class="note">この節の元データ：${abE.filter((x, i) => i % 15 === 0).map(([id, x]) => abA(id, x)).join('・')}（転載・改変・引用が自由な文章として公開されている物です）。</p>
 <h2 id="auge">アウゲー・ダデュコ・テロパノなどの武器（リンバス・${agE.length}品）</h2>
 <p>${agP}${agE.length}品のうち${agE.filter(([, x]) => x.r === 30).length}品はランク30の値、${agE.filter(([, x]) => x.r >= 10 && x.r < 30).length}品は記録のある途中のランクの値です。残りは、まだ値を確かめられていません：${agE.filter(([, x]) => x.r < 10).map(([id]) => ilink(id)).join('・')}</p>
 <div class="tbl augo"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント</div><div class="c-bt">ランク</div></div>${agV.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${setV(x.l)}</div><div class="c-bt">${agR(x)}</div></div>`).join('')}</div>
