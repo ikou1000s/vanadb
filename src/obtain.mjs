@@ -290,7 +290,7 @@ export function makeObtain(ctx) {
     h = h.replace(/(第\d+ウォーク)\u0001\s*(?:-\s*)?\(?\s*surged?(?:\s+walk)?\s+only\s*\)?\.?/gi, '$1\u0001（強化版のウォークだけ）').replace(/(第\d+ウォーク)\u0001\s*\(\s*surged\s*\)/gi, '$1\u0001（強化版）');
     return h.replace(/\u0000|\u0001/g, '').replace(/\s+/g, ' ').trim();
   };
-  const head = s => { const t = wikiTags(s).replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
+  const head = s => { const t = wikiTags(s).replace(/\[\[:Category:([^\]|]+)\]\]/gi, '[[$1]]').replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
     // 見出しの飾り（{{Gil Icon|h3}}）と閉じ方の崩れた記法（[[Curio Vendor Moogle}}・{Cl|…}}）が文字のまま出ていた（12/3まで）
     .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); const k = low(t.replace(/\s*:\s*$/, '')); return HEAD_ONLY[k] || HEAD[k] || EVT[k] || LINK_JA[k] || t; };
   // 12/4 10:2x 見出しの後ろの「:」（<u>Dropped By:</u>）で訳が引けていなかった → 「:」を外して引く。季節のイベント名（Starlight Celebration など）は本文と同じ EVT の訳で
@@ -354,7 +354,13 @@ export function makeObtain(ctx) {
       const rows = []; let cur = [];
       const flush = () => { if (cur.length) rows.push(cur.join(' ・ ')); cur = []; };
       let depth = 0; // 何行にもまたがる {{ … }} は読み飛ばす
+      let com = false; // ウィキのコメント（<!-- … -->）は出さない。何行にもまたがる物も（12/24・8197）
       for (let l of sevJoin(ls)) {
+        if (com) { if (!/-->/.test(l)) continue; com = false; l = l.replace(/^[\s\S]*?-->/, ''); }
+        l = l.replace(/<!--[\s\S]*?-->/g, '');
+        if (/<!--/.test(l)) { com = true; l = l.replace(/<!--[\s\S]*$/, ''); }
+        if (!l.trim()) continue;
+        if (/^(?:(?:class|style|valign|align|width|colspan|rowspan|bgcolor)="[^"]*"\s*)+$/i.test(l.trim())) { flush(); continue; } // 表の行の飾りだけの行が文字のまま出ていた（12/24・4097・18428）
         const open = (l.match(/\{\{/g) || []).length, close = (l.match(/\}\}/g) || []).length;
         if (depth > 0) { depth += open - close; continue; }
         if (open > close) { depth = open - close; continue; }
