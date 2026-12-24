@@ -5,7 +5,7 @@ import path from 'node:path';
 import { readLua } from './lua.mjs';
 
 export function writeExtra(ctx) {
-  const { JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq } = ctx;
+  const { mobName, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq } = ctx;
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const load = f => (fs.existsSync(path.join(DATA, f + '.lua')) ? [...readLua(path.join(DATA, f + '.lua')).values()].filter(x => x.ja && x.ja !== '.') : []);
@@ -99,7 +99,11 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   counts.mab = mab.length;
   // 使うモンスターの系統（fetch_lsb.mjs の mabFam。日本語名は src/mob_families.json、無い物は英語のまま）
   const lsbAll = fs.existsSync(lsbF) ? JSON.parse(fs.readFileSync(lsbF, 'utf8')) : {};
-  { const mF = path.join(DATA, 'mobs.json'); if (fs.existsSync(mF)) mergeSkills(lsbAll, JSON.parse(fs.readFileSync(mF, 'utf8'))); }
+  // 技 → 使うNM（系統から分からない技だけに出す）。[名前, エリア番号]
+  const nmBySk = new Map();
+  { const mF = path.join(DATA, 'mobs.json'); if (fs.existsSync(mF)) { const M = JSON.parse(fs.readFileSync(mF, 'utf8')); mergeSkills(lsbAll, M);
+    for (const [k, v] of Object.entries(M.nmInfo || {})) for (const s of v.sk || []) { const i = k.indexOf('|'), n = (mobName ? mobName(k.slice(i + 1)) : k.slice(i + 1)); if (/\?\?\?/.test(n)) continue; if (!nmBySk.has(s)) nmBySk.set(s, new Map()); if (!nmBySk.get(s).has(n)) nmBySk.get(s).set(n, +k.slice(0, i)); } } }
+  const nmCell = id => { const l = [...(nmBySk.get(id) || [])].sort((a, b) => (a[0] < b[0] ? -1 : 1)); return l.length ? `<small>NM：${l.slice(0, 3).map(([n]) => esc(n)).join('・')}${l.length > 3 ? ` ほか${l.length - 3}` : ''}</small>` : ''; };
   const mabFam = lsbAll.mabFam || null;
   const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8'));
   const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -111,7 +115,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   const famPick = mabFam ? `<div class="row"><label>種族</label><select class="fampick" onchange="var i=document.querySelector('.tfilter[data-for=ma]');i.value=this.value;i.dispatchEvent(new Event('input'))"><option value="">すべて</option>${[...ecoGroups].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([e, fs2]) => `<optgroup label="${esc(e)}">${fs2.sort((a, b) => famJa(a).localeCompare(famJa(b), 'ja')).map(f => `<option value="${esc(famJa(f))}">${esc(famJa(f))}（${famCount.get(f)}）</option>`).join('')}</optgroup>`).join('')}</select></div>` : '';
   const withFam = mab.filter(t => famsOf(t).length).length;
   page('monster-abilities.html', `モンスターの技の一覧（${mab.length}件）`, `FF11のモンスターの技${mab.length}件（日本語名・英語名${mabFam ? '・使うモンスターの種族' : ''}）。名前${mabFam ? 'と種族' : ''}で絞り込めます。`, 'モンスターの技', `${mab.length}件`,
-    `${mabFam ? `<p class="lead">「使う種族」は、その技を使うモンスターの系統です（2種類以上なら全部）。${withFam}件に付いています。NM専用・フェイス・ペット・イベントの技などは、たどれない物があり「—」です。</p>` : ''}${famPick}${filterBox('ma')}<div class="tbl simple${mabFam ? ' mab' : ''}" id="ma"><div class="r h"><div class="c-n">技</div><div class="c-fx">英語名</div>${mabFam ? '<div class="c-fam">使う種族</div>' : ''}<div class="c-x">用語辞典</div></div>${mab.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b></div><div class="c-fx">${esc(t.en)}</div>${mabFam ? `<div class="c-fam">${famsOf(t).map(f => `<span class="fam">${esc(famJa(f))}</span>`).join('') || '<span class="nl">—</span>'}</div>` : ''}<div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
+    `${mabFam ? `<p class="lead">「使う種族」は、その技を使うモンスターの系統です（2種類以上なら全部）。${withFam}件に付いています。系統から分からない技は、使うNMの名前を出しています。フェイス・ペット・イベントの技などは、たどれない物があり「—」です。</p>` : ''}${famPick}${filterBox('ma')}<div class="tbl simple${mabFam ? ' mab' : ''}" id="ma"><div class="r h"><div class="c-n">技</div><div class="c-fx">英語名</div>${mabFam ? '<div class="c-fam">使う種族</div>' : ''}<div class="c-x">用語辞典</div></div>${mab.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b></div><div class="c-fx">${esc(t.en)}</div>${mabFam ? `<div class="c-fam">${famsOf(t).map(f => `<span class="fam">${esc(famJa(f))}</span>`).join('') || nmCell(t.id) || '<span class="nl">—</span>'}</div>` : ''}<div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
 
   // 系統ごとの耐性（fetch_lsb.mjs の famRes・mobRes＝LSB sql/mob_resistances.sql）
   const famRes = lsbAll.famRes || null, mobRes = lsbAll.mobRes || {};

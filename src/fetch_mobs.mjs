@@ -79,7 +79,7 @@ function nmInfoOf(my, zid) {
     const sk = skB ? [...skB[1].matchAll(/- ([A-Za-z0-9_]+)/g)].map(m => skillId[m[1]]).filter(Boolean) : skillLists[one(/^    skill_list:\s*(\S+)/m)] || [];
     if (sk.length) o.sk = [...new Set(sk)];
     const spB = /^    spells:\s*\n((?:      - .*\n?)+)/m.exec(b);
-    o._sp = spB ? [...spB[1].matchAll(/- ([a-z0-9_]+)/g)].map(m => [spellId[m[1]], 0, 0]).filter(x => x[0]) : spellLists[one(/^    spell_list:\s*(\S+)/m)] || [];
+    o._sp = spB ? [...spB[1].matchAll(/- ([a-z0-9_]+)/g)].map(m => [spellId[m[1]], 0, 0]).filter(x => x[0]) : [...(spellLists[one(/^    spell_list:\s*(\S+)/m)] || [])]; // 写しを使う（下で空にするので、元の組のままだと同じ組のほかのNMの魔法まで消える。2026-12-25 直し）
     o._spl = !spB;
     const ty = one(/^        type:\s*(\[[^\]]*\])/m) || '';
     o.how = /lottery/.test(ty) ? 'lot' : /weather/.test(ty) ? 'wea' : /at_night/.test(ty) ? 'night' : /scripted/.test(ty) ? 'scr' : '';
@@ -162,5 +162,9 @@ for (const m of roe.matchAll(/\[(\d+)\]\s*=\s*\{\s*--\s*Subjugation:\s*([^\r\n]+
   const items = [...rw.matchAll(/xi\.item\.([A-Z0-9_]+)/g)].map(x => idByKey.get(x[1].toLowerCase())).filter(Boolean);
   out.roe.push([Number(m[1]), name, zids, num('sparks'), num('exp'), items, uc]);
 }
+// 並びを固定する：エリアを同時に読むので、足した順は毎回変わる。そのままだと、同じ中身でも毎日「変わったページ」になる（2026-12-25）
+const byKey = o => Object.fromEntries(Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
+out.nmInfo = byKey(out.nmInfo); out.famSk = byKey(out.famSk); out.fams = byKey(out.fams);
+for (const k of Object.keys(out.fams)) { out.fams[k] = byKey(out.fams[k]); for (const l of Object.values(out.fams[k])) l.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)); }
 fs.writeFileSync(path.join(DATA, 'mobs.json'), JSON.stringify(out));
 console.log('エリア', out.zones, 'モンスター', out.mobs, 'ドロップのあるアイテム', Object.keys(out.drops).length, 'ぬすむ', Object.keys(out.steal).length, 'NM', Object.values(out.nms).reduce((a, l) => a + l.length, 0), 'エミネンスのNM討伐', out.roe.length);
