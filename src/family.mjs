@@ -19,6 +19,47 @@ export function famKeys(lsb, mobsData) {
   return has;
 }
 
+// エリア番号 → [[系統, Map(名前 → [最低Lv, 最高Lv])], …]（ふつうの敵。地図のページと level.html 用）
+export function zoneMobs(mobsData, mobName) {
+  const out = new Map();
+  for (const [k, zs] of Object.entries((mobsData && mobsData.fams) || {})) for (const [z, l] of Object.entries(zs)) {
+    const m = new Map(); for (const [n0, lo, hi] of l) { const n = mobName(n0), h = m.get(n); if (!h) m.set(n, [lo, hi]); else if (hi) m.set(n, [h[1] ? Math.min(h[0], lo) : lo, Math.max(h[1], hi)]); }
+    if (!out.has(+z)) out.set(+z, []); out.get(+z).push([k, m]);
+  }
+  return out;
+}
+export const lvText = (lo, hi) => (hi ? `Lv${lo}${hi !== lo ? `〜${hi}` : ''}` : '');
+const span = m => { const l = [...m.values()].filter(x => x[1]); return l.length ? [Math.min(...l.map(x => x[0])), Math.max(...l.map(x => x[1]))] : [999, 0]; };
+// 地図のページの「このエリアの敵」
+export function zoneMobsHtml(list, keys, { esc, BASE }) {
+  if (!list || !list.length) return '';
+  const L = list.map(([k, m]) => [k, m, ...span(m)]).sort((a, b) => a[2] - b[2] || a[3] - b[3] || famJa(a[0]).localeCompare(famJa(b[0]), 'ja'));
+  const row = ([k, m, lo, hi]) => `<div class="r"><div class="c-n">${keys.has(k) ? `<a href="${BASE}mob/${k}.html">${esc(famJa(k))}</a>` : `<b>${esc(famJa(k))}</b>`}${hi ? `<small>${lvText(lo, hi)}</small>` : ''}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + (x[1] && m.size > 1 ? `<small>（${lvText(x[0], x[1])}）</small>` : '')).join('・')}</div></div>`;
+  return `<h3 id="mobs">このエリアの敵（レベル順） <span class="cnt">${L.length}系統</span></h3><p class="note">NMを除いた、いつもいる敵です。系統の名前を押すと、弱点と使う技を見られます。ほかのエリアも含めて選ぶなら <a href="${BASE}level.html">レベルから敵とエリアを探す</a>。</p><div class="tbl simple2"><div class="r h"><div class="c-n">系統</div><div class="c-fx">敵の名前（ゲームの中と同じ英語の表記）</div></div>${L.map(row).join('')}</div>`;
+}
+// レベルから敵とエリアを探す → level.html
+const BANDS = [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25], [26, 30], [31, 35], [36, 40], [41, 45], [46, 50], [51, 55], [56, 60], [61, 65], [66, 70], [71, 75], [76, 80], [81, 85], [86, 90], [91, 99], [100, 109], [110, 119], [120, 150]];
+export function writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
+  const Z = readLua(path.join(DATA, 'zones.lua')), mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1])), all = zoneMobs(mobsData, mobName); let rows = 0;
+  const B = BANDS.map(([a, b]) => { const r = [];
+    for (const [z, l] of all) { const zj = (Z.get(z) || {}).ja || ''; if (!zj || zj === 'unknown' || zj.startsWith('デュナミス')) continue;
+      const f = l.map(([k, m]) => [k, span(new Map([...m].filter(([, [lo, hi]]) => hi && lo <= b && hi >= a)))]).filter(x => x[1][1]).sort((x, y) => x[1][0] - y[1][0] || x[1][1] - y[1][1]);
+      if (f.length) r.push([z, zj, f]); }
+    r.sort((x, y) => y[2].length - x[2].length || x[1].localeCompare(y[1], 'ja')); rows += r.length; return [a, b, r]; }).filter(x => x[2].length);
+  if (rows < 300) throw new Error('レベルから探すページの行が少なすぎる：' + rows);
+  const nm = (a, b) => (b >= 150 ? `Lv${a}〜` : `Lv${a}〜${b}`);
+  fs.writeFileSync(path.join(SITE, 'level.html'), head(`レベルから敵とエリアを探す｜レベル上げの狩り場選びに｜${SITE_SHORT}`, `FF11の敵をレベルの帯ごとに分け、どのエリアにどの系統が何レベルでいるかを一覧に。レベル上げ・スキル上げの狩り場選びに。`, `${ORIGIN}/level.html`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › レベルから敵とエリアを探す</p><h1>レベルから敵とエリアを探す</h1>
+<p class="lead">敵のレベルの帯を選ぶと、そのレベルの敵がいるエリアと系統が出ます。エリアの名前を押すと、地図と敵の名前を見られます。</p>
+<p class="note">NM・デュナミス・催しや呼び出しの時だけ出る敵は入れていません。有志が公開しているゲームのデータから作った一覧で、狩りやすさは見ていません。レベルごとの必要経験値は <a href="${BASE}exp.html">レベル上げと経験値</a> に。</p>
+<nav class="bands">${B.map(([a, b, r]) => `<a href="#lv${a}" data-band="${nm(a, b)}">${nm(a, b)}<span>${r.length}</span></a>`).join('')}</nav>
+<div class="row"><label>エリア・系統</label><input type="search" class="tfilter" data-for="lvt" placeholder="エリアや系統の名前で絞る（例：クフィム・ゴブリン）"></div>
+<div class="tbl simple2" id="lvt"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">そのレベルの敵の系統</div></div>${B.map(([a, b, r]) => `<div class="band" id="lv${a}" data-band="${nm(a, b)}">${nm(a, b)} <span>${r.length}エリア</span></div>${r.map(([z, zj, f]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}</div><div class="c-fx">${f.map(([k, [lo, hi]]) => `${esc(famJa(k))}<small>（${lo === hi ? lo : `${lo}〜${hi}`}）</small>`).join('・')}</div></div>`).join('')}`).join('')}</div>
+<p class="same"><a href="${BASE}exp.html">レベル上げと経験値</a><a href="${BASE}mob/index.html">モンスターの系統（弱点・技）</a><a href="${BASE}skill.html">スキル</a><a href="${BASE}maps/index.html">地図</a></p>
+</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+  return { rows, bands: B.length, urls: [`${ORIGIN}/level.html`], tile: tile(`${BASE}level.html`, 'レベルから敵とエリアを探す（狩り場）', B.length, '狩', 'ex hot') };
+}
+
 export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const lua = f => readLua(path.join(DATA, f)), N = lsb.famName, keys = famKeys(lsb, mobsData);
   const MAB = lua('monster_abilities.lua'), Z = lua('zones.lua'), blue = new Map([...lua('spells.lua').values()].filter(s => s.type === 'BlueMagic' && !s.unlearnable && s.ja).map(s => [s.ja, s.id]));
@@ -68,7 +109,7 @@ export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, 
     const nmH = zs.length ? `<h2 id="nm">この系統のNM <span class="cnt">${d.n}体</span></h2><div class="tbl simple2">${th}${zs.slice(0, zs.length > 30 ? 25 : 30).map(row).join('')}</div>${zs.length > 30 ? `<details class="abmore"><summary>残りの${zs.length - 25}エリアを見る</summary><div class="tbl simple2">${th}${zs.slice(25).map(row).join('')}</div></details>` : ''}<p class="note">NMの名前を押すと、湧き方・技・落とす物を載せた地図のページへ移ります。</p>` : '';
     const ms = [...d.mob].map(([z, m]) => [z, (Z.get(z) || {}).ja || '', m, Math.min(...[...m.values()].map(x => x[1] ? x[0] : 999)), Math.max(...[...m.values()].map(x => x[1]))]).filter(x => x[1] && x[1] !== 'unknown').sort((x, y) => x[3] - y[3] || x[4] - y[4] || x[1].localeCompare(y[1], 'ja'));
     const mrow = ([z, zj, m, lo, hi]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}${hi ? `<small>${lvT(lo, hi)}</small>` : ''}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + (x[1] ? `<small>（${lvT(x[0], x[1])}）</small>` : '')).join('・')}</div></div>`, mth = '<div class="r h"><div class="c-n">エリア（レベル順）</div><div class="c-fx">敵の名前</div></div>';
-    const mobH = ms.length ? `<h2 id="mob">いるエリアとレベル <span class="cnt">${ms.length}エリア</span></h2><div class="tbl simple2">${mth}${ms.slice(0, ms.length > 30 ? 25 : 30).map(mrow).join('')}</div>${ms.length > 30 ? `<details class="abmore"><summary>残りの${ms.length - 25}エリアを見る</summary><div class="tbl simple2">${mth}${ms.slice(25).map(mrow).join('')}</div></details>` : ''}<p class="note">NMを除いた、ふつうの敵です。名前はゲームの中と同じ英語の表記。データに記録がある敵だけなので、アドゥリンより後のエリアなど、ほかにもいることがあります。</p>` : '';
+    const mobH = ms.length ? `<h2 id="mob">いるエリアとレベル <span class="cnt">${ms.length}エリア</span></h2><div class="tbl simple2">${mth}${ms.slice(0, ms.length > 30 ? 25 : 30).map(mrow).join('')}</div>${ms.length > 30 ? `<details class="abmore"><summary>残りの${ms.length - 25}エリアを見る</summary><div class="tbl simple2">${mth}${ms.slice(25).map(mrow).join('')}</div></details>` : ''}<p class="note">NMを除いた、ふつうの敵です。名前はゲームの中と同じ英語の表記。データに記録がある敵だけなので、ほかにもいることがあります。催しや呼び出しの時だけ出る敵は入れていません。</p>` : '';
     const sib = eco ? list.filter(x => x !== d && ecoJa(x.eco) === eco) : [], kl = KILLER[d.eco];
     const what = [v && '弱点と耐性', skH && '使う技', blH && '青魔法', mobH && 'いるエリア', nmH && 'NM'].filter(Boolean);
     let html = head(`${d.ja}の${what.join('・')}｜モンスターの系統｜${SITE_SHORT}`, `FF11のモンスター「${d.ja}」（${en}）の${what.join('・')}。${w.length ? `効きやすい属性は${w.join('・')}。` : ''}${sk.length + only.length ? `使う技${sk.length + only.length}種類。` : ''}${d.n ? `NM${d.n}体。` : ''}`, `${ORIGIN}/mob/${d.k}.html`)

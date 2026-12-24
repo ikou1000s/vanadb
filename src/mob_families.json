@@ -29,7 +29,7 @@
     "wynav": "ウィナフ", "xzomit": "ゾミト", "yovra": "ヨヴラ", "ghrah": "ゴラホ", "zdei": "ゼデー", "belladonna": "ベラドンナ", "leafkin": "リフキン", "panopt": "パノプト", "rafflesia": "ラフレシア", "snapweed": "スナップウィード",
     "yggdreant": "イグドリア", "bztavian": "バズテヴィア", "chapuli": "チャプリ", "chigoe": "チゴー", "gnat": "ナット", "lucani": "鍬形", "mantid": "マンティス", "mosquito": "モスキート", "twitherym": "トウィザリム", "amoeban": "アメーバン",
     "clionidae": "クリオニッド", "limule": "リミュル", "murex": "ミュレクス", "omega": "オメガ", "ultima": "アルテマ", "mammet": "マメット", "defiant": "デフィアント", "doomed": "ドゥーム", "naraka": "ナラカ", "wamouracampa": "ワモーラ（幼虫）",
-    "orcish_warmachine": "オークの戦闘機械"
+    "orcish_warmachine": "オークの戦闘機械", "flock_bat": "コウモリ（編隊）", "bugbear": "バグベア"
   },
   "_alias": "名前をゲーム内の呼び名（品「◯◯の知識I」）に直した系統の、前の呼び名。検索で前の呼び名でも出すため（2026-12-25）",
   "alias": {"sea_monk":"シーモンク","marid":"マリド","rabbit":"ラビット","ram":"ラム","sheep":"シープ","tiger":"タイガー","bat":"バット","bird":"バード","hippogryph":"ヒポグリフ","lizard":"リザード","funguar":"フングール","treant":"トレント","bee":"ビー","beetle":"ビートル","scorpion":"スコーピオン","amphiptere":"アンフィプテール","hydra":"ヒドラ","wyrm":"ワイアーム"}

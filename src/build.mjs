@@ -14,7 +14,7 @@ import { writeSetBonus } from './setbonus.mjs';
 import { writeAbGear } from './abgear.mjs';
 import { writeAddEffect } from './addeffect.mjs';
 import { writeCondGear } from './condgear.mjs';
-import { writeFamilies } from './family.mjs';
+import { writeFamilies, writeLevel } from './family.mjs';
 import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
@@ -120,7 +120,7 @@ const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(D
 const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
 // 敵の名前の後ろに付く、データの中だけの印（ジョブ・past＝過去のエリア・エリアの略号・番号）を外す。アークエンジェルの2文字（EV・GK など）は区別に要るので残す（2026-12-25 に past・略号・番号も外すようにした）
-const mobName = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
+const mobName = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
 // LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
 const wikiNmAdded = addWikiNms(mobsData, { ROOT, items, zones: zonesW, mobName });
 console.log('ウィキから足したNM', wikiNmAdded);
@@ -814,7 +814,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
 const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足', neck: '首', waist: '腰', back: '背', ear: '耳', ring: '指', shield: '盾', h2h: '拳', dagger: '短', sword: '剣', gsword: '大', axe: '斧', gaxe: '鉞', scythe: '鎌', polearm: '槍', katana: '刀', gkatana: '太', club: '棍', staff: '杖', archery: '弓', marksmanship: '銃', throwing: '投', wind: '笛', string: '琴', handbell: '鈴', fishing: '竿', ammo: '矢', grip: '握' };
 // トップの「そのほか」の節を、用途ごとの小見出しに分ける（2026-12-23 ボス「その他関係も上手く整理しといて」）。表に無いページは最後の組へ
 const MORE_GROUPS = [
-  ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'skill', 'caps', 'trust', 'fame', 'storage']],
+  ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
@@ -842,7 +842,9 @@ const ex = writeExtra({ titleAcq: more.titleAcq, JOB_LIST, head, foot, esc, BASE
 const mp = writeMaps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, items, mobsData, mobName, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('地図', mp.count);
 const fam2 = writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
-ex.home = ex.home.replace('</div></section>', () => fam2.tile + '</div></section>'); ex.urls.push(...fam2.urls); console.log('モンスターの系統', fam2.count, '検索に載せない', fam2.thin, '入口', fam2.link, '青魔法', fam2.blueN);
+ex.home = ex.home.replace('</div></section>', () => fam2.tile + '</div></section>'); ex.urls.push(...fam2.urls); const lv2 = writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => lv2.tile + '</div></section>'); ex.urls.push(...lv2.urls); console.log('レベルから探す', lv2.bands, lv2.rows);
+console.log('モンスターの系統', fam2.count, '検索に載せない', fam2.thin, '入口', fam2.link, '青魔法', fam2.blueN);
 const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), trustCount: more.counts.trust });
 const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });

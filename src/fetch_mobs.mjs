@@ -52,6 +52,7 @@ function famsOf(tp, zid, allLv) {
   for (const b of blocks(tp)) {
     const k = /^  ([A-Za-z0-9_'\-]+):\s*$/m.exec(b); if (!k || !allLv[k[1]]) continue; const one = re => (re.exec(b) || [])[1];
     if (/^    type:.*(notorious|event|battlefield|fished|pet)/m.test(b)) continue;
+    if (/^        type:.*scripted/m.test(b)) continue; // カンパニエ・呼び出し・ペットなど、いつもはいない敵
     const fam = famOfSp[one(/^    species:\s*(\S+)/m)]; if (!fam || fam === 'unclassified') continue;
     const name = (one(/^    display_name:\s*(.+)$/m) || k[1]).trim().replace(/_/g, ' '), sl = one(/^    skill_list:\s*(\S+)/m) || '', l = allLv[k[1]];
     if (sl && skillLists[sl] && skillLists[sl].length) out.famSk[sl] = skillLists[sl];
