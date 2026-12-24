@@ -29,6 +29,7 @@ Object.assign(NAME, { // Oboro の分（用語辞典の段の表の言い方。W
 Object.assign(NAME, { // Divainy-Gamainy（アーケイン・グリプト）の分。用語辞典のスカーミッシュの装備の記事にある言い方。Song Recast Delay は言い方を確かめられず英語のまま
   'waltz potency': 'ワルツ回復量', 'ninjutsu skill': '忍術スキル', 'magic critical hit rate': '魔法クリティカルヒット', souleater: 'ソウルイーター',
 });
+Object.assign(NAME, { 'conserve tp': 'コンサーブTP', 'critical hit damage': 'クリティカルヒットダメージ' }); // 錬成（アブダルスコア）の分。用語辞典の錬成レシピの欄の言い方
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）
 export const statJa = ([who, n, v]) => {

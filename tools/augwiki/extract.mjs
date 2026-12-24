@@ -193,6 +193,21 @@ for (const [t, x] of Object.entries(D)) {
 }
 for (const [ids, m] of dg0) for (const id of ids) if (!out[id]) out[id] = { k: 'divainy0', ...(m ? { m } : {}) };
 console.log('Divainy-Gamainy 値あり', dg, '品／値の記載なし', dg0.flatMap(x => x[0]).length, '品');
+// ---- 錬成でアブダルスコアを合わせて付ける装備（ヴォイドウォッチの防具。付く性能は1つで決まっている）---- 幅「+5~6」は大きい方（HQの値）を取る。n＝アブダルスコアの数
+let abd = 0;
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/\[\[Abdhaljs's Honor\]\]/.test(sec) || !/synerg/i.test(sec) || !x.ids.length || out[x.ids[0]]) continue;
+  const ls = sec.split('\n').map(l => l.trim()).filter(l => /^\*/.test(l)).map(l => l.replace(/'''"\[\[[^\]|]*\|Refresh\]\]"'''\s*([+\-][\d~]+)/, '{{stat|Refresh|$1}}'));
+  const r = ls.map(dline);
+  if (ls.length !== 1 || !r[0] || r[0].some(y => y[2] === '?')) { bad.push([t, '錬成（アブダルスコア）', ls[r.findIndex(y => !y)] || '値なし']); continue; }
+  for (const y of r[0]) if (/^haste$/i.test(y[1])) y[2] = y[2].replace('%', ''); // ゲームの表記では％が付かない
+  for (const id of x.ids) { out[id] = { k: 'abd', n: +(/using (\d) \[\[Abdhaljs/.exec(sec) || [, 1])[1], p: [['', r]] }; abd++; }
+}
+// 用語辞典の錬成レシピと突き合わせた結果（check_abd.mjs）：元の装備（ラブン・パエアンなど）はアブダルスコア3個、強い方（フギン・イアソ・改など）は1個。イアソタイツの「ヘイスト-4」はウィキの書き間違い
+for (const id of [10400, 10404, 10538, 10565, 10569, 10635, 11873, 11877]) if (out[id] && out[id].k === 'abd') out[id].n = 3;
+{ const y = out[10574] && out[10574].p[0][1][0][0]; if (y && y.join('|') === '|haste|-4') { y[2] = '+4'; out[10574].f = 1; } else console.log('直す所が見つからない（ウィキが直った？）', 10574); }
+for (const id of [10400, 10401, 10535, 10538, 10565, 10566, 10569, 10635, 11873, 11874, 11877]) if (out[id] && out[id].k === 'abd') out[id].w = 1; // 辞典に値が無く（「?」か空欄）、ウィキだけが根拠
+console.log('錬成（アブダルスコア）', abd, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
 console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));

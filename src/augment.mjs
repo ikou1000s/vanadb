@@ -137,14 +137,21 @@ export function writeAugment(ctx) {
     if (!byItem.has(id)) byItem.set(id, null);
   }
   for (const [id, w] of dgv0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-divainy0">オーグメント（Divainy-Gamainyで付ける）</h2><p class="note">西アドゥリン（J-10）のNPC「Divainy-Gamainy」に${w.m ? stone(w.m) : '霊石'}と同盟戦績（ベヤルド）を渡すと、アーケイン・グリプト（オーグメント）を刻めます。付く値は、載せてよい元データで確かめられていないので出していません。</p>`);
+  // 錬成でアブダルスコアを合わせて付ける装備（ヴォイドウォッチの防具・12/24）。付く性能は1つで決まっていて、錬成の結果がHQだと値が大きい。w＝用語辞典に値が無く、元データだけが根拠
+  const abd = Object.entries(W).filter(([id, w]) => w.k === 'abd' && items.get(+id)).map(([id, w]) => [+id, w]);
+  for (const [id, w] of abd) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-abd">オーグメント（錬成で付ける・最大の値）</h2><p class="note">錬成（皆伝）で、この装備と${ilink(3558)}${w.n}個を合わせると付きます。付く性能は下の1つで、<b>一番大きい時の値</b>です（錬成の結果がHQでないと、少し小さい値になる事があります）。付けたオーグメントは、錬成（名取）でこの装備だけを入れると外せます。元データ：${WSRC}を日本語の表記に直した物。${w.f ? '元データとFF11用語辞典で値が違った所は、用語辞典の値に合わせています。' : ''}${w.w ? 'この装備の値は、FF11用語辞典では確かめられていません（元データだけが根拠です）。' : w.f ? '' : 'FF11用語辞典の錬成レシピの値と一致しています。'}<a href="${BASE}augment.html#abd">オーグメント一覧で見る</a></p>`
+      + `<div class="tbl augp"><div class="r h"><div class="c-n">付け方</div><div class="c-fx">付くオーグメント（最大）</div></div><div class="r"><div class="c-n"><b>錬成</b></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div></div></div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
   if (unknown.size) console.log('オーグメント：日本語にできなかった性能名', [...unknown].map(([k, v]) => `${k}×${v}`).join('・'));
 
   const rel = 'augment.html';
-  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
-    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
-<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。錬成・醴泉島などの装備の分は、まだ載せていません（順に足していきます）。</p>
-<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
+  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・錬成・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
+    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、錬成でアブダルスコアを合わせて付ける装備${abd.length}品の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・錬成${abd.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
+<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>錬成</b>＝ヴォイドウォッチの防具に、錬成でアブダルスコアを合わせて付ける物。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。錬成のうち免罪符の断片・四神の印章の欠片で付ける分と、醴泉島などの装備の分は、まだ載せていません（順に足していきます）。</p>
+<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#abd">錬成で付ける装備</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
 <h2 id="odyssey">オデシーの装備をランク30まで強化した時（${ody.length}品）</h2>
 <p>ニャメの防具はType A〜Dから1つを選ぶ方式、ほかは書いてある性能が全部付きます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="od" placeholder="装備の名前・オーグメントで絞る（例：ニャメ、ストアTP）"></div>
@@ -175,6 +182,12 @@ ${obo.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><d
 <div class="tbl augo" id="dv"><div class="r h"><div class="c-n">装備</div><div class="c-fx">候補（最大の値）</div><div class="c-bt">渡す石</div></div>
 ${dgv.map(([id, w]) => w.p.map(([g, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>${DGS[g]}</b> ${l.map(span).join(' ')}</div><div class="c-bt"><small class="nl">石：</small>${ilink(w.m)}</div></div>`).join('')).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。性能名を日本語の表記に直しています（言い方を確かめられない物は英語のまま）。値はFF11用語辞典と1品ずつは照合していません。「値は未確認」は、付く事だけが元データにある性能です。</p>
+<h2 id="abd">錬成でアブダルスコアを合わせて付ける時（${abd.length}品）</h2>
+<p>ヴォイドウォッチの防具（ラブン・フギン・天龍・パエアン・イアソ・スプリナなど）に、錬成（皆伝）で${ilink(3558)}を合わせて付ける分です。付く性能は装備ごとに1つで決まっていて、下は<b>一番大きい時の値</b>です（錬成の結果がHQでないと、少し小さい値になる事があります）。付けたオーグメントは、錬成（名取）でその装備だけを入れると外せます。</p>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="ab" placeholder="装備の名前・オーグメントで絞る（例：天龍、ヘイスト）"></div>
+<div class="tbl augo" id="ab"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">アブダルスコア</div></div>
+${abd.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}${w.w ? ' <small class="nl">（辞典では未確認）</small>' : ''}</div><div class="c-bt"><small class="nl">数：</small>${w.n}個</div></div>`).join('')}</div>
+<p class="note">この節の元データ：${WSRC}。FF11用語辞典の錬成レシピの値と突き合わせ、${abd.filter(([, w]) => !w.w).length}品は一致（違った1品は用語辞典の値に合わせています）。「辞典では未確認」の${abd.filter(([, w]) => w.w).length}品は、用語辞典に値が無く、元データだけが根拠です。アブダルスコアの数は用語辞典のレシピに合わせています。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
 <h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>
