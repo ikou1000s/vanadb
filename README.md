@@ -11,6 +11,8 @@ node src/build.mjs   # site/ を作り直す（装備 約1.55万ページ＋絞�
 py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る → http://127.0.0.1:8791/
 ```
 
+自動公開（.github/workflows/deploy.yml）は、送った時（push）だけ、その日（日本時間5時区切り）に取ったデータを使い回す。毎日の回と手動の回は、いつも新しく取る。src/fetch*.mjs・net.mjs・lua.mjs を変えた時は取り直す。取り直したい時は手動の回（gh workflow run deploy.yml）。
+
 ## 中身
 - データの元：Windower Resources（GitHub・BSD-3）。毎月のバージョンアップに追随。性能はゲーム内の説明文から分解（src/build.mjs の parseStats）。「ペット:」以降はペット、それ以外の「◯◯:」（潜在能力など）以降は条件付きとして絞り込みに入れない。
 - ブログとのつなぎ：fc2-updater/gear_index.html（記事173の元）から「装備名→使っているセット」を読み、装備ページにリンクを出す（src/blog.mjs）。
