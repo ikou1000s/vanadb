@@ -19,6 +19,15 @@ export function famKeys(lsb, mobsData) {
   return has;
 }
 
+// 技 → 使う系統（lsb.mabFam）に、ふつうの敵の技の組（mobs.json の fams・famSk）から分かる分を足す（2026-12-25）。
+// 元の作り方（mob_pools）では、トンベリ・サハギン・アンティカなど約50系統が0件だった。別の敵の組を仮に流用している物（モスキート→bee など）が混ざるので、組の名前に系統の名前の先頭3字が入る物だけ
+export function mergeSkills(lsb, mobsData) {
+  if (!lsb || !lsb.famName || !lsb.mabFam || !mobsData || !mobsData.fams) return 0;
+  const idOf = new Map(Object.entries(lsb.famName).map(([i, k]) => [k, +i])); let add = 0;
+  for (const [k, zs] of Object.entries(mobsData.fams)) { const f = idOf.get(k); if (f == null) continue;
+    for (const sl of new Set(Object.values(zs).flat().map(x => x[3]).filter(x => x && x.includes(k.slice(0, 3))))) for (const t of mobsData.famSk[sl] || []) { const l = lsb.mabFam[t] || (lsb.mabFam[t] = []); if (!l.includes(f)) { l.push(f); add++; } } }
+  return add;
+}
 // エリア番号 → [[系統, Map(名前 → [最低Lv, 最高Lv])], …]（ふつうの敵。地図のページと level.html 用）
 export function zoneMobs(mobsData, mobName) {
   const out = new Map();

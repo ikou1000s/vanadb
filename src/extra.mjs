@@ -1,5 +1,6 @@
 // そのほかの一覧（Windower Resources・BSD）：称号・マウント・メリットポイント・ジョブポイント・ジョブ特性・状態・モンスターの技・モンストロス・エリア
 import fs from 'node:fs';
+import { mergeSkills } from './family.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 
@@ -98,6 +99,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   counts.mab = mab.length;
   // 使うモンスターの系統（fetch_lsb.mjs の mabFam。日本語名は src/mob_families.json、無い物は英語のまま）
   const lsbAll = fs.existsSync(lsbF) ? JSON.parse(fs.readFileSync(lsbF, 'utf8')) : {};
+  { const mF = path.join(DATA, 'mobs.json'); if (fs.existsSync(mF)) mergeSkills(lsbAll, JSON.parse(fs.readFileSync(mF, 'utf8'))); }
   const mabFam = lsbAll.mabFam || null;
   const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8'));
   const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');

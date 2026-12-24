@@ -14,7 +14,7 @@ import { writeSetBonus } from './setbonus.mjs';
 import { writeAbGear } from './abgear.mjs';
 import { writeAddEffect } from './addeffect.mjs';
 import { writeCondGear } from './condgear.mjs';
-import { writeFamilies, writeLevel } from './family.mjs';
+import { writeFamilies, writeLevel, mergeSkills } from './family.mjs';
 import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
@@ -121,6 +121,7 @@ const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
 // 敵の名前の後ろに付く、データの中だけの印（ジョブ・past＝過去のエリア・エリアの略号・番号）を外す。アークエンジェルの2文字（EV・GK など）は区別に要るので残す（2026-12-25 に past・略号・番号も外すようにした）
 const mobName = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
+console.log('技を使う系統を足した', mergeSkills(lsb, mobsData));
 // LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
 const wikiNmAdded = addWikiNms(mobsData, { ROOT, items, zones: zonesW, mobName });
 console.log('ウィキから足したNM', wikiNmAdded);
