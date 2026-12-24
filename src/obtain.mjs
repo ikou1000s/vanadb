@@ -194,6 +194,7 @@ export function makeObtain(ctx) {
     // 「Relic Sword: Excalibur」（[[:Category:Relic Weapons#3|…]]）→「レリック：エクスカリバー」（用語辞典 21312 レリックウェポン/Relic Weapon。名前は品名の表。段階が複数あるのでリンクにしない。12/4）
     const rl = text && /^relic [a-z ]+: (.+)$/i.exec(text.trim()); const rid = rl && itemBy.get(low(rl[1])); if (rid && (items.get(rid) || {}).ja) return esc('レリック：' + items.get(rid).ja);
     if (isCat && text && low(text) !== low(t)) return esc(text);
+    if (low(t) === 'darrcuiln') return esc(text || t); // ボスの名前。同じ英語名の品（ダラクァルンの導き）に化けるのを止める（12/24）
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
