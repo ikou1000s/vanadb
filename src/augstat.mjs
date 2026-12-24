@@ -72,3 +72,27 @@ export function writeAugStat(ctx) {
   fs.writeFileSync(path.join(SITE, 'augstat.html'), html);
   return { count: ids.length, stats: stats.length, urls: [`${ORIGIN}/augstat.html`], tile: tile(`${BASE}augstat.html`, 'オーグメントの性能から探す', ids.length, '逆', 'ex hot') };
 }
+
+// 強化の素材（霊石・グレーリキッド・魂石など）のページに「この素材で強化できる装備」を入れる（2026-12-25）。装備ページの節の説明文にある素材へのリンクを逆にたどる
+export function addAugMats(ctx) {
+  const { items, esc, BASE, SITE, pageHtml, catOf, cats } = ctx, use = new Map(), byJa = new Map(); // 素材 → 節 → 装備
+  for (const [id, x] of items) if (x.ja && !byJa.has(x.ja)) byJa.set(x.ja, id);
+  for (const [id, html] of pageHtml) {
+    if (!catOf.get(id)) continue;
+    for (const [, sec, h2, body] of html.matchAll(/<h2 id="(aug-[^"]*)"[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g)) for (const m of body.matchAll(/\/item\/(\d+)\.html"[^>]*>[^<]*<\/a>(（\+1・\+2もあり）)?/g)) {
+      const base = +m[1]; if (catOf.get(base) || !items.get(base)) continue;
+      for (const mat of [base, ...(m[2] ? ['+1', '+2'].map(p => byJa.get(items.get(base).ja + p)) : [])]) { if (!mat) continue; if (!use.has(mat)) use.set(mat, new Map()); const u = use.get(mat); if (!u.has(sec)) u.set(sec, [h2.replace(/<[^>]*>/g, '').replace(/^オーグメント（(.*)）$/, '$1').replace(/・(候補ごとの|石ごとの|報告された)?(最大の値|最高値|幅)$|・決まった値$/, ''), new Set()]); u.get(sec)[1].add(id); }
+    }
+  }
+  let n = 0; const ord = new Map(cats.map(([k], i) => [k, i]));
+  for (const [mat, u] of use) {
+    const f = path.join(SITE, 'item', mat + '.html'); if (!fs.existsSync(f)) continue; const t = fs.readFileSync(f, 'utf8'), i0 = t.search(/<h2[^>]*>入手方法/), at = i0 < 0 ? t.search(/<h2[^>]*>同じ分類/) : i0; if (at < 0) { console.log('素材のページに入れる場所が無い', mat); continue; }
+    const all = new Set([...u.values()].flatMap(x => [...x[1]]));
+    const html = `<h2 id="augmat">この素材で強化できる装備 <span class="cnt">${all.size}品</span></h2><p class="note">この素材を使うと、下の装備にオーグメント（追加の性能）を付けられます。付く性能と最大の値は、それぞれの装備のページにあります。<a href="${BASE}augstat.html">付けたい性能から探す</a></p>` + [...u].map(([, [how, ids]]) => {
+      const g = new Map(); for (const id of ids) { const c = catOf.get(id); if (!g.has(c[0])) g.set(c[0], [c[1], []]); g.get(c[0])[1].push(id); }
+      return `<div class="tbl foods"><div class="r h"><div class="c-n">部位・武器</div><div class="c-fx">${esc(how)}</div></div>${[...g].sort((a, b) => ord.get(a[0]) - ord.get(b[0])).map(([, [ja, l]]) => `<div class="r"><div class="c-n">${esc(ja)}<small>${l.length}品</small></div><div class="c-fx">${l.sort((a, b) => (items.get(b).item_level || 0) - (items.get(a).item_level || 0) || a - b).map(i => `<a href="${BASE}item/${i}.html">${esc(items.get(i).ja)}</a>`).join('・')}</div></div>`).join('')}</div>`;
+    }).join('');
+    fs.writeFileSync(f, t.slice(0, at) + html + t.slice(at)); n++;
+  }
+  return n;
+}
