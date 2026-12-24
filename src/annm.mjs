@@ -1,0 +1,5 @@
+// 連合軍戦績NM（ANNM）。元はFF11用語辞典 17267（2026-12-25）。[国の順, エリア, 座標, NM, 手下, レベル制限（99＝制限なし）]。enm.html の節で使う
+export const BOX = [['サンドリア', '赤ラベルの箱', '南サンドリア〔Ｓ〕', 'K-6', 'Thirkell'], ['バストゥーク', '青ラベルの箱', 'バストゥーク商業区〔Ｓ〕', 'G-8', 'Keenan'], ['ウィンダス', '緑ラベルの箱', 'ウィンダス水の区〔Ｓ〕', '北 K-10', 'Scotwick']];
+export const ANNM = [['東ロンフォール〔Ｓ〕', 'I-9', 'Queenbug', 'Ancilla Beetle', 60], ['ブンカール浦〔Ｓ〕', 'G-4', 'Procrustes', 'Jotunn Ruffian', 70], ['ジャグナー森林〔Ｓ〕', 'E-11', 'Zmag Ognjeni Vuk', 'Greater Gnole', 99], ['バタリア丘陵〔Ｓ〕', 'K-7', 'Scythefang Liger', 'Tusked Tigon', 99], ['エルディーム古墳〔Ｓ〕', '地図3 I-10', 'Ellylldan', 'Dhoul', 99],
+  ['北グスタベルグ〔Ｓ〕', 'F-7', 'Feeorin', 'Fay', 60], ['グロウベルグ〔Ｓ〕', 'D-8', 'Simorg', 'Hippocentaur', 70], ['パシュハウ沼〔Ｓ〕', 'G-8', 'Groot Slang', 'Poison Peiste', 99], ['ロランベリー耕地〔Ｓ〕', 'E-9', 'Gummy Guillaume', 'Kloesse', 99], ['クロウラーの巣〔Ｓ〕', '地図2 G-9', 'Goldcap', 'Cap Chomper', 99],
+  ['西サルタバルタ〔Ｓ〕', 'G-10', 'Cosmos Cocora', 'Cosmos Stamen', 60], ['カルゴナルゴ城砦〔Ｓ〕', '地図1 E-9', 'Amaranth', 'Honey Fly', 70], ['メリファト山地〔Ｓ〕', 'I-8', 'Brummbar', 'Brummer', 99], ['ソロムグ原野〔Ｓ〕', 'L-8', 'Iqi-Balam', 'Raid Raptor', 99], ['ガルレージュ要塞〔Ｓ〕', '地図3 H-8', 'Khadem Quemquoma', 'Wildfire', 99]];
