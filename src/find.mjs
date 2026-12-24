@@ -156,6 +156,9 @@ export function writeFind(ctx) {
       // 2026-12-16：略した語で0件だった性能
       ['魔命', '魔法命中率'], ['魔攻', '魔法攻撃力'], ['飛命', '飛び道具の命中'], ['飛攻', '飛び道具の攻撃力'], ['魔回避', '魔法回避率'], ['魔防', '魔法防御力'], ['モクシャ', '与TP'], ['敵対心', 'ヘイト'], ['クリティカルヒット%', 'クリティカル・クリ'], ['リフレシュ', ''], ['リジェネ', ''], ['スナップショット', ''], ['カウンター', ''], ['コンサーブMP', ''], ['契約の履行使用間隔', '履行間隔']];
     for (const [k, al] of ST) rows.push([2, 'search.html?stat=' + encodeURIComponent(k), k.replace(/%$/, '') + 'の装備（性能で探す）', [al, '性能'].filter(Boolean).join('・'), kindOf('ページ'), '']);
+    // 同じ性能のオーグメント（augstat.html?stat=。「ストアTP オグメ」など。2026-12-25）。性能名は augstat.json にある物だけ
+    const af = path.join(SITE, 'augstat.json'), have = new Set(fs.existsSync(af) ? JSON.parse(fs.readFileSync(af, 'utf8')).stats.map(x => x[0]) : []);
+    for (const [k0, al] of [...ST, ['敵対心-', 'ヘイト'], ['敵対心+', 'ヘイト']]) { const k = k0.replace(/%$/, ''); if (have.has(k)) rows.push([2, 'augstat.html?stat=' + encodeURIComponent(k), k + 'のオーグメントが付く装備', [al, 'オグメ・性能'].filter(Boolean).join('・'), kindOf('ページ'), '']); }
   }
   // ── ここから下は「そのほかの一覧の項目」（2026-12-15 ボス「称号を検索しても出ない。DBの項目は全て検索で引っ掛かるように」）
   // 称号・メリポ・ジョブポイント・状態・特性・モンスターの技・合成レシピ・錬成・お店・モンスターなど。別のファイル find-x.json に入れ、
