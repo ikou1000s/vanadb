@@ -27,6 +27,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 使うと効果が出る装備（2026-12-25〜）
 - enchant.html と装備ページの「使う」の1文（src/enchant.mjs）。items.lua の max_charges・recast_delay・cast_delay と、性能の文の「エンチャント:」「ストック:」「取得…ボーナス:」から作る。使用回数1＝何度でも使える
 
+## 性能の文から逆に引くページ（2026-12-25〜）
+- setbonus.html（コンビネーション・src/setbonus.mjs）・abgear.html（アビリティ・特性・魔法を強化する装備・src/abgear.mjs）・addeffect.html（追加効果・src/addeffect.mjs）。元はゲームの性能の文だけなので、毎月の新しい装備も自動で入る。文に無い数字（性能アップの中身・発動率・揃える数）は足さない
+- 前後比較は `node tools/ws/cmp.mjs save 控え.json` → 直して組み立て → `node tools/ws/cmp.mjs diff 控え.json`。組み立て中に本番と比べると「違う」と出るので、終わってから比べる
+
 ## 名前で探すの読み（2026-12-15〜）
 - 漢字を含む名前に、作る時に読み（カタカナ）を付けて find.json・find-x.json の各行の7つ目に入れる（src/yomi.mjs・kuromoji＝Apache-2.0、辞書 IPADIC）。ブラウザには読みの字だけ渡す
 - 誤読の直し表：**src/yomi_fix.json**（{"語": "読み（カタカナ）"}。名前の一部でも名前そのものでもよい。長い語から先に当てはめる）。足したら build し直すだけ

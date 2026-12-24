@@ -12,6 +12,7 @@ import { wsLinker } from './wspages.mjs';
 import { writeEnchant, useHtml } from './enchant.mjs';
 import { writeSetBonus } from './setbonus.mjs';
 import { writeAbGear } from './abgear.mjs';
+import { writeAddEffect } from './addeffect.mjs';
 import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
@@ -812,7 +813,7 @@ const MORE_GROUPS = [
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'status', 'buffs', 'monster-abilities', 'mob-resist']],
   ['NM・モンスターから取る', ['nm-lottery', 'roe-nm', 'steal']],
-  ['装備の強化・見た目', ['augment', 'abgear', 'setbonus', 'enchant', 'latent', 'head', 'series-il']],
+  ['装備の強化・見た目', ['augment', 'abgear', 'setbonus', 'enchant', 'addeffect', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
   ['採集・栽培・チョコボ', ['helm', 'garden', 'dig', 'chocobo']],
   ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
@@ -882,6 +883,8 @@ const sb2 = writeSetBonus({ items, desc, hasPage: id => equipById.has(id), head,
 ex.home = ex.home.replace('</div></section>', () => sb2.tile + '</div></section>'); ex.urls.push(...sb2.urls); console.log('コンビネーション', sb2.count, sb2.kinds, sb2.by);
 const ag2 = writeAbGear({ items, desc, DATA, lsb, hasPage: id => equipById.has(id), JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => ag2.tile + '</div></section>'); ex.urls.push(...ag2.urls); console.log('アビリティを強化する装備', ag2.count, ag2.gear, '入口', ag2.link, ag2.by);
+const ae2 = writeAddEffect({ items, desc, hasPage: id => equipById.has(id), catOf, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => ae2.tile + '</div></section>'); ex.urls.push(...ae2.urls); console.log('追加効果', ae2.count, ae2.kinds, ae2.by);
 au.home += as2.tile; au.urls.push(...as2.urls); console.log('強化の素材のページ', addAugMats({ items, esc, BASE, SITE, pageHtml: au.pageHtml, catOf, cats: ALL_CATS.map(([k, ja]) => [k, ja]) }));
 console.log('オーグメントの逆引き', as2.count, '品・', as2.stats, '種類');
 const gu = writeGuild({ items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
