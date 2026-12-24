@@ -26,7 +26,7 @@ function load(DATA) {
 const zid = (zoneBy, name) => { const k = znorm(String(name).replace(/&amp;/g, '&')); return zoneBy.has(k) ? zoneBy.get(k) : null; };
 
 // ギル以外の支払い（ベヤルド・クルオなど）。アイテムの物は items.lua の日本語名にする
-const CUR_JA = { bayld: 'ベヤルド', cruor: 'クルオ', gil: 'ギル', 'conquest points': 'コンクェストポイント', 'imperial standing': '皇国軍戦績', 'allied notes': '戦績', 'dominion notes': 'ドミニオン戦績', 'resistance credits': 'レジスタンス戦績', sparks: 'スパーク', accolades: 'ユニティポイント', jettons: 'ジェットン', jetton: 'ジェットン', 'resistance points': 'レジスタンス戦績', chocobuck: 'チョココイン', hallmark: 'ホールマーク', gallantry: 'ガラントリー', 'legion point': 'レギオンポイント', 'ballista point': 'バリスタポイント', // 12/24：src/obtain.mjs の LINK_JA と同じ名前
+const CUR_JA = { bayld: 'ベヤルド', cruor: 'クルオ', gil: 'ギル', 'conquest points': '個人戦績', 'imperial standing': '皇国軍戦績', 'allied notes': '戦績', 'dominion notes': 'ドミニオン札', 'resistance credits': '抵抗軍戦績', sparks: 'スパークス', accolades: 'ユニティポイント', jettons: 'ジェットン', jetton: 'ジェットン', 'resistance points': 'レジスタンス戦績', chocobuck: 'チョココイン', hallmark: 'ホールマーク', gallantry: 'ガラントリー', 'legion point': 'レギオンポイント', 'ballista point': 'バリスタポイント', // 12/24：src/obtain.mjs の LINK_JA と同じ名前
  
   woodworking: '木工ギルドポイント', smithing: '鍛冶ギルドポイント', goldsmithing: '彫金ギルドポイント', clothcraft: '裁縫ギルドポイント', leathercraft: '革細工ギルドポイント', bonecraft: '骨細工ギルドポイント', alchemy: '錬金術ギルドポイント', cooking: '調理ギルドポイント' };
 // 「Price:''' 1,800 - 2,200 gil」「{{Price|1800|2200}}」「500 [[Bayld]]」「''3 x [[Montiont Silverpiece]]s''」→ [ギルの値段, ギル以外の字]

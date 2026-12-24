@@ -98,22 +98,96 @@ export function writeQuests(ctx) {
     for (const [re, ja] of POINTS) { const m = new RegExp('^(\\d+)(?:\\s*(?:-|~|to)\\s*(\\d+))?\\s*' + re.source + '$', 'i').exec(x); if (m) return fmtN(m[1]) + (m[2] ? '〜' + fmtN(m[2]) : '') + ja; }
     return '';
   };
-  const rewardTxt = r => nocomma(r).split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
+  // ウィキの報酬・持っていく物の欄に残る英語を、決まった型だけ日本語にする（2026-12-25）。名前はFF11用語辞典で確かめた物だけ：
+  // Imprimatur＝コールチケット 28576／Dominion Notes＝ドミニオン札 22253／Resistance Credits＝抵抗軍戦績 21479／Adventuring Fellow＝フェロー 772・親密度 10980／Mog Safe＝モグ金庫 557／Inventory＝かばん 556
+  // 返す値：日本語／''＝出さない（「下を見る」など、このサイトでは意味の無い語）／null＝型に当たらない
+  const spellByEn = new Map(), wsByEn = new Map();
+  for (const [f, m] of [['spells.lua', spellByEn], ['weapon_skills.lua', wsByEn]]) if (fs.existsSync(path.join(DATA, f))) for (const s of readLua(path.join(DATA, f)).values()) if (s.en && s.ja && s.ja !== '.' && !m.has(zkey(s.en))) m.set(zkey(s.en), s);
+  const UNIT_EN = [['(?:total )?(?:exp(?:erience)?(?: points?)?|xp)', '経験値'], ['limit points?', 'リミットポイント'], ['(?:stored )?merit points?', 'メリットポイント'], ['cruor', 'クルオ'], ['bayld', 'ベヤルド'], ['high-purity bayld', '高純度ベヤルド'], ['g(?:il)?', 'ギル'], ['dominion notes?', 'ドミニオン札'], ['resistance credits?', '抵抗軍戦績'], ['imperial standing(?: points?)?', '皇国軍戦績'], ['conquest points?', '個人戦績'], ['sparks(?: of eminence)?', 'スパークス']];
+  const unitJa = u => { const hit = UNIT_EN.find(([re]) => new RegExp('^' + re + '$', 'i').test(u.trim())); return hit ? hit[1] : ''; };
+  const DROP = /^(?:none|no|n\/a|possibly fame|\(?see (?:below|items|rewards|walkthrough|items required for individual objectives below)\.?\)?|varies;? see .*|random \(see below\)|\?+)$/i;
+  const NQ = v => (/^\?+$/.test(v) ? '？' : fmtN(v));
+  // 元の表は長い欄を120・160・200字で切ってある（tools/quests）。切れた最後の語（「Mavi Seal: Fe」など）は出さず「ほか」にする
+  const uncut = (s, n) => { const t = s || ''; if (t.length !== n || !t.includes(',')) return [t, '']; return [t.slice(0, t.lastIndexOf(',')), '・ほか']; };
+  const enTxt = x0 => {
+    const x = x0.trim(); let m;
+    if (/^\d{5} high-purity bayld$/i.test(x)) return '高純度ベヤルド'; // 5桁の数はウィキの書き方の崩れ（品番が混ざった物）
+    if (DROP.test(x)) return '';
+    if (/^(?:title|rewards:|next:|required:|notable:|completion:|concurrent:|branching off:)$/i.test(x)) return /^title$/i.test(x) ? '称号' : '';
+    if (/^(?:random chance of|chance of|with possibly|with possibly one of the following|possibly one of|zero to one of|(?:0|zero) (?:or|to) (?:1|one) of the following|0-1 of the following) ?:?$/i.test(x)) return '次のうち1つが出ることも：';
+    if ((m = /^any (one|two|three) of the following:$|^any (one|two|three) of:$/i.exec(x))) return '次のうち' + ({ one: 1, two: 2, three: 3 })[(m[1] || m[2]).toLowerCase()] + 'つ：';
+    if (/^seal drop:$/i.test(x)) return '型紙：';
+    if (/^chance of no seal:?$|^no seal\.$/i.test(x)) return '型紙なし';
+    if (/^0 or 1 of any leg seals$/i.test(x) || /^(?:chance of obtaining a seal \(legs\)|possible legs seal\.)$/i.test(x)) return '脚の型紙が1つ出ることも';
+    if ((m = /^(?:level (?:cap|limit)(?: (?:raised|increase) to)? (\d+)|raises level limit to (\d+)|level (\d+) cap)$/i.exec(x))) return `レベルの上限が${m[1] || m[2] || m[3]}になる`;
+    if ((m = /^limit points (\d+) bayld$/i.exec(x))) return `リミットポイント・${fmtN(m[1])}ベヤルド`;
+    if ((m = /^(?:the )?ability to (?:summon|become an?) (.+?)( or)?$/i.exec(x)) || (m = /^the avatar (.+?)( or)$/i.exec(x)) || (m = /^the (\w+) job()$/i.exec(x))) { const s = spellByEn.get(zkey(m[1])), j = jobByEn.get(m[1].toLowerCase()), or = m[2] ? 'または' : ''; if (s && s.type === 'SummonerPact') return `<a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a>${or}`; if (j) return esc(j) + 'になれる' + or; }
+    if (/^(?:unlock support job|support jobs unlocked)$/i.test(x)) return 'サポートジョブが使える';
+    if (/^mog house exit$/i.test(x)) return 'モグハウスの出口が増える';
+    if (/^records of eminence unlocked$/i.test(x)) return 'エミネンス・レコードが使える';
+    if ((m = /^up to ([\d]+) ([a-z ]+?)(?: \(see walkthrough\))?$/i.exec(x)) && unitJa(m[2])) return `${unitJa(m[2])}（${fmtN(m[1])}まで）`;
+    if ((m = /^varying amount of cruor \(up to (\d+)\)$/i.exec(x))) return `クルオ（${fmtN(m[1])}まで）`;
+    if ((m = /^varying amount of (\d+)-(\d+) cruor$/i.exec(x)) || (m = /^cruor (\d+)-(\d+)(?: \(\d+%\))?$/i.exec(x))) return `${fmtN(m[1])}〜${fmtN(m[2])}クルオ`;
+    if ((m = /^(?:repeat |subsequent completions: )(\d+) cruor$/i.exec(x)) || (m = /^(\d+) cruor (?:\(on repeat\)|for each additional run)$/i.exec(x))) return `${fmtN(m[1])}クルオ（2回目から）`;
+    if ((m = /^(?:first time completion: )?(\d+) cruor(?: (?:upon|on) first completion| \(first completion\))?\|?$/i.exec(x)) && /first|\|/i.test(x)) return `${fmtN(m[1])}クルオ${/first/i.test(x) ? '（初回）' : ''}`;
+    if ((m = /^(\d+) cruor(?: \((\d+)(?: cruor)? (?:on repeats?(?: completions)?|for repeat|after repeating|for each completion after the first)\)|; repeat: (\d+) cruor\.)$/i.exec(x))) return `${fmtN(m[1])}クルオ（2回目からは${fmtN(m[2] || m[3])}）`;
+    if ((m = /^for (\d): (\d+) cruor$/i.exec(x))) return `${m[1]}つなら${fmtN(m[2])}クルオ`;
+    if ((m = /^(\d+)(?:g| gil)? or (\d+) ?(g|gil|bayld)$/i.exec(x))) return `${fmtN(m[1])}または${fmtN(m[2])}${unitJa(m[3])}`;
+    if ((m = /^(\d+)g? ?per (moat carp|forest carp)$/i.exec(x)) && findItem(m[2])) return `${findItem(m[2])}1匹につき${fmtN(m[1])}ギル`;
+    if ((m = /^(\d) imprimaturs?: (\d+) experience$/i.exec(x))) return `コールチケット${m[1]}枚：経験値${fmtN(m[2])}`;
+    if ((m = /^(moat carp) and\/or (forest carp) x(\d+)$/i.exec(x)) && findItem(m[1]) && findItem(m[2])) return `${findItem(m[1])}か${findItem(m[2])}を合わせて×${fmtN(m[3])}`;
+    if (wsByEn.has(zkey(x)) && wsByEn.get(zkey(x)).en.length > 4) { const s = wsByEn.get(zkey(x)); return `<a href="${BASE}ws/${s.id}.html">${esc(s.ja)}</a>（ウェポンスキル）`; }
+    if ((m = /^(.+?)\s+\(?(?:first time|first completion|on first completion\.?|upon first completion|repeats?|if repeated|if not owned)\)$/i.exec(x)) || (m = /^(.+?)()\s*\((?:optional|choice|key item|scroll)\)$/i.exec(x))) { const h = findItem(m[1]); if (h) return h + (/if not owned/i.test(x) ? '（持っていない時）' : /repeat/i.test(x) ? '（2回目から）' : /first/i.test(x) ? '（初回）' : ''); }
+    if ((m = /^(.+?) or$/i.exec(x))) { const h = findItem(m[1]) || pointsTxt(m[1].replace(/^(\d+)g$/, '$1 gil')); if (h) return h + 'または'; }
+    if (/^title: /i.test(x)) { const t = titleByEn.get(zkey(x.slice(7))); if (t) return `称号：${esc(t.ja)}`; }
+    if (/^varies$|^various$/i.test(x)) return 'その時で変わる';
+    if (/^choice of:$/i.test(x) || /^(?:choice of )?one of the following ?:$/i.test(x)) return '次のうち1つ：';
+    if (/^random$/i.test(x)) return 'どれか1つ';
+    if (/^no seal:?$/i.test(x)) return '型紙なし';
+    if ((m = /^(\d) imprimaturs?: (?:([\d?]+)(?: ?~ ?([\d?]+))? )?exp \+ (?:([\d?]+)(?: ?~ ?([\d?]+))? )?bayld$/i.exec(x))) return `コールチケット${m[1]}枚：経験値${m[2] ? NQ(m[2]) : ''}${m[3] ? '〜' + NQ(m[3]) : ''}＋ベヤルド${m[4] ? NQ(m[4]) : ''}${m[5] ? '〜' + NQ(m[5]) : ''}`;
+    if ((m = /^varying amount of ([a-z ]+)$/i.exec(x)) && unitJa(m[1])) return unitJa(m[1]) + '（量はその時で変わる）';
+    if ((m = /^([a-z]+) varies$/i.exec(x)) && unitJa(m[1])) return unitJa(m[1]) + '（量はその時で変わる）';
+    if ((m = /^varying amount of cruor depending on the martello you refuel$/i.exec(x))) return 'クルオ（量は、補給するマルテロで変わる）';
+    if (unitJa(x) && !/^(?:g|gil|exp|xp)$/i.test(x)) return unitJa(x);
+    if ((m = /^(\d+)(?:\s*(?:-|~|to)\s*(\d+))?\s*([a-z][a-z -]*?)(?:\s*\((?:(?:upon )?repeats?|for repeats)\)| for repeats)?$/i.exec(x)) && unitJa(m[3])) return `${fmtN(m[1])}${m[2] ? '〜' + fmtN(m[2]) : ''}${unitJa(m[3])}${/repeat/i.test(x) ? '（2回目から）' : ''}`;
+    if ((m = /^(\d+) cruor \((\d+) repeat\)$/i.exec(x))) return `${fmtN(m[1])}クルオ（2回目からは${fmtN(m[2])}）`;
+    if ((m = /^raises level cap to (\d+)$/i.exec(x))) return `レベルの上限が${m[1]}になる`;
+    if ((m = /^raises adventuring fellow level cap to (\d+)$/i.exec(x))) return `フェローのレベルの上限が${m[1]}になる`;
+    if ((m = /^\(?increases max adventuring fellow bond from (\d+) to (\d+)\)?\.?$/i.exec(x))) return `フェローとの親密度の上限が${m[1]}→${m[2]}になる`;
+    if ((m = /^inventory (\d+)$/i.exec(x))) return `かばんの容量が${m[1]}になる`;
+    if ((m = /^mog safe capacity (\d+)$/i.exec(x))) return `モグ金庫の容量が${m[1]}になる`;
+    if ((m = /^any (\d+) (mining|logging|harvesting) items$/i.exec(x))) return `${{ mining: '採掘', logging: '伐採', harvesting: '採集' }[m[2].toLowerCase()]}で取れる品をどれでも${m[1]}個`;
+    if ((m = /^(san d'oria|bastok|windurst|jeuno):$/i.exec(x))) return ({ "san d'oria": 'サンドリア', bastok: 'バストゥーク', windurst: 'ウィンダス', jeuno: 'ジュノ' })[m[1].toLowerCase()] + '：';
+    if ((m = /^trust: (.+)$/i.exec(x))) { const s = spellByEn.get(zkey(m[1])); if (s && s.type === 'Trust') return `<a href="${BASE}spell/${s.id}.html">フェイス：${esc(s.ja)}</a>`; }
+    if ((m = /^(?:the avatar )?(\w[\w' -]*?)(?: \(avatar\)(?: unlock)?)?$/i.exec(x)) && /avatar/i.test(x)) { const s = spellByEn.get(zkey(m[1])); if (s && s.type === 'SummonerPact') return `<a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a>`; }
+    if ((m = /^(?:the weapon skill )?(.+?)(?: weapon skill| \(weapon skill\))?$/i.exec(x)) && /weapon skill/i.test(x)) { const s = wsByEn.get(zkey(m[1])); if (s) return `<a href="${BASE}ws/${s.id}.html">${esc(s.ja)}</a>を覚える`; }
+    if ((m = /^(.+? seal: (?:head|body|hands|legs|feet))\s*\(?[A-Z]{3}\)?$/i.exec(x))) { const h = findItem(m[1]); if (h) return h; }
+    return null;
+  };
+  const rewardTxt = r0 => { const [r, tail] = uncut(r0, 200); const out = nocomma(r).split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
     const id = itemByEn.get(x.toLowerCase().replace(/^\d+x?\s+/, ''));
     if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>`;
     const job = /^(.+?) job$/i.exec(x); if (job && jobByEn.get(job[1].toLowerCase())) return `${esc(jobByEn.get(job[1].toLowerCase()))}になれる`;
     const pt = pointsTxt(x); if (pt) return pt;
     const w = ITEM_WORD.get(x.toLowerCase()); if (w) return w;
     const kim = /^(.+?)\s*\(key item\)$/i.exec(x), ki = kim && kiByEn.get(zkey(kim[1])); if (ki) return `${esc(ki)}<small class="ki">（だいじなもの）</small>`;
-    return `<span class="en">${esc(x)}</span>`;
-  }).join('・').replace(/：・/g, '：');
+    const e = enTxt(x); if (e !== null) return e;
+    return itemOne(x);
+  }).filter(Boolean).join('・').replace(/：・/g, '：').replace(/または・/g, 'または').replace(/[：]$/, ''); return out ? out + tail : ''; };
   const questKey = new Map(Q.quests.flatMap(a => a.list.map(q => [q.en, a.key])));
+  // 前提・次の欄の名前を、クエスト→ミッション→だいじなものの順に引く。「Aht Urhgan Mission 48: ◯◯」「◯◯ (Genkai)」のような飾りは外す
+  const qByZ = new Map(), msByZ = new Map(); for (const n of questKey.keys()) { const k = zkey(n); if (k && !qByZ.has(k)) qByZ.set(k, n); }
+  for (const a of Q.missions) for (const m of a.list) { const k = zkey(m.en); if (k && m.ja && !msByZ.has(k)) msByZ.set(k, [a.key, m.ja]); }
+  const qFind = x => { for (const v of [x, x.replace(/\|$/, ''), x.replace(/\s*\([^)]*\)$/, ''), x.replace(/^.*?(?:Quest|Mission(?: [\d-]+)?|Op\. #\d+):\s*/i, ''), x.replace(/^\*/, '')]) { const k = zkey(v); if (qByZ.has(k)) return qLink(qByZ.get(k)); if (msByZ.has(k)) return `<a href="${BASE}mission/${msByZ.get(k)[0]}.html">${esc(msByZ.get(k)[1])}</a>`; } return ''; };
+  const qOne = x => { if (questKey.has(x)) return qLink(x); const n = NATION.find(([e]) => x === e + ':'); if (n) return n[1] + '：'; const f = qFind(x); if (f) return f; const g = /^(.+) Fame (\d+)$/.exec(x); if (g) return reqTxt(x); return /^(?:none|no|\?+)$/i.test(x) ? '' : (/\s/.test(x) && findItem(x)) || qLink(x); };
+  // 名前の中に「,」がある物（The Good, the Bad, the Clement）は、つないだ形で先に引く
+  const qList = p => { const l = (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean), out = []; for (let i = 0; i < l.length;) { let n = 1; for (let k = Math.min(4, l.length - i); k > 1; k--) if (qByZ.has(zkey(l.slice(i, i + k).join('')))) { n = k; break; } out.push(n > 1 ? qLink(qByZ.get(zkey(l.slice(i, i + n).join('')))) : qOne(l[i])); i += n; } return out.filter(Boolean); };
   const qLink = x => questKey.has(x) ? `<a href="${BASE}quest/${questKey.get(x)}.html#r-${encodeURIComponent(questKey.get(x) + ':' + x)}">${esc(questJa.get(x) || x)}</a>` : `<span class="en">${esc(x)}</span>`;
-  const prereqTxt = p => (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean).map(qLink).join('・');
+  const prereqTxt = p => { const [t, tail] = uncut(p, 120); return qList(t).join('・').replace(/：・/g, '：') + tail; };
   // 次のクエスト：ウィキの「次」と、ほかのクエストの前提にこのクエストがある物
   const nextOf = new Map();
   for (const a of Q.quests) for (const q of a.list) for (const p of (q.prereq || '').split(/\s*(?:,|\/)\s*/).filter(x => questKey.has(x))) { if (!nextOf.has(p)) nextOf.set(p, new Set()); nextOf.get(p).add(q.en); }
-  const nextTxt = q => { const l = new Set([...(q.next || '').split(/\s*,\s*/).filter(Boolean), ...(nextOf.get(q.en) || [])]); l.delete(q.en); return [...l].slice(0, 6).map(qLink).join('・'); };
+  const nextTxt = q => { const [t, tail] = uncut(q.next, 160); const l = new Set([...qList(t), ...[...(nextOf.get(q.en) || [])].filter(n => n !== q.en).map(qLink)]); return [...l].slice(0, 6).join('・').replace(/：・/g, '：') + tail; };
   // 持っていく物の欄：ウィキの書き方の飾り（Several・12x・(Optional)・(Key Item)・〜 or）を外して品・だいじなものに当てる（12/15・英語のまま残っていた約200語を減らす）
   const ITEM_WORD = new Map(Object.entries({ 'or': 'または', 'and/or': 'または両方', 'optional:': '任意：', 'optional portion:': '任意：', 'first time:': '初回：', 'first time only:': '初回だけ：',
     'repeat:': '2回目から：', 'repeats:': '2回目から：', 'repeat only:': '2回目から：', 'when repeating:': '2回目から：', 'always:': '毎回：', 'required:': '必須：', 'recommended:': 'あると良い：',
@@ -132,6 +206,7 @@ export function writeQuests(ctx) {
   const itemOne = x0 => {
     let x = x0.trim(), note = '', n = '';
     const w = ITEM_WORD.get(x.toLowerCase()) || pointsTxt(x); if (w) return esc(w);
+    const e0 = enTxt(x); if (e0 !== null) return e0;
     for (const [re, ja] of NOTE) if (re.test(x)) { x = x.replace(re, ''); note += ja; }
     const pt = note && pointsTxt(x); if (pt) return esc(pt) + note;
     let m;
@@ -146,7 +221,7 @@ export function writeQuests(ctx) {
     if (alt.length > 1) { const hs = alt.map(findItem); if (hs.every(Boolean)) return hs.join('または') + n + note; }
     return `<span class="en">${esc(x0.trim())}</span>`;
   };
-  const itemsTxt = r => { // 「A or」「or B」の続きは「または」でつなぐ
+  const itemsTxt = r0 => { const [r, tail] = uncut(r0, 200); // 「A or」「or B」の続きは「または」でつなぐ
     const parts = nocomma(r).split(/\s*,\s*/).filter(Boolean);
     let out = '';
     parts.forEach((p, i) => {
@@ -156,7 +231,7 @@ export function writeQuests(ctx) {
       out += body ? itemOne(body) : '';
       if (orNext && i < parts.length - 1) { out += orNext[0].trim().toLowerCase() === 'or' ? 'または' : 'または両方'; parts[i + 1] = parts[i + 1].replace(/^or\s+/i, ''); out += '\u0000'; }
     });
-    return out.replace(/\u0000・/g, '').replace(/\u0000/g, '');
+    return out.replace(/\u0000・/g, '').replace(/\u0000/g, '').replace(/^・|(?<=・)・+/g, '').replace(/・$/, '') + tail;
   };
   const titleTxt = r => (r || '').split(/\s*,\s*/).filter(Boolean).map(x => { const t = titleByEn.get(zkey(x)); return t ? `<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>` : `<span class="en">${esc(x)}</span>`; }).join('・');
   const fm = (q, k) => q.fill && q.fill[k] ? '<sup class="nl" title="外のウィキから補った欄">※</sup>' : '';
@@ -178,7 +253,7 @@ export function writeQuests(ctx) {
 <p class="lead">やったクエストにチェックを付けると、「まだの物だけ」で残りが分かります（チェックはこのブラウザに残ります）。</p>${qNav(a.key)}
 <nav class="bands">${[...byZone].map(([z, l]) => `<a href="#${encodeURIComponent(z)}" data-band="${esc(z)}">${esc(z)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl quests" data-ck="qs"><div class="r h"><div class="c-n">クエスト</div><div class="c-loc">場所</div><div class="c-npc">依頼する人</div><div class="c-req">条件・前提</div><div class="c-rw">報酬</div><div class="c-x">用語辞典</div></div>
-${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) + fm(q, 'req') : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}${fm(q, 'prereq')}</div>` : ''}${q.items ? `<div class="pre">持っていく物：${itemsTxt(q.items)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${nextTxt(q) ? `<div class="pre">次：${nextTxt(q)}</div>` : ''}${!q.req && !q.prereq && !q.items && !nextTxt(q) ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward ? rewardTxt(q.reward) + fm(q, 'reward') : ''}${q.title ? `<div class="pre">称号：${titleTxt(q.title)}<sup class="nl" title="外のウィキから">※</sup></div>` : gotTi(q.en) ? `<div class="pre">称号：${gotTi(q.en)}<sup class="nl" title="外のウィキから">◆</sup></div>` : ''}${gotKi(q.en) ? `<div class="pre">だいじなもの：${gotKi(q.en)}</div>` : ''}${!q.reward && !q.title && !gotTi(q.en) && !gotKi(q.en) ? '<span class="nl">—</span>' : ''}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
+${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) + fm(q, 'req') : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}${fm(q, 'prereq')}</div>` : ''}${q.items && itemsTxt(q.items) ? `<div class="pre">持っていく物：${itemsTxt(q.items)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${nextTxt(q) ? `<div class="pre">次：${nextTxt(q)}</div>` : ''}${!q.req && !prereqTxt(q.prereq) && !(q.items && itemsTxt(q.items)) && !nextTxt(q) ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward && rewardTxt(q.reward) ? rewardTxt(q.reward) + fm(q, 'reward') : ''}${q.title ? `<div class="pre">称号：${titleTxt(q.title)}<sup class="nl" title="外のウィキから">※</sup></div>` : gotTi(q.en) ? `<div class="pre">称号：${gotTi(q.en)}<sup class="nl" title="外のウィキから">◆</sup></div>` : ''}${gotKi(q.en) ? `<div class="pre">だいじなもの：${gotKi(q.en)}</div>` : ''}${!q.reward && !q.title && !gotTi(q.en) && !gotKi(q.en) ? '<span class="nl">—</span>' : ''}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
 ${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).length)}${fillNote(a.list.filter(q => q.fill).length)}${a.list.some(q => gotKi(q.en) || (!q.title && gotTi(q.en))) ? gotNote : ''}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   }
 
