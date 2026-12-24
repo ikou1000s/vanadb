@@ -17,6 +17,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 画像は使わない（FF11の画像の利用条件が未確認）。オーグメントは最大値だけ（メイジャン・アビセアの箱＝data/aug.json、オデシー・ノーグのNolan・ユニティ・ジュノ港のOboro・錬成（アブダルスコア・免罪符の断片・印章の欠片）・ソーティのジョブピアス・西アドゥリンのBenjamien（エアリキッド）とHeemo-Weemo（ワークスグリース）・アビセアの討伐証と交換する防具＝src/augwiki.json、アンバスケードのジョブマント＝src/augcape.json、醴泉島の装備（ノーグのOseem）＝src/augoseem.json、シニスターレインの報酬と幻光結晶のジョブのマント＝src/augffo.json、レリック装束（打ち直し品・+2）とリンバスの4品＝src/augrelic.json（tools/augwiki/relic.mjs・名前は用語辞典、効果はウィキと用語辞典）、メイジャンの試練の武器のうち aug.json に無い物＝src/augmagian.json（tools/augwiki/magian.mjs・用語辞典）、そのほか39品＝src/augrest.json（tools/augwiki/rest.mjs・用語辞典）、アルビオン・スカームの装備41品＝src/augalluvion.json（tools/augwiki/alluvion.mjs・用語辞典）、鍵の箱などで出る古い装備＝src/augkeys.json（tools/augwiki/keys.mjs・ウィキ）、Nolanで強化する免罪装備のうちウィキに値が無い101品＝src/augnolan.json（tools/augwiki/nolan_set.mjs・用語辞典の一式の記事）、スカームの武器と防具97品・Oboro製ジョブ専用装備22品・七宝で付ける七支公の装備＝src/augsets.json（tools/augwiki/sets.mjs・用語辞典のまとめの記事）。「性能で探す」には混ぜない）。
 - 遊んで確かめる物（ドロップ率・手応え）は載せない（ブログ・攻略サイトの役割）。
 
+## オーグメントの性能から探す（2026-12-25〜）
+- augstat.html・augstat.json（src/augstat.mjs・画面は src/augstat.js）。装備ページのオーグメントの節を読み直して作るので、augment.mjs に組を足せば自動で入る。節の行は `<div class="r…"><div class="c-n">型</div><div class="c-fx"><span class="aug">性能+値</span>…` の形にそろえる
+
 ## 名前で探すの読み（2026-12-15〜）
 - 漢字を含む名前に、作る時に読み（カタカナ）を付けて find.json・find-x.json の各行の7つ目に入れる（src/yomi.mjs・kuromoji＝Apache-2.0、辞書 IPADIC）。ブラウザには読みの字だけ渡す
 - 誤読の直し表：**src/yomi_fix.json**（{"語": "読み（カタカナ）"}。名前の一部でも名前そのものでもよい。長い語から先に当てはめる）。足したら build し直すだけ

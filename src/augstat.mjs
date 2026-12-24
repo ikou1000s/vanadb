@@ -1,0 +1,74 @@
+// オーグメントの性能から装備を探す（augstat.html・2026-12-25）。装備ページに出しているオーグメントの節（augment.mjs の pageHtml）を読み直して、性能 → 装備の逆引きにする
+// 入れない節：メイジャンの試練（Ｄが付いた後の合計で出ている・段が多い）・アビセアの箱・レリック装束（名前だけの効果）・値が未確認の物
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ALIAS = { ウェポンスキルダメージ: 'ウェポンスキルのダメージ', ドレインとアスピルの吸収量: 'ドレインとアスピル吸収量', 魔法詠唱中断率ダウン: '詠唱中断率ダウン', 歌再詠唱間隔: '歌再詠唱時間', 歌の再詠唱間隔: '歌再詠唱時間', Ｄに: 'Ｄ', 全状態異常のレジスト効果アップ: '全状態異常のレジスト' };
+export const GENRES = [
+  ['基本', ['HP', 'MP', 'STR', 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR', 'ALLBP']],
+  ['物理（近接）', ['Ｄ', '命中', '攻', 'ストアTP', 'ダブルアタック', 'トリプルアタック', 'クワッドアタック', 'クリティカルヒット', 'クリティカルヒットダメージ', 'ウェポンスキルのダメージ', 'ウェポンスキルの命中', '連携ダメージ', '物理ダメージ上限', 'TPボーナス', 'ヘイスト', '二刀流', 'モクシャ', 'モクシャII', 'カウンター', '蹴撃', '残心', '打剣']],
+  ['遠隔', ['飛命', '飛攻', 'スナップショット', 'ラピッドショット', 'リサイクル']],
+  ['魔法', ['魔命', '魔攻', '魔法ダメージ', 'マジックバーストダメージ', 'マジックバーストダメージII', '魔法クリティカルヒット', '魔法クリティカルヒットダメージ', 'ファストキャスト', 'クイックマジック', 'コンサーブMP', '詠唱中断率ダウン', 'ケアル回復量', 'ケアル詠唱時間', '被ケアル回復量', 'リジェネ回復量', '強化魔法効果時間', 'ドレインとアスピル吸収量']],
+  ['防御', ['防', '回避', '魔回避', '魔防', '被ダメージ', '被物理ダメージ', '被魔法ダメージ', '被ブレスダメージ', '被クリティカルヒット', '敵対心+', '敵対心-', '盾発動率', '受け流し率', '全状態異常のレジスト', '被ファランクス']],
+  ['回復', ['リフレシュ', 'リジェネ', 'ヒーリングHP', 'ヒーリングMP', 'セーブTP']],
+  ['ジョブ', ['ワルツ回復量', '契約の履行ダメージ', '契約の履行使用間隔', '召喚獣維持費', 'ブラッドブーン', 'エレメントサイフォン', 'リペアー回復量', '歌の詠唱時間', '歌再詠唱時間', '全歌', 'トレジャーハンター', 'あやつる']],
+];
+const TOP = ['ストアTP', 'ダブルアタック', 'ウェポンスキルのダメージ', '魔攻', '魔命', 'マジックバーストダメージ', 'ファストキャスト', '被ダメージ', '被物理ダメージ', 'ケアル回復量', 'スナップショット', 'ペット:ダブルアタック']; // 何も選んでいない時に出す上位
+
+export function writeAugStat(ctx) {
+  const { ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, pageHtml, catOf, cats, jobs } = ctx;
+  const un = s => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim();
+  const SKIP = /^aug(-(mg2|pyxis|relic|rel2|none|.*0))?$/, secs = [], secIx = new Map(), hit = []; // hit＝[性能, 品番, 数, 見せる値, 節, 選ぶ型]
+  for (const [id, html] of pageHtml) {
+    if (!items.get(id) || !catOf.get(id)) continue;
+    for (const [, sec, h2, body] of html.matchAll(/<h2 id="(aug[^"]*)"[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g)) {
+      if (SKIP.test(sec)) continue;
+      const how = un(h2).replace(/^オーグメント（(.*)）$/, '$1').replace(/・(候補ごとの|石ごとの|報告された)?(最大の値|最高値|幅)$|・決まった値$|・2つ選べる$/, '').replace(/^選べる$/, '報酬を受け取る時に選べる'), k = sec + '\t' + how;
+      if (!secIx.has(k)) { secIx.set(k, secs.length); secs.push([sec, how]); }
+      for (const row of body.split('<div class="r').slice(1)) {
+        const [a, b] = row.split('<div class="c-fx">'); if (!b) continue; const lab = un(a.slice(a.indexOf('>') + 1).replace(/<small>[\s\S]*?<\/small>/g, ''));
+        for (const [, chip] of b.matchAll(/<span class="aug">([^<]*)<\/span>/g)) {
+          let who = '';
+          for (const p of un(chip).split(/ (?=[^+\-\d〜（(])/)) {
+            const w = /^(ペット|召喚獣|オートマトン|飛竜|羅盤):/.exec(p); if (w) who = w[0];
+            const t = w || !who ? p : who + p; // 「ペット:命中+20 飛命+20」の2つ目からは、対象の名前が省かれている
+            const m = /^(.*?)([+-])(\d+)(?:〜[+-]?(\d+))?(%?)/.exec(t), d = /^(詠唱中断率)(?:\d+〜)?(\d+)%ダウン/.exec(t); if (!m && !d) continue;
+            const name = d ? '詠唱中断率ダウン' : ALIAS[m[1]] || m[1], n = d ? +d[2] : +(m[4] || m[3]) * (m[2] === '-' ? -1 : 1); if (!name || /[（(]|^時々/.test(name)) continue; // 「時々2-3回攻撃」は値ではない
+            hit.push([name, id, n, d ? d[2] + '%' : m[2] + (m[4] || m[3]) + m[5], secIx.get(k), lab]);
+          }
+        }
+      }
+    }
+  }
+  // 上がる物と下がる物が混ざる性能：敵対心は両方を別の性能にし、ほかは多い方の向きだけにする（少ない方は「下がる」おまけ）
+  const dir = new Map(); for (const [n, , v] of hit) { const x = dir.get(n) || [0, 0]; x[v < 0 ? 1 : 0]++; dir.set(n, x); }
+  const by = new Map();
+  for (const [n0, id, v, show, s, lab] of hit) {
+    const [p, q] = dir.get(n0); if (/敵対心$/.test(n0) ? false : (v < 0) !== (q > p)) continue; const n = /敵対心$/.test(n0) ? n0 + (v < 0 ? '-' : '+') : n0;
+    if (!by.has(n)) by.set(n, new Map()); const m = by.get(n), key = id + ' ' + s, o = m.get(key); // 同じ装備・同じ付け方では一番大きい物だけ
+    if (!o || Math.abs(v) > Math.abs(o[1])) m.set(key, [id, v, show, s, lab]);
+  }
+  const it = id => items.get(id), rank = (a, b) => Math.abs(b[1]) - Math.abs(a[1]) || (it(b[0]).item_level || 0) - (it(a[0]).item_level || 0) || it(b[0]).level - it(a[0]).level || a[0] - b[0];
+  const stats = [...by].map(([n, m]) => [n, [...m.values()].sort(rank)]).map(([n, l]) => [n, l, new Set(l.map(x => x[0])).size]).sort((a, b) => b[2] - a[2]);
+  const ids = [...new Set(stats.flatMap(([, l]) => l.map(x => x[0])))], cx = new Map(cats.map(([k], i) => [k, i])), labs = [], lx = new Map(), lab = s => { if (!lx.has(s)) { lx.set(s, labs.length); labs.push(s); } return lx.get(s); };
+  const data = { jobs, cats, secs, items: Object.fromEntries(ids.map(id => { const x = it(id); return [id, [x.ja, x.en, x.item_level || 0, x.level, x.jobs || 0, cx.get(catOf.get(id)[0])]]; })), stats: stats.map(([n, l, c]) => [n, c, l.map(([id, , show, s, t]) => [id, show, s, lab(t)])]), labs, genres: GENRES };
+  fs.writeFileSync(path.join(SITE, 'augstat.json'), JSON.stringify(data)); fs.copyFileSync(path.join(ROOT, 'src', 'augstat.js'), path.join(SITE, 'augstat.js'));
+  const st = new Map(stats.map(x => [x[0], x])), link = n => `${BASE}augstat.html?stat=${encodeURIComponent(n)}`;
+  const miss = [...GENRES.flatMap(g => g[1]), ...TOP].filter(n => !st.has(n)); if (miss.length) console.log('オーグメントの逆引き：データに無い性能名', miss.join('・'));
+  const top = TOP.filter(n => st.has(n)).map(n => { const l = [], seen = new Set(); for (const r of st.get(n)[1]) if ((it(r[0]).item_level || 0) >= 119 || (!it(r[0]).item_level && it(r[0]).level >= 99)) { if (seen.has(r[0])) continue; seen.add(r[0]); l.push(r); if (l.length === 5) break; }
+    return `<div class="r"><div class="c-n"><a href="${link(n)}">${esc(n)}</a><small>${st.get(n)[2]}品</small></div><div class="c-fx">${l.map(r => `<a href="${BASE}item/${r[0]}.html">${esc(it(r[0]).ja)}</a> <b>${esc(r[2])}</b>`).join('・')}</div></div>`; }).join('');
+  const html = head(`オーグメントの性能から装備を探す（${ids.length.toLocaleString()}品）｜ストアTP・ダブルアタック・魔攻・被ダメージなど｜${SITE_SHORT}`,
+    `FF11のオーグメントを、性能から逆に引けます。ストアTP・ダブルアタック・魔攻・ファストキャスト・被ダメージなど、付けたい性能を選ぶと、それが付く装備${ids.length.toLocaleString()}品を最大の値が大きい順に並べます。ジョブと部位でも絞れます。`, `${ORIGIN}/augstat.html`)
+    + `<main class="finder"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}augment.html">オーグメント</a> › 性能から探す</p><h1>オーグメントの性能から装備を探す <span class="cnt">${ids.length.toLocaleString()}品・${stats.length}種類の性能</span></h1>
+<p class="lead">付けたい性能のボタンを押すと、その性能がオーグメントで付く装備が、<b>付いた時の最大の値</b>の大きい順に並びます。数字はオーグメントの分だけで、装備そのものの性能は入っていません（そちらは<a href="${BASE}search.html">性能で探す</a>）。</p>
+<div class="ctl"><div class="row"><label>性能</label><div class="statpick" id="apick"></div></div>
+<div class="row"><label>ジョブ</label><div id="ajobs" class="chips"></div></div>
+<div class="row"><label>部位・武器</label><select id="acat"><option value="">（全部）</option></select><label class="ck" style="width:auto;white-space:nowrap"><input id="ail" type="checkbox">IL119・Lv99の装備だけ</label></div>
+<div class="row"><label>名前</label><input id="aq" type="search" placeholder="装備の名前・付け方の一部（例：ニャメ、オデシー）"></div></div>
+<p id="acount" class="count"></p><div id="alist" class="tbl foods"><div class="r h"><div class="c-n">性能</div><div class="c-fx">一番大きい装備（IL119・Lv99から5つ）</div></div>${top}</div>
+<p class="more"><button id="amore" hidden>もっと見る</button></p>
+<noscript><p>絞り込みにはJavaScriptが要ります。</p></noscript>
+<p class="note">Type A〜Dのように型を選ぶ装備や、候補の中からランダムに付く装備は、その性能が一番大きくなる時の値です（ほかの性能と一緒に付くとは限りません）。STRなどは「ALLBP」（全部の能力）で付く装備もあります。メイジャンの試練・アビセアの箱・レリック装束の分と、値を確かめられていない物は入れていません（<a href="${BASE}augment.html">オーグメント一覧</a>にあります）。元データは、それぞれの装備のページに書いています。</p></main><script src="${BASE}augstat.js?v=${VER}"></script>` + foot;
+  fs.writeFileSync(path.join(SITE, 'augstat.html'), html);
+  return { count: ids.length, stats: stats.length, urls: [`${ORIGIN}/augstat.html`], tile: tile(`${BASE}augstat.html`, 'オーグメントの性能から探す', ids.length, '逆', 'ex hot') };
+}
