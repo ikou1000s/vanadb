@@ -208,6 +208,66 @@ for (const id of [10400, 10404, 10538, 10565, 10569, 10635, 11873, 11877]) if (o
 { const y = out[10574] && out[10574].p[0][1][0][0]; if (y && y.join('|') === '|haste|-4') { y[2] = '+4'; out[10574].f = 1; } else console.log('直す所が見つからない（ウィキが直った？）', 10574); }
 for (const id of [10400, 10401, 10535, 10538, 10565, 10566, 10569, 10635, 11873, 11874, 11877]) if (out[id] && out[id].k === 'abd') out[id].w = 1; // 辞典に値が無く（「?」か空欄）、ウィキだけが根拠
 console.log('錬成（アブダルスコア）', abd, '品');
+// ---- 錬成で免罪符の断片・四神の印章の欠片を合わせて付ける装備 ---- どれが付くか・値はランダム。ウィキも用語辞典も「報告された値の一覧」なので、報告の中で一番大きい値を取る
+// 組：hq＝結果がHQなら必ず付く／etc＝ほかの候補／com＝どの欠片でも付く候補（麒麟の2品）／数字＝その欠片の時だけの候補。m＝合わせる素材の品番。lk＝元データに中身の分からない候補がある
+const MAT = { 'Genbu Scrap': 3275, 'Suzaku Scrap': 3276, 'Seiryu Scrap': 3277, 'Byakko Scrap': 3278, 'Neptunal Tatter': 3279, 'Martial Tatter': 3280, 'Earthen Tatter': 3281, 'Dryadic Tatter': 3282, 'Aquarian Tatter': 3283, 'Wyrmal Tatter': 3284, 'Phantasmal Tatter': 3285, 'Hadean Tatter': 3286 };
+const SYN = { 'cure cast time': 'Cure spellcasting time', 'magic attack bonus': 'mab', 'magic defense': 'mdb', 'mag. evasion': 'Magic Evasion', 'auto refresh': 'Refresh', agility: 'AGI', mind: 'MND', 'crit. hit dmg': 'Critical hit damage', 'crit. hit rate': 'Critical hit rate', 'sklchn.dmg': 'Skillchain damage', 'magic burst dmg.': 'Magic Burst damage', mdt: 'Magic damage taken',
+  'rng.acc.': 'Ranged Accuracy', 'any primary stat': 'Any Primary Stat', 'various primary statistics': 'Any Primary Stat', 'elemental resist': 'Any Elemental Resist', 'various elemental resistances': 'Any Elemental Resist', 'resist status ailment': 'Any Status Resist', 'various status ailment resistances': 'Any Status Resist', 'spell interruption rate': 'Spell interruption rate down' };
+const NOPCT = /^(haste|fast cast|critical hit rate|dual wield|magic evasion)$/i; // ゲームの表記では％が付かない
+const sval = v => { // 「+1~8」「~7」「+3~+4」「-1 - 5」「+1%~4%」→ 一番大きい値
+  const m = /^~?\s*([+\-]?)\s*~?\s*(\d+)(%?)(?:\s*[~\-]\s*\+?\s*(\d+))?(%?)$/.exec(v.trim());
+  return m ? (m[1] || '+') + Math.max(+m[2], +(m[4] || 0)) + (m[3] || m[5]) : null;
+};
+const syn1 = raw => { // 1行 → [[対象, 性能, 値], …]。読めなければ null
+  let s = raw.replace(/\{\{Information Needed\}\}/gi, '?').replace(/\{\{(?:Resist|Element)[| ](\w+)(?:\|([^{}]*))?\}\}/gi, ' Res:$1 $2').replace(/\{\{stat\|([^{}]*)\}\}/gi, (m, x) => ' ' + x.split('|').map(y => y.trim()).filter(y => y !== '""').join(' ') + ' ')
+    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/''+|"/g, '').replace(/^[*\s]+/, '').replace(/\bHP or MP (.*)$/i, 'HP $1 , MP $1').replace(/Racc & Ratk (.*)$/i, 'Ranged Accuracy $1 , Ranged Attack $1').replace(/ Rng\.Acc\./, ' , Rng.Acc.').replace(/\bLight Resist(ance)?\b/i, 'Res:Light').replace(/\bWind Resistance\b/i, 'Res:Wind').replace(/\bDown\b/i, '').replace(/\s+/g, ' ').trim();
+  const out = []; let who = ''; const pm = /^pet\s*:?\s+(.*)$/i.exec(s); if (pm) { who = 'pet'; s = pm[1]; }
+  for (const part of s.split(' , ')) {
+    const m = /^([A-Za-z][A-Za-z:. ]*?)\s*((?:[~+\-]|\d).*)?$/.exec(part.trim()); if (!m) return null;
+    const n = SYN[m[1].toLowerCase()] || m[1]; let v = m[2] === undefined || /\?/.test(m[2]) ? '?' : sval(m[2]); if (!v) return null;
+    if (NOPCT.test(n)) v = v.replace('%', '');
+    out.push([who, n, v]);
+  }
+  return out;
+};
+let syn = 0;
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/synergy/i.test(sec) || !/(Scrap|Tatter)\]\]/.test(sec) || !x.ids.length || out[x.ids[0]]) continue;
+  const mats = [...new Set([...sec.matchAll(/\[\[(\w+ (?:Scrap|Tatter))\]\]/g)].map(m => MAT[m[1]]))], kirin = mats.length > 1, p = []; let ng = '', lk = 0, cur = null;
+  if (mats.some(m => !m)) ng = '素材が分からない';
+  if (!kirin) {
+    const h = /additional augment slots and (.*?)\.? Other documented/.exec(sec), l = h && syn1(h[1].replace(/\{\{stat\|mab\|\+1~3$/, '{{stat|mab|+1~3}}')); // バルキリーヘルムの所は、ウィキの閉じ忘れ
+    if (!l) ng = ng || 'HQの性能：' + (h ? h[1] : ''); else p.push(['hq', [l]]);
+    cur = ['etc', []];
+  }
+  for (const l0 of sec.split('\n').map(l => l.trim())) {
+    if (ng) break;
+    const g = /^'''(Shared|\w+ Scrap)( Augments)?:'''$/.exec(l0); if (g) { cur = [g[1] === 'Shared' ? 'com' : MAT[g[1]], []]; p.push(cur); continue; }
+    if (!/^\*./.test(l0) || !cur) continue;
+    if (/Various secondary statistics/.test(l0)) { lk = 1; continue; } // 何の性能か書かれていない
+    const l = syn1(l0); if (!l) { ng = l0; break; }
+    if (l.length === 2 && l[0][1] === 'HP') cur[1].push([l[0]], [l[1]]); else cur[1].push(l);
+  }
+  if (!kirin && cur[1].length) p.push(cur);
+  if (ng) { bad.push([t, '錬成（断片・欠片）', ng]); continue; }
+  for (const id of x.ids) { out[id] = { k: 'syn', m: kirin ? 0 : mats[0], ...(lk ? { lk } : {}), p }; syn++; }
+}
+// 用語辞典の錬成レシピの一覧（check_syn.mjs で突き合わせ）。1品だけの記事は、大きい方の値に合わせて f:1。元の装備と上位の装備をまとめた記事は、どちらの値か分からないので d に分けて置く
+out[12690].m = 3277; // 青龍篭手の素材は、ウィキは玄武印章の欠片だが、用語辞典のレシピは青龍印章の欠片（合わせる属性力も風）
+const STATS = /^(str|dex|vit|agi|int|mnd|chr)$/i;
+for (const [id, l] of [
+  [12296, ['HP|+39', 'MP|+58', 'Attack|+8', 'mab|+7', 'Magic Accuracy|+7', 'Accuracy|+8', 'Any Primary Stat|+7', 'Any Elemental Resist|+9', 'Any Status Resist|+6']],
+  [12690, ['Attack|+6', 'Accuracy|+6', 'HP|+11', 'Magic Evasion|+3']], [12818, ['STR|+6', 'DEX|+6', 'Resist Silence|+2']], [17659, ['Accuracy|+8']], [18198, ['Any Elemental Resist|+6', 'Resist Virus|+4']],
+]) {
+  const g = out[id].p.find(x => x[0] === 'etc')[1]; out[id].f = 1;
+  for (const [n, v] of l.map(x => x.split('|'))) {
+    const any = n === 'Any Primary Stat' ? STATS : n === 'Any Elemental Resist' ? /^res:/i : n === 'Any Status Resist' ? /^resist /i : null;
+    if (any) for (let i = g.length - 1; i >= 0; i--) if (any.test(g[i][0][1]) && +g[i][0][2] <= +v) g.splice(i, 1); // 「どれか」にまとまる分は重ねて書かない
+    const x = g.find(y => !y[0][0] && y[0][1].toLowerCase() === n.toLowerCase()); if (!x) g.push([['', n, v]]); else if (Math.abs(parseInt(x[0][2])) < Math.abs(parseInt(v))) x[0][2] = v; else console.log('辞典の方が大きくない（ウィキが直った？）', id, n);
+  }
+}
+for (const [no, a] of Object.entries(JSON.parse(fs.readFileSync(new URL('./ffo_syn.json', import.meta.url), 'utf8')))) if (a.ids) for (const id of a.ids) out[id].d = [a.n, `https://wiki.ffo.jp/html/${no}.html`, a.l];
+console.log('錬成（断片・欠片）', syn, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
 console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));

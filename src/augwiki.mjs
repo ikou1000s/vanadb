@@ -30,6 +30,13 @@ Object.assign(NAME, { // Divainy-Gamainy（アーケイン・グリプト）の�
   'waltz potency': 'ワルツ回復量', 'ninjutsu skill': '忍術スキル', 'magic critical hit rate': '魔法クリティカルヒット', souleater: 'ソウルイーター',
 });
 Object.assign(NAME, { 'conserve tp': 'コンサーブTP', 'critical hit damage': 'クリティカルヒットダメージ' }); // 錬成（アブダルスコア）の分。用語辞典の錬成レシピの欄の言い方
+Object.assign(NAME, { // 錬成（免罪符の断片・四神の印章の欠片）の分。ゲーム内の説明文か、用語辞典の錬成レシピの欄の言い方
+  'breath damage taken': '被ブレスダメージ', 'shield mastery': 'シールドマスタリー', 'enemy critical hit rate': '被クリティカルヒット', 'occasionally quickens spellcasting': 'クイックマジック', 'quick draw ability delay': 'クイックドロー使用間隔', 'ninja tool expertise': '忍具の知識', 'mp recovered while healing': 'ヒーリングMP', 'hp recovered while healing': 'ヒーリングHP',
+  'marksmanship skill': '射撃スキル', 'dagger skill': '短剣スキル', 'sword skill': '片手剣スキル', 'axe skill': '片手斧スキル', 'great axe skill': '両手斧スキル', 'polearm skill': '両手槍スキル', 'scythe skill': '両手鎌スキル',
+  'resist sleep': 'レジストスリープ', 'resist blind': 'レジストブライン', 'resist stun': 'レジストスタン', 'resist virus': 'レジストウィルス', 'resist gravity': 'レジストグラビティ', 'resist slow': 'レジストスロウ', 'resist poison': 'レジストポイズン', 'resist paralyze': 'レジストパライズ',
+  'res:fire': '耐火', 'res:ice': '耐氷', 'res:wind': '耐風', 'res:earth': '耐土', 'res:lightning': '耐雷', 'res:water': '耐水', 'res:light': '耐光', 'res:dark': '耐闇',
+  'any primary stat': 'STR〜CHRのどれか', 'any elemental resist': '耐属性（火〜闇）のどれか', 'any status resist': '状態異常のレジストのどれか',
+});
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）
 export const statJa = ([who, n, v]) => {
