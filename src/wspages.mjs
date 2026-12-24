@@ -18,6 +18,13 @@ const RANK_KEY = { 格闘: 'hand_to_hand', 短剣: 'dagger', 片手剣: 'sword',
 // 先の第1属性から順に、後の属性を順に見て、最初に当たった組（記事164と同じ順）
 export const pair = (a, b) => { for (const x of a) for (const y of b) { const r = RULES.find(z => z[0] === x && z[1] === y); if (r) return r[2]; } return ''; };
 
+// 精霊魔法のページに出す「マジックバーストになる連携」。el＝属性の名前（火・氷・風・土・雷・水）
+export function mbHtml(el, { SC_JA, esc, BASE, name }) {
+  const l = ORDER.filter(r => MB[r].split('・').includes(el)); if (!l.length) return '';
+  const en = new Map(Object.entries(SC_JA).map(([e, j]) => [j, e])), chip = p => `<span class="sc sc-${esc(en.get(p) || p)}">${esc(p)}</span>`;
+  return `<h2 id="mb">マジックバーストになる連携</h2><p>${esc(name)}は${esc(el)}属性の精霊魔法です。次の連携が出た直後に当てると、マジックバースト（MB）になります。</p><div class="tbl simple2"><div class="r h"><div class="c-n">連携</div><div class="c-fx">作り方（先の技の属性 → 後の技の属性）</div></div>${l.map(r => `<div class="r"><div class="c-n">${chip(r)}<small>レベル${LVL[r] || 1}</small></div><div class="c-fx">${RULES.filter(z => z[2] === r).map(([a, b]) => `<span style="white-space:nowrap">${chip(a)} → ${chip(b)}</span>`).join('　')}</div></div>`).join('')}</div><p class="note">どの技がどの属性を持つかは <a href="${BASE}ws/index.html">ウェポンスキルの一覧</a> で、技ごとの相手はそれぞれのページで見られます。</p>`;
+}
+
 const FORM = /^((?:潜在能力|デュナミス|ソーティ):)?(.+?)(:ダメージ\+\d+%)?$/;
 const usable = w => w.ja && w.ja !== '.';
 // 装備の性能の文（ゲームの表記）に出るWSの名前を、そのWSのページへのリンクにする
