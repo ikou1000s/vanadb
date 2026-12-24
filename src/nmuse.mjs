@@ -3,6 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { slug } from './nmlists.mjs';
+import { ZONES } from './garrison.mjs';
+import { LINES } from './znm.mjs';
 export const need = cl => (cl < 99 ? [3, 1000] : cl < 119 ? [30, 5000] : [50, 10000]); // 「+1」に要る素材の数とユニティポイント
 export function nmUse({ ROOT, zoneJa }) {
   const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')), pop = new Map(), mat = new Map(), made = new Map(), add = (m, id, x) => { if (typeof id !== 'number') return; if (!m.has(id)) m.set(id, []); m.get(id).push(x); };
@@ -19,4 +21,23 @@ export function nmUse({ ROOT, zoneJa }) {
     made: (id, { items, esc, BASE }) => { const l = made.get(id); if (!l) return ''; return `<h3>強化で作る</h3><ul class="acq">${l.map(([g, m, cl, en]) => `<li><b><a href="${BASE}item/${g}.html">${esc(nm(g, items))}</a></b>に、<a href="${BASE}item/${m}.html">${esc(nm(m, items))}</a> ${need(cl)[0]}個とユニティポイント${need(cl)[1].toLocaleString('en-US')} <span class="nl">（素材は<a href="${BASE}wanted.html#w-${slug(en)}">ウォンテッドの${esc(en)}</a>から）</span></li>`).join('')}</ul>`; },
     size: [pop.size, mat.size, made.size],
   };
+}
+// 地図のページのNMの欄に出す「出し方」：'エリア番号|名前（key で整えた物）' → HTML。一覧のページ（ウォンテッド・ギアスフェット・アビセア・ヴォイドウォッチ）へ飛べる
+export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
+  const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')), M = new Map(), zid = new Map(); for (const z of zones) if (z.ja) { if (!zid.has(z.ja)) zid.set(z.ja, []); zid.get(z.ja).push(z.id); }
+  const put = (ja, n, h) => { for (const z of typeof ja === 'number' ? [ja] : zid.get(ja) || []) { const k = z + '|' + key(n); M.set(k, M.has(k) ? M.get(k) + '。' + h : h); } }, a = (h, t) => `<a href="${BASE}${h}">${t}</a>`, il = id => { const it = items.get(id); return it ? a(`item/${id}.html`, esc(it.ja)) : ''; }, kn = id => esc((keyItems.get(id) || {}).ja || '');
+  for (const r of J('wanted.json')) put(r.zone, r.en, `${a('wanted.html#w-' + slug(r.en), 'ウォンテッド')}（CL${r.cl}）の目標を受けて呼び出す`);
+  const G = J('geas.json'); for (const r of G.l) put(G.GR[r.g][0], r.en, `${a('geas.html#n-' + slug(r.en), 'ギアスフェット')}で、${r.any ? '共通の品のどれか1つ' : r.need.map(([id, q]) => (typeof id === 'number' ? il(id) : esc(id)) + (q > 1 ? `${q}個` : '')).join('・')}を渡して呼び出す`);
+  for (const x of J('abyssea_nm.json')) { const t = x.it.length ? x.it.map(il).join('・') + 'を“???”に渡す' : x.ki.length ? `${x.ki.map(id => `「${kn(id)}」`).join('')}を持って“???”を調べる` : esc(x.how); if (t) put(x.z, x.en, `${t}（${a(`abyssea-nm.html#z${x.z}-${slug(x.en)}`, '流れを見る')}）`); }
+  for (const x of J('voidwatch.json')) if (x.ki) put(x.zone, x.en, `${a(`voidwatch-nm.html#v${x.g}-${slug(x.en)}`, 'ヴォイドウォッチ')}で、「${kn(x.ki)}」を持って“Planar Rift”を調べる`);
+  // バトルフィールドの敵：印章BF・皇国軍戦績BF・ENM・ガリスンのボス
+  const bf = (ja, mobs, h) => { for (const m of new Set(mobs)) put(ja, m, h + 'に出る'); };
+  for (const r of J('sealbf.json')) bf(r.zone, r.mobs, a('sealbf.html#o' + r.orb, `印章BF「${esc(r.ja)}」`));
+  for (const r of J('isnm.json')) bf(r.zone, r.mobs, a('sealbf.html#k' + r.ki, `皇国軍戦績BF「${esc(r.ja)}」`));
+  J('enm.json').forEach((g, i) => { for (const r of g.l) bf(r.zone, r.mobs, a('enm.html#g' + i, `ENM「${esc(r.ja)}」`)); });
+  for (const [z, item, c, , boss] of ZONES) { const it = [...items].find(([, x]) => x.ja === item); put(z, boss, `${a('garrison.html#c' + c, 'ガリスン')}の最後のボス${it ? `（始めるには${il(it[0])}を渡す）` : ''}`); }
+  // 花鳥風月：エリアは決めず、名前だけで引く（'*|名前'）
+  const byJa = new Map(); for (const [id, x] of items) if (x.ja && !byJa.has(x.ja)) byJa.set(x.ja, id);
+  for (const [, , , l] of LINES) for (const [, , en, trig] of l) if (byJa.has(trig)) M.set('*|' + key(en), `${a('znm.html', '花鳥風月')}のNM。${il(byJa.get(trig))}を“???”に渡す`);
+  return M;
 }

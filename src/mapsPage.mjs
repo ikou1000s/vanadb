@@ -1,5 +1,6 @@
 // 地図：ゲーム内の地図をそのまま（手を加えず）エリアごとに見せる → maps/index.html・maps/<エリア番号>.html
 // 絵は家PCのFF11の地図ファイルから書き出した物（src/maps/*.webp・src/maps.json＝[名前, エリア番号, 階]）。毎日の組み立てでは作り直さない。
+import { nmHow } from './nmuse.mjs';
 import fs from 'node:fs';
 import { famKeys, zoneMobs, zoneMobsHtml } from './family.mjs';
 import path from 'node:path';
@@ -148,6 +149,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   const zoneMob = zoneMobs(ctx.mobsData, ctx.mobName), famKey = famKeys(lsb, ctx.mobsData);
   const nmInfoHtml = (() => {
     if (!nmInfoZN.size) return () => '';
+    const pk = n => String(ctx.mobName ? ctx.mobName(n) : n).toLowerCase().replace(/[^a-z0-9]/g, ''), POP = nmHow({ ROOT: ctx.ROOT, zones: [...readLua(path.join(DATA, 'zones.lua')).values()], items: ctx.items, keyItems: readLua(path.join(DATA, 'key_items.lua')), key: pk, esc, BASE });
     const FJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_families.json'), 'utf8'));
     const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
     const famJa = k => FJ.fam[k] || enName(k);
@@ -161,24 +163,24 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     const dur = s => s >= 86400 && s % 3600 === 0 ? `${+(s / 86400).toFixed(1)}日` : s >= 3600 ? `${+(s / 3600).toFixed(1)}時間` : `${Math.round(s / 60)}分`;
     const list = (ids, f, max) => { const l = [...new Set(ids.map(f).filter(Boolean))]; return l.slice(0, max).join('・') + (l.length > max ? ` ほか${l.length - max}` : ''); };
     return k => {
-      const v = nmInfoZN.get(k); if (!v) return '';
+      const v = nmInfoZN.get(k), P = POP.get(k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))) || (v && (v.how === 'scr' || v.wsp === 'force') && POP.get('*|' + pk(k.slice(k.indexOf('|') + 1)))) || ''; if (!v) return P ? `<div class="nmi"><span>出し方：${P}</span></div>` : '';
       const a = [];
       if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}${v.lvw ? `（別の資料ではLv${v.lvw[0]}${v.lvw[1] !== v.lvw[0] ? `〜${v.lvw[1]}` : ''}）` : ''}`);
       if (v.fam) a.push(famPage.has(v.fam) ? `<a href="${BASE}mob/${v.fam}.html">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
       if (v.job) { const j = v.job.map(x => JOB[x]).filter(Boolean); if (j.length) a.push(esc(j[0] + (j[1] && j[1] !== j[0] ? `／${j[1]}` : ''))); }
       if (v.how === 'lot' && !v.ch) { if (v.ph && v.ph.length) a.push(esc(`${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に抽選で出る`)); }   // 確率の無い物（133体・2026-12-23）は、数字を出さない
        else if (v.how === 'lot') a.push(esc(`${v.ph && v.ph.length ? `${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に` : '湧く時に'}${v.ch}%で出る${v.cd ? `・出たら${dur(v.cd)}は出ない` : ''}`));
-      else if (v.how === 'scr') a.push('条件で出る（トリガー・時間・クエストなど）');
+      else if (v.how === 'scr') P || a.push('条件で出る（トリガー・時間・クエストなど）');
       else if (v.how === 'wea') a.push('天候で出る');
       else if (v.how === 'night') a.push('夜に出る');
       else if (v.re) a.push(esc(`倒されて約${dur(v.re)}で湧き直す`));
       // 外のウィキのNM（※）の湧き方（tools/nms/spawn.mjs・12/15）
       else if (v.wsp === 'lot') a.push('PH（置き換わる元の敵）が湧く時に抽選で出る');
       else if (v.wsp === 'time') a.push(esc(v.wrt ? `時間で湧く（倒されて約${dur(v.wrt[0])}${v.wrt[1] !== v.wrt[0] ? `〜${dur(v.wrt[1])}` : ''}）` : '時間で湧く'));
-      else if (v.wsp === 'force') a.push('トリガーで出る（???に品を渡す・クエスト中など）');
+      else if (v.wsp === 'force') P || a.push('トリガーで出る（???に品を渡す・クエスト中など）');
       const act = [v.ag ? 'アクティブ' : '', v.lk ? 'リンク' : '', v.td ? 'スニーク・インビジを見破る' : ''].filter(Boolean);
       if (act.length) a.push(act.join('・'));
-      const b = [];
+      const b = P ? [`出し方：${P}`] : [];
       if (v.im) b.push(`効かない弱体：${esc([...new Set(v.im.map(x => IM[x] || x))].join('・'))}`);
       if (v.sk) { const s = list(v.sk, id => { const t = MAB.get(id); return t && t.ja ? `<a href="${BASE}monster-abilities.html#n-${encodeURIComponent(t.ja)}">${esc(t.ja)}</a>` : ''; }, 8); if (s) b.push(`技：${s}`); }
       if (v.sp) { const s = list(v.sp, id => { const t = SP.get(id); return t && t.ja ? esc(t.ja) : ''; }, 10); if (s) b.push(`魔法：${s}`); }
