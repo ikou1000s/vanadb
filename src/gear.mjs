@@ -217,6 +217,7 @@ ${jobChips}
 ${arm.map(sec).join('\n')}
 <section class="absec"><h3 id="${wep.key}">武器・盾・グリップ（テロパノ・ダデュコ・アウゲー）</h3>
 ${G.map(g => `<div data-g="${g}"${g === 2 ? '' : ' hidden'}><p class="note"><b>${esc(wep.names[g])}</b>（${GRADE[g]}・Su${su[g]}）。「◯◯スキル+」の数値は表では省いています。</p><div class="tw"><table class="grid wtbl"><tr><th>名前</th><th>種類</th><th>D／隔</th><th>特徴</th><th>ジョブ</th></tr>${of(wep, g).sort((x, y) => catIdx(x) - catIdx(y)).map(wrow).join('')}</table></div></div>`).join('')}</section>
+<h2 id="aug">オーグメントで付く性能</h2><p>手に入れた後、同じ輝石と粒子（テメナス粒子・アポリオン粒子）でオーグメントを付け、ランク30まで強化できます。付く値は、防具は <a href="${BASE}augment.html#absolved">系統・部位ごとの最大の値</a>、武器・盾・グリップは <a href="${BASE}augment.html#auge">今分かっている値</a> にまとめています。</p>
 <h2 id="make">手に入れるまで</h2><ol class="absteps"><li>リンバスの宝箱から出る素材で、解呪の元の装備を合成する（対応する「ギルド金の書」が要る）。</li><li>種族の欠片とアスプロマター・メランマターを、テメナスかアポリオンのエントランスにいる Temenos Furnace・Apollyon Furnace にトレードして、輝石を作る。</li><li>解呪の元の装備と輝石を、同じ所にトレードすると免罪装備になる。</li><li>同じ輝石とテメナス粒子・アポリオン粒子で、オーグメントを付けて強化できる。付けたオーグメントは、同じ系統・同じ部位（武器は同じ種類）の上の段階へ引き継げる（元の装備は消える）。</li></ol>
 <p class="note">作り方と対応は <a href="https://wiki.ffo.jp/html/526.html" rel="noopener" target="_blank">FF11用語辞典（リンバス）</a>と<a href="https://wiki.ffo.jp/html/5553.html" rel="noopener" target="_blank">同（免罪装備）</a>で確かめました。性能はゲーム内の説明文から表にした物で、オーグメントは入りません。ゲーム内の文のまま見たい時は<a href="${BASE}gear/limbus.html">リンバスの装備一覧</a>へ。免罪符で解呪する昔からの物は「<a href="${BASE}gear/abjuration.html">免罪装備（免罪符で解呪）</a>」へ。</p>
 <h2>ほかのコンテンツの装備</h2>${cnav('absolved')}
