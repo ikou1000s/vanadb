@@ -12,7 +12,9 @@ await Promise.all(Array.from({ length: 3 }, async () => {
   while (q.length) {
     const id = q.shift(), ja = (items.get(id) || {}).ja; if (!ja) continue;
     try {
-      const r = await fetch(url(ja), { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
+      const get = n => fetch(url(n), { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20000) });
+      let r = await get(ja); const nq = ja.replace(/(\+1|改)$/, '');
+      if (!/\/html\/\d+/.test(r.url) && nq !== ja) r = await get(nq); // 「+1」の記事が無い物は、元の名前の記事にまとめて書いてある
       const h = await r.text(), w = ((/<title>([^<]*)/i.exec(h) || [])[1] || '').trim();
       if (/\/html\/\d+/.test(r.url)) out[id] = { w, u: r.url, t: lines(h) }; else ng.push([id, ja, w, r.url.slice(0, 80)]);
     } catch (e) { ng.push([id, ja, e.message]); }

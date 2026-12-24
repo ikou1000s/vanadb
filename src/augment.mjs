@@ -103,14 +103,21 @@ export function writeAugment(ctx) {
     if (!byItem.has(id)) byItem.set(id, null);
   }
   for (const id of nol0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-nolan0">オーグメント（ノーグのNolanで強化）</h2><p class="note">ノーグ（I-7）のNPC「Nolan」に${liq}を渡すと、オーグメントを付けて強化できます。最大の値は、載せてよい元データで確かめられていないので出していません。</p>`);
+  // ユニティ・コンコードのNPCで強化する装備（色褪せた鱗・皮・羽・ランク15。12/24）。書いてある性能が全部付く
+  const uni = Object.entries(W).filter(([id, w]) => w.k === 'unity' && items.get(+id)).map(([id, w]) => [+id, w]), EXIT = { 4086: 'A', 4087: 'B', 4088: 'C' };
+  for (const [id, w] of uni) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-unity">オーグメント（ユニティで強化・最大の値）</h2><p class="note">三国か西アドゥリンのユニティ・コンコードのNPCに、${ilink(w.m)}とユニティポイント30,000を渡して付け、ランク15まで強化した時の値です。エミネンス・レコードの目標「シェオル ${EXIT[w.m]}の出口に到達する」のクリアも必要です。下の性能が全部付きます。途中のランクの値は載せていません。元データ：${WSRC}を日本語の表記に直した物。${w.f ? '元データとFF11用語辞典で値が違った所は、用語辞典の値に合わせています。' : ''}<a href="${BASE}augment.html#unity">オーグメント一覧で見る</a></p>`
+      + `<div class="tbl augp"><div class="r h"><div class="c-n">強化</div><div class="c-fx">付くオーグメント（最大）</div></div>${w.p.map(([, l]) => `<div class="r"><div class="c-n"><b>ランク15</b></div><div class="c-fx">${l.map(span).join(' ')}</div></div>`).join('')}</div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
   if (unknown.size) console.log('オーグメント：日本語にできなかった性能名', [...unknown].map(([k, v]) => `${k}×${v}`).join('・'));
 
   const rel = 'augment.html';
-  const html = head(`オーグメント一覧｜オデシー・Nolan・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
-    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品のランク15の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
-<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。醴泉島・ユニティ・デュナミス〔Ｄ〕などの装備の分は、まだ載せていません（順に足していきます）。</p>
-<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
+  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
+    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
+<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。醴泉島・デュナミス〔Ｄ〕などの装備の分は、まだ載せていません（順に足していきます）。</p>
+<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
 <h2 id="odyssey">オデシーの装備をランク30まで強化した時（${ody.length}品）</h2>
 <p>ニャメの防具はType A〜Dから1つを選ぶ方式、ほかは書いてある性能が全部付きます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="od" placeholder="装備の名前・オーグメントで絞る（例：ニャメ、ストアTP）"></div>
@@ -123,6 +130,12 @@ ${ody.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><d
 <div class="tbl augo" id="nl"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div></div>
 ${nol.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>Type ${t}</b> ${l.map(x => span([x])).join(' ')}</div></div>`).join('')).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った所は用語辞典の値に合わせています。</p>
+<h2 id="unity">ユニティでランク15まで強化した時（${uni.length}品）</h2>
+<p>三国か西アドゥリンのユニティ・コンコードのNPCに、下の素材とユニティポイント30,000を渡して付け、同じ素材で強化します。書いてある性能が全部付きます。</p>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="un" placeholder="装備の名前・オーグメント・素材で絞る（例：楯無、ストアTP、色褪せた皮）"></div>
+<div class="tbl augo" id="un"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">強化の素材</div></div>
+${uni.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div><div class="c-bt"><small class="nl">素材：</small>${ilink(w.m)}</div></div>`).join('')}</div>
+<p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った3品は用語辞典の値に合わせています。マリソン+1とナリス+1は用語辞典に記事が無く、元データの値のままです。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
 <h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>
@@ -134,6 +147,6 @@ ${weapons.map(([id, l]) => maxOf(l).map((t, i) => { const [n, first] = steps(t);
 ${px.map(p => `<div class="r" data-id="${p.id}"><div class="c-n">${ilink(p.id)}<small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-lv">${esc(zone(p.zone))}</div><div class="c-fx">${MAX}${p.augs.map(x => `<span class="aug" title="${esc(range(x))}">${esc(ja(x[4], x[0]))}</span>`).join(' ')}</div></div>`).join('')}</div>
 <p class="note">メイジャンの試練とアビセアの箱の元データ：有志が公開しているデータ。英語の表記を、ゲーム内の日本語の略し方（攻・飛攻・D・隔など）に置き換えています。字にマウスを乗せると元の英語が出ます。今のゲームと違う所があり得ます（試練の番号・回数は参考）。</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
-  const home = tile(`${BASE}augment.html`, 'オーグメント', tr.length + px.length + ody.length + nol.length, '強', 'ex');
-  return { home, urls: [`${ORIGIN}/${rel}`], count: tr.length + px.length + ody.length + nol.length, byItem, pageHtml };
+  const home = tile(`${BASE}augment.html`, 'オーグメント', tr.length + px.length + ody.length + nol.length + uni.length, '強', 'ex');
+  return { home, urls: [`${ORIGIN}/${rel}`], count: tr.length + px.length + ody.length + nol.length + uni.length, byItem, pageHtml };
 }

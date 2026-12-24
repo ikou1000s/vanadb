@@ -13,6 +13,10 @@ const NAME = {
   'dark magic skill': '暗黒魔法スキル', 'healing magic skill': '回復魔法スキル', 'elemental magic skill': '精霊魔法スキル', 'enhancing magic skill': '強化魔法スキル', 'summoning magic skill': '召喚魔法スキル', 'blue magic skill': '青魔法スキル', 'string instrument skill': '弦楽器スキル', 'wind instrument skill': '管楽器スキル',
   'increases resistance to all status ailments': '全状態異常のレジスト', 'occasionally increases resistance to status ailments': '全状態異常のレジスト',
 };
+Object.assign(NAME, { // ユニティの分（用語辞典の段の表と、ゲーム内の説明文で確かめた言い方）
+  'sword enhancement spell damage': '魔法剣ダメージ', 'magic burst damage': 'マジックバーストダメージ', 'parrying skill': '受け流しスキル', 'shield skill': '盾スキル', 'potency of cure effects received': '被ケアル回復量',
+  'avatar perpetuation cost': '召喚獣維持費', 'enhancing magic received duration': '被強化魔法効果時間', 'resist bind': 'レジストバインド', 'resist silence': 'レジストサイレス',
+});
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）
 export const statJa = ([who, n, v]) => {

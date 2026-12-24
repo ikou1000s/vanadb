@@ -83,6 +83,30 @@ for (const [ids, p, a, b] of NFIX) for (const id of ids) {
   l.splice(i, 1, ...b.map(x => x.split('|'))); out[id].f = 1;
 }
 for (const id of noVal) if (!out[id]) out[id] = { k: 'nolan0' }; // 値の記載が無い装備：強化できる事だけを書く
+// ---- ユニティ・コンコードの NPC（色褪せた鱗・皮・羽・ランク15）---- 書いてある性能が全部付く
+const ALL7 = ['str', 'dex', 'agi', 'vit', 'int', 'mnd', 'chr'].sort().join();
+const uline = raw => {
+  const s = raw.replace(/^\*\s*/, '').replace(/\{\{stat\|Attributes\|display = All Attributes\|/i, '{{stat|All Attributes|').replace(/Avatar perpetuation cost/i, 'Perpetuation cost').replace(/(All)'''\s*\{\{stat\|Attributes/i, "$1''' {{stat|Attributes")
+    .replace(/'''((?:\[\[\w{3}\]\]\/?)+)'''\s*([+\-]\d+)/g, (m, n, v) => n.replace(/[[\]]/g, '').split('/').map(x => `{{stat|${x}|${v}}}`).join(' ')).replace(/:(?='''|\s*[+\-])/g, '').replace(/\}\}\s*:/g, '}}');
+  const l = plain(s); if (!l) return null;
+  for (const x of l) { if (/^perpetuation cost$/i.test(x[1])) { x[0] = ''; x[1] = 'Avatar perpetuation cost'; } if (/^haste$/i.test(x[1])) x[2] = x[2].replace('%', ''); } // ゲームの表記では「召喚獣:」も％も付かない
+  const same = l.length === 7 && l.every(x => x[0] === l[0][0] && x[2] === l[0][2]) && l.map(x => x[1].toLowerCase()).sort().join() === ALL7;
+  return same ? [[l[0][0], 'All Attributes', l[0][2]]] : l; // 7つ全部が同じ値なら、ゲームの表記どおり ALLBP にまとめる
+};
+let unity = 0;
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/\[\[Unity Concord NPC\]\]/.test(sec) || !x.ids.length) continue;
+  const mat = (/\[\[Lustreless (Scale|Hide|Wing)\]\]/.exec(sec) || [])[1], ls = sec.split('\n').map(l => l.trim()).filter(l => l && !/^This may be augmented using .*(Accolades fee|Max rank augments)/.test(l) && !/^Max rank augments/.test(l) && !/^\[\[(ja|Category):/i.test(l));
+  const r = ls.map(uline), i = r.findIndex(l => !l);
+  if (!mat || !ls.length || i >= 0) { bad.push([t, 'ユニティ', ls[i] || '値なし']); continue; }
+  for (const id of x.ids) { if (out[id]) { bad.push([t, id + ' が二重']); continue; } out[id] = { k: 'unity', m: { Scale: 4086, Hide: 4087, Wing: 4088 }[mat], p: [['', r]] }; unity++; }
+}
+// 用語辞典のランク15の段と違った所（check_unity.mjs で出した物）。Nolan と同じく辞典の値に合わせ、f:1 を付けてページにも書く
+for (const [id, a, v] of [[25856, '|Accuracy|+40', '+60'], [25856, '|Triple Attack|+4%', '+3%'], [26785, '|All Attributes|+30', '+10'], [27996, '|Magic Evasion|+90', '+80']]) {
+  const x = out[id] && out[id].p[0][1].flat().find(y => y.join('|') === a);
+  if (x) { x[2] = v; out[id].f = 1; } else console.log('直す所が見つからない（ウィキが直った？）', id, a);
+}
+console.log('ユニティ', unity, '品');
 console.log('Nolan 値あり', nolan, '品／値の記載なし', noVal.length, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');

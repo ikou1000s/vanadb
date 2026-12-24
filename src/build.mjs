@@ -920,7 +920,7 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <li>装備・アイテムの名前と性能の文：有志が公開しているゲームデータ（BSD 3-Clause）</li>
 <li>ドロップ・ぬすむ・お店・合成・採集・オーグメント・見た目が同じ装備など：有志が公開しているサーバー再現データ（GPL-3.0）。モンスター名は英語のまま、出やすさは目安です。</li>
 <li>クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬）：有志が公開している日本語のクエスト一覧データ（GPL-3.0）</li>
-<li>※印の入手方法・オデシーの装備とNolanで強化する装備のオーグメント・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
+<li>※印の入手方法・オデシー・Nolan・ユニティで強化する装備のオーグメント・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
 <li>テキストコマンドの説明：公式のゲームマニュアルを手本に、自分の言葉で書いています。用語の説明の一部は FF11用語辞典を確かめて書き、ページに出典を付けています。NMの名前のカタカナの読みも、FF11用語辞典の記事名の読みからです。</li>
 <li>各ページの「くわしく見る」の外のサイト（FF11用語辞典・BG Wiki・FFXIAH）は、リンクだけで記事の中身は取り込んでいません。</li>
 </ul>
