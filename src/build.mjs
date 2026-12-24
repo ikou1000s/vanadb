@@ -921,7 +921,7 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <li>ドロップ・ぬすむ・お店・合成・採集・オーグメント・見た目が同じ装備など：有志が公開しているサーバー再現データ（GPL-3.0）。モンスター名は英語のまま、出やすさは目安です。</li>
 <li>クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬）：有志が公開している日本語のクエスト一覧データ（GPL-3.0）</li>
 <li>※印の入手方法・オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアス・アビセアの討伐証の防具・レリック装束のオーグメント・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
-<li>オーグメントの値の一部（元データに値が無い首の装備やジョブマント・醴泉島の装備・シニスターレインの報酬・幻光結晶のジョブのマント、値が違った所）：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>。転載・改変・引用が自由な文章として公開されている物で、この部分も同じ条件で使えます。</li>
+<li>オーグメントの値の一部（元データに値が無い首の装備やジョブマント・醴泉島の装備・シニスターレインの報酬・幻光結晶のジョブのマント・レリック装束+2・リンバスの装備、値が違った所）：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>。転載・改変・引用が自由な文章として公開されている物で、この部分も同じ条件で使えます。</li>
 <li>テキストコマンドの説明：公式のゲームマニュアルを手本に、自分の言葉で書いています。用語の説明の一部は FF11用語辞典を確かめて書き、ページに出典を付けています。NMの名前のカタカナの読みも、FF11用語辞典の記事名の読みからです。</li>
 <li>各ページの「くわしく見る」の外のサイト（FF11用語辞典・BG Wiki・FFXIAH）は、リンクだけで記事の中身は取り込んでいません（FF11用語辞典は、上に書いたオーグメントの値などを除く）。</li>
 </ul>
