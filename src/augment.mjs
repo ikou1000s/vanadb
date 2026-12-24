@@ -127,14 +127,24 @@ export function writeAugment(ctx) {
     if (!byItem.has(id)) byItem.set(id, null);
   }
   for (const id of obo0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-oboro0">オーグメント（ジュノ港のOboroで強化）</h2><p class="note">ジュノ港のNPC「Oboro」に頼むと、オーグメントを付けて強化できます。${OBO.neck[1]()}最大の値は、載せてよい元データで確かめられていないので出していません。</p>`);
+  // 西アドゥリンの Divainy-Gamainy（スカーミッシュの霊石・12/24）。値はランダムなので、候補ごとの最大だけ。組：all＝必ず付く／one＝どれか1つ／opt＝付かないか、どれか1つ／opt2＝2つまで／hq＝+1・+2の石の時だけ候補に入る
+  const DGL = { all: '必ず付く', one: 'どれか1つ', opt: '付かないか、どれか1つ', opt2: '付かないか、2つまで', hq: '+1・+2の石の時だけ、上の候補に加わる' }, DGS = { all: '必ず', one: '1つ', opt: '0〜1つ', opt2: '0〜2つ', hq: '+1・+2の石だけ' };
+  const stone = m => `${ilink(m)}（+1・+2もあり）`;
+  const dgv = Object.entries(W).filter(([id, w]) => w.k === 'divainy' && items.get(+id)).map(([id, w]) => [+id, w]), dgv0 = Object.entries(W).filter(([id, w]) => w.k === 'divainy0' && items.get(+id)).map(([id, w]) => [+id, w]);
+  for (const [id, w] of dgv) {
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-divainy">オーグメント（Divainy-Gamainyで付ける・最大の値）</h2><p class="note">西アドゥリン（J-10）のNPC「Divainy-Gamainy」に${stone(w.m)}と同盟戦績（ベヤルド）を渡すと、アーケイン・グリプト（オーグメント）を刻めます。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です（幅は載せていません）。+1・+2の石ほど、大きい値が付きやすくなります。元データ：${WSRC}を日本語の表記に直した物。${w.f ? '元データとFF11用語辞典で値が違った所は、用語辞典の値に合わせています。' : ''}${lack(w) ? '「値は未確認」は、付く事だけが元データにある性能です。' : ''}<a href="${BASE}augment.html#divainy">オーグメント一覧で見る</a></p>`
+      + `<div class="tbl augp"><div class="r h"><div class="c-n">付き方</div><div class="c-fx">候補（最大の値）</div></div>${w.p.map(([g, l]) => `<div class="r"><div class="c-n"><b>${DGL[g]}</b></div><div class="c-fx">${l.map(span).join(' ')}</div></div>`).join('')}</div>`);
+    if (!byItem.has(id)) byItem.set(id, null);
+  }
+  for (const [id, w] of dgv0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-divainy0">オーグメント（Divainy-Gamainyで付ける）</h2><p class="note">西アドゥリン（J-10）のNPC「Divainy-Gamainy」に${w.m ? stone(w.m) : '霊石'}と同盟戦績（ベヤルド）を渡すと、アーケイン・グリプト（オーグメント）を刻めます。付く値は、載せてよい元データで確かめられていないので出していません。</p>`);
   if (unknown.size) console.log('オーグメント：日本語にできなかった性能名', [...unknown].map(([k, v]) => `${k}×${v}`).join('・'));
 
   const rel = 'augment.html';
-  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
-    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
-<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。醴泉島などの装備の分は、まだ載せていません（順に足していきます）。</p>
-<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
+  const html = head(`オーグメント一覧｜オデシー・Nolan・ユニティ・Oboro・Divainy-Gamainy・メイジャンの試練・アビセアの箱で付く最大の値｜${SITE_SHORT}`,
+    `FF11のオーグメントのうち、オデシーの装備${ody.length}品のランク30の値と、ノーグのNolanで強化する装備${nol.length}品・ユニティで強化する装備${uni.length}品のランク15の値と、ジュノ港のOboroで強化する装備${obo.length}品の最大ランクの値と、西アドゥリンのDivainy-Gamainyで付ける装備${dgv.length}品の候補ごとの最大の値と、メイジャンの試練の報酬で決まって付く値${tr.length}件と、アビセアの箱から出る装備${px.length}品の候補と幅。`, `${ORIGIN}/${rel}`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › オーグメント</p><h1>オーグメント <span class="cnt">オデシー${ody.length}品・Nolan${nol.length}品・ユニティ${uni.length}品・Oboro${obo.length}品・Divainy-Gamainy${dgv.length}品・メイジャンの試練${weapons.length}武器・アビセアの箱${px.length}品</span></h1>
+<p class="lead">オーグメントの中身が分かっている分を集めています。<b>オデシー</b>＝シェオル ジェールの装備を、ポイント（RP）でランク30まで強化した時の値。<b>Nolan</b>＝ノーグのNPCにグレーリキッドを渡して、ランク15まで強化した時の値。<b>ユニティ</b>＝ユニティ・コンコードのNPCに色褪せた鱗・皮・羽を渡して、ランク15まで強化した時の値。<b>Oboro</b>＝ジュノ港のNPCに頼んで、最大のランク（15〜25）まで強化した時の値。<b>Divainy-Gamainy</b>＝西アドゥリンのNPCに霊石を渡して付ける物で、候補ごとの最大の値。<b>固定</b>＝メイジャンの試練の報酬で、毎回同じ値が付く物。<b>アビセアの箱</b>＝頑丈な箱から出る装備で、候補の中からいくつかが付く物。どれも、付く値の<b>最大</b>だけを出しています。錬成・醴泉島などの装備の分は、まだ載せていません（順に足していきます）。</p>
+<p class="same"><a href="#odyssey">オデシーの装備</a><a href="#nolan">Nolanで強化する装備</a><a href="#unity">ユニティで強化する装備</a><a href="#oboro">Oboroで強化する装備</a><a href="#divainy">Divainy-Gamainyで付ける装備</a><a href="#magian">メイジャンの試練</a><a href="#pyxis">アビセアの箱</a></p>
 <h2 id="odyssey">オデシーの装備をランク30まで強化した時（${ody.length}品）</h2>
 <p>ニャメの防具はType A〜Dから1つを選ぶ方式、ほかは書いてある性能が全部付きます。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="od" placeholder="装備の名前・オーグメントで絞る（例：ニャメ、ストアTP）"></div>
@@ -159,6 +169,12 @@ ${uni.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(
 <div class="tbl augo" id="ob"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">最大ランク</div></div>
 ${obo.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx">${t ? `<b>Type ${t}</b> ` : ''}${l.flat().map(x => span([x])).join(' ')}</div><div class="c-bt"><small class="nl">最大：</small>ランク${w.r}${w.m ? '・メイン' : ''}</div></div>`).join('')).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典の同じランクの値と突き合わせ、違った所と元データに値が無い所は用語辞典の値に合わせています。首のうち元データに値が無い${obo.filter(([, w]) => w.s).length}品は、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の値です（転載・改変・引用が自由な文章として公開されている物で、この分も同じ条件で使えます）。「値は未確認」は、付く事だけが元データにある性能です。</p>
+<h2 id="divainy">西アドゥリンのDivainy-Gamainyで付ける時（${dgv.length}品）</h2>
+<p>スカーミッシュの武器・防具などに、西アドゥリン（J-10）のNPC「Divainy-Gamainy」へ霊石と同盟戦績（ベヤルド）を渡して刻む「アーケイン・グリプト」です。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です。「必ず」は毎回付く性能、「1つ」は候補からどれか1つ、「0〜1つ」は付かない事もある候補、「+1・+2の石だけ」は+1・+2の石の時だけ、すぐ前の候補に加わる物です。+1・+2の石ほど大きい値が付きやすくなります。${dgv0.length ? `ほかに${dgv0.length}品は、付く値を確かめられていないので載せていません。` : ''}</p>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="dv" placeholder="装備の名前・オーグメント・石で絞る（例：ヘーリオス、ストアTP、黒霊石）"></div>
+<div class="tbl augo" id="dv"><div class="r h"><div class="c-n">装備</div><div class="c-fx">候補（最大の値）</div><div class="c-bt">渡す石</div></div>
+${dgv.map(([id, w]) => w.p.map(([g, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>${DGS[g]}</b> ${l.map(span).join(' ')}</div><div class="c-bt"><small class="nl">石：</small>${ilink(w.m)}</div></div>`).join('')).join('')}</div>
+<p class="note">この節の元データ：${WSRC}。性能名を日本語の表記に直しています（言い方を確かめられない物は英語のまま）。値はFF11用語辞典と1品ずつは照合していません。「値は未確認」は、付く事だけが元データにある性能です。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mg" placeholder="武器の名前・オーグメントで絞る（例：攻、ストアTP）"></div>
 <h2 id="magian">メイジャンの試練で固定で付く（${weapons.length}武器）</h2>
 <p>試練を最後まで進めた時の、一番強いオーグメントだけを出しています（途中の段の値は省いています）。</p>

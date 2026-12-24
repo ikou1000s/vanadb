@@ -156,6 +156,43 @@ const NECK = JSON.parse(fs.readFileSync(new URL('./ffo_necks.json', import.meta.
 for (const id of obo0) if (!out[id]) out[id] = NECK[id] ? { k: 'oboro', g: 'neck', r: NECK[id].r, s: [NECK[id].w, NECK[id].u], p: [['', NECK[id].l]] } : { k: 'oboro0' };
 console.log('Oboro 値あり', obo, '品／値の記載なし', obo0.length, '品');
 console.log('Nolan 値あり', nolan, '品／値の記載なし', noVal.length, '品');
+// ---- 西アドゥリンの Divainy-Gamainy（スカーミッシュの白霊石・緑霊石・黒霊石）---- 値はランダム。幅「+1~31」は大きい方（小さい方が良い性能は良い方の端）だけを取る
+// p：[[組, [候補…]]]。組は all＝必ず付く／one＝どれか1つ／opt＝付かないか、どれか1つ／opt2＝0〜2個／hq＝+1・+2の石の時だけ候補に入る。m＝石の品番
+const STONE = { Ghastly: 3954, Verdigris: 4033, Wailing: 3951 };
+const dval = v => { const m = /^([+\-]?)\s*(\d+)(?:~(\d+))?(%?)$/.exec(v.trim()); return m ? (m[1] || '+') + (m[3] || m[2]) + m[4] : '?'; };
+const dline = raw => {
+  let s = raw.replace(/^\*+\s*/, '').replace(/'''\[\[[^\]|]*\|"Cure" spellcasting time\]\]'''\s*-\s*([\d~%]+)/, '{{stat|Cure spellcasting time|-$1}}').trim();
+  const out = []; let who = '', m;
+  while (s) {
+    if (!(m = /^\{\{stat\|([^{}]*)\}\}\s*:?\s*/i.exec(s))) return null;
+    const p = m[1].split('|').map(x => x.trim()).filter(x => x !== '""'); s = s.slice(m[0].length);
+    if (p.length === 1) { if (!PET.test(p[0])) return null; who = p[0].toLowerCase(); continue; }
+    const n = p.slice(0, -1).join(' ').replace(/^"([^"]+)"/, '$1'); out.push([who, SHORT[n.toLowerCase()] || n, dval(p[p.length - 1])]);
+  }
+  return out.length ? out : null;
+};
+const GRP = [[/^(guaranteed)\s*:?$/i, 'all'], [/^(plus|and)?\s*one of\s*:?$/i, 'one'], [/^(0 or 1 of|(and )?a chance at one of)\s*:?$/i, 'opt'], [/^0 to 2 of\s*:?$/i, 'opt2'], [/^HQ Stones only\s*:?$/i, 'hq']];
+let dg = 0; const dg0 = [];
+for (const [t, x] of Object.entries(D)) {
+  const sec = section(x.text); if (!sec || !/Divainy/.test(sec) || !x.ids.length || out[x.ids[0]]) continue;
+  const st = (/\[\[(Ghastly|Verdigris|Wailing) Stone\]\]/.exec(sec) || [])[1];
+  if (!/\{\{stat\|[^{}]*\d/.test(sec)) { dg0.push([x.ids, STONE[st] || 0]); continue; }
+  const groups = []; let cur = null, ng = st ? '' : '石の名前が無い';
+  for (const l0 of sec.replace(/<br\s*\/?>/gi, '').split('\n').map(l => l.trim()).filter(Boolean)) {
+    if (ng) break;
+    const h = l0.replace(/^:/, '').replace(/'''/g, '').trim(), g = GRP.find(([re]) => re.test(h));
+    if (g) { cur = [g[1], []]; groups.push(cur); continue; }
+    if (!/^\*/.test(l0) || !/\{\{stat\||^\*'''\[\[/.test(l0)) continue; // 説明の文
+    const hq = /''\+1\/\+2 stones only''\s*$/.test(l0), r = dline(l0.replace(/''\+1\/\+2 stones only''\s*$/, '').trim()); if (!r) { ng = l0; break; }
+    if (!cur) { cur = ['all', []]; groups.push(cur); }
+    if (hq) { let q = groups[groups.length - 1]; if (q[0] !== 'hq') { q = ['hq', []]; groups.push(q); } q[1].push(r); } else { if (groups[groups.length - 1] !== cur) { ng = l0; break; } cur[1].push(r); }
+  }
+  if (ng || !groups.length || groups.some(g => !g[1].length)) { bad.push([t, 'Divainy', ng || '値なし']); continue; }
+  for (const g of groups) if (g[0] === 'one' && g[1].length === 1) g[0] = 'all'; // 候補が1つだけの「どれか1つ」は、必ず付く
+  for (const id of x.ids) { out[id] = { k: 'divainy', m: STONE[st], p: groups }; dg++; }
+}
+for (const [ids, m] of dg0) for (const id of ids) if (!out[id]) out[id] = { k: 'divainy0', ...(m ? { m } : {}) };
+console.log('Divainy-Gamainy 値あり', dg, '品／値の記載なし', dg0.flatMap(x => x[0]).length, '品');
 for (const [id, n, v, n2, v2] of FIX) { const t = out[id] && out[id].p.flatMap(p => p[1].flat()).find(x => x[1] === n && x[2] === v); if (t) { t[1] = n2; t[2] = v2; } else console.log('直す所が見つからない（ウィキが直った？）', id, n, v); }
 fs.writeFileSync(outF, JSON.stringify(Object.fromEntries(Object.entries(out).sort((a, b) => a[0] - b[0]))) + '\n');
 console.log('オデシー', Object.values(out).filter(x => x.k === 'odyssey').length, '品／読めなかった', bad.length); for (const b of bad) console.log('  ', b.join('：'));
