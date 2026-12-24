@@ -196,6 +196,13 @@
   apply();
   openHash();
 
+  // 上に貼り付く目次の高さの分だけ、飛び先を下げる（目次が2行以上になるページで、見出しが隠れていた。2026-12-25）
+  (function () {
+    var nav = document.querySelector('nav.bands'); if (!nav) return;
+    function set() { document.documentElement.style.setProperty('--bh', nav.offsetHeight + 'px'); }
+    set(); window.addEventListener('resize', set);
+  })();
+
   // #帯の名前 へ飛んだ時：画面の外の行は高さが後から決まり（content-visibility）、飛び先が手前にずれるので、落ち着くまで合わせ直す（2026-12-20）
   // 読む人が自分で動かしたら、そこでやめる
   var settleNo = 0;

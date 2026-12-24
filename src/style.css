@@ -108,6 +108,8 @@ h1 .cnt{font-size:14px;color:var(--sub);font-weight:normal;margin-left:10px}
 .bands a{background:rgba(63,115,196,.22);border:1px solid var(--edge);color:#e3ecff;border-radius:6px;padding:2px 10px;font-size:12.5px}
 .bands a span{margin-left:5px;font-size:11px;color:var(--gold)}
 .bands a:hover{border-color:var(--gold);text-decoration:none}
+/* スマホ：項目の多い目次が画面の上を覆って、飛び先の見出しを隠していた → 1行の横送り（2026-12-25） */
+@media (max-width:860px){.bands{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--bg);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding-right:28px}.bands::-webkit-scrollbar{display:none}.bands a{flex:0 0 auto;padding:4px 10px}}
 
 /* 表（ff11db の並び：名前／Lv／IL／防・D／装備できるジョブ／性能） */
 .tbl{overflow:hidden;padding:0}
@@ -117,7 +119,7 @@ h1 .cnt{font-size:14px;color:var(--sub);font-weight:normal;margin-left:10px}
 .tbl .r:nth-child(even of .r:not(.h)){background:var(--zebra)}
 .tbl .r:not(.h):hover{background:var(--hover)}
 .tbl .r.h{background:linear-gradient(180deg,#24406f,#1b3159);color:#cfe0ff;font-size:12px;font-weight:700;border-top:0;letter-spacing:.04em}
-.tbl .band{background:linear-gradient(90deg,rgba(229,196,107,.22),rgba(229,196,107,0) 60%);color:var(--gold);font-weight:800;padding:6px 12px;font-size:14px;border-top:1px solid var(--gold2);scroll-margin-top:52px;letter-spacing:.04em}
+.tbl .band{background:linear-gradient(90deg,rgba(229,196,107,.22),rgba(229,196,107,0) 60%);color:var(--gold);font-weight:800;padding:6px 12px;font-size:14px;border-top:1px solid var(--gold2);scroll-margin-top:calc(var(--bh,44px) + 8px);letter-spacing:.04em}
 .tbl .band span{font-weight:normal;font-size:12px;color:var(--sub);margin-left:8px}
 .tbl .band a.gf{float:right;font-weight:normal;font-size:12px;letter-spacing:0}
 .c-n a{font-weight:700;font-size:14.5px;color:#fff}
