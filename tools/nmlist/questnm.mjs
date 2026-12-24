@@ -1,0 +1,15 @@
+// クエスト・ミッションの途中で出るNM → src/questnm.json
+// 使い方：node tools/nmlist/questnm.mjs <有志の公開データの scripts/quests・scripts/missions をまとめた questall.json と enum_item.lua のフォルダ>
+import fs from 'node:fs'; import path from 'node:path';
+import { readLua } from '../../src/lua.mjs';
+const L = process.argv[2], Z = [...readLua('data/zones.lua').values()], items = readLua('data/items.lua'), mk = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, ''), EI = new Map([...fs.readFileSync(path.join(L, 'enum_item.lua'), 'utf8').matchAll(/^\s*([A-Z0-9_]+)\s*=\s*(\d+)/gm)].map(m => [m[1], +m[2]]));
+const M = JSON.parse(fs.readFileSync('data/mobs.json', 'utf8')), nms = new Map(); for (const [z, l] of Object.entries(M.nms)) for (const n of l) nms.set(z + '|' + mk(n), n);
+const Q = JSON.parse(fs.readFileSync('data/quests.json', 'utf8')), T = new Map(); for (const k of ['missions', 'quests']) for (const a of Q[k]) for (const q of a.list) if (q.ja) T.set((k === 'quests' ? 'q' : 'm') + mk(q.en), [k === 'quests' ? 'quest' : 'mission', a.key, q.ja]);
+const zoneOf = c => { const l = Z.filter(z => mk(z.en.replace(/\[/g, '').replace(/\]/g, '')) === mk(c)); return l[0]; }, out = new Map(), sk = { 題: new Set(), NM: new Set(), エリア: new Set() };
+for (const { p, t } of JSON.parse(fs.readFileSync(path.join(L, 'questall.json'), 'utf8'))) { if (!/popFromQM|SpawnMob/.test(t)) continue; const ty = p.includes('/quests/') ? 'q' : 'm', en = [...t.slice(0, 400).matchAll(/^--\s*([^-\n].*)$/gm)].map(m => m[1].trim()), q = en.map(e => T.get(ty + mk(e))).find(Boolean) || T.get(ty + mk(path.basename(p, '.lua').replace(/^(WOTG_[A-Z]+_\d+_|[A-Z]{3}_AF\d_|[\d_]+)/, ''))); if (!q) { sk.題.add(p.split('/').slice(1).join('/')); continue; }
+  const c = t.replace(/--[^\n]*/g, ''); let zone = null, h = 0, trade = false;
+  for (const m of c.matchAll(/\[xi\.zone\.(\w+)\]\s*=|on(Trade|Trigger|MobDeath|EventFinish|ZoneIn|TriggerAreaEnter)\s*=|\[\d+\]\s*=\s*function|(?:popFromQM|SpawnMob)\(([^;]*?)(?:\)|\n\s*then)/g)) { if (m[1]) { zone = zoneOf(m[1]); if (!zone) sk.エリア.add(m[1]); continue; } if (m[3] === undefined) { h = m.index; trade = m[2] === 'Trade'; continue; }
+    if (!zone) continue; const it = trade ? [...new Set([...c.slice(h, m.index).replace(/(?:findItem|hasItem|messageSpecial|giveItem)\([^)]*\)/g, '').matchAll(/xi\.item\.(\w+)/g)].map(x => EI.get(x[1])).filter(Boolean))] : [];
+    for (const n of m[3].matchAll(/\.mob\.(\w+)/g)) { const k = zone.id + '|' + mk(n[1].replace(/_OFFSET$|_\d+$/, '')), nm = nms.get(k); if (!nm) { sk.NM.add(zone.ja + ' ' + n[1]); continue; } if (!out.has(k)) out.set(k, { z: zone.id, en: nm, q, it: it.length <= 3 ? it : [] }); } } }
+const l = [...out.values()].sort((a, b) => a.z - b.z || a.en.localeCompare(b.en)); fs.writeFileSync('src/questnm.json', '[\n' + l.map(x => JSON.stringify(x)).join(',\n') + '\n]\n');
+console.log('NM', l.length, '品を渡す', l.filter(x => x.it.length).length, '題が引けない', sk.題.size, [...sk.題].slice(0, 12), 'NMの一覧に無い', sk.NM.size, [...sk.NM].slice(0, 12), [...sk.エリア]); for (const x of l.filter((_, i) => i % 6 === 0)) console.log((Z.find(z => z.id === x.z) || {}).ja, x.en, x.q.join('/'), x.it.map(i => items.get(i).ja).join('・'));

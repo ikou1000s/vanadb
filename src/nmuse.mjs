@@ -41,5 +41,7 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   const byJa = new Map(); for (const [id, x] of items) if (x.ja && !byJa.has(x.ja)) byJa.set(x.ja, id);
   for (const [, , , l] of LINES) for (const [, , en, trig] of l) if (byJa.has(trig)) M.set('*|' + key(en), `${a('znm.html', '花鳥風月')}のNM。${il(byJa.get(trig))}を“???”に渡す`);
   for (const x of J('qmpop.json')) if (!M.has(x.z + '|' + key(x.en)) && !M.has('*|' + key(x.en))) put(x.z, x.en, `${x.it.map(([id, q]) => il(id) + (q > 1 ? `${q}個` : '')).join(x.or ? 'か' : '・')}を“???”に渡す${x.note ? `（${esc(x.note)}）` : ''}`);
+  // クエスト・ミッションの途中で出るNM（tools/nmlist/questnm.mjs）。ほかの出し方が分かっている物には足さない
+  for (const x of J('questnm.json')) if (!M.has(x.z + '|' + key(x.en))) put(x.z, x.en, `${x.q[0] === 'quest' ? 'クエスト' : 'ミッション'}「${a(`${x.q[0]}/${x.q[1]}.html#n-${encodeURIComponent(x.q[2])}`, esc(x.q[2]))}」の途中で出る${x.it.length ? `（${x.it.map(il).join('・')}を“???”に渡す）` : ''}`);
   return M;
 }
