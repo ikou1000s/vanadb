@@ -61,6 +61,7 @@ const G = [['phys', '近接攻撃'], ['rng', '遠隔攻撃'], ['mag', '魔法'],
 export const statNav = (BASE, esc, cur) => `<nav class="catnav">${G.map(([g, ja]) => `<div><span class="lbl">${ja}</span>${STAT_PAGES.filter(p => p[3] === g).map(p => (p[0] === cur ? `<b>${esc(p[2])}</b>` : `<a href="${BASE}stat/${p[0]}.html">${esc(p[2])}</a>`)).join('')}</div>`).join('')}</nav>`;
 export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }) {
   fs.mkdirSync(path.join(SITE, 'stat'), { recursive: true });
+  const perJob = new Map(JOB_LIST.map(j => [j.id, []])); // ジョブのページに出す合計
   const urls = [], ARM = ALL_CATS.filter(c => c[3] === 'armor' && c[0] !== 'shield'), all = JOB_LIST.reduce((a, j) => a | (1 << j.id), 0);
   const jobs = m => ((m & all) === all ? '全ジョブ' : JOB_LIST.filter(j => m & (1 << j.id)).map(j => j.jas).join('')), lv = it => (it.item_level ? `IL${it.item_level}` : `Lv${it.level}`);
   const link = e => `<a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a>`, slot = e => (catOf.get(e.id) || [])[0];
@@ -72,6 +73,7 @@ export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, co
     const row = e => `<div class="r hasv"><div class="c-n">${link(e)}<small>${lv(e.it)}・${esc(jobs(e.it.jobs || 0))}</small></div><div class="c-v">${fmt(val(e))}</div><div class="c-fx">${esc(e.text.replace(/\n+/g, '　'))}${acq(e.id)}</div></div>`;
     // ジョブごと：防具の10部位で、いちばん大きい物を足す（耳と指は違う品を2つ）
     const byJob = !sum ? [] : JOB_LIST.map(j => { const pick = ARM.flatMap(c => { const n = c[0] === 'ear' || c[0] === 'ring' ? 2 : 1, out = [], nm = new Set(); for (const e of list) { if (slot(e) !== c[0] || !((e.it.jobs || 0) & (1 << j.id)) || nm.has(e.it.ja) || coverOf(e.id).length) continue; nm.add(e.it.ja); out.push([c[1], e]); if (out.length === n) break; } return out; }); return { j, pick, t: pick.reduce((a, [, e]) => a + val(e), 0) }; }).filter(x => x.pick.length).sort((a, b) => (b.t - a.t) * dir);
+    for (const x of byJob) if (x.pick.length >= 2) perJob.get(x.j.id).push([slug, ja, STAT_PAGES.find(p => p[0] === slug)[3], fmt(x.t), cap && Math.abs(x.t) >= cap ? 1 : 0, x.pick.length]);
     const jt = byJob.length ? `<h2 id="job">ジョブごとの合計の目安</h2><p>そのジョブが装備できる物から、頭・胴・両手・両脚・両足・首・腰・背・耳2つ・指2つで、いちばん${dir > 0 ? '大きい' : '効果の大きい'}物を選んで足した数です。武器・盾・オーグメント・セット効果・条件付きの性能は入れていません。ほかの部位もふさぐ装備（胴と両脚が一体の物など）も除いています。${cap ? `上限（${dir < 0 ? '−' : ''}${cap}${pc}）を超えた分は効きません。` : ''}</p><div class="tbl foods"><div class="r h hasv"><div class="c-n">ジョブ</div><div class="c-v">合計</div><div class="c-fx">選んだ装備</div></div>${byJob.map(x => `<div class="r hasv"><div class="c-n"><a href="${BASE}search.html?${qs({ job: x.j.id, stat: k })}">${esc(x.j.ja)}</a></div><div class="c-v">${fmt(x.t)}${cap && Math.abs(x.t) >= cap ? '<small>上限に届く</small>' : ''}</div><div class="c-fx">${x.pick.map(([s, e]) => `${s}：${link(e)}（${fmt(val(e))}）`).join('、')}</div></div>`).join('')}</div>` : '';
     const url = `${ORIGIN}/stat/${slug}.html`; urls.push(url);
     const best = secs.filter(s => s[0] !== 'weapon').map(([, s, l]) => [s, l[0]]).sort((a, b) => (val(b[1]) - val(a[1])) * dir).slice(0, 3);
@@ -85,6 +87,11 @@ ${secs.map(([id, s, l]) => `<h2 id="${id}">${s} <span class="cnt">${l.length}件
 ${jt}
 <h2 id="others">ほかの性能の装備一覧</h2>${statNav(BASE, esc, slug)}<p class="note">${esc(asof.note)}の装備です。</p></main>` + foot);
   }
+  // ジョブのページ（job/◯◯.html）の「部位ごとの上位」の後に、性能ごとの合計の目安を足す（ジョブのページはこの後に書き出すので、build.mjs がその後に呼ぶ）
+  const toJobs = () => { let nj = 0; for (const j of JOB_LIST) { const f = path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), l = perJob.get(j.id); if (!fs.existsSync(f) || !l.length) continue; const h = fs.readFileSync(f, 'utf8'), mk = '<h2 id="jb-ab"', nv = '<a href="#jb-ab">'; if (h.split(mk).length !== 2) { console.log('性能ごとの合計：入れる所が無い', j.ja); continue; }
+    const t = `<h2 id="jb-sum">${esc(j.ja)}の性能ごとの合計の目安</h2><p>${esc(j.ja)}が装備できる防具と装身具で、部位ごとにいちばん効果の大きい物を選んで足した数です（耳と指は2つずつ）。武器・盾・オーグメント・セット効果・条件付きの性能は入れていません。選んだ装備は、性能の名前を押すと出る一覧の下にあります。</p>${G.map(([g, gj]) => { const r = l.filter(x => x[2] === g); return r.length ? `<h3>${gj}</h3><ul class="chips">${r.map(x => `<li><a href="${BASE}stat/${x[0]}.html#job">${esc(x[1])}</a> <b>${x[3]}</b>${x[4] ? '<small>（上限に届く）</small>' : ''}</li>`).join('')}</ul>` : ''; }).join('')}`;
+    fs.writeFileSync(f, h.replace(mk, () => t + mk).replace(nv, () => '<a href="#jb-sum">性能ごとの合計</a>' + nv)); nj++; }
+    console.log('ジョブのページに性能ごとの合計', nj); if (nj !== JOB_LIST.length) throw new Error('性能ごとの合計が入らないジョブのページがある ' + nj); };
   console.log('性能ごとの装備一覧', urls.length);
-  return { urls, tile: tile(`${BASE}stat/haste.html`, '性能ごとの装備一覧', urls.length, '性', 'it hot') };
+  return { urls, toJobs, tile: tile(`${BASE}stat/haste.html`, '性能ごとの装備一覧', urls.length, '性', 'it hot') };
 }

@@ -958,7 +958,7 @@ const sg = writeStart({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
   const gb = writeGobbie({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT }); // 地図・品のページが出来た後に呼ぶ（リンク先があるかを見るため）
 console.log('バトルコンテンツの入口', ct.count, '種', ct.links, 'リンク');
 const cm = writeCommands({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, readLua, fs, path });
-writeJobPages(more, ex);
+writeJobPages(more, ex); stp.toJobs();
 console.log('そのほか', JSON.stringify(ex.counts));
 const syn = writeSynergy({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const sy = writeSynth({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
