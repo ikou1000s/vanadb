@@ -750,6 +750,9 @@ h1 .cnt{white-space:nowrap}
 .slb.none{color:var(--sub)}
 .slx{background:none;border:1px solid var(--edge);border-radius:6px;color:var(--sub);cursor:pointer;min-width:34px;min-height:34px;font-size:15px}
 .sl .agsel{flex-basis:100%;min-width:0;font-size:12.5px;padding:5px}
+.cape{flex-basis:100%;display:grid;grid-template-columns:1fr;gap:4px}
+.cape label{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:12px}
+.cape label select{flex:1;min-width:0;font-size:12.5px;padding:4px}
 .sbtn{display:flex;flex-wrap:wrap;gap:8px}
 .stt .sv{font-weight:700;white-space:nowrap}
 .stt .sd{white-space:nowrap}

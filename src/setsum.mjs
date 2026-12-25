@@ -12,7 +12,7 @@ const GENRES = [
 export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, stats }) {
   const miss = GENRES.flatMap(g => g[1]).filter(n => !stats.includes(n)); if (miss.length) console.log('装備一式の合計：データに無い性能名', miss.join('・'));
   // 被ダメージの組は、足した行（被物理・被魔法・被ブレスの合計）で上限を出すので、ここからは外す
-  const caps = STAT_PAGES.filter(s => s[6] && !/^被/.test(s[1]) && s[1] !== 'ケアル詠唱時間%').map(s => [s[1], s[4] * s[6], s[7]]);
+  const caps = STAT_PAGES.filter(s => s[6] && !/^被/.test(s[1]) && s[1] !== 'ケアル詠唱時間%').map(s => [s[1], s[4] * s[6], s[7]]).concat([['ケアル回復量II%', 30, '「ケアル回復量」の上限50%とは別の枠です。']]);
   const json = (id, v) => `<script type="application/json" id="${id}">${JSON.stringify(v).replace(/</g, '\\u003c')}</script>`, link = s => `<a href="${BASE}stat/${s[0]}.html">${esc(s[2])}</a>`;
   fs.copyFileSync(path.join(ROOT, 'src', 'setsum.js'), path.join(SITE, 'setsum.js'));
   fs.writeFileSync(path.join(SITE, 'set.html'), head(`装備一式の合計を計算する（ヘイスト・被ダメージの上限まであといくつ）｜${SITE_SHORT}`,
@@ -22,11 +22,11 @@ export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SH
 <p id="sload" class="note">装備のデータを読み込んでいます…</p>
 <div id="sapp" hidden><div class="ctl"><div class="row"><label for="sjob">ジョブ</label><select id="sjob"><option value="">（絞らない）</option></select><span id="scount" class="count"></span></div></div>
 <div id="slots" class="slots"></div>
-<p class="sbtn"><button type="button" class="chip" id="skeep"></button> <button type="button" class="chip" id="sback">控えと入れ替える</button> <button type="button" class="chip" id="scopy">この組のリンクをコピー</button> <button type="button" class="chip" id="sclear">全部外す</button></p>
+<p class="sbtn"><button type="button" class="chip" id="skeep"></button> <button type="button" class="chip" id="sback">控えと入れ替える</button> <button type="button" class="chip" id="scopy">この組のリンクをコピー</button> <button type="button" class="chip" id="sclear">全部外す</button><button type="button" class="chip" id="sundo" hidden>外したのを元に戻す</button></p>
 <h2>性能の合計</h2><div id="sum"></div><div id="rest"></div><div class="fbar"><button type="button" id="sbar" hidden>▼ 合計を見る</button></div></div>
 <dialog id="pick" class="pick"><div class="ph"><b id="pt"></b><span id="pn"></span><button type="button" class="chip" id="pc">閉じる</button></div><div class="pf"><input id="pq" type="search" placeholder="名前の一部（日本語・英語）" aria-label="名前で絞る"><select id="ps" aria-label="並べる性能"><option value="">性能で並べる</option></select></div><div id="pl" class="pl"></div></dialog>
 <noscript><p>計算にはJavaScriptが要ります。</p></noscript>
-<h2>合計に入る物・入らない物</h2><ul><li>入る物：装備の説明文に書いてある性能と、選んだオーグメント（最大まで強化した時の値）。</li><li>入らない物：セット効果、「○○時」などの条件付きの性能、ペットの性能、ジョブ特性、メリットポイント、食事、魔法や歌の強化。</li><li>サブに持った武器のスキル（「短剣スキル」など）は、その武器だけに効くので足していません。</li><li>ランダムに付くオーグメントと、いくつか選んで付ける物（マントなど）は選べません。値は、それぞれの装備のページにあります。</li></ul>
+<h2>合計に入る物・入らない物</h2><ul><li>入る物：装備の説明文に書いてある性能と、選んだオーグメント（最大まで強化した時の値）。</li><li>入らない物：セット効果、「○○時」などの条件付きの性能、ペットの性能、ジョブ特性、メリットポイント、食事、魔法や歌の強化。</li><li>サブに持った武器の「短剣スキル」などの武器のスキル・魔命スキル・受け流しスキル・魔法剣ダメージは、その武器だけに効く物として足していません（強化魔法スキルなどの魔法のスキルは足しています）。</li><li>「あと○%」は、装備だけを見た数です。ファストキャスト・スナップショット・連携ボーナスなどの上限は、ジョブ特性や魔法の分も合わせた物なので、その分だけ装備は少なくて済みます。</li><li>アンバスケードのジョブマントは、素材5種類ごとに1つずつ選べます。ランダムに付くオーグメントと「七宝」で付ける物は選べません。値は、それぞれの装備のページにあります。</li></ul>
 <h2>上限のある性能</h2><p>上限に届いた後は、同じ性能を足しても効きません。残りの部位を、ほかの性能に回せます。くわしくは<a href="${BASE}caps.html">能力の上限</a>へ。</p>
 <div class="tw"><table class="grid"><thead><tr><th>性能</th><th>上限</th><th>補足</th></tr></thead><tbody>${STAT_PAGES.filter(s => s[6]).map(s => `<tr><th>${link(s)}</th><td>${s[4] * s[6] > 0 ? '+' : '−'}${s[6]}${/%$/.test(s[1]) ? '%' : ''}</td><td>${esc(s[7])}</td></tr>`).join('')}</tbody></table></div>
 <p class="same"><a href="${BASE}search.html">性能で探す・装備を比べる</a><a href="${BASE}augstat.html">オーグメントの性能から探す</a><a href="${BASE}setbonus.html">揃えると効果が付く装備</a><a href="${BASE}caps.html">能力の上限</a></p>

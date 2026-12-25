@@ -78,36 +78,45 @@ export function writeAugStat(ctx) {
 
 // 性能で探すの「比べる」で足すオーグメント（augset.json・2026-12-26）。1つの型を選べば、書いてある性能が全部一緒に付く節だけ（候補からランダムに付く節・いくつか選ぶ節は、足すと嘘になるので入れない）
 const SET_SEC = /^aug-(oboro|unity|odyssey|abs|nolan|lim|ear|air|auge|hw)$/;
-export function writeAugSet({ SITE, pageHtml, catOf, stats }) {
+export function writeAugSet({ SITE, pageHtml, catOf, stats, descOf, isRare }) {
   const un = s => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim();
   const ix = new Map(stats.map((k, i) => [k, i])), ABL = ['STR', 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR'];
   const key = (n, pc) => pc ? ix.get(n + '%') ?? ix.get(n) : /^(ヘイスト|トリプルアタック)$/.test(n) ? ix.get(n + '%') : ix.get(n) ?? ix.get(n + '%'); // 元データは「%」を省いて書く事がある
   const out = {}; let n = 0;
+  // 性能の文（span の中身）を、番号:値・Ｄ・文字のまま出す分に分ける
+  const read = chips => {
+    const sum = new Map(), rest = []; let d = 0; const add = (k, v) => sum.set(k, (sum.get(k) || 0) + v);
+    for (const c0 of chips) {
+      const c = un(c0); if (/[:：]|^時々/.test(c)) { rest.push(c); continue; } // ペットの性能・WSごとのダメージなどは、文字のまま出す
+      for (const p of c.split(/ (?=[^+\-\d〜（(])/)) {
+        const m = /^(.*?)([+-]\d+)(%?)$/.exec(p), s = /^(?:魔法)?詠唱中断率(?:(\d+)%ダウン|ダウン\+(\d+))$/.exec(p), v = m && Number(m[2]);
+        if (s && ix.has('詠唱中断率%')) add(ix.get('詠唱中断率%'), -Number(s[1] || s[2]));
+        else if (m && /^Ｄに?$/.test(m[1])) d += v;
+        else if (m && m[1] === 'ALLBP') ABL.forEach(x => add(ix.get(x), v));
+        else if (m && key(m[1], m[3]) !== undefined) add(key(m[1], m[3]), v);
+        else rest.push(p);
+      }
+    }
+    return [[...sum].map(([k, v]) => k + ':' + v).join(','), d, rest.join('　')];
+  };
+  const cape = { ids: [], m: [] }; // アンバスケードのジョブマント：5種類の素材ごとに1つずつ選ぶ（どのマントも候補は同じ）
   for (const [id, html] of pageHtml) {
     if (!catOf.get(id)) continue;
     for (const [, sec, h2, body] of html.matchAll(/<h2 id="(aug-[^"]*)"[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g)) {
+      if (sec === 'aug-cape') { cape.ids.push(id); if (!cape.m.length) for (const row of body.split('<div class="r').slice(1)) { const [a, b] = row.split('<div class="c-fx">'), l = b ? [...b.matchAll(/<span class="aug">([^<]*)<\/span>/g)] : []; if (l.length) cape.m.push([un(a.slice(a.indexOf('>') + 1).replace(/<small>[\s\S]*?<\/small>/g, '')).replace(/^アブダルスの/, ''), l.map(x => [un(x[1]), ...read([x[1]])])]); } continue; }
       const T = un(h2); if (!SET_SEC.test(sec) && !(sec === 'aug-s3' && /アロイトニック|メイジャン/.test(T))) continue;
       const how = T.replace(/^オーグメント（(.*)）$/, '$1').replace(/・(最大の値|決まった値|ランク\d+の値)$/, ''), only = /メインウェポンに装備した時だけ/.test(body) ? 'メインに装備した時だけ' : /右耳に着けた時だけ/.test(body) ? '右耳に着けた時だけ' : '';
       for (const row of body.split('<div class="r').slice(1)) {
         const [a, b] = row.split('<div class="c-fx">'); if (!b) continue; const lab = un(a.slice(a.indexOf('>') + 1).replace(/<small>[\s\S]*?<\/small>/g, '')).replace(/^(\d+)(?=$|（)/, 'ランク$1');
-        const sum = new Map(), rest = []; let d = 0; const add = (k, v) => sum.set(k, (sum.get(k) || 0) + v);
-        for (const [, c0] of b.matchAll(/<span class="aug">([^<]*)<\/span>/g)) {
-          const c = un(c0); if (/[:：]|^時々/.test(c)) { rest.push(c); continue; } // ペットの性能・WSごとのダメージなどは、文字のまま出す
-          for (const p of c.split(/ (?=[^+\-\d〜（(])/)) {
-            const m = /^(.*?)([+-]\d+)(%?)$/.exec(p), s = /^詠唱中断率(\d+)%ダウン$/.exec(p), v = m && Number(m[2]);
-            if (s && ix.has('詠唱中断率%')) add(ix.get('詠唱中断率%'), -Number(s[1]));
-            else if (m && /^Ｄに?$/.test(m[1])) d += v;
-            else if (m && m[1] === 'ALLBP') ABL.forEach(x => add(ix.get(x), v));
-            else if (m && key(m[1], m[3]) !== undefined) add(key(m[1], m[3]), v);
-            else rest.push(p);
-          }
-        }
-        if (!sum.size && !d && !rest.length) continue;
-        (out[id] = out[id] || []).push([lab, how, [...sum].map(([k, v]) => k + ':' + v).join(','), d, rest.join('　'), only]); n++;
+        const [st, d, rest] = read([...b.matchAll(/<span class="aug">([^<]*)<\/span>/g)].map(x => x[1])); if (!st && !d && !rest) continue;
+        (out[id] = out[id] || []).push([lab, how, st, d, rest, only]); n++;
       }
     }
   }
-  fs.writeFileSync(path.join(SITE, 'augset.json'), JSON.stringify({ k: stats, i: out })); // k＝性能の名前。items.json と作った日が違っても、名前で合わせられるように
+  // 着けるとほかの部位に装備できなくなる物（説明文の「頭装備不可」など）→ その部位の印
+  const PART = { 頭: 16, 両手: 64, 両脚: 128, 両足: 256 }, no = {}; for (const id of catOf.keys()) for (const [, w] of descOf(id).matchAll(/([^\s　]*)装備不可(?!能)/g)) { const m = Object.entries(PART).reduce((a, [k, b]) => w.includes(k) ? a | b : a, 0); if (m) no[id] = (no[id] || 0) | m; else console.log('装備不可の部位が読めない', id, w); }
+  console.log('ほかの部位に装備できなくなる物', Object.keys(no).length);
+  fs.writeFileSync(path.join(SITE, 'augset.json'), JSON.stringify({ k: stats, i: out, c: cape, n: no, r: [...catOf].filter(([id, c]) => /^(ear|ring|dagger|sword|axe|katana|club)$/.test(c[0]) && isRare(id)).map(([id]) => id) })); // k＝性能の名前。items.json と作った日が違っても、名前で合わせられるように
   return Object.keys(out).length + '品・' + n + '通り';
 }
 
