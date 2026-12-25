@@ -26,7 +26,8 @@
   "pets": 98,
   "jug": 98,
   "latent": 877,
-  "trustJob": 350
+  "trustJob": 122,
+  "trustUse": 122
  },
  "mobs.json": {
   "drops": 2845,
@@ -52,11 +53,11 @@
  "shops.json": {
   "shops": 254
  },
- "treasure.json": {
-  "list": 45
- },
  "helm.json": {
   "helm": 43
+ },
+ "treasure.json": {
+  "list": 45
  },
  "weather.json": {
   "zones": 298,

@@ -1,0 +1,6 @@
+// 組み立ての前後を数秒で比べる（全ページの指紋を取る。丸ごとコピーは数分かかる）。使い方：node tools/check/snap.mjs 控え.json（取る）／ node tools/check/snap.mjs 控え.json --diff（今の site と比べる）
+import fs from 'node:fs/promises'; import path from 'node:path'; import { createHash } from 'node:crypto';
+const [, , F, D] = process.argv, R = 'site', files = []; const walk = async r => { for (const e of await fs.readdir(path.join(R, r), { withFileTypes: true })) { const p = r ? r + '/' + e.name : e.name; if (e.isDirectory()) await walk(p); else files.push(p); } }; await walk('');
+const now = {}; await Promise.all(Array.from({ length: 64 }, async () => { for (let f; (f = files.pop());) now[f] = createHash('md5').update(await fs.readFile(path.join(R, f))).digest('hex').slice(0, 12); }));
+if (D !== '--diff') { await fs.writeFile(F, JSON.stringify(now)); console.log('控え', Object.keys(now).length); }
+else { const old = JSON.parse(await fs.readFile(F, 'utf8')), c = new Map(), add = (k, f) => { const g = k + ' ' + f.replace(/\d+\.html$/, '*.html'); (c.get(g) || c.set(g, []).get(g)).push(f); }; for (const f in old) if (!(f in now)) add('消', f); else if (old[f] !== now[f]) add('変', f); for (const f in now) if (!(f in old)) add('増', f); for (const [k, l] of [...c].sort((a, b) => b[1].length - a[1].length)) console.log(l.length, k, l.length > 1 ? l.slice(0, 3).join(' ') : ''); }

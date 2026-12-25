@@ -161,3 +161,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 使う魔法とレベル・WS は data/lsb.json の trustUse（毎日取り直す）。メインジョブは2つの資料で113体が一致・違うのは2体（ナジャ(UC)・モリマーは用語辞典の方を出す）
 - 魔法のページと WS のページの「◯◯を使うフェイス」は、上の2つから自動で出る
 - 歯止め：data/trusts.yaml のフェイスが100体を切ったら取り込みを止める（12月に置き場が変わって、全員のジョブが「—」のまま公開されていた）
+
+## 空の列の点検・前後の比較（2026-12-25〜）
+- node tools/check/empty.mjs：一覧の列が9割以上「—」になっていないか。取り込み元の置き場が変わると、行の数は足りているのに中身だけ空になる（件数の歯止めに掛からない）。IL・スタック・メモ・「落とす物」などは元から空が多い列
+- node tools/check/snap.mjs 控え.json → 直す → 組み立て → node tools/check/snap.mjs 控え.json --diff：変わったページが数秒で出る
+- 取り込み（src/fetch_*.mjs）を変えたら、送る前に node src/guard.mjs も手元で通す。数が大きく変わるのが正しい時は node tools/guard_base.mjs で基準を作り直す

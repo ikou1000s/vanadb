@@ -302,6 +302,9 @@ try {
     flush();
     out.famRes = {}; out.mobRes = {};
     for (const [f, c] of Object.entries(cnt)) { const [k, n] = Object.entries(c).sort((x, y) => y[1] - x[1])[0]; out.famRes[idOf[f]] = [f, n, Object.values(c).reduce((x, y) => x + y, 0)]; out.mobRes[f] = [f, ...k.split(',').map(Number)]; }
+    // 格（h2h）：ecosystems.yaml は省いている系統が多い。前の表（mob_resistances）と斬・突・打が3つとも同じ系統だけ、前の表の格を使う（スケルトン×1.25 など。2026-12-25）
+    try { const old = {}; for (const r of rows(await get('mob_resistances'))) { const k = String(r[1]).toLowerCase().replace(/[^a-z0-9]+/g, '_'); if (!(k in old)) old[k] = r.slice(2, 6).map(Number); } out.mobResH2h = 0;
+      for (const v of Object.values(out.mobRes)) { const o3 = old[v[0]]; if (!v[3] && o3 && o3[2] && o3[0] === v[1] && o3[1] === v[2] && o3[3] === v[4]) { v[3] = o3[2]; out.mobResH2h++; } } console.log('耐性の格を前の表から補った系統', out.mobResH2h); } catch (e) { console.log('::warning::耐性の格の補いを飛ばした：' + e.message); }
     const bad = Object.values(out.mobRes).filter(v => v.length !== 32 || v.slice(1).some(Number.isNaN)).length;
     console.log('系統ごとの耐性', Object.keys(out.famRes).length, '系統', bad ? `読めない行 ${bad}` : '読めない行 0');
     if (bad) { delete out.famRes; delete out.mobRes; }

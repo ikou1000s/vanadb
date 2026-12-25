@@ -1,0 +1,10 @@
+// 一覧の列が、ほとんど空（「—」や空白）になっていないかを見る（読むだけ・約5秒）。使い方：node tools/check/empty.mjs [site]
+// きっかけ：フェイスのジョブが、元データの置き場が変わった後に全員「—」のまま公開されていた（2026-12-25）。行の数は足りていたので件数の歯止めには掛からなかった
+import fs from 'node:fs/promises'; import path from 'node:path';
+const R = process.argv[2] || 'site', files = []; for (const e of await fs.readdir(R, { withFileTypes: true })) { if (e.isFile() && e.name.endsWith('.html')) files.push(e.name); else if (e.isDirectory() && !['item', 'spell', 'ws', 'data'].includes(e.name)) for (const f of await fs.readdir(path.join(R, e.name))) if (f.endsWith('.html')) files.push(path.join(e.name, f)); }
+const T = s => s.replace(/<[^>]+>/g, '').replace(/&nbsp;|\s/g, ''), hit = new Map(); let n = 0;
+await Promise.all(Array.from({ length: 32 }, async () => { for (let f; (f = files.pop());) { const h = await fs.readFile(path.join(R, f), 'utf8'); n++;
+  const add = (col, l) => { if (l.length < 10) return; const e = l.filter(x => !x || x === '—' || x === '-').length / l.length; if (e >= 0.9) { const k = f.replace(/\\/g, '/').replace(/-?\d+\.html$/, '*.html') + ' ' + col; const o = hit.get(k) || [0, 0]; o[0]++; o[1] += l.length; hit.set(k, o); } };
+  for (const t of h.split('<div class="tbl').slice(1)) { const c = new Map(), hd = new Map(), rows = t.split('<div class="r').slice(1); for (const r of rows) { const head = /^ h"/.test(r); for (const m of r.matchAll(/<div class="(c-[a-z]+)[^"]*"[^>]*>([\s\S]*?)<\/div>/g)) { if (head) hd.set(m[1], T(m[2])); else (c.get(m[1]) || c.set(m[1], []).get(m[1])).push(T(m[2])); } } for (const [k, l] of c) add('「' + (hd.get(k) || k) + '」', l); }
+  for (const t of h.matchAll(/<table[^>]*>([\s\S]*?)<\/table>/g)) { const rs = [...t[1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map(x => T(x[1]))); if (rs.length > 10) for (let i = 0; i < rs[0].length; i++) add('「' + rs[0][i] + '」', rs.slice(1).map(r => r[i] ?? '')); } } }));
+console.log(`一覧 ${n} ページ。9割以上が空の列 ${hit.size}`); for (const [k, [p, r]] of [...hit].sort((a, b) => b[1][1] - a[1][1])) console.log(`  ${k}：${p}表・${r}行`);
