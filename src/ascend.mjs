@@ -15,7 +15,7 @@ export function writeAscend(ctx) {
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › フェイスアセンド</p><h1>フェイスアセンド <span class="cnt">セレスタイト${cel.length}件</span></h1>
 <p class="lead">2026年11月10日のバージョンアップで、前からあるフェイスポイントの強化が広がりました（フェイスアセンド）。強化に使うのが下のセレスタイトです。効果の文はゲーム内の表記のままです。</p>
 <h2 id="slot" data-a="セレスタイトの装備枠・セレスタイトの使い方・セレスタイトケース・フェイスアセンドの始め方">使い方と装備枠</h2>
-<ul><li>だいじなもの「盟環の腕輪」を持って、ル・ルデの庭（H-5）の Syndella に話すと「セレスタイトケース」がもらえます。</li><li>手に入れたセレスタイトを Syndella にトレードすると登録できます（1回に1つ）。</li><li>メインジョブがレベル99の時に、モグハウスで、フェイスの戦闘タイプごとに付けます。付けた後は、フェイスを呼び直します。</li><li>枠は初めは1つ（レベル1）です。エミネンス・レコードの目標で増やせます。今は4つまでで、レベルの上限は、1つ目から順に3・3・2・1です（2026年12月10日から）。</li></ul>
+<ul><li>だいじなもの「盟環の腕輪」を持って、ル・ルデの庭（H-5）の Syndella に話すと「セレスタイトケース」がもらえます。</li><li>手に入れたセレスタイトを Syndella にトレードすると登録できます（1回に1つ）。</li><li>メインジョブがレベル99の時に、モグハウスで、フェイスの戦闘タイプごとに付けます。付けた後は、フェイスを呼び直します。</li><li>枠は初めは1つ（レベル1）です。<a href="${BASE}roe-goals.html#slot">エミネンス・レコードの目標</a>で増やせます。今は4つまでで、レベルの上限は、1つ目から順に3・3・2・1です（2026年12月10日から）。</li></ul>
 <h2 id="list">セレスタイトの一覧</h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">セレスタイト</div><div class="c-fx">効果（ゲーム内の表記）</div></div>${cel.map(x => `<div class="r" data-id="${x.id}"><div class="c-n">${name(x)}<small>${esc(x.en || '')}</small></div><div class="c-fx">${esc(d(x))}${(i => (i ? `${/[0-9]/.test(i.v) ? `<div><small>枠のレベル1／2／3</small> ${esc(i.v.replace(/\//g, '／').replace(/毎/, 'ごとに').replace(/\?/g, '不明'))}</div>` : ''}${i.how ? `<div><small>手に入れ方</small> ${esc(i.how)}</div>` : ''}` : ''))(celInfo(x.ja))}</div></div>`).join('')}</div>
 <p class="note">効果の数字と手に入れ方は「FF11用語辞典」が元です（分かっている物だけ）。NMの場所は <a href="${BASE}nm-adoulin.html">アドゥリンの新しいNMと箱</a> へ。</p>

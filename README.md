@@ -72,6 +72,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 残りを数える・用語辞典の記事を読む：`node tools/nmlist/ffo_cond.mjs <作業フォルダ> count`。
 - どれも手で回す。バージョンアップで新しいNMが増えたら、残りの数を見て足す。
 
+## 新しい品の入手方法の点検（2026-12-25〜）
+
+- `node tools/check/newacq.mjs`（組み立ての後・読むだけ）。バージョンアップで増えた品のうち、入手方法が空の物を並べる。空があれば、用語辞典の記事で確かめて src/official.mjs の HAND に足す（NMの箱なら src/orvail.json）。バージョンアップの後、最初の回で必ず走らせる。
+
 ## 名前で探すの点検（2026-12-25）
 
 - `node tools/check/findtest.mjs 語の一覧.txt`（読むだけ）。0件の語を見つけたら、①ページに載っている名前なら src/find.mjs の XL か ALIAS に足す ②略した言い方なら src/find.js の SAME に足す。
@@ -103,6 +107,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## アドゥリンの新しいNMと箱（nm-adoulin.html・2026-12-25〜）
 
 - src/orvail.mjs・src/orvail.json（`node tools/orvail/make.mjs <作業フォルダ>`）。バージョンアップで新しい装備が増えたら、まず new.html の品に入手方法が出ているかを見る（12/9 の20品は、2週間なにも出ていなかった）。
+
+## エミネンス・レコードの成長の目標（roe-goals.html・2026-12-25〜）
+
+- src/roe.mjs・src/roe.json（`node tools/roe/make.mjs <作業フォルダ>`）。目標が増えたら用語辞典 30979・40250 を取り直して作り直す。
 
 ## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
 

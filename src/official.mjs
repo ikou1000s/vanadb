@@ -2,10 +2,19 @@
 // 元：src/official.json（tools/official/make.mjs）
 import fs from 'node:fs';
 import path from 'node:path';
+// 手で書く分（元のデータに無い新しい品。用語辞典の各記事で確かめた物だけ。抜けは tools/check/newacq.mjs で見つける）
+const ROE = 'エミネンス・レコード「チュートリアル：応用編2」の目標';
+const HAND = {
+  '卓上絵画【星芒祭】': '星芒祭（2026年から）の催し「冒険者にカードを届けよう！」を終えるともらえる', 'スターライトハープ': '星芒祭（2026年から）の催し「ゴブリンたちからプレゼントを取り返そう！」を終えるともらえる',
+  '紅葉団扇': 'ログインキャンペーンの交換品（初めては2026年11月）。並ぶ月は公式の告知で確かめる', 'ルジヌの五行眼': 'ゴブリンの不思議箱のスペシャルダイヤルなど',
+  '袋【ビーズ】': ROE + '「オーメンの詰みルートに進入する」の報酬。使うとエスカビーズ50', '大袋【ビーズ】': ROE + '「アーティファクトILv119+2」の報酬。使うとエスカビーズ1,000',
+  'クーポンA-sAF+3': ROE + '「アーティファクトILv119+3」の報酬。AF119+3のどれか1部位と交換できる', 'クーポンA-sRel+3': ROE + '「レリック装束ILv119+3」の報酬。レリック装束119+3のどれか1部位と交換できる',
+  'クーポンA-sEmp': ROE + '「エンピリアン装束ILv119」の報酬。エンピリアン装束119のどれか1部位と交換できる', 'クーポンA-sEmp+3': ROE + '「エンピリアン装束ILv119+3」の報酬。エンピリアン装束119+3のどれか1部位と交換できる',
+};
 let D = null;
 const load = ROOT => D || (D = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'official.json'), 'utf8')));
 const Z = (BASE, id, n) => `<span class="zn"><a href="${BASE}maps/${id}.html">${n}</a></span>`;
-export const officialHtml = (id, { ROOT, esc, BASE }) => { const l = load(ROOT)[id]; if (!l) return '';
+export const officialHtml = (id, { ROOT, esc, BASE, ja }) => { const l = load(ROOT)[id]; if (!l) return HAND[ja] ? `<h3>手に入れ方</h3><ul class="acq"><li>${esc(HAND[ja])}</li></ul>${/^エミネンス/.test(HAND[ja]) ? `<p class="note"><a href="${BASE}roe-goals.html">エミネンス・レコードの成長の目標と報酬</a></p>` : ''}` : '';
   const w = { kou: v => `<b>皇国軍功績 ${v.toLocaleString()}</b> ${Z(BASE, 50, 'アトルガン白門')}（I-8）の Asrahd ほか`, frag: v => `<b>O.フラッグメント ${v.toLocaleString()}個</b> ${Z(BASE, 257, '東アドゥリン')}（G-8）の Oston`, shop: v => `<b>${v.toLocaleString()}ギル</b> ${Z(BASE, 245, 'ジュノ下層')}（H-10）の Pawkrix（いつでも買える）` };
   return `<h3>交換・購入で手に入る <span class="cnt">公式の告知から</span></h3><ul class="acq">${l.map(([k, v, d, n]) => `<li>${w[k](v)}${n ? ` <span class="nl">（${esc(n)}）</span>` : ''} <span class="nl">${esc(d)}の告知</span></li>`).join('')}</ul>`; };
-export const officialShort = (id, ROOT) => { const l = load(ROOT)[id]; if (!l) return ''; const [k, v] = l[0]; return k === 'kou' ? `皇国軍功績${v.toLocaleString()}と交換` : k === 'frag' ? `O.フラッグメント${v}個と交換` : `お店（${v.toLocaleString()}ギル）`; };
+export const officialShort = (id, ROOT, ja) => { const l = load(ROOT)[id]; if (!l) return /^エミネンス/.test(HAND[ja] || '') ? 'エミネンス・レコードの報酬' : /^星芒祭/.test(HAND[ja] || '') ? '星芒祭の報酬' : ''; const [k, v] = l[0]; return k === 'kou' ? `皇国軍功績${v.toLocaleString()}と交換` : k === 'frag' ? `O.フラッグメント${v}個と交換` : `お店（${v.toLocaleString()}ギル）`; };
