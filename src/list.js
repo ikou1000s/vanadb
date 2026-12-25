@@ -143,11 +143,23 @@
   [].forEach.call(document.querySelectorAll('.tfilter'), function (inp) {
     inp.addEventListener('input', function () { tf[inp.getAttribute('data-for')] = inp.value.split(/[\s　]+/).map(nrm).filter(Boolean); apply(); });
   });
+  // 絞る欄（.tfilter）の無い長い一覧（60行以上）には、ここで欄を足す。ページの中の表を全部まとめて絞る（2026-12-26）
+  var af = [], afN = null, afT = [].slice.call(document.querySelectorAll('.tbl'));
+  function headOf(t) { var h = t.previousElementSibling; return h && /^H[2-4]$/.test(h.tagName) ? h : null; }
+  (function () {
+    if (document.querySelector('.tfilter') || document.querySelectorAll('.tbl .r:not(.h)').length < 60) return;
+    var row = document.createElement('div'), inp = document.createElement('input'), lab = document.createElement('label');
+    row.className = 'row afrow'; lab.textContent = '名前で絞る'; lab.htmlFor = 'afq'; inp.type = 'search'; inp.id = 'afq'; inp.autocomplete = 'off';
+    inp.placeholder = 'このページの一覧から、名前や中身の一部で（ひらがな可・空白で区切ると両方を含む物）';
+    afN = document.createElement('span'); afN.className = 'afn'; row.appendChild(lab); row.appendChild(inp); row.appendChild(afN);
+    var at = document.querySelector('.bands') || document.querySelector('.ckbar') || headOf(afT[0]) || afT[0]; at.parentNode.insertBefore(row, at);
+    inp.addEventListener('input', function () { af = inp.value.split(/[\s　]+/).map(nrm).filter(Boolean); apply(); });
+  })();
   function apply() {
     var bit = job ? (1 << Number(job)) : 0, shown = 0, total = 0, done = 0;
     [].forEach.call(document.querySelectorAll('.tbl .r:not(.h)'), function (r) {
       var okJob = !bit || !r.hasAttribute('data-j') || (Number(r.getAttribute('data-j')) & bit);
-      var t = r.parentNode, q = t && t.id && tf[t.id] || [];
+      var t = r.parentNode, q = t && t.id && tf[t.id] || af;
       var okQ = !q.length || (r._q = r._q || nrm(r.textContent), q.every(function (w) { return r._q.indexOf(w) >= 0; }));
       var isDone = r.classList.contains(cls());
       if (okJob && r.hasAttribute('data-id')) { total++; if (isDone) done++; }
@@ -175,7 +187,7 @@
       bar.querySelector('.ckh').textContent = (ms ? '抜けている物に☑を付け、取れたら外します。' : '') + 'チェックはこのブラウザに残ります。キャッシュを消す前や、別の端末・ブラウザに移す時は「記録をファイルに保存」';
     }
     capped.forEach(function (c) {
-      var filtered = !!(tf[c.t.id] || []).length || !!bit, n = 0, rest = 0, all = 0;
+      var filtered = !!(tf[c.t.id] || af).length || !!bit, n = 0, rest = 0, all = 0;
       [].forEach.call(c.t.querySelectorAll('.r:not(.h)'), function (r) {
         all++; if (r.hidden) return; n++;
         if (!c.open && !filtered && n > CAP && !r.classList.contains('me')) { r.hidden = true; rest++; shown--; }
@@ -183,6 +195,11 @@
       c.btn.hidden = !rest;
       if (rest) c.btn.innerHTML = '残り ' + rest.toLocaleString() + ' 件を表示（全 ' + all.toLocaleString() + ' 件）<small>上の窓で名前を入れると、全件から探します</small>';
     });
+    if (afN) {
+      afN.textContent = af.length ? shown.toLocaleString() + '件' : '';
+      // 当たる行の無い表は、すぐ上の見出しごと隠す
+      afT.forEach(function (t) { var off = !!af.length && !t.querySelector('.r:not(.h):not([hidden])'), h = headOf(t); t.style.display = off ? 'none' : ''; if (h) h.style.display = off ? 'none' : ''; });
+    }
     var none = document.querySelector('.none'); if (none) none.hidden = shown > 0;
   }
   if (box) box.addEventListener('click', function (e) {
