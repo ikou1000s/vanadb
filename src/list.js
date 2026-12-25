@@ -190,7 +190,11 @@
       r.hidden = !(okJob && okMode && okQ && okIl(r)); if (!r.hidden) shown++;
     });
     // シリーズの早見表（gear/）も同じジョブで絞る
-    [].forEach.call(document.querySelectorAll('.sertbl [data-j]'), function (r) { r.hidden = !!bit && !(Number(r.getAttribute('data-j')) & bit); });
+    // 名前で絞っている時（gridBy が隠した行）は、ここで出し直さない（2026-12-26）
+    [].forEach.call(document.querySelectorAll('.sertbl [data-j]'), function (r) {
+      var okN = !af.length || r.tagName !== 'TR' || !!r.closest('table').querySelector('[rowspan]') || (r._q = r._q || nrm(r.textContent), af.every(function (w) { return r._q.indexOf(w) >= 0; }));
+      r.hidden = !okN || (!!bit && !(Number(r.getAttribute('data-j')) & bit));
+    });
     // 帯ごとの件数と、空の帯を隠す
     [].forEach.call(document.querySelectorAll('.tbl .band'), function (b) {
       var n = 0, nc = 0, el = b.nextElementSibling; // nc：帯の全部に共通の行（class com）。件数には入れない
