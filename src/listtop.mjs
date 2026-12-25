@@ -1,3 +1,4 @@
+import { statUrl } from './statpages.mjs';
 // 一覧ページ（部位・武器の種類ごと）の上に出す「まとめ」（2026-12-17・Addness a4923878）
 // 表だけのページでは「どれから見ればいいか」が分からないので、性能ごとの上位・スキルの段位・その武器のウェポンスキルを、手持ちのデータから作る。
 // 数字は「ふだんの性能」だけ（潜在能力・アフターマスなどの条件付き、オーグメント、セット効果は入らない）。
@@ -31,13 +32,13 @@ export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BE
     const d = rank(e => e.it.damage || null, false);
     if (d) rows.push(row('D値', d, null, ''));
   }
-  if (kind === 'armor') { const u = rank(e => e.st.main['敵対心'], false); if (u) up = row('敵対心（上がる物）', u, '', `${BASE}search.html?${qs({ cat: key, stat: '敵対心', dir: 'desc' })}`); }
+  if (kind === 'armor') { const u = rank(e => e.st.main['敵対心'], false); if (u) up = row('敵対心（上がる物）', u, '', `${BASE}stat/enmity-up.html#${key}`); }
   for (const k of kind === 'armor' ? ARMOR : WEAPON) {
     if (k === '敵対心' && up) rows.push(up);
     if (!hasStat(k)) continue;
     const low = LOWER_BETTER.test(k);
     const r = rank(e => e.st.main[k], low);
-    if (r) rows.push(row(LABEL[k] || k.replace(/%$/, ''), r, k === '防' ? null : k.endsWith('%') ? '%' : '', `${BASE}search.html?${qs({ cat: key, stat: k })}`));
+    if (r) rows.push(row(LABEL[k] || k.replace(/%$/, ''), r, k === '防' ? null : k.endsWith('%') ? '%' : '', (u => (u ? `${BASE}${u}#${kind === 'armor' ? key : 'weapon'}` : `${BASE}search.html?${qs({ cat: key, stat: k })}`))(statUrl(k, LOWER_BETTER.test(k) ? -1 : 1))));
   }
   const top = rows.length ? `<h2 id="top">性能ごとの上位</h2>
 <p class="note">${esc(ja)}の${list.length.toLocaleString()}件を、性能ごとに良い順で5つ（同じ値は並べて）出しています。名前の下は、ILかLvと、装備できるジョブです。「+1」「+2」のような強化違いは、いちばん良い1つだけです。条件付きの性能（潜在能力・アフターマスなど）、オーグメント、セット効果は入っていません。性能の名前を押すと、全部を並べて見られます。</p>
