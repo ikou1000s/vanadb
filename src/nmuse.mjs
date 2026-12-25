@@ -52,6 +52,9 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
     bf: x => `${x.q[0] === 'quest' ? 'クエスト' : 'ミッション'}「${a(`${x.q[0]}/${x.q[1]}.html#n-${encodeURIComponent(x.q[2])}`, esc(x.q[2]))}」${x.more ? 'など' : ''}の戦闘に出る`,
     pet: x => `${esc(x.by)}の手下`, camp: () => 'カンパニエバトルに出る', salv: () => 'サルベージの途中で出る', reive: () => 'レイヴに出る', delve: () => 'メナスインスペクターに出る',
   };
+  // 1体ずつ書いた物（src/nmhand.json・2026-12-25。公開データの処理と用語辞典の記事の両方で条件を見た）。[[品名]] は品のページへのリンクにする
+  const ql = q => `クエスト「${a(`${q[0]}/${q[1]}.html#n-${encodeURIComponent(q[2])}`, esc(q[2]))}」で、`;
+  for (const x of J('nmhand.json')) M.set('c|' + x.z + '|' + key(x.en), (x.q ? ql(x.q) : '') + esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, n) => { if (!byJa.has(n)) throw new Error('nmhand：品名が無い ' + n); return il(byJa.get(n)); }));
   for (const x of J('nmcontent.json')) { const k = x.z + '|' + key(x.en); if (!M.has('c|' + k)) M.set('c|' + k, CT[x.t](x)); }
   return M;
 }
