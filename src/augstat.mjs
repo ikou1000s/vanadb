@@ -76,6 +76,41 @@ export function writeAugStat(ctx) {
   return { count: ids.length, stats: stats.length, urls: [`${ORIGIN}/augstat.html`], tile: tile(`${BASE}augstat.html`, 'オーグメントの性能から探す', ids.length, '逆', 'ex hot') };
 }
 
+// 性能で探すの「比べる」で足すオーグメント（augset.json・2026-12-26）。1つの型を選べば、書いてある性能が全部一緒に付く節だけ（候補からランダムに付く節・いくつか選ぶ節は、足すと嘘になるので入れない）
+const SET_SEC = /^aug-(oboro|unity|odyssey|abs|nolan|lim|ear|air|auge|hw)$/;
+export function writeAugSet({ SITE, pageHtml, catOf, stats }) {
+  const un = s => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim();
+  const ix = new Map(stats.map((k, i) => [k, i])), ABL = ['STR', 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR'];
+  const key = (n, pc) => pc ? ix.get(n + '%') ?? ix.get(n) : /^(ヘイスト|トリプルアタック)$/.test(n) ? ix.get(n + '%') : ix.get(n) ?? ix.get(n + '%'); // 元データは「%」を省いて書く事がある
+  const out = {}; let n = 0;
+  for (const [id, html] of pageHtml) {
+    if (!catOf.get(id)) continue;
+    for (const [, sec, h2, body] of html.matchAll(/<h2 id="(aug-[^"]*)"[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2 |$)/g)) {
+      const T = un(h2); if (!SET_SEC.test(sec) && !(sec === 'aug-s3' && /アロイトニック|メイジャン/.test(T))) continue;
+      const how = T.replace(/^オーグメント（(.*)）$/, '$1').replace(/・(最大の値|決まった値|ランク\d+の値)$/, ''), only = /メインウェポンに装備した時だけ/.test(body) ? 'メインに装備した時だけ' : /右耳に着けた時だけ/.test(body) ? '右耳に着けた時だけ' : '';
+      for (const row of body.split('<div class="r').slice(1)) {
+        const [a, b] = row.split('<div class="c-fx">'); if (!b) continue; const lab = un(a.slice(a.indexOf('>') + 1).replace(/<small>[\s\S]*?<\/small>/g, '')).replace(/^(\d+)(?=$|（)/, 'ランク$1');
+        const sum = new Map(), rest = []; let d = 0; const add = (k, v) => sum.set(k, (sum.get(k) || 0) + v);
+        for (const [, c0] of b.matchAll(/<span class="aug">([^<]*)<\/span>/g)) {
+          const c = un(c0); if (/[:：]|^時々/.test(c)) { rest.push(c); continue; } // ペットの性能・WSごとのダメージなどは、文字のまま出す
+          for (const p of c.split(/ (?=[^+\-\d〜（(])/)) {
+            const m = /^(.*?)([+-]\d+)(%?)$/.exec(p), s = /^詠唱中断率(\d+)%ダウン$/.exec(p), v = m && Number(m[2]);
+            if (s && ix.has('詠唱中断率%')) add(ix.get('詠唱中断率%'), -Number(s[1]));
+            else if (m && /^Ｄに?$/.test(m[1])) d += v;
+            else if (m && m[1] === 'ALLBP') ABL.forEach(x => add(ix.get(x), v));
+            else if (m && key(m[1], m[3]) !== undefined) add(key(m[1], m[3]), v);
+            else rest.push(p);
+          }
+        }
+        if (!sum.size && !d && !rest.length) continue;
+        (out[id] = out[id] || []).push([lab, how, [...sum].map(([k, v]) => k + ':' + v).join(','), d, rest.join('　'), only]); n++;
+      }
+    }
+  }
+  fs.writeFileSync(path.join(SITE, 'augset.json'), JSON.stringify({ k: stats, i: out })); // k＝性能の名前。items.json と作った日が違っても、名前で合わせられるように
+  return Object.keys(out).length + '品・' + n + '通り';
+}
+
 // 強化の素材（霊石・グレーリキッド・魂石など）のページに「この素材で強化できる装備」を入れる（2026-12-25）。装備ページの節の説明文にある素材へのリンクを逆にたどる
 export function addAugMats(ctx) {
   const { items, esc, BASE, SITE, pageHtml, catOf, cats } = ctx, use = new Map(), byJa = new Map(); // 素材 → 節 → 装備

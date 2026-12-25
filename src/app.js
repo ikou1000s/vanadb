@@ -107,7 +107,12 @@
   const wordsOf = q => q.split(/[\s　]+/).map(nrm).filter(Boolean);
   let shown = 0, result = [];
   const byId = new Map(items.map(it => [it.id, it]));
-  state.cmp = [...new Set((params.get('cmp') || '').split(',').map(Number))].filter(id => byId.has(id)).slice(0, 6); state.diff = false;
+  state.cmp = [...new Set((params.get('cmp') || '').split(',').map(s => parseInt(s, 10)))].filter(id => byId.has(id)).slice(0, 6); state.diff = false;
+  // 比べる表で足すオーグメント：?cmp=番号.何番目の型（2026-12-26）。中身（augset.json）は、比べる時だけ読む
+  state.aug = new Map((params.get('cmp') || '').split(',').map(s => s.split('.').map(Number)).filter(([id, n]) => n > 0 && state.cmp.includes(id)));
+  let augs = null, augLoad = null;
+  const loadAug = () => augLoad || (augLoad = fetch('augset.json').then(r => r.json()).then(d => { const to = d.k.map(n => idxOf.get(n)); for (const l of Object.values(d.i)) for (const a of l) a[2] = a[2].split(',').filter(Boolean).map(p => p.split(':')).filter(([k]) => to[k] !== undefined).map(([k, v]) => to[k] + ':' + v).join(','); augs = d.i; paintCmp(); }).catch(() => { augLoad = null; }));
+  const augOf = id => (augs && state.aug.has(id) && (augs[id] || [])[state.aug.get(id) - 1]) || null; // [型, 付け方, 性能, Ｄ, 文字のまま出す分, 条件]
   const jobCells = m => {
     const js = meta.jobs.filter(([id]) => m & (1 << id));
     if (js.length >= 22) return '<span class="jb all">全ジョブ</span>';
@@ -178,6 +183,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const sk0 = () => state.stat !== '' && STATS[state.stat][2]; // 小さい方が良い性能か
+  const cmpQ = () => state.cmp.map(id => id + (state.aug.has(id) ? '.' + state.aug.get(id) : '')).join(',');
   function saveUrl() {
     const p = new URLSearchParams();
     if (state.jobs.size) p.set('job', [...state.jobs].join(','));
@@ -191,7 +197,7 @@
     if (state.all) p.set('all', '1');
     if (state.q) p.set('q', state.q);
     if (state.pet) p.set('pet', state.pet);
-    if (state.cmp.length) p.set('cmp', state.cmp.join(','));
+    if (state.cmp.length) p.set('cmp', cmpQ());
     History.prototype.replaceState.call(history, null, '', p.toString() ? '?' + p : location.pathname);
   }
   // 操作欄が長い画面（スマホ）では、選んでも下の結果が見えない。結果がまだ画面の下にある間だけ、件数と結果へのボタンを出す（2026-12-26）
@@ -207,32 +213,33 @@
     const box = $('cmp'), bar = $('cmpbar'), its = state.cmp.map(id => byId.get(id)), n = its.length;
     document.querySelectorAll('.cmpb').forEach(b => { const on = state.cmp.includes(Number(b.dataset.id)); b.classList.toggle('on', on); b.textContent = on ? '比べる ✓' : '比べる'; });
     box.hidden = !n; bar.hidden = !n || cmpSeen; if (!n) { box.innerHTML = ''; return; }
-    bar.textContent = '比べる ' + n + '品：表を見る';
-    const keys = [...new Set(its.flatMap(it => it.order))].map(Number).sort((a, b) => ordOf(a) - ordOf(b) || a - b);
+    bar.textContent = '比べる ' + n + '品：表を見る'; if (!augs) loadAug();
+    const ag = its.map(it => augOf(it.id)), agSt = ag.map(a => new Map(a && a[2] ? a[2].split(',').map(p => p.split(':').map(Number)) : []));
+    const keys = [...new Set([...its.flatMap(it => it.order), ...agSt.flatMap(m => [...m.keys()])].map(Number))].sort((a, b) => ordOf(a) - ordOf(b) || a - b);
     const cell = (k, v) => v === undefined ? '—' : (STATS[k][0] === '防' ? v : fmt(v)) + (/%$/.test(STATS[k][0]) ? '%' : '');
     const line = k => { // 敵対心は、上げたい人と下げたい人がいるので色を付けない
-      const vs = its.map(it => it.st[k]), num = vs.map(v => v || 0), best = STATS[k][2] ? Math.min(...num) : Math.max(...num), diff = num.some(v => v !== num[0]);
-      return diff || !state.diff ? `<tr><th>${esc(pretty(STATS[k][0]))}</th>${vs.map(v => `<td>${diff && v !== undefined && v === best && !/敵対心$/.test(STATS[k][0]) ? `<b class="hit">${cell(k, v)}</b>` : cell(k, v)}</td>`).join('')}</tr>` : '';
+      const vs = its.map((it, i) => agSt[i].has(k) ? (it.st[k] || 0) + agSt[i].get(k) : it.st[k]), num = vs.map(v => v || 0), best = STATS[k][2] ? Math.min(...num) : Math.max(...num), diff = num.some(v => v !== num[0]);
+      return diff || !state.diff ? `<tr><th>${esc(pretty(STATS[k][0]))}</th>${vs.map((v, i) => `<td>${diff && v !== undefined && v === best && !/敵対心$/.test(STATS[k][0]) ? `<b class="hit">${cell(k, v)}</b>` : cell(k, v)}${agSt[i].has(k) ? `<small class="ag">うち${cell(k, agSt[i].get(k)).replace(/^(?=\d)/, '+')}</small>` : ''}</td>`).join('')}</tr>` : '';
     };
-    const info = (ja, f) => { const vs = its.map(f); return vs.some(Boolean) ? `<tr><th>${ja}</th>${vs.map(v => `<td>${v || '—'}</td>`).join('')}</tr>` : ''; };
+    const info = (ja, f) => { const vs = its.map((it, i) => f(it, i)); return vs.some(Boolean) ? `<tr><th>${ja}</th>${vs.map(v => `<td>${v || '—'}</td>`).join('')}</tr>` : ''; };
     box.innerHTML = `<h2>装備を比べる（${n}品）</h2>${n < 2 ? '<p class="note">下の一覧で、もう1つ「比べる」を押すと、性能が横に並びます（6品まで）。</p>' : ''}
-<div class="tw"><table class="grid cmpt"><thead><tr><th>性能</th>${its.map(it => `<th><a href="item/${it.id}.html">${esc(it.name)}</a><button type="button" class="chip" data-off="${it.id}" aria-label="${esc(it.name)}を外す">外す</button></th>`).join('')}</tr></thead><tbody>${info('種類', it => esc(catJa.get(it.cat) || ''))}${info('Lv／IL', it => it.lv + (it.il ? '／' + it.il : ''))}${info('D／隔', it => it.dmg ? it.dmg + '／' + it.delay : '')}${info('ジョブ', it => { const js = meta.jobs.filter(([id]) => it.jobs & (1 << id)); return js.length >= 22 ? '全ジョブ' : js.map(j => esc(j[1])).join(' '); })}${keys.map(line).join('')}${info('ほか', it => [it.pet ? petTag(it.pet) + 'の性能あり' : '', it.cond ? '条件付きの性能あり' : ''].filter(Boolean).join('<br>'))}</tbody></table></div>
-<p class="cmpo"><label class="ck"><input type="checkbox" id="cmpd"${state.diff ? ' checked' : ''}>違う所だけ</label> <button type="button" class="chip" data-off="all">全部外す</button> <small>色の付いた数字が一番よい値。装備そのものの値だけで、オーグメント・セット効果・条件付きは入りません。</small></p>`;
+<div class="tw"><table class="grid cmpt"><thead><tr><th>性能</th>${its.map(it => `<th><a href="item/${it.id}.html">${esc(it.name)}</a><button type="button" class="chip" data-off="${it.id}" aria-label="${esc(it.name)}を外す">外す</button></th>`).join('')}</tr></thead><tbody>${info('オーグメント', it => { const l = (augs && augs[it.id]) || []; return l.length ? `<select class="agsel" data-id="${it.id}" aria-label="${esc(it.name)}に足すオーグメント"><option value="">足さない</option>${l.map((a, i) => `<option value="${i + 1}"${state.aug.get(it.id) === i + 1 ? ' selected' : ''}>${esc(a[0] + '（' + a[1] + '）')}</option>`).join('')}</select>` : ''; })}${info('種類', it => esc(catJa.get(it.cat) || ''))}${info('Lv／IL', it => it.lv + (it.il ? '／' + it.il : ''))}${info('D／隔', (it, i) => it.dmg ? it.dmg + (ag[i] ? ag[i][3] : 0) + '／' + it.delay + (ag[i] && ag[i][3] ? `<small class="ag">うち${fmt(ag[i][3])}</small>` : '') : '')}${info('ジョブ', it => { const js = meta.jobs.filter(([id]) => it.jobs & (1 << id)); return js.length >= 22 ? '全ジョブ' : js.map(j => esc(j[1])).join(' '); })}${keys.map(line).join('')}${info('オーグメントのほかの性能', (it, i) => ag[i] ? [ag[i][4], ag[i][5] && '（' + ag[i][5] + '）'].filter(Boolean).map(esc).join('<br>') : '')}${info('ほか', it => [it.pet ? petTag(it.pet) + 'の性能あり' : '', it.cond ? '条件付きの性能あり' : ''].filter(Boolean).join('<br>'))}</tbody></table></div>
+<p class="cmpo"><label class="ck"><input type="checkbox" id="cmpd"${state.diff ? ' checked' : ''}>違う所だけ</label> <button type="button" class="chip" data-off="all">全部外す</button> <small>色の付いた数字が一番よい値。装備そのものの値です。上の「オーグメント」で型を選ぶと、最大まで強化した時の値を足します（ランダムに付く物は選べません。装備のページで見られます）。セット効果・条件付きは入りません。</small></p>`;
   }
   // 使われたかを数える印（GA4のイベント。PVには入らない・1回開くごとに1度だけ・中身は送らない）
   const usedEv = {}, used1 = n => { if (!usedEv[n] && typeof window.gtag === 'function') { usedEv[n] = 1; window.gtag('event', n); } };
   function toggleCmp(id) {
-    if (state.cmp.includes(id)) state.cmp = state.cmp.filter(x => x !== id);
+    if (state.cmp.includes(id)) { state.cmp = state.cmp.filter(x => x !== id); state.aug.delete(id); }
     else if (state.cmp.length >= 6) { alert('比べられるのは6品までです。どれかを外してください。'); return; } else state.cmp.push(id);
     paintCmp(); saveUrl(); if (state.cmp.length > 1) used1('use_compare');
   }
   $('also').addEventListener('change', () => { if (state.also.length) used1('use_with'); });
   $('resbar').addEventListener('click', () => used1('use_resbar'));
   $('list').addEventListener('click', e => { const b = e.target.closest('.cmpb'); if (b) toggleCmp(Number(b.dataset.id)); });
-  $('cmp').addEventListener('click', e => { const b = e.target.closest('[data-off]'); if (!b) return; if (b.dataset.off === 'all') { state.cmp = []; paintCmp(); saveUrl(); } else toggleCmp(Number(b.dataset.off)); });
-  $('cmp').addEventListener('change', e => { if (e.target.id === 'cmpd') { state.diff = e.target.checked; paintCmp(); } });
+  $('cmp').addEventListener('click', e => { const b = e.target.closest('[data-off]'); if (!b) return; if (b.dataset.off === 'all') { state.cmp = []; state.aug.clear(); paintCmp(); saveUrl(); } else toggleCmp(Number(b.dataset.off)); });
+  $('cmp').addEventListener('change', e => { const s = e.target.closest('.agsel'); if (s) { const id = Number(s.dataset.id); if (s.value) state.aug.set(id, Number(s.value)); else state.aug.delete(id); paintCmp(); saveUrl(); used1('use_cmpaug'); const t = $('cmp').querySelector(`.agsel[data-id="${id}"]`); if (t) t.focus({ preventScroll: true }); return; } if (e.target.id === 'cmpd') { state.diff = e.target.checked; paintCmp(); } });
   // 「よく使う」を押しても、比べる物は残す
-  document.querySelectorAll('.quick a').forEach(a => a.addEventListener('click', () => { const u = new URL(a.href); if (state.cmp.length) u.searchParams.set('cmp', state.cmp.join(',')); else u.searchParams.delete('cmp'); a.href = u.href; }));
+  document.querySelectorAll('.quick a').forEach(a => a.addEventListener('click', () => { const u = new URL(a.href); if (state.cmp.length) u.searchParams.set('cmp', cmpQ()); else u.searchParams.delete('cmp'); a.href = u.href; }));
   $('cmpbar').addEventListener('click', () => $('cmp').scrollIntoView({ block: 'start' }));
   render(true);
   // 比べる表のリンク（?cmp=）で開いた時は、表の所から見せる。戻る・進むで来た時は、ブラウザが戻す位置のまま

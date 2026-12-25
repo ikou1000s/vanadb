@@ -29,7 +29,7 @@ import { writeSkillUp } from './skillup.mjs';
 import { synthX, writeSynthX } from './synthx.mjs';
 import { writeFishing } from './fishing.mjs';
 import { writeAugment } from './augment.mjs';
-import { writeAugStat, addAugMats } from './augstat.mjs';
+import { writeAugStat, addAugMats, writeAugSet } from './augstat.mjs';
 import { writeGuild } from './guild.mjs';
 import { writeFind } from './find.mjs';
 import { makeYomi } from './yomi.mjs';
@@ -1009,7 +1009,7 @@ const ae2 = writeAddEffect({ items, desc, hasPage: id => equipById.has(id), catO
 ex.home = ex.home.replace('</div></section>', () => ae2.tile + '</div></section>'); ex.urls.push(...ae2.urls); console.log('追加効果', ae2.count, ae2.kinds, ae2.by);
 const cg2 = writeCondGear({ items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => cg2.tile + tile(`${BASE}vague.html`, '数字の書いていない効果の値', vgw.count, '値', 'ex') + '</div></section>'); ex.urls.push(...cg2.urls); console.log('条件で強くなる装備', cg2.count, cg2.kinds, cg2.by);
-au.home += as2.tile; au.urls.push(...as2.urls); console.log('強化の素材のページ', addAugMats({ items, esc, BASE, SITE, pageHtml: au.pageHtml, catOf, cats: ALL_CATS.map(([k, ja]) => [k, ja]) }));
+console.log('比べるで足すオーグメント', writeAugSet({ SITE, pageHtml: au.pageHtml, catOf, stats: STATS })); au.home += as2.tile; au.urls.push(...as2.urls); console.log('強化の素材のページ', addAugMats({ items, esc, BASE, SITE, pageHtml: au.pageHtml, catOf, cats: ALL_CATS.map(([k, ja]) => [k, ja]) }));
 console.log('オーグメントの逆引き', as2.count, '品・', as2.stats, '種類');
 const gu = writeGuild({ items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('ギルドの納品', gu.count);
