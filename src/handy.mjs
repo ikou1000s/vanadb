@@ -103,6 +103,25 @@ ${tbl(["盗める品", "エリア：盗める相手"], rows, " wrap")}
     }
   }
 
+  // ── 天候・月・時刻・放置・連鎖・釣り・時間で出るNM：src/nmhand.json（1体ずつ書いた出し方）を条件で分ける（2026-12-25）
+  const HF = path.join(SITE, '..', 'src', 'nmhand.json');
+  if (M.nmInfo && fs.existsSync(HF)) {
+    const nk = s => mn(s).toLowerCase().replace(/[^a-z0-9]/g, ''), lv = new Map(), dr = new Map(), byJa = new Map(); for (const [id, x] of items) if (x.ja && !byJa.has(x.ja)) byJa.set(x.ja, id);
+    for (const [k, v] of Object.entries(M.nmInfo)) { const i = k.indexOf('|'); if (v.lv) lv.set(k.slice(0, i) + '|' + nk(k.slice(i + 1)), v.lv); }
+    for (const [id, l] of Object.entries(M.drops || {})) if (['Weapon', 'Armor'].includes((items.get(+id) || {}).category)) for (const v of l) { const q = v[1] + '|' + nk(v[0]); if (!dr.has(q)) dr.set(q, new Set()); dr.get(q).add(+id); }
+    const SP = [['wait', '放っておくと変わる', /放っておく|放っておくと/], ['moon', '満月・新月', /満月|新月/], ['wx', '天候', /天候/], ['hour', '夜・時刻', /夜|22時以降|飛空艇|間欠泉/], ['chain', 'ほかの敵を倒すと出る', /倒すと|倒した時|倒した後に出る/], ['fish', '釣り', /釣/], ['boat', '船に乗っている時', /船に乗|船の上|マナクリッパーに乗/], ['time', '時間で湧く', /^時間で湧く|時間ごとに出る/]];
+    const g = SP.map(() => []); for (const x of JSON.parse(fs.readFileSync(HF, 'utf8'))) { if (x.q || !zja(x.z) || /クエスト|ミッション|連合軍|ビシージ|サルベージ|ドメイン|エミネンス/.test(x.h)) continue; const i = SP.findIndex(s => s[2].test(x.h)); if (i >= 0) g[i].push(x); }
+    const n = g.reduce((a, l) => a + l.length, 0), row = x => { const q = x.z + '|' + nk(x.en), v = lv.get(q), d = [...(dr.get(q) || [])].map(ilink).filter(Boolean); return [`<b>${esc(mn(x.en))}</b>`, zlink(x.z), v ? `${v[0]}${v[1] !== v[0] ? '〜' + v[1] : ''}` : '—', esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, m) => ilink(byJa.get(m)) || esc(m)), d.length ? d.slice(0, 6).join('・') + (d.length > 6 ? ` ほか${d.length - 6}` : '') : '—']; };
+    if (n > 60) {
+      const body = `<p class="lead">天候・月の満ち欠け・時刻・「手を出さずに放っておく」など、特別な条件で出るNM${n}体の早見表です。条件ごとに分けています。</p>
+${jump(SP.map(([id, t], i) => [id, t, g[i].length]).filter(x => x[2]))}
+${SP.map(([id, t], i) => g[i].length ? `<h2 id="${id}">${esc(t)} <span class="cnt">${g[i].length}体</span></h2>${duo(['NM', 'エリア', 'Lv', '出る条件', '落とす装備'], g[i].sort((a, b) => zsort(a.z, b.z) || a.en.localeCompare(b.en)).map(row), ['', '', 'Lv', '条件', '装備'])}` : '').join('')}
+<p class="same"><a href="${BASE}nm-lottery.html">抽選で湧くNM</a><a href="${BASE}popnm.html">品を渡して出すNM</a><a href="${BASE}weather.html">天候の出やすいエリア</a></p>
+<p class="note">条件は、FF11用語辞典の記事を読んで書きました。一部は有志が公開しているゲームのデータとも照らしましたが、ゲームの中では確かめていません。時間はバージョンアップで短くなった物があり、今と違う所があり得ます。時間で湧くNMは、ここに無い物もあります（エリアのページで見られます）。名前はゲームの中と同じ英語の表記です。レベルと落とす装備は、有志が公開しているデータ（GPL-3.0）と FFXIclopedia（CC BY-SA 3.0）から。</p>`;
+      urls.push(page('nm-special.html', `天候・月・時間で出るNMの一覧（${n}体）`, `FF11の、天候・満月や新月・夜・放置・時間などの条件で出るNM${n}体の一覧。エリア・レベル・出る条件・落とす装備を、条件ごとに。`, '天候・月・時間で出るNMの一覧', body)); out.special = n; console.log('条件で出るNM', n, SP.map((s, i) => s[1] + g[i].length).join('・'));
+    }
+  }
+
   // ── 抽選で湧くNM：エリアごとに、PH（置き換わる元の敵）・抽選の確率・出た後に出ない時間
   if (M.nmInfo) {
     const byZ = new Map();
@@ -114,7 +133,7 @@ ${tbl(["盗める品", "エリア：盗める相手"], rows, " wrap")}
       const body = `<p class="lead">PH（置き換わる元の敵）が湧く時に、抽選で代わりに出るNMの早見表です。どの敵を倒して待てばよいか、出る確率、出た後しばらく出ない時間を、エリアごとに並べています。</p>
 <p class="note">名前はゲームの中と同じ英語の表記です。「抽選」は、PHが湧き直すたびにNMに置き換わる確率。「出た後の待ち」は、NMが出てから次に抽選が始まるまでの時間です。値は有志が公開しているサーバー再現データの物で、今のゲームと違う所があり得ます。落とす物・技などは、エリアの名前から各エリアのページの「このエリアのNM」を見てください。</p>
 ${duo(["NM", "エリア", "Lv", "PH（倒して待つ敵）", "抽選", "出た後の待ち"], rows, ["", "", "Lv", "PH", "抽選", "待ち"])}
-<p class="note">元データ：有志が公開しているデータ（GPL-3.0）。条件で出るNM（トリガー・時間・天候など）は、この表に入れていません。</p>`;
+<p class="note">元データ：有志が公開しているデータ（GPL-3.0）。天候・月・時間などの条件で出るNMは、<a href="${BASE}nm-special.html">天候・月・時間で出るNMの一覧</a>にあります。</p>`;
       urls.push(page('nm-lottery.html', `抽選で湧くNMの早見表（PH・確率・待ち時間・${n}体）`, `FF11の、PH（置き換わる元の敵）の抽選で湧くNM${n}体の早見表。エリア・レベル・PHの名前・抽選の確率・出た後の待ち時間。`, '抽選で湧くNMの早見表', body));
       out.lot = n;
     }
