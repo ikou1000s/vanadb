@@ -830,7 +830,7 @@ ${blog}
 ${blogSets}
 ${jugNote}
 ${petNote}
-<p>付けたいオーグメント（ストアTP・ダブルアタックなど）から${esc(j.ja)}の装備を選ぶ時は <a href="${BASE}augstat.html?job=${j.id}">オーグメントの性能から探す</a> が、アビリティごとに効き目を上げる装備は <a href="${BASE}abgear.html#${j.ens === 'BRD' ? 'mg-2' : 'job-' + j.ens.toLowerCase()}">アビリティ・魔法を強化する装備</a> が使えます。</p>
+<p>付けたいオーグメント（ストアTP・ダブルアタックなど）から${esc(j.ja)}の装備を選ぶ時は <a href="${BASE}augstat.html?job=${j.id}">オーグメントの性能から探す</a> が、アビリティごとに効き目を上げる装備は <a href="${BASE}abgear.html#${j.ens === 'BRD' ? 'mg-2' : 'job-' + j.ens.toLowerCase()}">アビリティ・魔法を強化する装備</a> が使えます。選んだ装備を全部着けた時の合計は <a href="${BASE}set.html?job=${j.id}">装備一式の合計</a> で計算できます（上限まであといくつかも出ます）。</p>
 <h2 id="jb-eq">装備 <span class="cnt">${mine.length.toLocaleString()}件（IL119 ${il119}件）</span></h2>
 <div class="tw"><table class="grid"><tr><th>一覧</th><th>件数</th>${stats.map(k => `<th>${esc(k.replace(/%$/, ''))}</th>`).join('')}</tr>
 ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a>${rk(key) ? `<span class="rk" title="${esc(j.ja)}の${esc(ja)}スキルの段位">${rk(key)}</span>` : ''}</th><td>${l.length}</td>${stats.map(k => `<td>${cell(key, l, k)}</td>`).join('')}</tr>`).join('\n')}</table></div>

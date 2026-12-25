@@ -64,7 +64,7 @@ ${list(MAG)}
 ${list(DEF)}
 <h2 id="other" data-a="敵対心キャップ・ヘイトキャップ・移動速度キャップ・移動速度の上限">敵対心・移動速度の上限</h2>
 ${list(ETC)}
-<p class="same"><a href="${BASE}search.html">性能で装備を探す</a>　<a href="${BASE}food.html">食事の効果で探す</a></p>
+<p class="same"><a href="${BASE}set.html">装備一式の合計を計算する（上限まであといくつ）</a>　<a href="${BASE}search.html">性能で装備を探す</a>　<a href="${BASE}food.html">食事の効果で探す</a></p>
 <p class="note">数字は「FF11用語辞典」の各記事（命中率・攻防比・ヘイスト・詠唱時間・被ダメージなど）を参考にしています。多くは公式の発表ではなく、プレイヤーが調べた値です。公式では確かめていません。</p>
 </main>` + foot;
   if (miss.length) console.log('能力の上限：性能で探すに無い項目', miss.join('、'));
