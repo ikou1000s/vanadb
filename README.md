@@ -311,3 +311,4 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - ホクスニピアスのランク別の値は src/krank.mjs
 - 最強武器の「アフターマス・アフターグロウの中身」は src/aftermath.mjs（武器の種類は data/rema.json）。食い違う値は表に出さず文で書く。<!--how-->〜<!--/how--> の間は、検索に載せる判定の字数に数えない
 - src/vague_fx.json の「歌の効果時間延長」14品（カルンウェナンのII〜Vなど）は、手で足した（公開データの item_mods と BG-Wiki・用語辞典のうち2つ以上が一致）。tools/vague/make.mjs で作り直す時は消さないこと
+- 2026-12-25：入手方法がリンクだけだった装備59品のうち47品を手で足した（src/obtain.json）。抜けの理由は、ウィキのページ名の違い（Sune-Ate・Laksamana's・Maxixi の (M)(F)・Obtained via などの見出し）。tools/obtain/fetch.mjs は前の分に足す作りだが、取り直した後は site で「入手方法」の欄の中身が空の装備を数えること
