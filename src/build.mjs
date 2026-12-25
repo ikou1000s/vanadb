@@ -50,7 +50,7 @@ import { writeFame } from './fame.mjs';
 import { writeCaps } from './caps.mjs'; import { writeStatPages, statUrl, statNav } from './statpages.mjs'; import { writePetStats, petNav } from './petstat.mjs';
 import { writeSubjob } from './subjob.mjs';
 import { writeExp } from './exp.mjs';
-import { writeChest } from './chest.mjs';
+import { writeChest, keyUse } from './chest.mjs';
 import { bfAcq } from './bfacq.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { questUse } from './questuse.mjs';
@@ -66,7 +66,7 @@ import { writeRegimes } from './regimes.mjs';
 import { writeZnm } from './znm.mjs';
 import { writeGarrison } from './garrison.mjs';
 import { writeMogGarden, mogUse } from './moggarden.mjs';
-import { writeEscutcheon } from './escutcheon.mjs';
+import { writeEscutcheon } from './escutcheon.mjs'; import { writeAbjuration, abjUse } from './abjuration.mjs';
 import { writeCraftGuild } from './craftguild.mjs';
 import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
@@ -215,7 +215,7 @@ const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return
 // 外のウィキの入手方法（src/obtain.json）。アイテムのページを作る時に1回だけ用意する
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
-let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
+let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + keyUse(id, { DATA, items, mapZs, zoneJa: zoneJaById, esc, BASE }) + abjUse(id, { items, esc, BASE, known: i => equipById.has(i) && obt().html(i, false).includes('Alphollon') }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -862,7 +862,7 @@ const MORE_GROUPS = [
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
   ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
-  ['装備の強化・見た目', ['augment', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
+  ['装備の強化・見た目', ['augment', 'abjuration', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
   ['宝箱・採集・栽培・チョコボ', ['chest', 'helm', 'garden', 'dig', 'chocobo']],
   ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
@@ -900,6 +900,8 @@ const mgP = writeMogGarden({ SITE, DATA, items, hasPage: id => equipById.has(id)
 ex.home = ex.home.replace('</div></section>', () => mgP.tile + '</div></section>'); ex.urls.push(...mgP.urls); console.log('モグガーデン・飼育', mgP.count);
 const esP = writeEscutcheon({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => esP.tile + '</div></section>'); ex.urls.push(...esP.urls); console.log('エスカッション', esP.count);
+const abjP = writeAbjuration({ SITE, items, JOB_LIST, acqText, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => abjP.tile + '</div></section>'); ex.urls.push(...abjP.urls); console.log('免罪符', abjP.count, abjP.names.join(' '));
 const cgP = writeCraftGuild({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => cgP.tile + '</div></section>'); ex.urls.push(...cgP.urls); console.log('合成ギルド', cgP.count);
 const ovP = writeOrvail({ SITE, items, zoneJa: zoneJaById, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });

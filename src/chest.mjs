@@ -14,6 +14,13 @@ const mobsOf = (x, mobsData, mobName) => { const all = (mobsData.drops || {})[x.
 const lootOf = (x, ilink) => { const l = [...x.loot].sort((a, b) => GEM(a) - GEM(b)); return l.map(ilink).filter(Boolean); };
 const afText = z => { const a = AF[z]; return a ? [a[0] && `AF（${a[0]}）`, a[1] && `古びた小手（${a[1]}）`].filter(Boolean).join('・') : ''; };
 
+// カギのページの「使い道」：どのエリアのどの箱を開けるか（2026-12-25）
+let _kl = null; export function keyUse(id, { DATA, items, mapZs, zoneJa, esc, BASE }) {
+  const l = (_kl ||= loadChest(DATA)).filter(x => x.key === id); if (!l.length) return '';
+  const ja = i => { const it = items.get(i); return it && it.ja && it.ja !== '.' ? `<a href="${BASE}item/${i}.html">${esc(it.ja)}</a>` : ''; };
+  return `<h2 id="use">使い道</h2><ul class="acq">${l.map(x => `<li><b>${mapZs.has(x.z) ? `<a href="${BASE}maps/${x.z}.html#chest">${esc(zoneJa(x.z))}</a>` : esc(zoneJa(x.z))}</b> の ${EN[x.t]}（${JA[x.t]}）を開ける <span class="nl">（想定レベル${x.lv}）</span><br>中身：${lootOf(x, ja).join('・')}・ギル${x.t === 'COFFER' && AF[x.z] ? `<br>${esc(afText(x.z))}の箱開けにも使う` : ''}</li>`).join('')}</ul><p class="note">開け方とほかのエリアの箱は <a href="${BASE}chest.html">宝箱とカギの一覧</a> に。</p>`;
+}
+
 // 地図のページの節
 export function chestOfZone(list, z, { esc, BASE, ilink, kiJa, mobsData, mobName }) {
   const l = list.filter(x => x.z === z); if (!l.length) return '';

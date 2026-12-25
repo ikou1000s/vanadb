@@ -178,7 +178,7 @@ export function writeGear(ctx) {
       `FF11の${name}で手に入る・強化する装備${list.length.toLocaleString()}件を、部位と武器の種類ごとに一覧。装備できるジョブと性能を見比べられ、ジョブとIL・Lvで絞り込めます。`, `${ORIGIN}/gear/${key}.html`)
       + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}gear/index.html">装備をまとめて探す</a> › ${esc(name)}</p>
 <h1>${esc(name)}の装備一覧 <span class="cnt">${list.length.toLocaleString()}件</span></h1>
-<p class="lead">${esc(lead || `${name}で手に入る装備です。`)}部位・武器の種類ごとに、IL・Lvの高い順に並べています。${sec ? `<a href="${BASE}contents.html#${sec}">どんなコンテンツか</a>` : ''}${key === 'odyssey' ? `・<a href="${BASE}odyssey.html">シリーズとNMの一覧</a>` : ''}</p>
+<p class="lead">${esc(lead || `${name}で手に入る装備です。`)}部位・武器の種類ごとに、IL・Lvの高い順に並べています。${sec ? `<a href="${BASE}contents.html#${sec}">どんなコンテンツか</a>` : ''}${key === 'abjuration' ? `どれとどれを渡すかは<a href="${BASE}abjuration.html">免罪符の一覧</a>へ。` : ''}${key === 'odyssey' ? `・<a href="${BASE}odyssey.html">シリーズとNMの一覧</a>` : ''}</p>
 ${MORE[key] || ''}
 ${jobChips}
 ${ss.length ? serTable(ss, list) + '<h2 id="list">装備の一覧（性能つき）</h2>' : ''}
