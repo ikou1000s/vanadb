@@ -1,5 +1,6 @@
 // 地図：ゲーム内の地図をそのまま（手を加えず）エリアごとに見せる → maps/index.html・maps/<エリア番号>.html
 // 絵は家PCのFF11の地図ファイルから書き出した物（src/maps/*.webp・src/maps.json＝[名前, エリア番号, 階]）。毎日の組み立てでは作り直さない。
+import { CELL_LINK } from './cells.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { nmHow } from './nmuse.mjs';
 import fs from 'node:fs';
@@ -302,6 +303,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     // 同じ地方のほかのエリア（隣のエリアに出た物は除く）。モンスターのいない街・船などのページにも行き先を
     const nbS = new Set(nb), same = g ? g[2].filter(x => x !== z && !nbS.has(x)) : [];
     if (same.length) h += `<h3>${esc(g[1])}のほかのエリア <span class="cnt">${same.length}件</span></h3><ul class="chips">${same.map(x => `<li><a href="${BASE}maps/${x}.html">${esc(zname(x))}</a> <small>${byZone.get(x).length}枚</small></li>`).join('')}</ul>`;
+    if (z >= 73 && z <= 75) h += CELL_LINK(BASE); // サルベージの遺構
     return `<section class="mabout">${h}</section>`;
   };
   // エリアごと（同じ日本語名のエリア＝飛空艇航路4つなどは、題名に英語名を足して見分ける）
