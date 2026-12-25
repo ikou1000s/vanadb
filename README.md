@@ -112,6 +112,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - src/roe.mjs・src/roe.json（`node tools/roe/make.mjs <作業フォルダ>`）。目標が増えたら用語辞典 30979・40250 を取り直して作り直す。
 
+## シグネット・サンクション・シギル・イオニス（signet.html・2026-12-25〜）
+
+- src/signet.mjs に手で書いた。元の記事は先頭のコメント。
+
 ## エミネンス・レコードの目標の一覧（roe-list.html・roe-once.html・2026-12-25〜）
 
 - src/roelist.mjs・src/roelist.json（`node tools/roe/list.mjs <作業フォルダ>`。必要なファイルは道具の先頭に書いた）。用語辞典と公開データを1件ずつ照らし、違いを画面に出す。目標が増えたら取り直す。品のページの「エミネンス・レコードの報酬でもらえる」もここから出る。
