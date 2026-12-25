@@ -8,5 +8,5 @@ export function questUse({ ROOT, items, esc, BASE }) {
   for (const a of [...Q.quests, ...W]) for (const q of a.list) add(QS[a.key + ':' + q.en], a.key, a.key + ':' + q.en, q.ja, 'quest'); for (const g of Q.missions) for (const m of g.list) add(MS[g.key + ':' + m.no], g.key, g.key + ':' + m.no, m.ja, 'mission');
   const html = id => { const l = use.get(id); if (!l) return ''; const li = x => `<li><b><a href="${BASE}${x.kind}/${x.k}.html#r-${encodeURIComponent(x.id)}">${esc(x.ja)}</a></b>${x.w || x.z ? ` <span class="nl">（${[x.z ? esc(x.z) + (x.g ? ' ' + x.g : '') : '', x.w ? esc(x.w) : ''].filter(Boolean).join('の')}に渡す）</span>` : ''}</li>`;
     return `<h2 id="quse">クエスト・ミッションで渡す品 <span class="cnt">${l.length}件</span></h2><ul class="acq">${l.slice(0, 12).map(li).join('')}</ul>${l.length > 12 ? `<details><summary>残りの${l.length - 12}件も見る</summary><ul class="acq">${l.slice(12).map(li).join('')}</ul></details>` : ''}`; };
-  return { html, size: use.size };
+  return { html, size: use.size, has: (id, q) => (use.get(id) || []).some(x => x.id === q) };
 }

@@ -232,3 +232,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - 元は src/abjuration.json（`node tools/abjuration/make.mjs`。約2秒。公開データの対応表を取り、ゲーム内の説明文「『◯◯』の解呪に必要」と122組とも一致するかを出す。新しい免罪符が増えた時に手で回す）。
 - 免罪符と呪われた品のページには「解呪でできる装備」、入手方法に解呪の話が無い装備には「解呪で手に入れる」を出す。
+
+## 品の「使い道（クエスト・試練・強化）」（src/usedin.json・src/usedin.mjs・2026-12-25〜・Addness fc1958b6）
+
+- 元は FFXIclopedia の各アイテムのページの「Other Uses」。`node tools/usedin/fetch.mjs <控え.json>`（約3分・裏で回す・途中から続けられる。断られたら「無い」と数えずに止まる）→ `node tools/usedin/make.mjs <控え.json>`（1秒）。月に1回くらい、または新しいクエストが増えた時に手で回す。
+- サイトの英語名とちょうど同じ名前だけつなぐ。つながらない物は最後に種類と件数を出す。進め方（quest_steps）から出した「渡す品」にもうあるクエストは、重ねて出さない。
+- カギの「使い道」は src/chest.mjs の keyUse（data/treasure.json）。
