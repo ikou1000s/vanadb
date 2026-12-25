@@ -548,7 +548,7 @@ function writeItemPages() {
     if (!recipesOf.get(res).some(x => x.r === r)) recipesOf.get(res).push({ r, q });
   }
   const iname = id => (items.get(id) || {}).ja || `#${id}`;
-  const recipeHtml = ({ r, q }) => `<div class="recipe"><div class="rq">${q === 'NQ' ? '' : `<span class="bd il">${q}で出る</span>`}${r.wiki ? '<span class="bd" title="外のウィキから">※ウィキ</span>' : ''}${Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v || '?'}</span>`).join('')}<span class="bd">${esc(iname(r.crystal))}</span></div>`
+  const recipeHtml = ({ r, q }) => `<div class="recipe"><div class="rq">${q === 'NQ' ? '' : `<span class="bd il">${q}で出る</span>`}${r.wiki ? '<span class="bd" title="外のウィキから">※ウィキ</span>' : ''}${Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v && v < 200 ? v : '?'}</span>`).join('')}<span class="bd">${esc(iname(r.crystal))}</span></div>`
     + `<div class="ri">${r.ings.map(([id, n]) => `${equipById.has(id) ? `<a href="${BASE}item/${id}.html">${esc(iname(id))}</a>` : esc(iname(id))}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div>`
     + `<div class="ro">→ NQ：${esc(iname(r.result))}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(h => equipById.has(h) ? `<a href="${BASE}item/${h}.html">${esc(iname(h))}</a>` : esc(iname(h))).join('・')}` : ''}</div></div>`;
 
@@ -1130,7 +1130,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/（No\.\d+）/, '').trim();
-      pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2>([^<]*)/g)].some(x => USE.test(x[1])) });
+      pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])) });
     }
     const best = new Map();
     for (const p of pages) { const k = p.name + '|' + p.cat; if (!best.has(k) || p.len > best.get(k).len) best.set(k, p); }

@@ -3,6 +3,7 @@
 import { enmityBadge, enmityAb } from './enmity.mjs';
 import { spellMore } from './spellmore.mjs';
 import { trustPage } from './trustpage.mjs';
+import { matUse } from './matuse.mjs';
 import { mapShop } from './mapshop.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import fs from 'node:fs';
@@ -171,7 +172,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
 
   const foodById = new Map(foods.map(f => [f.i, f]));
   // アイテム1件のページ（作り方・使い道・スクロールの魔法）
-  const SK = r => (r.wiki ? '<span class="bd" title="外のウィキから">※ウィキ</span>' : '') + Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v || '?'}</span>`).join('');
+  const SK = r => (r.wiki ? '<span class="bd" title="外のウィキから">※ウィキ</span>' : '') + Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v && v < 200 ? v : '?'}</span>`).join('');
   // 同じ名前のアイテムは、題名に品番を足して区別する
   const jaCount = new Map();
   for (const [id] of itemCatOf) { const j = (items.get(id) || {}).ja; jaCount.set(j, (jaCount.get(j) || 0) + 1); }
@@ -182,9 +183,10 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   const nearOf = (id, c) => { const l = catIds.get(c) || [], i = l.indexOf(id); if (i < 0) return []; return l.slice(Math.max(0, i - 6), i).concat(l.slice(i + 1, i + 7)); };
   // 検索結果の説明文（meta description）用：作り方・使い道・調度品の属性の短い要約（説明が短いページを補う）
   const MOG_EL_T = ['', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
+  const useHtml = matUse({ synth, iname, ilink, esc, BASE, hasPage: x => equipById.has(x) || itemCatOf.has(x) });
   const infoText = (id, made, uses) => {
     const p = [];
-    if (made.length) { const m = Object.entries(made[0].skills).sort((a, b) => b[1] - a[1])[0]; if (m) p.push(`合成：${m[0]}${m[1]}${made.length > 1 ? `ほか${made.length - 1}通り` : ''}。`); }
+    if (made.length) { const m = Object.entries(made[0].skills).sort((a, b) => b[1] - a[1])[0]; if (m) p.push(`合成：${m[0]}${m[1] && m[1] < 200 ? m[1] : ''}${made.length > 1 ? `ほか${made.length - 1}通り` : ''}。`); }
     if (uses.length) p.push(`${iname(uses[0])}${uses.length > 1 ? `ほか${uses.length - 1}品` : ''}の材料。`);
     const f = furn.by.get(id);
     if (f && MOG_EL_T[f.el] && f.aura > 0) { const e = mogJa(f.mog); p.push(`${MOG_EL_T[f.el]}の属性${f.aura}${f.storage ? `・ストレージ+${f.storage}` : ''}${e ? `・${e}` : ''}。`); }
@@ -215,7 +217,7 @@ ${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/aut
 ${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || obt().html(id, false)) ? `<h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
 ${guildHtml(id)}
 ${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。${made.slice(0, 6).some(r => r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span></div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">→ NQ：${ilink(r.result)}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(ilink).join('・')}` : ''}</div></div>`).join('')}` : ''}
-${uses.length ? `<h2>使い道（この素材で作れる物 ${uses.length}品）</h2><p class="same">${uses.sort((a, b) => iname(a).localeCompare(iname(b), 'ja')).slice(0, 120).map(x => (equipById.has(x) || itemCatOf.has(x)) ? `<a href="${BASE}item/${x}.html">${esc(iname(x))}</a>` : `<b>${esc(iname(x))}</b>`).join('')}</p>` : ''}
+${useHtml(id, uses)}
 ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番の前後）</h2><p class="same">${near.map(x => `<a href="${BASE}item/${x}.html">${esc(iname(x))}</a>`).join('')}</p>` : ''}
 <p class="note">ドロップ・お店・報酬などの入手方法は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
 </main>` + foot);

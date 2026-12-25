@@ -166,3 +166,6 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - node tools/check/empty.mjs：一覧の列が9割以上「—」になっていないか。取り込み元の置き場が変わると、行の数は足りているのに中身だけ空になる（件数の歯止めに掛からない）。IL・スタック・メモ・「落とす物」などは元から空が多い列
 - node tools/check/snap.mjs 控え.json → 直す → 組み立て → node tools/check/snap.mjs 控え.json --diff：変わったページが数秒で出る
 - 取り込み（src/fetch_*.mjs）を変えたら、送る前に node src/guard.mjs も手元で通す。数が大きく変わるのが正しい時は node tools/guard_base.mjs で基準を作り直す
+
+## 品のページの「使い道」（src/matuse.mjs・2026-12-25〜）
+- できる物ごとに合成スキル・クリスタル・いっしょに使う素材。24品より多い物はギルドごとにスキルの低い順。合成データの 255 と 0 は「要るスキルが分からない」印なので、どのページでも「?」と出す
