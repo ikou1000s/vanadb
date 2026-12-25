@@ -16,3 +16,8 @@ export function smnAcq(id, { esc, BASE, ilink, acqShort }) {
   const q = Q[id]; if (!q) return '';
   return `<h2 id="learn">覚え方（契約のしかた）</h2><p>${esc(q[0])}</p><ul class="acq">${q[1].map(([k, en, ja]) => `<li>クエスト <b><a href="${BASE}quest/${k}.html#r-${encodeURIComponent(k + ':' + en)}">${esc(ja)}</a></b></li>`).join('')}</ul><p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。受ける場所・条件・進め方は、クエストの一覧にあります。</p>`;
 }
+// 召喚魔法の一覧（magic/summon.html）の下に出す「召喚獣の契約のしかた」の表
+export function smnTable({ esc, BASE, name, ilink }) {
+  const q = ([k, en, ja]) => `<a href="${BASE}quest/${k}.html#r-${encodeURIComponent(k + ':' + en)}">${esc(ja)}</a>`;
+  return `<h2 id="pact">召喚獣の契約のしかた</h2><div class="tbl simple2"><div class="r h"><div class="c-n">召喚獣</div><div class="c-fx">クエストと、契約のしかた</div></div>${Object.entries(Q).map(([id, [t, l]]) => `<div class="r"><div class="c-n"><a href="${BASE}spell/${id}.html">${esc(name(+id).replace(/召喚$/, ''))}</a></div><div class="c-fx"><b>${l.map(q).join('・')}</b><br>${esc(t)}</div></div>`).join('')}<div class="r"><div class="c-n">精霊8種</div><div class="c-fx">${Array.from({ length: 8 }, (_, i) => ilink(4896 + i)).join('・')}<br>契約書を使うと覚えます。入手先は、それぞれの品のページにあります。</div></div></div><p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。</p>`;
+}
