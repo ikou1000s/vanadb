@@ -204,3 +204,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## 魔法の「効果」の続き（src/spell_fx.json・2026-12-25〜）
 - 説明の品が無い魔法の「効果」は、番号 → 文の表（35件。敵専用・ギフト・召喚獣）。それも無い時は、同じ系統の下の段（ファイアVI → ファイアV）の説明を「◯◯の上の段の魔法です」と付けて出す（src/spellmore.mjs の lower）
+
+## だいじなものの「説明」（src/kifx.mjs・2026-12-25〜）
+- 何に使うか・どこでもらうか。src/ki_fx.json（番号 → 文。元はFF11用語辞典で、文は写さず事実だけ。決まりは家PC _work/vanadb-steps/RULE_KI.md）→ モンスター飼育の応援と思い出（src/mogmon.json から自動）→ 名前の型（オーケストリオン譜・ジョブエモーション）
+- 用語辞典の記事名は「：」が半角の「:」。名前で引く時は半角に直してから探す
+
+## モンスターの技の説明の順番（src/mobskill.mjs・2026-12-25〜）
+- 用語辞典の表（src/mobskill_ffo.json・tools/mobskill/ffo.mjs）→ 公開データ（src/mobskill_fx.json・tools/mobskill/make.mjs）→ 手で書いた文（src/mobskill_hand.json）

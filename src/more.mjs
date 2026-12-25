@@ -2,6 +2,7 @@
 // build.mjs から writeMore(ctx) で呼ぶ。返り値：トップに出す節（home）・サイトマップのURL（urls）
 import { enmityBadge, enmityAb } from './enmity.mjs';
 import { spellMore } from './spellmore.mjs';
+import { kiFx } from './kifx.mjs';
 import { trustPage } from './trustpage.mjs';
 import { matUse } from './matuse.mjs';
 import { likeItems } from './likeitems.mjs';
@@ -260,7 +261,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
     }
     memo.set(id, h); return h;
   }; };
-  const kiAcq = mkAcq(kiOb);
+  const kiAcq = mkAcq(kiOb), kiF = kiFx({ keyItems, esc, BASE });
   // 称号の入手方法（src/title_obtain.json＝tools/titles で FFXIclopedia から集めた物。称号の一覧＝src/extra.mjs で使う）
   const tiObF = path.join(DATA, '..', 'src', 'title_obtain.json');
   const titleAcq = mkAcq(fs.existsSync(tiObF) ? JSON.parse(fs.readFileSync(tiObF, 'utf8')) : {}, 3);
@@ -275,9 +276,9 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
     const pages = Math.ceil(list.length / PAGE);
     for (let p = 0; p < pages; p++) {
       write(`ki/${key}${p ? '-' + (p + 1) : ''}.html`, head(`だいじなもの：${ja}（${list.length.toLocaleString()}件${pages > 1 ? `・${p + 1}/${pages}` : ''}）｜${SITE_SHORT}`,
-        `FF11のだいじなもの「${ja}」${list.length.toLocaleString()}件の一覧（日本語名・英語名）。${isM ? '地図を売る人の場所と、2026年4月に下がった今の値段も。' : ''}` + (pages > 1 ? (sl => `${p + 1}/${pages}ページ：${sl[0].ja}〜${sl[sl.length - 1].ja}。`)(list.slice(p * PAGE, (p + 1) * PAGE)) : ''),`${ORIGIN}/ki/${key}${p ? '-' + (p + 1) : ''}.html`)
+        `FF11のだいじなもの「${ja}」${list.length.toLocaleString()}件の一覧。何に使うか・入手方法も（分かる物だけ）。${isM ? '地図を売る人の場所と、2026年4月に下がった今の値段も。' : ''}` + (pages > 1 ? (sl => `${p + 1}/${pages}ページ：${sl[0].ja}〜${sl[sl.length - 1].ja}。`)(list.slice(p * PAGE, (p + 1) * PAGE)) : ''),`${ORIGIN}/ki/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('だいじなもの', esc(ja))}<h1>だいじなもの：${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>${kiNav(c)}${pager(pages, p, `ki/${key}`)}${isM ? MS.top : ''}
-<div class="tbl ki" data-ck="ki"><div class="r h"><div class="c-n">名前</div><div class="c-fx">英語名</div><div class="c-x">用語辞典</div></div>${list.slice(p * PAGE, (p + 1) * PAGE).map(k => `<div class="r" data-id="${k.id}"><div class="c-n"><b>${esc(k.ja)}</b></div><div class="c-fx">${esc(k.en)}${acqOf(k.id)}</div><div class="c-x"><a href="${ffo(k.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>${isM ? MS.note : ''}${list.slice(p * PAGE, (p + 1) * PAGE).some(k => kiAcq(k.id)) ? '<p class="note">「入手」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Key_Items" rel="noopener" target="_blank">Category:Key Items</a>）の各だいじなもののページにある、クエスト・ミッション・入手の欄を元に、名前を日本語にした物です（分かる物だけ。元の欄が空の物は出していません）。この欄は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。今のゲームと違う所があり得ます。</p>' : ''}${pager(pages, p, `ki/${key}`)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+<div class="tbl ki" data-ck="ki"><div class="r h"><div class="c-n">名前</div><div class="c-fx">英語名・説明・入手</div><div class="c-x">用語辞典</div></div>${list.slice(p * PAGE, (p + 1) * PAGE).map(k => `<div class="r" data-id="${k.id}"><div class="c-n"><b>${esc(k.ja)}</b></div><div class="c-fx">${esc(k.en)}${kiF(k.id)}${acqOf(k.id)}</div><div class="c-x"><a href="${ffo(k.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>${isM ? MS.note : ''}${list.slice(p * PAGE, (p + 1) * PAGE).some(k => kiAcq(k.id)) ? '<p class="note">「入手」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Key_Items" rel="noopener" target="_blank">Category:Key Items</a>）の各だいじなもののページにある、クエスト・ミッション・入手の欄を元に、名前を日本語にした物です（分かる物だけ。元の欄が空の物は出していません）。この欄は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。今のゲームと違う所があり得ます。</p>' : ''}${pager(pages, p, `ki/${key}`)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     }
   }
 
