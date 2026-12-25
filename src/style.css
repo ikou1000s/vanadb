@@ -727,3 +727,14 @@ h1 .cnt{white-space:nowrap}
 /* 性能で探す：選んだ性能を目立たせる・0件の時の案内（2026-12-26） */
 .c-fx b.hit{color:var(--gold)}
 .hint0 .chip{margin:4px 0 0 6px}
+/* 性能で探す：装備を並べて比べる（2026-12-26） */
+.cmpb{margin-left:8px;border:1px solid var(--edge);background:none;color:var(--sub);border-radius:6px;padding:1px 8px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.cmpb.on{color:var(--gold);border-color:var(--gold)}
+#cmp{margin:12px 0}
+.cmpt th,.cmpt td{min-width:7.5em;vertical-align:top}
+.cmpt th:first-child{min-width:6em}
+.cmpt thead .chip{display:block;margin-top:4px;font-size:11.5px;padding:1px 8px}
+.cmpt b.hit{color:var(--gold)}
+#cmpbar{position:fixed;left:12px;bottom:14px;z-index:20;border:1px solid var(--gold);background:#14244a;color:var(--gold);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+#cmpbar[hidden]{display:none}
+@media (max-width:860px){.cmpt th,.cmpt td{min-width:0;padding:5px 4px;font-size:12px;overflow-wrap:anywhere;white-space:normal}.cmpt th:first-child{min-width:0;width:6.6em;max-width:6.6em}.cmpt thead th:not(:first-child),.cmpt td{min-width:7.6em;max-width:10em}}

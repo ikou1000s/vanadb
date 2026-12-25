@@ -858,8 +858,9 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
  <div class="row"><label>ペット<details class="qh"><summary title="説明">？</summary><p>ペットの性能（召喚獣:魔攻+5 のような物）が付いた装備に絞ります。「ペット（種類なし）」は説明文に「ペット:」とだけ書いてある物（獣使いの呼び出しペットなど、どのペットにも効く物）です。</p></details></label><select id="pet"><option value="">（絞らない）</option><option value="31">ペットの性能あり（全部）</option><option value="2">召喚獣</option><option value="4">オートマトン</option><option value="8">飛竜</option><option value="16">羅盤（風水）</option><option value="1">ペット（種類なし）</option></select></div>
  <div class="row"><label>名前</label><input id="q" type="search" placeholder="名前の一部（日本語・英語）"></div>
 </div>
+<div id="cmp" hidden></div>
 <p id="count" class="count"></p>
-<div id="list" class="tbl"></div>
+<div id="list" class="tbl"></div><button type="button" id="cmpbar" hidden></button>
 <p class="more"><button id="more" hidden>もっと見る</button></p>
 <noscript><p>絞り込みにはJavaScriptが要ります。</p></noscript>
 </main><script src="${BASE}app.js?v=${VER['app.js']}"></script>` + foot);
@@ -1026,7 +1027,7 @@ fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・�
 <li><b>名前がわかる時</b>：上の「名前で探す」に名前の一部を入れます。ひらがな・英語でも出ます。</li>
 <li><b>部位や武器で見比べたい時</b>：下の「<a href="#armor">防具</a>」「<a href="#weapon">武器</a>」の一覧で、IL・Lvの帯ごとに並んだ装備を見比べます。自分のジョブで絞るなら「<a href="#job">ジョブ別</a>」から入るのが近道です。</li>
 <li><b>コンテンツやシリーズで探したい時</b>：「<a href="${BASE}gear/index.html">装備をまとめて探す</a>」で、ソーティ・オーメン・アンバスケードなど手に入るコンテンツごと、ニャメなどの防具のシリーズごとに、性能つきで並べて見られます。</li>
-<li><b>性能で選びたい時</b>：「<a href="${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}">性能で探す</a>」（<a href="#armor">よく使う絞り込み</a>もあります）で、ヘイスト・ファストキャスト・ストアTPなどの値が大きい順に並べられます。数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）の性能は入りません。</li>
+<li><b>性能で選びたい時</b>：「<a href="${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}">性能で探す</a>」（<a href="#armor">よく使う絞り込み</a>もあります）で、ヘイスト・ファストキャスト・ストアTPなどの値が大きい順に並べられます。気になる装備の「比べる」を押すと、性能を横に並べて見比べられます。数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）の性能は入りません。</li>
 <li><b>実際のセットの組み方を知りたい時</b>：姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」のジョブ別の装備の記事に、場面ごとのセットと選んだ理由を書いています。装備のページには、その装備を使っているセットと記事へのリンクが出ます。</li>
 </ul>
 <p class="note"><b>データの元と更新</b>：名前・性能の文は、ゲーム内の表記を有志がまとめた公開データから取り込み、性能の内訳は機械で分けています。入手方法・一部のNM・クエストは外のウィキ FFXIclopedia（CC BY-SA 3.0）から足した物で、※印を付けています。毎朝5時ごろに自動で取り込み直すので、元のデータに新しい装備が入れば翌朝には並びます。ドロップ率のように遊んで確かめる情報は載せていません。足したページ・データや直した所は「<a href="${BASE}changes.html">更新履歴</a>」に並べています。くわしくは「<a href="${BASE}about.html">このサイトについて</a>」、誤りは「<a href="${BASE}report.html">要望・修正・改善を送る</a>」からどうぞ。</p></section>

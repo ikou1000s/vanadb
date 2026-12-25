@@ -106,6 +106,8 @@
   const nrm = s => (s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s・'’]/g, '');
   const wordsOf = q => q.split(/[\s　]+/).map(nrm).filter(Boolean);
   let shown = 0, result = [];
+  const byId = new Map(items.map(it => [it.id, it]));
+  state.cmp = [...new Set((params.get('cmp') || '').split(',').map(Number))].filter(id => byId.has(id)).slice(0, 6); state.diff = false;
   const jobCells = m => {
     const js = meta.jobs.filter(([id]) => m & (1 << id));
     if (js.length >= 22) return '<span class="jb all">全ジョブ</span>';
@@ -135,7 +137,7 @@
     }
     const next = result.slice(shown, shown + 80);
     $('list').insertAdjacentHTML('beforeend', next.map(row).join(''));
-    shown += next.length;
+    shown += next.length; paintCmp();
     $('count').innerHTML = `<b>${result.length.toLocaleString()}</b>件（全${items.length.toLocaleString()}件）${sk !== '' ? `　<b>${esc(pretty(STATS[sk][0]))}</b> の${state.dir === 'asc' ? '小さい' : '大きい'}順` : ''}`;
     if (reset && !result.length) hint(match);
     $('more').hidden = shown >= result.length;
@@ -165,7 +167,7 @@
       const t = esc(n === '防' ? `防${val}` : `${n.replace(/%$/, '')}${fmt(val)}${/%$/.test(n) ? '%' : ''}`);
       return k === sk || state.also.includes(k) ? `<b class="hit">${t}</b>` : t; // 選んだ性能は目立たせる
     }).join(' ');
-    return `<div class="r${sk !== '' ? ' hasv' : ''}"><div class="c-n"><a href="item/${it.id}.html">${esc(it.name)}</a><small>${esc(it.en)}</small></div>`
+    return `<div class="r${sk !== '' ? ' hasv' : ''}"><div class="c-n"><a href="item/${it.id}.html">${esc(it.name)}</a><small>${esc(it.en)}</small><button type="button" class="cmpb" data-id="${it.id}">比べる</button></div>`
       + `<div class="c-lv">${it.lv}</div><div class="c-il">${it.il || ''}</div><div class="c-df">${esc(catJa.get(it.cat) || '')}${it.dmg ? `<br>D${it.dmg} 隔${it.delay}` : ''}</div>`
       + `<div class="c-jb">${jobCells(it.jobs)}</div>${v}<div class="c-fx">${st}${it.pet ? ' <b class="tag">' + petTag(it.pet) + 'の性能あり</b>' : ''}${it.cond ? ' <b class="tag">条件付きの性能あり</b>' : ''}</div></div>`;
   }
@@ -188,7 +190,37 @@
     if (state.all) p.set('all', '1');
     if (state.q) p.set('q', state.q);
     if (state.pet) p.set('pet', state.pet);
+    if (state.cmp.length) p.set('cmp', state.cmp.join(','));
     History.prototype.replaceState.call(history, null, '', p.toString() ? '?' + p : location.pathname);
   }
+  // ── 選んだ装備を横に並べて比べる（6品まで。?cmp=番号,番号 で同じ画面を開ける・2026-12-26）
+  const ORD = ['防', ...GENRES.flatMap(([, l]) => l)], ordOf = k => { const i = ORD.indexOf(STATS[k][0]); return i < 0 ? 999 : i; }; // 並びは上のボタンと同じ順
+  let cmpSeen = false; // 表が見えている間は、下の「表を見る」を隠す
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { cmpSeen = es[es.length - 1].isIntersecting; $('cmpbar').hidden = !state.cmp.length || cmpSeen; }).observe($('cmp'));
+  function paintCmp() {
+    const box = $('cmp'), bar = $('cmpbar'), its = state.cmp.map(id => byId.get(id)), n = its.length;
+    document.querySelectorAll('.cmpb').forEach(b => { const on = state.cmp.includes(Number(b.dataset.id)); b.classList.toggle('on', on); b.textContent = on ? '比べる ✓' : '比べる'; });
+    box.hidden = !n; bar.hidden = !n || cmpSeen; if (!n) { box.innerHTML = ''; return; }
+    bar.textContent = '比べる ' + n + '品 ▲ 表を見る';
+    const keys = [...new Set(its.flatMap(it => it.order))].map(Number).sort((a, b) => ordOf(a) - ordOf(b) || a - b);
+    const cell = (k, v) => v === undefined ? '—' : (STATS[k][0] === '防' ? v : fmt(v)) + (/%$/.test(STATS[k][0]) ? '%' : '');
+    const line = k => {
+      const vs = its.map(it => it.st[k]), num = vs.map(v => v || 0), best = STATS[k][2] ? Math.min(...num) : Math.max(...num), diff = num.some(v => v !== num[0]);
+      return diff || !state.diff ? `<tr><th>${esc(pretty(STATS[k][0]))}</th>${vs.map(v => `<td>${diff && v !== undefined && v === best ? `<b class="hit">${cell(k, v)}</b>` : cell(k, v)}</td>`).join('')}</tr>` : '';
+    };
+    const info = (ja, f) => { const vs = its.map(f); return vs.some(Boolean) ? `<tr><th>${ja}</th>${vs.map(v => `<td>${v || '—'}</td>`).join('')}</tr>` : ''; };
+    box.innerHTML = `<h2>装備を比べる（${n}品）</h2>${n < 2 ? '<p class="note">下の一覧で、もう1つ「比べる」を押すと、性能が横に並びます（6品まで）。</p>' : ''}
+<div class="tw"><table class="grid cmpt"><thead><tr><th>性能</th>${its.map(it => `<th><a href="item/${it.id}.html">${esc(it.name)}</a><button type="button" class="chip" data-off="${it.id}" aria-label="${esc(it.name)}を外す">外す</button></th>`).join('')}</tr></thead><tbody>${info('種類', it => esc(catJa.get(it.cat) || ''))}${info('Lv／IL', it => it.lv + (it.il ? '／' + it.il : ''))}${info('D／隔', it => it.dmg ? it.dmg + '／' + it.delay : '')}${info('ジョブ', it => { const js = meta.jobs.filter(([id]) => it.jobs & (1 << id)); return js.length >= 22 ? '全ジョブ' : js.map(j => esc(j[1])).join(' '); })}${keys.map(line).join('')}${info('ほか', it => [it.pet ? petTag(it.pet) + 'の性能あり' : '', it.cond ? '条件付きの性能あり' : ''].filter(Boolean).join('<br>'))}</tbody></table></div>
+<p class="cmpo"><label class="ck"><input type="checkbox" id="cmpd"${state.diff ? ' checked' : ''}>違う所だけ</label> <button type="button" class="chip" data-off="all">全部外す</button> <small>色の付いた数字が一番よい値。装備そのものの値だけで、オーグメント・セット効果・条件付きは入りません。</small></p>`;
+  }
+  function toggleCmp(id) {
+    if (state.cmp.includes(id)) state.cmp = state.cmp.filter(x => x !== id);
+    else if (state.cmp.length >= 6) { alert('比べられるのは6品までです。どれかを外してください。'); return; } else state.cmp.push(id);
+    paintCmp(); saveUrl();
+  }
+  $('list').addEventListener('click', e => { const b = e.target.closest('.cmpb'); if (b) toggleCmp(Number(b.dataset.id)); });
+  $('cmp').addEventListener('click', e => { const b = e.target.closest('[data-off]'); if (!b) return; if (b.dataset.off === 'all') { state.cmp = []; paintCmp(); saveUrl(); } else toggleCmp(Number(b.dataset.off)); });
+  $('cmp').addEventListener('change', e => { if (e.target.id === 'cmpd') { state.diff = e.target.checked; paintCmp(); } });
+  $('cmpbar').addEventListener('click', () => $('cmp').scrollIntoView({ block: 'start' }));
   render(true);
 })();
