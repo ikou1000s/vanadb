@@ -32,10 +32,18 @@
     return m;
   }
   const NOTE2 = { '被物理ダメージII%': '上の−50%とは別に効きます', '被魔法ダメージII%': '上の−50%とは別に効きます', モクシャII: '「モクシャ」の上限50とは別に足されます（合わせて75まで）' };
+  // 揃えると付く効果：着けている数（同じ品は1つと数える）で、届いている一番上の段
+  const combos = raw.s.map(([ids, tiers, own1]) => ({ ids: new Set(ids), tiers: tiers.map(([n, s, rest]) => ({ n, st: mapSt(s), rest })), own1: own1 ? new Set(own1) : null }));
+  function comboOf(set) {
+    const worn = [...new Set([...set.values()].map(x => x.it.id))], r = [];
+    for (const c of combos) { const l = worn.filter(i => c.ids.has(i)); if (l.length < 2 || (c.own1 && !l.some(i => c.own1.has(i)))) continue; const t = c.tiers.filter(q => q.n <= l.length).pop(); if (t) r.push({ n: l.length, t, name: items.get(l[0]).name }); }
+    return r;
+  }
   const MOVE = idx.get('移動速度%');
   function total(set) { // 性能 → [合計, [[部位, 値]…]]。移動速度は足されず、一番高い物だけ
     const t = new Map();
     for (const [key, ja] of SLOTS) if (set.has(key)) for (const [k, v] of statsOf(key, set.get(key))) { const o = t.get(k) || [0, []]; o[0] = k === MOVE ? Math.max(o[0], v) : o[0] + v; o[1].push([ja, v]); t.set(k, o); }
+    for (const c of comboOf(set)) for (const [k, v] of c.t.st) { const o = t.get(k) || [0, []]; o[0] += v; o[1].push(['揃い', v]); t.set(k, o); }
     return t;
   }
   const ORD = JSON.parse($('sord').textContent).map(n => idx.get(n)).filter(k => k !== undefined), ordOf = k => { const i = ORD.indexOf(k); return i < 0 ? 999 + k : i; };
@@ -64,7 +72,7 @@
     const body = rows.map(k => { const n = nameOf(k), o = t.get(k) || [0, []], cs = CAPS.filter(c => c[0] === n), cap = (cs.find(c => c[1] < 0 === o[0] < 0) || cs[0] || [])[1] || 0; return line(pretty(k), o[0], pct(k), cap, k === MOVE ? '足されず、一番高い物だけが効きます' : NOTE2[n] || (cap ? capNote[n] || '' : ''), o[1].map(([ja, v]) => ja + sg(v, k)).join('　'), b ? (b.get(k) || [0])[0] : 0); });
     const cut = rows.filter(k => nameOf(k) === '防' || ordOf(k) < 999).length;
     $('sum').innerHTML = warn.map(w => `<p class="note swarn">⚠ ${esc(w)}</p>`).join('') + (rows.length ? `<div class="tw"><table class="grid stt"><thead><tr><th>性能</th><th>合計</th>${b ? '<th>控えとの差</th>' : ''}<th>上限と内訳</th></tr></thead><tbody>${dt.join('')}${body.join('')}</tbody></table></div>` : `<p class="note">${S.set.size ? '選んだ装備に、合計できる性能がありません。' : '部位を押して装備を選ぶと、ここに合計が出ます。'}</p>`);
-    const rest = SLOTS.filter(([k]) => S.set.has(k)).map(([k, ja]) => { const x = S.set.get(k), a = augList(x).filter(q => q.rest && augOk(q, k)).map(q => q.rest), l = []; if (a.length) l.push('オーグメント：' + a.join('　')); const o = [...x.it.st].filter(([n]) => own(k, x.it, n)); if (o.length) l.push('この武器だけに効く ' + o.map(([n, v]) => pretty(n) + sg(v, n)).join(' ')); if (x.it.pet) l.push('ペットの性能あり'); if (x.it.cond) l.push('条件付きの性能あり'); return l.length ? `<li>${ja} <a href="item/${x.it.id}.html">${esc(x.it.name)}</a>：${esc(l.join('・'))}</li>` : ''; }).join('');
+    const rest = SLOTS.filter(([k]) => S.set.has(k)).map(([k, ja]) => { const x = S.set.get(k), a = augList(x).filter(q => q.rest && augOk(q, k)).map(q => q.rest), l = []; if (a.length) l.push('オーグメント：' + a.join('　')); const o = [...x.it.st].filter(([n]) => own(k, x.it, n)); if (o.length) l.push('この武器だけに効く ' + o.map(([n, v]) => pretty(n) + sg(v, n)).join(' ')); if (x.it.pet) l.push('ペットの性能あり'); if (x.it.cond) l.push('条件付きの性能あり'); return l.length ? `<li>${ja} <a href="item/${x.it.id}.html">${esc(x.it.name)}</a>：${esc(l.join('・'))}</li>` : ''; }).join('') + comboOf(S.set).filter(c => c.t.rest).map(c => `<li>揃えると付く効果（${esc(c.name)}など${c.n}つ）：${esc(c.t.rest)}</li>`).join('');
     $('rest').innerHTML = rest ? '<h2>合計に入っていない性能</h2><ul>' + rest + '</ul>' : '';
     $('scount').innerHTML =  `<b>${S.set.size}</b>／16部位`; $('skeep').hidden = !S.set.size && !S.keep; $('skeep').textContent = S.keep ? '控えをやめる' : 'この組を控えて、差を見る'; $('sback').hidden = !S.keep; $('sundo').hidden = true; $('sclear').hidden = $('scopy').hidden = !S.set.size;
     save(); bar();

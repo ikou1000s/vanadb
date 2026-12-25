@@ -78,7 +78,7 @@ export function writeAugStat(ctx) {
 
 // 性能で探すの「比べる」で足すオーグメント（augset.json・2026-12-26）。1つの型を選べば、書いてある性能が全部一緒に付く節だけ（候補からランダムに付く節・いくつか選ぶ節は、足すと嘘になるので入れない）
 const SET_SEC = /^aug-(oboro|unity|odyssey|abs|nolan|lim|ear|air|auge|hw)$/;
-export function writeAugSet({ SITE, pageHtml, catOf, stats, descOf, isRare }) {
+export function writeAugSet({ SITE, pageHtml, catOf, stats, descOf, isRare, combos, isOneJob }) {
   const un = s => s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim();
   const ix = new Map(stats.map((k, i) => [k, i])), ABL = ['STR', 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR'];
   const key = (n, pc) => pc ? ix.get(n + '%') ?? ix.get(n) : /^(ヘイスト|トリプルアタック)$/.test(n) ? ix.get(n + '%') : ix.get(n) ?? ix.get(n + '%'); // 元データは「%」を省いて書く事がある
@@ -116,7 +116,13 @@ export function writeAugSet({ SITE, pageHtml, catOf, stats, descOf, isRare }) {
   // 着けるとほかの部位に装備できなくなる物（説明文の「頭装備不可」など）→ その部位の印
   const PART = { 頭: 16, 両手: 64, 両脚: 128, 両足: 256 }, no = {}; for (const id of catOf.keys()) for (const [, w] of descOf(id).matchAll(/([^\s　]*)装備不可(?!能)/g)) { const m = Object.entries(PART).reduce((a, [k, b]) => w.includes(k) ? a | b : a, 0); if (m) no[id] = (no[id] || 0) | m; else console.log('装備不可の部位が読めない', id, w); }
   console.log('ほかの部位に装備できなくなる物', Object.keys(no).length);
-  fs.writeFileSync(path.join(SITE, 'augset.json'), JSON.stringify({ k: stats, i: out, c: cape, n: no, r: [...catOf].filter(([id, c]) => /^(ear|ring|dagger|sword|axe|katana|club)$/.test(c[0]) && isRare(id)).map(([id]) => id) })); // k＝性能の名前。items.json と作った日が違っても、名前で合わせられるように
+  // 揃えると付く効果（src/setfx.mjs の組）：[品, [[数, 番号:値, 足さずに文字で出す分]…], 1つのジョブ専用の品（この品が入っていない組は数えない）]。資料が1つだけの値・召喚獣だけに付く物は、足さずに文字で出す
+  const cb = combos.filter(g => g.v[0] || g.v[3]).map(g => {
+    const pet = g.k.includes('(召喚獣のみ)'), tag = pet ? '（召喚獣だけ）' : g.v[1] && g.k[0] !== 'E' ? '（資料が1つだけの値）' : '';
+    const tiers = g.v[0] ? g.v[0].map(([n, t]) => { if (tag || g.v[3]) return [n, '', (g.v[3] ? g.v[3] + ' ' : '') + t + tag]; const [st, , rest] = read([t.replace(/・/g, ' ').replace(/−/g, '-')]); return [n, st, rest]; }) : [[2, '', g.v[3]]];
+    return [g.ids, tiers, g.k[0] === 'A' ? g.ids.filter(i => isOneJob(i)) : 0];
+  });
+  fs.writeFileSync(path.join(SITE, 'augset.json'), JSON.stringify({ k: stats, i: out, c: cape, n: no, r: [...catOf].filter(([id, c]) => /^(ear|ring|dagger|sword|axe|katana|club)$/.test(c[0]) && isRare(id)).map(([id]) => id), s: cb })); // k＝性能の名前。items.json と作った日が違っても、名前で合わせられるように
   return Object.keys(out).length + '品・' + n + '通り';
 }
 
