@@ -202,7 +202,7 @@ const CRAFT_RANK_JA = ['素人', '見習', '徒弟', '下級職人', '名取', '
 const mapZs = new Set(fs.existsSync(path.join(ROOT, 'src', 'maps.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]) : []);
 const shopsM = mergedShops(DATA, items), helmM = mergedHelm(DATA, items);
 console.log('お店', shopsM.stats, 'HELM', helmM.stats);
-for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (s.region ? s.note.replace(/（.*$/, '') : s.guild ? s.note : '') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
+for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (s.region ? s.note.replace(/（.*$/, '') : s.guild || s.stock ? s.note : '') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
 // HELM で取れる物（data/helm.json・src/fetch_helm.mjs）：アイテム番号 → [[種類, エリア番号], ...]
 const HELM_JA = { HARVESTING: '収穫', EXCAVATION: '発掘', LOGGING: '伐採', MINING: '採掘', CLAMMING: '潮干狩り' };
 const HELM_TOOL = { HARVESTING: [1020, '草刈鎌'], EXCAVATION: [605, 'つるはし'], LOGGING: [1021, 'まさかり'], MINING: [605, 'つるはし'], CLAMMING: [0, '潮干狩りセット（だいじなもの）'] };

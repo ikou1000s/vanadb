@@ -72,11 +72,30 @@ const work = async () => {
   }
 };
 await Promise.all(Array.from({ length: 8 }, work));
+// ギルドの店（在庫と営業時間のある店。scripts/data/guild_shops.lua・2026-12-25）。NPCのいるエリアは src/guildshop_npcs.json
+// 値段は在庫で変わる。毎日補充される品だけを、ふだんの在庫（targetStock）の時の値段で載せる（式は scripts/globals/guild_shops.lua の calcBuyPrice と同じ。外のウィキの値段と一致：蒸留水9・ポポトイモ36・セルビナミルク45）
+{ const G = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'guildshop_npcs.json'), 'utf8')), t = await get('scripts/data/guild_shops.lua'), stock = new Map(), al = []; let cur = null;
+  const DAY = { FIRESDAY: '火', EARTHSDAY: '土', WATERSDAY: '水', WINDSDAY: '風', ICEDAY: '氷', LIGHTNINGDAY: '雷', LIGHTSDAY: '光', DARKSDAY: '闇' };
+  const cost = (b, f, m, s) => { if (f <= 0) return b; const k = 2 / 3 * f; return s <= k ? Math.floor(b * (125 - Math.floor(150 * s / f)) / 125) : Math.floor(b * (200 - Math.floor(100 * (s - k) / (m - k))) / 1000); };
+  for (const l of t.split('\n')) { let m;
+    if ((m = /^    \['([^']+)'\]/.exec(l))) { const a = /sharedStock = '([^']+)'/.exec(l); if (a) { al.push([m[1], a[1]]); cur = null; } else stock.set(m[1], cur = { items: [] }); continue; }
+    if (!cur) continue;
+    if ((m = /hours\s*=\s*\{\s*(\d+),\s*(\d+)/.exec(l))) cur.h = [Number(m[1]), Number(m[2])];
+    if ((m = /holiday\s*=\s*xi\.day\.([A-Z]+)/.exec(l))) cur.d = DAY[m[1]] || '';
+    if (!(m = /id = xi\.item\.([A-Z0-9_]+)/.exec(l)) || /hidden\s*=\s*true/.test(l)) continue;
+    const g = k => { const x = new RegExp(k + '\\s*=\\s*([\\d.]+)').exec(l); return x ? Number(x[1]) : null; }, id = idByName.get(m[1]), mx = g('maxStock'), b = g('buyMax');
+    if (id && b && mx && g('restockRate') > 0) cur.items.push([id, cost(b, g('priceFloor') ?? mx * 3 / 4, mx, g('targetStock'))]); }
+  for (const [n, a] of al) if (stock.has(a)) stock.set(n, stock.get(a));
+  let n = 0; for (const [npc, s] of stock) { const p = G[npc]; if (!p) { console.log('ギルドの店：いる場所の分からないNPC', npc); continue; } if (!s.items.length) continue;
+    for (const d of p.z) { const z = zoneIdByDir.get(d.toLowerCase().replace(/[^a-z0-9]/g, '')); if (z == null) continue; n++;
+      shops.push({ z, npc: npc.replace(/_/g, ' '), nation: false, stock: true, items: s.items, note: [(p.g ? p.g + 'ギルドの店' : p.s || '在庫のある店') + (p.c ? '（' + p.c + '）' : ''), s.h ? s.h[0] + '〜' + s.h[1] + '時' : '', s.d ? s.d + '曜日は休み' : '', '在庫が減ると高くなる'].filter(Boolean).join('・') }); } }
+  console.log('ギルドの店（在庫つき）', n, '店'); if (n < 20) throw new Error('ギルドの店が少ない ' + n); }
 // 表示用の注記（日本語）。地方名は src/mapsPage.mjs の地方の表と同じ呼び方
 const REGION_JA = { RONFAURE: 'ロンフォール', ZULKHEIM: 'ザルクヘイム', NORVALLEN: 'ノルバレン', GUSTABERG: 'グスタベルグ', DERFLAND: 'デルフラント', SARUTABARUTA: 'サルタバルタ', KOLSHUSHU: 'コルシュシュ', ARAGONEU: 'アラゴーニュ', FAUREGANDI: 'フォルガンディ', VALDEAUNIA: 'ヴァルドニア', QUFIM_ISLAND: 'クフィム', LITELOR: 'リ・テロア', KUZOTZ: 'クゾッツ', VOLLBOW: 'ヴォルボー', ELSHIMO_LOWLANDS: 'エルシモ低地', ELSHIMO_UPLANDS: 'エルシモ高地', TULIA: 'トゥー・リア', MOVALPOLOS: 'ムバルポロス', TAVNAZIAN_ARCHIPELAGO: 'タブナジア群島' };
 const GUILD_JA = { WOODWORKING: '木工', SMITHING: '鍛冶', GOLDSMITHING: '彫金', CLOTHCRAFT: '裁縫', LEATHERCRAFT: '革細工', BONECRAFT: '骨細工', ALCHEMY: '錬金術', COOKING: '調理', FISHING: '釣り' };
 const JOB_JA = { WAR: '戦士', MNK: 'モンク', WHM: '白魔道士', BLM: '黒魔道士', RDM: '赤魔道士', THF: 'シーフ', PLD: 'ナイト', DRK: '暗黒騎士', BST: '獣使い', BRD: '吟遊詩人', RNG: '狩人', SAM: '侍', NIN: '忍者', DRG: '竜騎士', SMN: '召喚士', BLU: '青魔道士', COR: 'コルセア', PUP: 'からくり士', DNC: '踊り子', SCH: '学者', GEO: '風水士', RUN: '魔導剣士' };
 for (const s of shops) {
+  if (s.stock) continue;
   if (s.region) s.note = (REGION_JA[s.region] || s.region) + '地方の店（その地方を自国が支配している時だけ）';
   else if (s.guild) s.note = (GUILD_JA[s.guild] || s.guild) + 'ギルドの店';
   else if (s.curio) s.note = 'よろず屋モーグリ（大事な物「ラプソディ」で品が増える）';

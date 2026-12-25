@@ -49,6 +49,9 @@ export function writeMore(ctx) {
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const load = f => (fs.existsSync(path.join(DATA, f)) ? readLua(path.join(DATA, f)) : new Map());
   const keyItems = load('key_items.lua'), spells = load('spells.lua'), wss = load('weapon_skills.lua'), abils = load('job_abilities.lua');
+  // 再詠唱：元のデータは64秒で一周していて、65秒が1秒、90秒が26秒になっている魔法がある。用語辞典・BG-Wiki・有志の公開データで確かめた値に直す（2026-12-25・src/recast_fix.json＝番号:[元の値, 正しい値]。元の値が変わったら直さない）
+  // ファイナルスピア（665）は、有志の公開データだけ75秒で、用語辞典と BG-Wiki は11秒なので直していない
+  { const F = JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'recast_fix.json'), 'utf8')); let n = 0; for (const [id, [a, b]] of Object.entries(F)) { const s = spells.get(+id); if (s && s.recast === a) { s.recast = b; n++; } } console.log('再詠唱の直し', n, '/', Object.keys(F).length); }
   const crumb = (...parts) => `<p class="crumb"><a href="${BASE}">トップ</a>${parts.map(p => ` › ${p}`).join('')}</p>`;
   const ffo = ja => `https://wiki.ffo.jp/search.cgi?CCC=%E6%84%9B&amp;Command=Search&amp;qf=${encodeURIComponent(ja)}&amp;order=match&amp;ffotype=title&amp;type=title`;
   const iname = id => (items.get(id) || {}).ja || `#${id}`;
@@ -619,7 +622,7 @@ ${autoSk.table(iname)}
   }
 
   const mfN = writeMedFx({ M: mfx, items, ilink, itemCatOf, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
-  const awN = writeAutoWs({ DATA, A: autoSk, SC_JA, myWs: (wsBySkill.get('格闘') || []).filter(w => lsb.ws && lsb.ws[w.id] && (lsb.ws[w.id][1] & (1 << 18))).sort(wsSort), iname, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
+  const awN = writeAutoWs({ DATA, A: autoSk, SC_JA, myWs: (wsBySkill.get('格闘') || []).filter(w => w.id === 231 || (lsb.ws && lsb.ws[w.id] && (lsb.ws[w.id][1] & (1 << 18)))).sort(wsSort), iname, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
   const pfN = writePupFx({ P: pfx, pup, items, iname, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
   // ── トップに出す節
   const home =`<section class="box" id="items"><h2>アイテム（装備以外 ${[...itemCount.values()].reduce((a, b) => a + b, 0).toLocaleString()}件）</h2><div class="tiles">${ITEM_CATS.filter(([k]) => itemCount.get(k)).map(([k, ja, ic]) => tile(`${BASE}items/${k}.html`, ja, itemCount.get(k), ic, 'it')).join('')}${tile(`${BASE}food.html`, '食事の効果で探す', foods.length, '探', 'it hot')}${tile(`${BASE}items/medicine-effect.html`, '薬品の回復量・効果の一覧', mfN, '薬', 'it')}${furn.by.size ? tile(`${BASE}items/furnishing-mog.html`, '調度品を属性で探す', [...furn.by.values()].filter(v => v.el >= 1 && v.el <= 8).length, '家', 'it') : ''}${pup.by.size ? tile(`${BASE}items/automaton-effect.html`, 'アタッチメントの効果の一覧', pfN, '効', 'it') + tile(`${BASE}items/automaton-ws.html`, 'オートマトンのウェポンスキル', awN, '技', 'it') + tile(`${BASE}items/automaton-element.html`, 'オートマトンの部品を属性で探す', [...pup.by.values()].filter(v => v.slot === 3).length, '機', 'it') : ''}</div></section>
