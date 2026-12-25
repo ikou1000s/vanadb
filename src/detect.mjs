@@ -4,7 +4,9 @@ import fs from 'node:fs'; import path from 'node:path';
 const D = JSON.parse(fs.readFileSync(new URL('./detect.json', import.meta.url), 'utf8'));
 const W = { 視: '視覚', 聴: '聴覚', 魔: '魔法', 生: '生命', ア: 'アビリティ' }, HOW = { 視: '前にいると見つかる（インビジで防げる）', 聴: '近くにいると向きに関係なく見つかる（スニークで防げる）', 魔: '近くで魔法を唱えると見つかる', 生: 'HPが減っていると見つかる（インビジとスニークでは防げない）', ア: '近くでアビリティやウェポンスキルを使うと見つかる' }, ORD = [...'視聴魔生ア'];
 const pick = l => ORD.filter(c => (l || []).some(x => x[0] === c)), nm = l => l.map(c => W[c]).join('・') || '記録なし';
-export const detectOf = k => { const x = D[k]; if (!x) return null; const f = x.f && pick(x.f), l = x.l && pick(x.l), v = f && f.length ? f : l && l.length ? l : null; if (!v) return null; const s = (x.f || []).join(''); return { v, tm: /視明/.test(s) ? '昼' : /視暗/.test(s) ? '夜' : '', td: /み/.test(s), sc: (x.f || x.l || []).includes('嗅'), n: x.n || '', alt: f && f.length && l && l.length && f.join('') !== l.join('') ? nm(l) : '', one: !(f && f.length && l && l.length) }; };
+// 2つの資料で割れた物のうち、外のウィキの敵の記事で3件以上の票があった物（tools/detect/vote.mjs）：f＝用語辞典が正しい l＝公開データが正しい
+const VOTE = { bird: 'f', murex: 'f', poroggo: 'l', limule: 'l' };
+export const detectOf = k => { const x = D[k]; if (!x) return null; const f = x.f && pick(x.f), l = x.l && pick(x.l), v = VOTE[k] === 'l' ? l : f && f.length ? f : l && l.length ? l : null; if (!v) return null; const s = (x.f || []).join(''); return { v, tm: /視明/.test(s) ? '昼' : /視暗/.test(s) ? '夜' : '', td: /み/.test(s), sc: (x.f || x.l || []).includes('嗅'), n: x.n || '', alt: f && f.length && l && l.length && f.join('') !== l.join('') && VOTE[k] !== 'f' ? nm(VOTE[k] === 'l' ? f : l) : '', one: !(f && f.length && l && l.length) }; };
 const extra = d => [d.tm && `視覚は${d.tm}の方が広い`, d.td && 'インビジとスニークを見破る', d.sc && 'においで追ってくる'].filter(Boolean);
 export function detectHtml(k, { esc, BASE }) {
   const d = detectOf(k); if (!d) return ''; const no = d.td;
@@ -48,5 +50,5 @@ export function zonePass(L, { esc, BASE, famJa }) {
   if (!any) return ''; const n = l => l.map(k => esc(famJa(k))).join('・'), row = (t, l) => (l.length ? `<tr><th>${t}</th><td>${n(l)}</td></tr>` : '');
   const low = L.filter(([k, m]) => beOf(m) & 1 && (detectOf(k) || { v: [] }).v.includes('生')).map(x => x[0]);
   if (!(g.inv.length + g.sne.length + g.both.length + g.td.length + g.oth.length)) return '<p><b>自分から襲ってくる敵はいません</b>（NMを除く）。</p>';
-  return `<div class="tw"><table class="grid pass"><tr><th>通り抜ける時</th><th>襲ってくる敵の系統</th></tr>${row('インビジで防げる', g.inv)}${row('スニークで防げる', g.sne)}${row('インビジとスニークの両方が要る', g.both)}${row('見破るので防げない', g.td)}${row('魔法などに反応する', g.oth)}${row('HPが減っていると見つかる', low)}</table></div><p class="note">自分よりレベルがずっと低い敵は襲ってきません（<a href="${BASE}mob-detect.html#level">絡まれるレベル差</a>）。NMは入れていません。天候や夜だけ出る敵も混ざっています。襲ってくるかどうかは資料1つだけが元で、違う敵もいるかもしれません。</p>`;
+  return `<div class="tw"><table class="grid pass"><tr><th>通り抜ける時</th><th>襲ってくる敵の系統</th></tr>${row('インビジで防げる', g.inv)}${row('スニークで防げる', g.sne)}${row('インビジとスニークの両方が要る', g.both)}${row('見破るので防げない', g.td)}${row('魔法などに反応する', g.oth)}${row('HPが減っていると見つかる', low)}</table></div><p class="note">自分よりレベルがずっと低い敵は襲ってきません（<a href="${BASE}mob-detect.html#level">絡まれるレベル差</a>）。NMは入れていません。天候や夜だけ出る敵も混ざっています。襲ってくるかどうかは、2つの資料で照らせた分の97%が一致しました。割れた敵には印を付けています。</p>`;
 }

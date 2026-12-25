@@ -115,6 +115,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 敵の感知（mob-detect.html・系統のページの「見つかり方」・2026-12-25〜）
 
 - src/detect.mjs・src/detect.json（`node tools/detect/make.mjs <作業フォルダ>`）。用語辞典「感知」の表と公開データを系統ごとに照らす。
+- 地図のページの「襲ってくる」：data/mobs.json の fams の5つ目。`node tools/detect/aggro.mjs <作業フォルダ>` が外のウィキとエリアごとに照らし、食い違いを src/aggro.json に書く（12/25：2,226件中97.2%が一致）。
 
 ## フェロー（fellow.html・2026-12-25〜）
 
