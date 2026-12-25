@@ -21,7 +21,7 @@ import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
 import { writeSynth } from './synth.mjs';
-import { vagueHtml } from './vague.mjs';
+import { vagueHtml, writeVague } from './vague.mjs';
 import { writeSellHigh } from './sellhigh.mjs';
 import { writeSkillUp } from './skillup.mjs';
 import { synthX, writeSynthX } from './synthx.mjs';
@@ -639,7 +639,7 @@ ${uses.length ? `<section class="box blogsets"><h2>この装備を使ってい�
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a><a href="${bg(it.en)}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
-${vagueHtml(id, esc)}${jugPetHtml(id)}
+${vagueHtml(id, esc, BASE)}${jugPetHtml(id)}
 ${latentHtml(id)}
 ${Object.keys(st.cond).length ? `<p class="note">※潜在能力などの条件付きの性能は、内訳と絞り込みに含めていません（上のゲーム内の文を見てください）。</p>` : ''}
 ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants)}` : ''}
@@ -868,7 +868,7 @@ const MORE_GROUPS = [
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
   ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
-  ['装備の強化・見た目', ['augment', 'abjuration', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
+  ['装備の強化・見た目', ['augment', 'abjuration', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'vague', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
   ['宝箱・採集・栽培・チョコボ', ['chest', 'helm', 'garden', 'dig', 'chocobo']],
   ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
@@ -977,6 +977,8 @@ console.log('合成レシピ', sy.count);
 const syx = writeSynthX({ X: SX(), synth: synthAll, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, ilink: id => (equipById.has(id) || more.itemCatOf.has(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || `#${id}`)}</a>` : esc((items.get(id) || {}).ja || `#${id}`)) });
 const sku = writeSkillUp({ synth: synthAll, items, shopOf, sellOf: id => lsb.sell[id], X: SX(), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, zoneJaById, iname: id => (items.get(id) || {}).ja || `#${id}`, ilink: id => (equipById.has(id) || more.itemCatOf.has(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || `#${id}`)}</a>` : esc((items.get(id) || {}).ja || `#${id}`)) });
 console.log('スキル上げ', sku.count, sku.per);
+const vgw = writeVague({ items, desc, equipById, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT });
+console.log('数字の無い効果', vgw.count);
 const slh = writeSellHigh({ lsb, items, helmOf, gardenOf, drops: mobsData.drops, fams: mobsData.fams, mobName, CHANCE_JA, HELM_JA, sku, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, zoneJaById, mapZs, ilink: id => (equipById.has(id) || more.itemCatOf.has(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || `#${id}`)}</a>` : esc((items.get(id) || {}).ja || `#${id}`)) });
 console.log('店に売ると高い物', slh.count, slh.per);
 console.log('合成分解', syx.desynth, '特殊技法', syx.special);
@@ -994,7 +996,7 @@ ex.home = ex.home.replace('</div></section>', () => ag2.tile + '</div></section>
 const ae2 = writeAddEffect({ items, desc, hasPage: id => equipById.has(id), catOf, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => ae2.tile + '</div></section>'); ex.urls.push(...ae2.urls); console.log('追加効果', ae2.count, ae2.kinds, ae2.by);
 const cg2 = writeCondGear({ items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
-ex.home = ex.home.replace('</div></section>', () => cg2.tile + '</div></section>'); ex.urls.push(...cg2.urls); console.log('条件で強くなる装備', cg2.count, cg2.kinds, cg2.by);
+ex.home = ex.home.replace('</div></section>', () => cg2.tile + tile(`${BASE}vague.html`, '数字の書いていない効果の値', vgw.count, '値', 'ex') + '</div></section>'); ex.urls.push(...cg2.urls); console.log('条件で強くなる装備', cg2.count, cg2.kinds, cg2.by);
 au.home += as2.tile; au.urls.push(...as2.urls); console.log('強化の素材のページ', addAugMats({ items, esc, BASE, SITE, pageHtml: au.pageHtml, catOf, cats: ALL_CATS.map(([k, ja]) => [k, ja]) }));
 console.log('オーグメントの逆引き', as2.count, '品・', as2.stats, '種類');
 const gu = writeGuild({ items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
@@ -1177,7 +1179,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
   { let n = 0; const keepS = u => { const f = path.join(SITE, u.slice(ORIGIN.length + 1)), h = fs.readFileSync(f, 'utf8'), t = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       if (t.length >= 300 || !/覚えるジョブとLv<\/span><span class="lvs"><span class="nl">—/.test(h)) return; fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">')); thinSet.add(u); n++; };
     for (const u of new Set(more.urls)) if (/\/spell\/\d+\.html$/.test(u)) keepS(u); console.log('検索から外した魔法', n); if (n > 100) throw new Error('検索から外す魔法が多すぎる ' + n); }
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...syx.urls, ...sku.urls, slh.url, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...stp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...syx.urls, ...sku.urls, slh.url, ...vgw.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...stp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);
