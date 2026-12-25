@@ -132,10 +132,19 @@
     const row = m[1] === 'r' ? document.querySelector('.r[data-id="' + CSS.escape(id) + '"]') : rowByName(id); if (!row) return;
     document.querySelectorAll('.me').forEach(x => x.classList.remove('me'));
     row.hidden = false; row.classList.add('me');
+    // 「名前で絞る」などで表ごと隠れている時は、その表・見出し・帯も出す（出さないと、飛んでも何も起きないように見える。2026-12-26）
+    const show = e => { if (e.style.display === 'none') e.style.display = ''; e.hidden = false; };
+    for (let e = row.parentElement; e && e.tagName !== 'MAIN' && e !== document.body; e = e.parentElement) {
+      if (e.style.display === 'none' || e.hidden) show(e);
+      const h = e.previousElementSibling; if (h && /^H[2-4]$/.test(h.tagName) && h.style.display === 'none') show(h);
+    }
+    for (let e = row.previousElementSibling; e; e = e.previousElementSibling) if (e.classList.contains('band')) { show(e); break; }
     setTimeout(() => row.scrollIntoView({ block: 'center' }), 50);
     setTimeout(() => row.scrollIntoView({ block: 'center' }), 500); // 画面の外の行は後から大きさが決まる（content-visibility）ので、もう一度合わせる
   };
   window.addEventListener('hashchange', jump);
+  // 同じ行へのリンクをもう一度押した時は hashchange が起きないので、ここで飛ばす
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('a[href*="#"]'); if (t && t.href === location.href) setTimeout(jump, 0); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jump); else jump();
 
   // ── find.html（結果をすべて）
