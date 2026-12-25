@@ -304,14 +304,14 @@ function parseStats(text) {
     .replace(/移動速度(\d+)%アップ/g, '移動速度+$1%');
   const main = {}, pet = {}, cond = {};
   let state = main, petTag = '';
-  const def = /^防(\d+)/.exec(text);
+  const def = /^(?:\S+装備不可\s+)?防(\d+)/.exec(text); // 「両足装備不可 防1」の形もある
   if (def) main['防'] = Number(def[1]);
-  const re = /(ペット|召喚獣|オートマトン|飛竜|羅盤)[:：]|([^\s:：+\-＋（）()\[\]「」]+?(?:（[^）]*）)?[:：])|([^\s\n+\-:：＋"「」（）()\[\]]+?)([+\-＋]\d+)(%?)/g;
+  const re = /(ペット|召喚獣|オートマトン|飛竜|羅盤)[:：]|([^\s:：+\-＋（）()\[\]「」]+?(?:（[^）]*）)?[:：])|([^\s\n+\-:：＋"「」（）()\[\]]+?)([+\-＋]\d+)(?:[～〜][+\-]?(\d+))?(%?)/g;
   for (const m of text.matchAll(re)) {
     if (m[1]) { state = pet; petTag = m[1] === 'ペット' ? '' : m[1]; continue; }
     if (m[2]) { state = cond; petTag = ''; continue; } // ペットの後の「アフターマス:」「ユニティランク:」なども条件付きへ
-    const key = (state === pet && petTag ? petTag + 'の' : '') + m[3] + (m[5] ? '%' : '');
-    const val = Number(m[4].replace('＋', '+'));
+    const key = (state === pet && petTag ? petTag + 'の' : '') + m[3] + (m[6] ? '%' : '');
+    const val = Number(m[4].replace('＋', '+').replace(/\d+$/, n => m[5] || n)); // 「STR+2～5」はLvで伸びる物なので、上の値を使う（ラジャスリングなど）
     if (key === '防') continue;
     if (!(key in state)) state[key] = val; // 同じ物が2回ある時は先の値
   }
