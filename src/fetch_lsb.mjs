@@ -377,8 +377,20 @@ try {
   console.log('潜在能力の条件', Object.keys(lt).length, '品');
   if (Object.keys(lt).length > 300) out.latent = lt;
 } catch (e) { console.log('潜在能力の取り込みに失敗（条件は出さない）', e.message); }
-out.trustJob = {};
-for (const r of mobPools) { const id = Number(r[0]), k = String(r[1]).toLowerCase(); if (id < 5800 || !/^[a-z0-9_-]+$/.test(k)) continue; if (!out.trustJob[k] || r[1] === k) out.trustJob[k] = [Number(r[5]), Number(r[6])]; }
+// フェイス：data/trusts.yaml（以前は mob_pools にあった。移った後、350件の無関係な行が残って件数の歯止めに掛からず、全員のジョブが「—」になっていた。2026-12-25）
+// trustJob[鍵] = [メイン, サポート]（none は 0）・trustUse[鍵] = { sp: [[魔法の鍵, 使い始めるLv]], ws: [技の鍵] }
+out.trustJob = {}; out.trustUse = {};
+{
+  const JN = ['none', 'war', 'mnk', 'whm', 'blm', 'rdm', 'thf', 'pld', 'drk', 'bst', 'brd', 'rng', 'sam', 'nin', 'drg', 'smn', 'blu', 'cor', 'pup', 'dnc', 'sch', 'geo', 'run'];
+  const y = await retry(async () => { const r = await fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/trusts.yaml'); if (!r.ok) throw new Error('trusts.yaml: ' + r.status); return r.text(); });
+  let k = null, sec = ''; for (const l of y.split(/\r?\n/)) { let m;
+    if ((m = l.match(/^  ([a-z0-9_]+):\s*$/))) { k = m[1]; sec = ''; out.trustUse[k] = { sp: [], ws: [] }; continue; } if (!k) continue;
+    if ((m = l.match(/^    ([a-z_]+):/))) { sec = m[1]; continue; }
+    if (sec === 'spells' && (m = l.match(/^      ([a-z0-9_]+):\s*\{(?:.*?min_level:\s*(\d+))?/))) out.trustUse[k].sp.push([m[1], Number(m[2] || 1)]);
+    else if (sec === 'skills' && (m = l.match(/^      - ([a-z0-9_]+)/))) out.trustUse[k].ws.push(m[1]);
+    else if (sec === 'attributes' && (m = l.match(/^      jobs:\s*\[(\w+),\s*(\w+)\]/))) { const a = [JN.indexOf(m[1]), JN.indexOf(m[2])]; if (a[0] < 0 || a[1] < 0) throw new Error('trusts.yaml の知らないジョブ ' + l); out.trustJob[k] = a; } }
+  const nj = Object.keys(out.trustJob).length, ns = Object.values(out.trustUse).filter(x => x.sp.length || x.ws.length).length; if (nj < 100 || ns < 80) throw new Error(`trusts.yaml のフェイスが少ない：ジョブ ${nj}・技か魔法 ${ns}`);
+}
 console.log('アビリティ', Object.keys(out.abil).length, 'WS', Object.keys(out.ws).length);
 fs.writeFileSync(path.join(DATA, 'lsb.json'), JSON.stringify(out));
 console.log('見た目', Object.keys(out.look).length);

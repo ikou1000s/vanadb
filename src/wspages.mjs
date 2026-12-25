@@ -68,7 +68,7 @@ export function wsLinker(DATA, BASE) {
 }
 
 export function writeWsPages(ctx) {
-  const { wss, groups, items, desc, hasPage, ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo } = ctx;
+  const { wss, groups, items, desc, hasPage, ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo, trustUsers = () => '' } = ctx;
   const CAPS = JSON.parse(fs.readFileSync(new URL('./skill_caps.json', import.meta.url), 'utf8'));
   const all = [...groups.values()].flat(), kind = new Map(); for (const [k, l] of groups) for (const w of l) kind.set(w.id, k);
   const props = new Map(all.map(w => [w.id, [w.skillchain_a, w.skillchain_b, w.skillchain_c].filter(Boolean).map(x => SC_JA[x] || x)]));
@@ -135,7 +135,7 @@ export function writeWsPages(ctx) {
 <div class="extl"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((w.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a></div>
 ${tbl('項目', '内容', [row('覚え方', how + (x && x[2] && h[0] ? 'メインジョブの時だけ使えます。' : '')), row('修正', `<span class="c-wm">${wsMod(w)}</span>`), row('TP補正<small>TP1000 / 2000 / 3000</small>', `<span class="c-tp">${wsTp(w)}</span>`), row('連携属性<small>先に書いた属性ほど優先</small>', p.length ? p.map(chip).join(' ') : 'なし')])}
 ${chain}
-${gearHtml}${blog}${reach}
+${gearHtml}${trustUsers(w)}${blog}${reach}
 <h2 id="same">${esc(k)}のほかのウェポンスキル <span class="cnt">${sib.length}件</span></h2><p class="same">${sib.map(a).join('')}</p>
 <p class="src">覚え方・使えるジョブ・修正・TP補正の数字は、有志が公開しているデータから。修正・TP補正の数字は目安です（資料によって少し違います）。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。数字の見方は <a href="${BASE}ws/index.html">ウェポンスキルの一覧</a>の下にあります。</p>
 </main>` + foot));
