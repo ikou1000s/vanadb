@@ -2,6 +2,7 @@
 // WHOLE＝欄の全体（途中で切れている物があるので、始まりで比べる）。PART＝「,」で区切った1つ分（小文字で比べる）。{…} はミッション・クエストの英語名で、リンク付きの日本語名に変わる
 const ECO = c => `レベル制限25・${c} 名声 1・ほかの国の「退魔の報酬」を受けていないこと・三国のどれか1つを、コンクェストの集計ごとに1回だけ`;
 export const WHOLE = [
+  ['Complete three of the following quests:, To Paste', '次のうち3つをクリア：{To Paste a Peiste}・{A Goldstruck Gigas}・{Megadrile Menace}・{A Fluttery Fiend}・{The Beast of Bastore}・{A Delectable Demon}・{A Man-eating Mite}・{An Ulcerous Uragnite}・{A Beaked Blusterer}'],
   ['Balamor, the Deathborne Xol cleared', 'アドゥリンミッション{Balamor, the Deathborne Xol}をクリア'], ['Abyssea Fame 2', 'アビセア-ミザレオ 名声 2'], ['Abyssea Fame 3', 'アビセア-ブンカール 名声 3'], // 名声はエリアごと。依頼人のいるエリア（Soil and Green＝ミザレオ、Scattered Shells＝ブンカール）
   ["Level Cap: 25, San d'Oria Fame 1, Eco-Warrior", ECO('サンドリア')], ['Bastok Fame 1, Level Cap: 25, Eco-Warrior', ECO('バストゥーク')],
   ["Paladin 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'], ["Paladin Level 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'],
@@ -19,6 +20,7 @@ export const WHOLE = [
   ["Must have the following frontier stations","ケイザック古戦場・ヤッセの狩り場・エヌティエル水林・モリマー台地・マリアミ渓谷・ヨルシア森林・カミール山麓の7か所すべてで、フロンティア・ステーションのワープを使えること・アドゥリン 名声 4"],
 ];
 export const PART = {
+  'prior to 3-27-12:': '2012年3月27日より前：', 'mission:': 'ミッション：',
   "any three of:": "次のうち3つ：",
   "any one of the following:": "次のうち1つ：",
   "defeat 5 desert puks": "Desert Puk を5体倒す",
