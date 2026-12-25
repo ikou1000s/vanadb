@@ -1,9 +1,16 @@
 // だいじなものの「説明」（何に使うか・どんな効果か）。2026-12-25・Addness fc1958b6
 // ①手で書いた文 src/ki_fx.json（番号 → 文。元はFF11用語辞典）②モンスター飼育の応援（src/mogmon.json の cheer と同じ）③名前の型で決まる物
-import fs from 'node:fs'; import { cheers } from './moggarden.mjs';
-export function kiFx({ keyItems, esc, BASE }) {
+import fs from 'node:fs'; import { cheers } from './moggarden.mjs'; import { slug } from './nmlists.mjs';
+export function kiFx({ keyItems, esc, BASE, itemLink, got }) {
   const J = f => { const u = new URL(f, import.meta.url); return fs.existsSync(u) ? JSON.parse(fs.readFileSync(u, 'utf8')) : null; }, H = J('./ki_fx.json') || {}, M = J('./mogmon.json') || [], byMon = new Map(M.map(m => [m.ja, m]));
   const a = (u, t) => `<a href="${BASE}${u}">${esc(t)}</a>`;
+  // NMを呼び出すだいじなもの（一覧のページと同じ元データから逆に引く）
+  const nm = new Map(), put = (id, t) => { if (!nm.has(id)) nm.set(id, new Set()); nm.get(id).add(t); }, il = id => (typeof id === 'number' ? itemLink(id) : esc(id));
+  const G = J('./geas.json'), WHO = { 'エスカ-ジ・タ': 'Affi', 'エスカ-ル・オン': 'Dremi', '醴泉島': 'Shiftrix' };
+  for (const r of G.l) { const [z, cl] = G.GR[r.g]; put(r.ki, `${z}のNM「${a('geas.html#n-' + slug(r.en), r.en)}」${cl ? `（CL${cl}）` : ''}を呼び出すのに使う。${WHO[z]}に${r.any ? '共通の品のどれか1つ' : r.need.map(([i, q]) => il(i) + (q > 1 ? `${q}個` : '')).join('・')}を渡すともらえる`); }
+  for (const x of J('./abyssea_nm.json')) if (!x.how && !x.it.length) x.ki.forEach((id, i) => put(id, `アビセアのNM「${a(`abyssea-nm.html#z${x.z}-${slug(x.en)}`, x.en)}」を呼び出す時に持っておく物${x.ki.length > 1 ? `（${x.ki.length}種のうちの1つ）` : ''}${x.from && x.from[i] && x.from[i].length && !got(id) ? `。${x.from[i].map(esc).join('・')}を倒すと手に入る` : ''}`));
+  for (const x of J('./voidwatch.json')) if (x.ki) put(x.ki, `ヴォイドウォッチの${esc(x.zone)}のNM「${a(`voidwatch-nm.html#v${x.g}-${slug(x.en)}`, x.en)}」と戦うのに使う`);
+  for (const r of J('./isnm.json')) put(r.ki, `${esc(r.zone)}の${a('sealbf.html#k' + r.ki, `皇国軍戦績BF「${r.ja}」`)}に入るのに使う（${r.pt.toLocaleString()}点と交換）`);
   const ch = m => { const c = cheers(m); return [c.own.map(esc).join('・'), c.fel.length ? 'フェイス：' + c.fel.map(esc).join('・') : ''].filter(Boolean).join('・'); };
   return id => { const n = (keyItems.get(id) || {}).ja || ''; let h = '';
     const c = /^チャチャルンの応援：(.+)$/.exec(n), o = /^(.+)の思い出$/.exec(n), m = byMon.get((c || o || [])[1]);
@@ -12,5 +19,6 @@ export function kiFx({ keyItems, esc, BASE }) {
     else if (o && m) h = `${a('mogmonster.html', 'モンスター飼育')}の「${esc(m.ja)}」からもらう。応援「${ch(m)}」が使えるようになる`;
     else if (/^オーケストリオン譜：/.test(n)) h = 'モグハウスの調度品「オーケストリオン」で流せる曲が増える';
     else if (/^ジョブエモーション：/.test(n)) h = `「/jobemote」で、${esc(n.split('：')[1])}のエモーションができる`;
+    else if (nm.has(id)) { const l = [...nm.get(id)]; h = l.length > 3 ? l.slice(0, 3).join('／') + ` ほか${l.length - 3}体` : l.join('／'); }
     return h ? `<small class="acq1"><b>説明</b>${h}</small>` : ''; };
 }

@@ -261,7 +261,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
     }
     memo.set(id, h); return h;
   }; };
-  const kiAcq = mkAcq(kiOb), kiF = kiFx({ keyItems, esc, BASE });
+  const kiAcq = mkAcq(kiOb), kiF = kiFx({ keyItems, esc, BASE, got: id => !!kiOb[id], itemLink: id => { const n = esc(iname(id)); return equipById.has(id) || itemCatOf.has(id) ? `<a href="${BASE}item/${id}.html">${n}</a>` : n; } });
   // 称号の入手方法（src/title_obtain.json＝tools/titles で FFXIclopedia から集めた物。称号の一覧＝src/extra.mjs で使う）
   const tiObF = path.join(DATA, '..', 'src', 'title_obtain.json');
   const titleAcq = mkAcq(fs.existsSync(tiObF) ? JSON.parse(fs.readFileSync(tiObF, 'utf8')) : {}, 3);
