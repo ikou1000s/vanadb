@@ -18,5 +18,5 @@ export function foodTop({ foods, genres, esc, BASE }) {
     }
     if (ch.length) nav.push(`<div><span class="lbl">${esc(g)}</span>${ch.join('')}</div>`);
   }
-  return `<h2 id="top">効果ごとの上位</h2><p>よく探される効果ごとに、大きい順で上から${N}品です。割合の物は上限（最大）の大きい順に並べています。上限に届くかは、元の数値しだいです。</p><nav class="catnav">${nav.join('')}</nav>${out.join('')}`;
+  return `<h2 id="top">効果ごとの上位</h2><p>よく探される効果ごとに、大きい順で上から${N}品です。割合の物は上限（最大）の大きい順に並べています。上限に届くかは、元の数値しだいです。生魚や果物などは<a href="${BASE}items/raw-food.html">食材をそのまま食べた時の効果</a>へ。</p><nav class="catnav">${nav.join('')}</nav>${out.join('')}`;
 }
