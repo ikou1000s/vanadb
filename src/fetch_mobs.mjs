@@ -55,9 +55,11 @@ function famsOf(tp, zid, allLv) {
     if (/^        type:.*scripted/m.test(b)) continue; // カンパニエ・呼び出し・ペットなど、いつもはいない敵
     const fam = famOfSp[one(/^    species:\s*(\S+)/m)]; if (!fam || fam === 'unclassified') continue;
     const name = (one(/^    display_name:\s*(.+)$/m) || k[1]).trim().replace(/_/g, ' '), sl = one(/^    skill_list:\s*(\S+)/m) || '', l = allLv[k[1]];
+    // 性質（5つ目・足し算）：1＝自分から襲う 2＝リンクする 4＝見破る 8＝天候・夜などの時だけ湧く。同じ名前で混ざっている時は 16＝襲わない物もいる（2026-12-25）
+    const ag = /^        aggressive:\s*true/m.test(b), be = (ag ? 1 : 16) | (/^        links:\s*true/m.test(b) ? 2 : 0) | (/^\s+true_detection:\s*true/m.test(b) ? 4 : 0) | (/^        type:\s*\[[^\]]*(fog|night|weather|evening|elemental)/m.test(b) ? 8 : 0);
     if (sl && skillLists[sl] && skillLists[sl].length) out.famSk[sl] = skillLists[sl];
     const z = ((out.fams[fam] = out.fams[fam] || {})[zid] = out.fams[fam][zid] || []), h = z.find(x => x[0] === name);
-    if (h) { if (l[1]) { h[1] = h[2] ? Math.min(h[1], l[0]) : l[0]; h[2] = Math.max(h[2], l[1]); } } else z.push([name, l[0], l[1], out.famSk[sl] ? sl : '']);
+    if (h) { if (l[1]) { h[1] = h[2] ? Math.min(h[1], l[0]) : l[0]; h[2] = Math.max(h[2], l[1]); } h[4] = ((h[4] | be) & ~8) | (h[4] & be & 8); } else z.push([name, l[0], l[1], out.famSk[sl] ? sl : '', be]);
   }
 }
 function nmInfoOf(my, zid) {

@@ -716,3 +716,4 @@ table.grid.wrap td{white-space:normal;text-align:left;font-weight:400;line-heigh
 
 /* エミネンス・レコードの一覧（2026-12-25）：長い文の欄だけ折り返す */
 .grid.roe th{white-space:normal;min-width:7em}.grid.roe tr:first-child th{white-space:nowrap;min-width:0}.grid.roe td:nth-child(2),.grid.roe td:nth-child(6),.grid.roe td:nth-child(7){white-space:normal;text-align:left;min-width:11em}
+.grid.pass td{white-space:normal;text-align:left}

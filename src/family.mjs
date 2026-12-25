@@ -1,6 +1,6 @@
 // モンスターの系統1つずつのページ → mob/◯◯.html と mob/index.html（2026-12-25・Addness fc1958b6）
 // 元は data/lsb.json（famName・famEco・famRes・mobRes・mabFam）と data/mobs.json の nmInfo。日本語名は src/mob_families.json
-import { detectHtml, writeDetect } from './detect.mjs';
+import { detectHtml, writeDetect, zoneMark, zonePass } from './detect.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -36,7 +36,7 @@ export function mergeSkills(lsb, mobsData) {
 export function zoneMobs(mobsData, mobName) {
   const out = new Map();
   for (const [k, zs] of Object.entries((mobsData && mobsData.fams) || {})) for (const [z, l] of Object.entries(zs)) {
-    const m = new Map(); for (const [n0, lo, hi] of l) { const n = mobName(n0), h = m.get(n); if (!h) m.set(n, [lo, hi]); else if (hi) m.set(n, [h[1] ? Math.min(h[0], lo) : lo, Math.max(h[1], hi)]); }
+    const m = new Map(); for (const [n0, lo, hi, , be = 0] of l) { const n = mobName(n0), h = m.get(n); if (!h) m.set(n, [lo, hi, be]); else m.set(n, hi ? [h[1] ? Math.min(h[0], lo) : lo, Math.max(h[1], hi), h[2] | be] : [h[0], h[1], h[2] | be]); }
     if (!out.has(+z)) out.set(+z, []); out.get(+z).push([k, m]);
   }
   return out;
@@ -47,8 +47,8 @@ const span = m => { const l = [...m.values()].filter(x => x[1]); return l.length
 export function zoneMobsHtml(list, keys, { esc, BASE }) {
   if (!list || !list.length) return '';
   const L = list.map(([k, m]) => [k, m, ...span(m)]).sort((a, b) => a[2] - b[2] || a[3] - b[3] || famJa(a[0]).localeCompare(famJa(b[0]), 'ja'));
-  const row = ([k, m, lo, hi]) => `<div class="r"><div class="c-n">${keys.has(k) ? `<a href="${BASE}mob/${k}.html">${esc(famJa(k))}</a>` : `<b>${esc(famJa(k))}</b>`}${hi ? `<small>${lvText(lo, hi)}</small>` : ''}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + (x[1] && m.size > 1 ? `<small>（${lvText(x[0], x[1])}）</small>` : '')).join('・')}</div></div>`;
-  return `<h3 id="mobs">このエリアの敵（レベル順） <span class="cnt">${L.length}系統</span></h3><p class="note">NMを除いた、いつもいる敵です。系統の名前を押すと、弱点と使う技を見られます。ほかのエリアも含めて選ぶなら <a href="${BASE}level.html">レベルから敵とエリアを探す</a>。</p><div class="tbl simple2"><div class="r h"><div class="c-n">系統</div><div class="c-fx">敵の名前（ゲームの中と同じ英語の表記）</div></div>${L.map(row).join('')}</div>`;
+  const row = ([k, m, lo, hi]) => `<div class="r"><div class="c-n">${keys.has(k) ? `<a href="${BASE}mob/${k}.html">${esc(famJa(k))}</a>` : `<b>${esc(famJa(k))}</b>`}${hi ? `<small>${lvText(lo, hi)}</small>` : ''}${zoneMark(k, m)}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + (x[1] && m.size > 1 ? `<small>（${lvText(x[0], x[1])}）</small>` : '')).join('・')}</div></div>`;
+  return `<h3 id="mobs">このエリアの敵（レベル順） <span class="cnt">${L.length}系統</span></h3>${zonePass(L, { esc, BASE, famJa })}<p class="note">NMを除いた、いつもいる敵です。系統の名前を押すと、弱点と使う技を見られます。ほかのエリアも含めて選ぶなら <a href="${BASE}level.html">レベルから敵とエリアを探す</a>。</p><div class="tbl simple2"><div class="r h"><div class="c-n">系統</div><div class="c-fx">敵の名前（ゲームの中と同じ英語の表記）</div></div>${L.map(row).join('')}</div>`;
 }
 // レベルから敵とエリアを探す → level.html
 const BANDS = [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25], [26, 30], [31, 35], [36, 40], [41, 45], [46, 50], [51, 55], [56, 60], [61, 65], [66, 70], [71, 75], [76, 80], [81, 85], [86, 90], [91, 99], [100, 109], [110, 119], [120, 150]];

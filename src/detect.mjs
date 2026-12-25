@@ -36,3 +36,17 @@ ${ecos.map((e, i) => `<h2 id="d${i}">${esc(e)}</h2>${g(['系統', '視覚', '聴
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: rows.length, tile: tile(`${BASE}${rel}`, '敵の感知と、絡まれるレベル差', rows.length, '眼', 'ex') };
 }
+
+// 地図のページの「このエリアの敵」に付ける印（data/mobs.json の fams の5つ目：1＝襲う 2＝リンク 4＝見破る 16＝襲わない物もいる）
+const beOf = m => [...m.values()].reduce((a, x) => a | (x[2] || 0), 0);
+const seeText = (k, be) => { const d = detectOf(k); if (!d) return ''; return d.v.map(c => W[c] + (c === '視' && d.tm ? `（${d.tm}に広い）` : '')).join('・') + (d.td || be & 4 ? '・見破る' : ''); };
+export function zoneMark(k, m) { const be = beOf(m); if (!be) return ''; const s = seeText(k, be); return be & 1 ? `<small><span class="tag nm" style="margin-left:0">襲ってくる</span>${be & 16 ? '（襲わない敵もいる）' : ''}${s ? ' ' + s : ''}${be & 2 ? '・リンク' : ''}</small>` : `<small>襲ってこない${be & 2 ? '・リンク' : ''}</small>`; }
+// 通り抜ける時の早見：襲ってくる系統を、防ぎ方ごとに分ける
+export function zonePass(L, { esc, BASE, famJa }) {
+  const g = { inv: [], sne: [], both: [], td: [], oth: [], no: [] }; let any = 0;
+  for (const [k, m] of L) { const be = beOf(m); if (!be) continue; any++; if (!(be & 1)) { g.no.push(k); continue; } const d = detectOf(k); if (!d) { g.oth.push(k); continue; } const v = d.v.includes('視'), h = d.v.includes('聴'); (d.td || be & 4 ? g.td : v && h ? g.both : v ? g.inv : h ? g.sne : g.oth).push(k); }
+  if (!any) return ''; const n = l => l.map(k => esc(famJa(k))).join('・'), row = (t, l) => (l.length ? `<tr><th>${t}</th><td>${n(l)}</td></tr>` : '');
+  const low = L.filter(([k, m]) => beOf(m) & 1 && (detectOf(k) || { v: [] }).v.includes('生')).map(x => x[0]);
+  if (!(g.inv.length + g.sne.length + g.both.length + g.td.length + g.oth.length)) return '<p><b>自分から襲ってくる敵はいません</b>（NMを除く）。</p>';
+  return `<div class="tw"><table class="grid pass"><tr><th>通り抜ける時</th><th>襲ってくる敵の系統</th></tr>${row('インビジで防げる', g.inv)}${row('スニークで防げる', g.sne)}${row('インビジとスニークの両方が要る', g.both)}${row('見破るので防げない', g.td)}${row('魔法などに反応する', g.oth)}${row('HPが減っていると見つかる', low)}</table></div><p class="note">自分よりレベルがずっと低い敵は襲ってきません（<a href="${BASE}mob-detect.html#level">絡まれるレベル差</a>）。NMは入れていません。天候や夜だけ出る敵も混ざっています。襲ってくるかどうかは資料1つだけが元で、違う敵もいるかもしれません。</p>`;
+}
