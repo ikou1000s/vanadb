@@ -91,6 +91,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - 説明・傭兵階級・昇進試験・交換品：src/assault.mjs。作戦の目標・戦績・戦闘の有無と交換品の点数：src/assault.json（`node tools/assault/make.mjs <作業フォルダ>`）。戦績は FFXIclopedia と23件中22件が一致（レベロス補給作戦は割れたので両方出す）。
 
+## 地図の値段と売る人（ki/maps.html・2026-12-25〜）
+
+- src/mapshop.mjs と src/mapshop.json（`node tools/mapshop/make.mjs <作業フォルダ>`）。値段は公式フォーラム 64013 の表。値段が変わる告知が出たら、その表で作り直す。
+
 ## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
 
 - 作りは src/moggarden.mjs。元は src/moggarden.json（畑の種45種・木立・鉱脈・網・漂着物）と src/mogmon.json（モンスター飼育84種）。どちらも番号だけ持ち、名前はゲームのデータから出す。
