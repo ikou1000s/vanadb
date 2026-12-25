@@ -244,3 +244,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 巻物の入手先の一言、ジョブポイントで覚える物、ジオ系を覚える場所（src/geores.json。`node tools/geores/make.mjs`・2秒・手で回す）。
 - spells.lua のレベルが100以上の物は、レベルではなく「Lv99で使ったジョブポイントの合計」。画面には必ず JP を付けて出す（lvJp・lvShow）。
 - インデ系は「plate of ◯◯」、学者の陣・門の計は「◯◯ schema」という英名なので、日本語名で品とつなぐ（plateOf）。
+
+## 青魔法の「覚えられる敵」（src/blue_acq.json・2026-12-25〜・Addness fc1958b6）
+
+- 元データから「同じ名前の技を使うモンスター」を出せない33種だけ。`node tools/blueacq/make.mjs`（組み立ての後・2秒・手で回す）。敵とエリアの225組のうち170組は data/mobs.json とも一致。条件つきの注記は src/more.mjs の BLUEN。
+- 表が無いので出していない：N.メディテイト・T.アップヒーヴ・A.ライベーション・クルエルジョーク。
