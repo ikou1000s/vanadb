@@ -309,3 +309,4 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 新しい「コンビネーション」の装備が増えると、組の分からない品が6品以上で組み立てが止まる。その時は setfx.mjs の T か NEW に足す
 - 検索に載せる判定の字数には数えない（build.mjs の id="combo"）
 - ホクスニピアスのランク別の値は src/krank.mjs
+- 最強武器の「アフターマス・アフターグロウの中身」は src/aftermath.mjs（武器の種類は data/rema.json）。食い違う値は表に出さず文で書く。<!--how-->〜<!--/how--> の間は、検索に載せる判定の字数に数えない

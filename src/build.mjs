@@ -21,7 +21,7 @@ import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
 import { writeSynth } from './synth.mjs';
-import { vagueHtml, writeVague } from './vague.mjs'; import { krankHtml, howHtml } from './krank.mjs'; import { setFx } from './setfx.mjs';
+import { vagueHtml, writeVague } from './vague.mjs'; import { krankHtml, howHtml } from './krank.mjs'; import { setFx } from './setfx.mjs'; import { amHtml } from './aftermath.mjs';
 import { writeSellHigh } from './sellhigh.mjs';
 import { writeCells } from './cells.mjs';
 import { writeInstincts } from './instincts.mjs';
@@ -641,7 +641,7 @@ ${uses.length ? `<section class="box blogsets"><h2>この装備を使ってい�
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a><a href="${bg(it.en)}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
-${sfx.html(id)}${vagueHtml(id, esc, BASE)}${jugPetHtml(id)}
+${amHtml(id, it, text, (remaOf.get(id) || [])[0])}${sfx.html(id)}${vagueHtml(id, esc, BASE)}${jugPetHtml(id)}
 ${latentHtml(id)}
 ${Object.keys(st.cond).length ? `<p class="note">※潜在能力などの条件付きの性能は、内訳と絞り込みに含めていません（上のゲーム内の文を見てください）。</p>` : ''}
 ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants)}` : ''}
@@ -1159,7 +1159,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       const m = u.match(/\/item\/(\d+)\.html$/); if (!m) continue;
       const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
       const h = fs.readFileSync(f, 'utf8');
-      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<!--how-->[\s\S]*?<!--\/how-->/, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<!--how-->[\s\S]*?<!--\/how-->/g, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/の(?:入手方法|作り方|使い道)(?:・(?:作り方|使い道))*$/, '').replace(/（No\.\d+）/, '').trim(); // 題名の「の入手方法・作り方・使い道」（more.mjs）は品名ではない
       pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])), set: h.includes('class="box blogsets"') });
