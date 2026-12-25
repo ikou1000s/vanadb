@@ -17,7 +17,7 @@ export function writeRoe({ SITE, items, hasPage, head, foot, esc, BASE, ORIGIN, 
 <nav class="bands"><a href="#big">大きい報酬</a><a href="#basic">基礎編</a><a href="#mid">応用編</a><a href="#adv">応用編2</a><a href="#grow">成長要素解放</a><a href="#slot">フェイスアセンドの枠</a></nav>
 <h2 id="big" data-a="エミネンス・レコードの報酬・引換クーポン・AF+3のクーポン・クーポンA・目標の報酬">先に見る：装束の引換クーポン</h2>
 <div class="tw"><table class="grid"><tr><th>もらえる物</th><th>引き換えられる装束</th><th>する事</th></tr>${big.map(([c, w, d]) => `<tr><th>${il(c)}</th><td>${w}</td><td>${d}</td></tr>`).join('')}</table></div>
-<ul><li>始めるには、最初の目標「始まりの軌跡」を受けて、案内人に話します。案内人は、南サンドリア（G-10）の Rolandienne、バストゥーク商業区（E-11）の Isakoth、ウィンダス森の区（J-10）の Fhelm Jobeizat、西アドゥリン（H-11）の Eternal Flame です。</li><li>2026年5月11日から、成長の目標は自動で受領されます。自分で受ける30個の枠は使いません。</li><li>「装備して話す」目標は、その装備を付けたまま案内人に話すと終わります。</li><li>かばんがいっぱいだと、報酬の品は受け取れません。</li></ul>
+<ul><li>始めるには、最初の目標「始まりの軌跡」を受けて、案内人に話します。案内人は、南サンドリア（G-10）の Rolandienne、バストゥーク商業区（E-11）の Isakoth、ウィンダス森の区（J-10）の Fhelm Jobeizat、西アドゥリン（H-11）の Eternal Flame です。</li><li>2026年5月11日から、成長の目標は自動で受領されます。自分で受ける30個の枠は使いません。</li><li>「装備して話す」目標は、その装備を付けたまま案内人に話すと終わります。</li><li>かばんがいっぱいだと、報酬の品は保留になります。空きを作ってから、オファーリストでその目標を選び、「報酬を受け取る」を選びます。</li></ul>
 <h2 id="basic" data-a="エミネンス・レコード 基礎編・始まりの軌跡・チュートリアル 基礎編">基礎編 <span class="cnt">${D.basic.length}件</span></h2>${tb(D.basic)}
 <h2 id="mid" data-a="エミネンス・レコード 応用編・チュートリアル 応用編">応用編 <span class="cnt">${D.mid.length}件</span></h2>${tb(D.mid)}
 <h2 id="adv" data-a="エミネンス・レコード 応用編2・チュートリアル 応用編2">応用編2 <span class="cnt">${D.adv.length}件</span></h2>${tb(D.adv)}

@@ -25,7 +25,7 @@ export function writeSealbf({ SITE, DATA, ROOT, items, hasPage, head, foot, esc,
 <p class="lead">印章を集めて交換した「オーブ」で入るバトルフィールドです。どのオーブでどこへ行けて、何が手に入るかを、オーブごとに並べました。</p>
 <nav class="bands secnav">${G.map(g => `<a href="#o${g.orb}">${esc(name(g))}<span>${g.l.length}</span></a>`).join('')}<a href="#isnm">皇国軍戦績<span>${IS.length}</span></a></nav>
 <h2 id="how" data-a="印章の交換・オーブの交換・印章の使い道・Shami">オーブと要る印章の数</h2>
-<p>印章はジュノ港（H-8）の Shami に預け、数がたまるとオーブと交換できます。レベル制限のある所では、レベルがその数まで下がります。魔神印章のBF（名前の頭に★）は、難易度を5段階から選べます。</p>
+<p>印章はジュノ港（H-8）の Shami に預け、数がたまるとオーブと交換できます。オーブは、BFの入口でトレードして使います。使い終わっても見た目は変わらないので、終わったらすぐ捨てます。迷ったら Shami に渡すと、使い終わった物だけ引き取ってくれます。レベル制限のある所では、レベルがその数まで下がります。魔神印章のBF（名前の頭に★）は、難易度を5段階から選べます。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">オーブ</div><div class="c-fx">要る印章　／　レベル　／　BFの数</div></div>${sum}</div>
 <h2 id="list">BFの一覧</h2>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="sbl" placeholder="部屋・場所・敵・戦利品で絞る（例：南海の魔神・空蝉の術:弐）"></div>
