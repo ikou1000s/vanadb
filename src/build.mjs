@@ -1118,6 +1118,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
   //  ・装備：1,500字以上。ただし「＋1・＋2…」は、同じ部位に元の名前のページがあれば元だけ
   //  ・装備以外：700字以上、または作る・使う・納品・食べるなど探される用途の節がある
   //  ・同じ名前・同じ種類のページは、一番くわしい1つだけ
+  //  似た物と比べる表（id="like"）は字数に数えない（似た表が並ぶページを検索に増やさない・12/25）
   const thinSet = new Set();
   {
     const keep = new Set(JSON.parse(fs.readFileSync(new URL('./search_keep.json', import.meta.url), 'utf8')).ids);
@@ -1127,7 +1128,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       const m = u.match(/\/item\/(\d+)\.html$/); if (!m) continue;
       const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
       const h = fs.readFileSync(f, 'utf8');
-      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/（No\.\d+）/, '').trim();
       pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])) });

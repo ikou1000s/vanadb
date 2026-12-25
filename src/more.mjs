@@ -4,6 +4,7 @@ import { enmityBadge, enmityAb } from './enmity.mjs';
 import { spellMore } from './spellmore.mjs';
 import { trustPage } from './trustpage.mjs';
 import { matUse } from './matuse.mjs';
+import { likeItems } from './likeitems.mjs';
 import { mapShop } from './mapshop.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import fs from 'node:fs';
@@ -184,6 +185,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   // 検索結果の説明文（meta description）用：作り方・使い道・調度品の属性の短い要約（説明が短いページを補う）
   const MOG_EL_T = ['', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
   const useHtml = matUse({ synth, iname, ilink, esc, BASE, hasPage: x => equipById.has(x) || itemCatOf.has(x) });
+  const LIKE = likeItems({ foodById, furn, mogJa, EL: MOG_EL_T, iname, items, ilink, esc, BASE });
   const infoText = (id, made, uses) => {
     const p = [];
     if (made.length) { const m = Object.entries(made[0].skills).sort((a, b) => b[1] - a[1])[0]; if (m) p.push(`合成：${m[0]}${m[1] && m[1] < 200 ? m[1] : ''}${made.length > 1 ? `ほか${made.length - 1}通り` : ''}。`); }
@@ -217,7 +219,7 @@ ${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/aut
 ${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || obt().html(id, false)) ? `<h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
 ${guildHtml(id)}
 ${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。${made.slice(0, 6).some(r => r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span></div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">→ NQ：${ilink(r.result)}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(ilink).join('・')}` : ''}</div></div>`).join('')}` : ''}
-${useHtml(id, uses)}
+${useHtml(id, uses)}${c === 'food' ? LIKE.food(id) : c === 'furnishing' ? LIKE.fur(id) : ''}
 ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番の前後）</h2><p class="same">${near.map(x => `<a href="${BASE}item/${x}.html">${esc(iname(x))}</a>`).join('')}</p>` : ''}
 <p class="note">ドロップ・お店・報酬などの入手方法は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
 </main>` + foot);
