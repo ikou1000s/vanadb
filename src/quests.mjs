@@ -1,7 +1,7 @@
 // クエスト・ミッションのチェックリスト（data/quests.json＝Journal-FFXI-JP・GPL-3.0 から名前・場所・NPC・条件・報酬だけ）
 import { assaultParts } from './assault.mjs';
 import { fixQuests, JA_FIX } from './quest_fix.mjs';
-import { WHOLE, PART } from './quest_req.mjs';
+import { WHOLE, PART, CELLS } from './quest_req.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -105,9 +105,11 @@ export function writeQuests(ctx) {
   const COAL = ['', 'ルーキー', 'スタッフ', 'パートナー', 'アドバイザー', 'アーティスト', 'チーフ', 'マイスター', 'レジェンド'];
   const COAL_EN = { probationer: 2, disciple: 3, contributor: 4, contributer: 4, partner: 5, advisor: 6, magnate: 7, legend: 8 };
   const msName = n => { const k = zkey(n); const qn = qByZ.get(k); return qn ? qLink(qn) : msByZ.has(k) ? `<a href="${BASE}mission/${msByZ.get(k)[0]}.html">${esc(msByZ.get(k)[1])}</a>` : ''; };
-  const named = t => t.replace(/\{([^}]+)\}/g, (_, n) => msName(n) || `「${esc(n)}」`);
+  const named = t => t.replace(/\{([^}]+)\}/g, (_, n) => { if (n.startsWith('T:')) { const t = titleByEn.get(zkey(n.slice(2))); if (t) return `<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>`; } const h = msName(n) || findItem(n); if (h) return h; const sp = spellByEn.get(zkey(n)) , ws = wsByEn.get(zkey(n)); if (sp) return `<a href="${BASE}spell/${sp.id}.html">${esc(sp.ja)}</a>`; if (ws) return `<a href="${BASE}ws/${ws.id}.html">${esc(ws.ja)}</a>`; if (!namedMiss.has(n)) { namedMiss.add(n); console.log('クエスト欄の訳：名前が引けない', n); } return `「${esc(n)}」`; });
+  const namedMiss = new Set();
+  const cell = r => { const w = CELLS.find(([k]) => String(r || '').startsWith(k)); return w ? named(w[1]) : null; }; // 欄の全体を書き直した訳（src/quest_req.mjs の CELLS）
   const reqOne = x => { let m, h; x = x.trim();
-    if (PART[x.toLowerCase()]) return named(PART[x.toLowerCase()]);
+    if (PART[x.toLowerCase()] !== undefined) return named(PART[x.toLowerCase()]);
     if (/^"[^"]+"$/.test(x) && (h = findItem(x))) return h; if ((m = /^(Pioneer's Badge) ("[^"]+")$/i.exec(x)) && findItem(m[2])) return findItem(m[1]) + '・' + findItem(m[2]);
     if ((m = /^or (.+)$/i.exec(x))) { const o = reqOne(m[1]); return o ? 'または' + o : ''; }
     if ((m = /^complete (two|three) of the following quests:$/i.exec(x))) return `次のうち${{ two: 2, three: 3 }[m[1].toLowerCase()]}つをクリア：`;
@@ -233,30 +235,31 @@ export function writeQuests(ctx) {
     if ((m = /^(.+? seal: (?:head|body|hands|legs|feet))\s*\(?[A-Z]{3}\)?$/i.exec(x))) { const h = findItem(m[1]); if (h) return h; }
     return null;
   };
-  const rewardTxt = r0 => { const [r, tail] = uncut(r0, 200); const out = nocomma(r).split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
+  const rewardTxt = r0 => { const c0 = cell(r0); if (c0 !== null) return c0; const [r, tail] = uncut(r0, 200); const out = nocomma(r).split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
     const id = itemByEn.get(x.toLowerCase().replace(/^\d+x?\s+/, ''));
     if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>`;
     const job = /^(.+?) job$/i.exec(x); if (job && jobByEn.get(job[1].toLowerCase())) return `${esc(jobByEn.get(job[1].toLowerCase()))}になれる`;
     const pt = pointsTxt(x); if (pt) return pt;
     const w = ITEM_WORD.get(x.toLowerCase()); if (w) return w;
     const kim = /^(.+?)\s*\(key item\)$/i.exec(x), ki = kim && kiByEn.get(zkey(kim[1])); if (ki) return `${esc(ki)}<small class="ki">（だいじなもの）</small>`;
+    const pk = PART[x.trim().toLowerCase()]; if (pk !== undefined) return named(pk);
     const e = enTxt(x); if (e !== null) return e;
     return itemOne(x);
-  }).filter(Boolean).join('・').replace(/：・/g, '：').replace(/または・/g, 'または').replace(/[：]$/, ''); return out ? out + tail : ''; };
+  }).filter(Boolean).join('・').replace(/：・/g, '：').replace(/・?または・/g, 'または').replace(/[：]$/, ''); return out ? out + tail : ''; };
   const questKey = new Map(Q.quests.flatMap(a => a.list.map(q => [q.en, a.key])));
   // 前提・次の欄の名前を、クエスト→ミッション→だいじなものの順に引く。「Aht Urhgan Mission 48: ◯◯」「◯◯ (Genkai)」のような飾りは外す
   const qByZ = new Map(), msByZ = new Map(); for (const n of questKey.keys()) { const k = zkey(n); if (k && !qByZ.has(k)) qByZ.set(k, n); }
   for (const a of Q.missions) for (const m of a.list) { const k = zkey(m.en); if (k && m.ja && !msByZ.has(k)) msByZ.set(k, [a.key, m.ja]); }
-  const qFind = x => { for (const v of [x, x.replace(/\|$/, ''), x.replace(/\s*\([^)]*\)$/, ''), x.replace(/^.*?(?:Quest|Mission(?: [\d-]+)?|Op\. #\d+):\s*/i, ''), x.replace(/^\*/, '')]) { const k = zkey(v); if (qByZ.has(k)) return qLink(qByZ.get(k)); if (msByZ.has(k)) return `<a href="${BASE}mission/${msByZ.get(k)[0]}.html">${esc(msByZ.get(k)[1])}</a>`; } return ''; };
-  const qOne = x => { if (questKey.has(x)) return qLink(x); if (PART[x.trim().toLowerCase()]) return named(PART[x.trim().toLowerCase()]); const n = NATION.find(([e]) => x === e + ':'); if (n) return n[1] + '：'; const f = qFind(x); if (f) return f; const g = /^(.+) Fame (\d+)$/.exec(x); if (g) return reqTxt(x); return /^(?:none|no|\?+)$/i.test(x) ? '' : ((/^(.+?) quest:$/i.test(x) && enTxt(x)) || (/\s/.test(x) && findItem(x)) || qLink(x)); };
+  const qFind = x => { for (const v of [x, x.replace(/\|$/, ''), x.replace(/\s*\([^)]*\)$/, ''), x.replace(/^.*?(?:Quest|Mission(?: [\d-]+)?|Op\. #\d+):\s*/i, ''), x.replace(/^\*/, ''), x.replace(/^VW Op\. #0*(\d+)/i, (_, n) => 'VW Op. No. ' + n.padStart(3, '0'))]) { const k = zkey(v); if (qByZ.has(k)) return qLink(qByZ.get(k)); if (msByZ.has(k)) return `<a href="${BASE}mission/${msByZ.get(k)[0]}.html">${esc(msByZ.get(k)[1])}</a>`; } return ''; };
+  const qOne = x => { if (questKey.has(x)) return qLink(x); if (PART[x.trim().toLowerCase()] !== undefined) return named(PART[x.trim().toLowerCase()]); const n = NATION.find(([e]) => x === e + ':'); if (n) return n[1] + '：'; const f = qFind(x); if (f) return f; const an = /^(.+?),? and(?: (.+))?$/.exec(x); if (an && qFind(an[1]) && (!an[2] || qFind(an[2]))) return qFind(an[1]) + (an[2] ? '・' + qFind(an[2]) : ''); const g = /^(.+) Fame (\d+)$/.exec(x); if (g) return reqTxt(x); return /^(?:none|no|\?+)$/i.test(x) ? '' : ((/^(.+?) quest:$/i.test(x) && enTxt(x)) || (/\s/.test(x) && findItem(x)) || qLink(x)); };
   // 名前の中に「,」がある物（The Good, the Bad, the Clement）は、つないだ形で先に引く
   const qList = p => { const l = (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean), out = []; for (let i = 0; i < l.length;) { let n = 1; for (let k = Math.min(4, l.length - i); k > 1; k--) if (qByZ.has(zkey(l.slice(i, i + k).join(''))) || msByZ.has(zkey(l.slice(i, i + k).join('')))) { n = k; break; } out.push(n > 1 ? qFind(l.slice(i, i + n).join(' ')) : qOne(l[i])); i += n; } return out.filter(Boolean); };
   const qLink = x => questKey.has(x) ? `<a href="${BASE}quest/${questKey.get(x)}.html#r-${encodeURIComponent(questKey.get(x) + ':' + x)}">${esc(questJa.get(x) || x)}</a>` : `<span class="en">${esc(x)}</span>`;
-  const prereqTxt = p => { const [t, tail] = uncut(p, 120); return qList(t).join('・').replace(/：・/g, '：') + tail; };
+  const prereqTxt = p => { const c0 = cell(p); if (c0 !== null) return c0; const [t, tail] = uncut(p, 120); return qList(t).join('・').replace(/：・/g, '：') + tail; };
   // 次のクエスト：ウィキの「次」と、ほかのクエストの前提にこのクエストがある物
   const nextOf = new Map();
   for (const a of Q.quests) for (const q of a.list) for (const p of (q.prereq || '').split(/\s*(?:,|\/)\s*/).filter(x => questKey.has(x))) { if (!nextOf.has(p)) nextOf.set(p, new Set()); nextOf.get(p).add(q.en); }
-  const nextTxt = q => { const [t, tail] = uncut(q.next, 160); const l = new Set([...qList(t), ...[...(nextOf.get(q.en) || [])].filter(n => n !== q.en).map(qLink)]); return [...l].slice(0, 6).join('・').replace(/：・/g, '：') + tail; };
+  const nextTxt = q => { const [t, tail] = uncut(q.next, 160); const l = new Set([...qList(t), ...[...(nextOf.get(q.en) || [])].filter(n => n !== q.en).map(qLink)]); return [...l].slice(0, 6).join('・').replace(/：・/g, '：').replace(/・?または・/g, 'または') + tail; };
   // 持っていく物の欄：ウィキの書き方の飾り（Several・12x・(Optional)・(Key Item)・〜 or）を外して品・だいじなものに当てる（12/15・英語のまま残っていた約200語を減らす）
   const ITEM_WORD = new Map(Object.entries({ 'or': 'または', 'and/or': 'または両方', 'optional:': '任意：', 'optional portion:': '任意：', 'first time:': '初回：', 'first time only:': '初回だけ：',
     'repeat:': '2回目から：', 'repeats:': '2回目から：', 'repeat only:': '2回目から：', 'when repeating:': '2回目から：', 'always:': '毎回：', 'required:': '必須：', 'recommended:': 'あると良い：',
@@ -273,7 +276,7 @@ export function writeQuests(ctx) {
     return ki ? `${esc(ki)}<small class="ki">（だいじなもの）</small>` : '';
   };
   const itemOne = x0 => {
-    let x = x0.trim(), note = '', n = ''; if (PART[x.toLowerCase()]) return named(PART[x.toLowerCase()]);
+    let x = x0.trim(), note = '', n = ''; if (PART[x.toLowerCase()] !== undefined) return named(PART[x.toLowerCase()]);
     const w = ITEM_WORD.get(x.toLowerCase()) || pointsTxt(x); if (w) return esc(w);
     const e0 = enTxt(x); if (e0 !== null) return e0;
     for (const [re, ja] of NOTE) if (re.test(x)) { x = x.replace(re, ''); note += ja; }
@@ -290,7 +293,7 @@ export function writeQuests(ctx) {
     if (alt.length > 1) { const hs = alt.map(findItem); if (hs.every(Boolean)) return hs.join('または') + n + note; }
     return `<span class="en">${esc(x0.trim())}</span>`;
   };
-  const itemsTxt = r0 => { const [r, tail] = uncut(r0, 200); // 「A or」「or B」の続きは「または」でつなぐ
+  const itemsTxt = r0 => { const c0 = cell(r0); if (c0 !== null) return c0; const [r, tail] = uncut(r0, 200); // 「A or」「or B」の続きは「または」でつなぐ
     const parts = nocomma(r).split(/\s*,\s*/).filter(Boolean);
     let out = '';
     parts.forEach((p, i) => {
@@ -300,9 +303,9 @@ export function writeQuests(ctx) {
       out += body ? itemOne(body) : '';
       if (orNext && i < parts.length - 1) { out += orNext[0].trim().toLowerCase() === 'or' ? 'または' : 'または両方'; parts[i + 1] = parts[i + 1].replace(/^or\s+/i, ''); out += '\u0000'; }
     });
-    return out.replace(/\u0000・/g, '').replace(/\u0000/g, '').replace(/^・|(?<=・)・+/g, '').replace(/・$/, '') + tail;
+    return out.replace(/\u0000・/g, '').replace(/\u0000/g, '').replace(/^・|(?<=・)・+/g, '').replace(/・$/, '').replace(/・?または・/g, 'または') + tail;
   };
-  const titleTxt = r => (r || '').split(/\s*,\s*/).filter(Boolean).map(x => { const t = titleByEn.get(zkey(x)); return t ? `<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>` : `<span class="en">${esc(x)}</span>`; }).join('・');
+  const titleTxt = r => cell(r) ?? (r || '').split(/\s*,\s*/).filter(Boolean).map(x => { const t = titleByEn.get(zkey(x)) || titleByEn.get(zkey(x.replace(/\s*\([^)]*\)$/, ''))); return t ? `<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>` : `<span class="en">${esc(x)}</span>`; }).join('・');
   const fm = (q, k) => q.fill && q.fill[k] ? '<sup class="nl" title="外のウィキから補った欄">※</sup>' : '';
 
   // 進め方（src/mission_steps.json＝tools/missions/steps_check.mjs。用語辞典の記事から場所・座標・相手・動作だけを順に取り出し、元の記事と外のウィキに出てくるかを機械で確かめた物。2026-12-25）
