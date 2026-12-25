@@ -159,6 +159,9 @@ export function writeFind(ctx) {
       // 2026-12-16：略した語で0件だった性能
       ['魔命', '魔法命中率'], ['魔攻', '魔法攻撃力'], ['飛命', '飛び道具の命中'], ['飛攻', '飛び道具の攻撃力'], ['魔回避', '魔法回避率'], ['魔防', '魔法防御力'], ['モクシャ', '与TP'], ['敵対心', 'ヘイト'], ['クリティカルヒット%', 'クリティカル・クリ'], ['リフレシュ', ''], ['リジェネ', ''], ['スナップショット', ''], ['カウンター', ''], ['コンサーブMP', ''], ['契約の履行使用間隔', '履行間隔']];
     for (const [k, al] of ST) rows.push([2, 'search.html?stat=' + encodeURIComponent(k), k.replace(/%$/, '') + 'の装備（性能で探す）', [al, '性能'].filter(Boolean).join('・'), kindOf('ページ'), '']);
+    // 残りの性能も全部（2件以上の装備がある物。items.json の meta.stats）。「セーブTP」「ヒーリングMP」「クリティカルヒットダメージ」などが0件だった（2026-12-25）
+    { const done = new Set(ST.map(x => x[0])), p = path.join(SITE, 'items.json'), AL = { 'ヒーリングMP': 'hMP', 'ヒーリングHP': 'hHP', 'クリティカルヒットダメージ%': 'クリティカルダメージ・クリダメ', 'ウェポンスキルの命中': 'WS命中', '物理ダメージ上限%': 'PDL・攻防比の上限', 'HP': '最大HP・HPブースト', 'MP': '最大MP・MPブースト', '詠唱中断率%': '詠唱中断', '歌の詠唱時間%': '歌の詠唱', '召喚獣維持費': '維持費', '全状態異常のレジスト': '状態異常耐性', '被ケアル回復量%': '被ケアル' };
+      if (fs.existsSync(p)) for (const [k, c] of JSON.parse(fs.readFileSync(p, 'utf8')).meta.stats) if (c >= 2 && !done.has(k) && k.length >= 2) rows.push([2, 'search.html?stat=' + encodeURIComponent(k), k.replace(/%$/, '') + 'の装備（性能で探す）', [AL[k] || '', '性能'].filter(Boolean).join('・'), kindOf('ページ'), c + '件']); }
     // 同じ性能のオーグメント（augstat.html?stat=。「ストアTP オグメ」など。2026-12-25）。性能名は augstat.json にある物だけ
     const af = path.join(SITE, 'augstat.json'), have = new Set(fs.existsSync(af) ? JSON.parse(fs.readFileSync(af, 'utf8')).stats.map(x => x[0]) : []);
     for (const [k0, al] of [...ST, ['敵対心-', 'ヘイト'], ['敵対心+', 'ヘイト']]) { const k = k0.replace(/%$/, ''); if (have.has(k)) rows.push([2, 'augstat.html?stat=' + encodeURIComponent(k), k + 'のオーグメントが付く装備', [al, 'オグメ・性能'].filter(Boolean).join('・'), kindOf('ページ'), '']); }
