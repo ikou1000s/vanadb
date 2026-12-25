@@ -173,6 +173,7 @@ export function makeObtain(ctx) {
     for (const j of luaF('jobs.lua')) if (j.id > 0 && j.en !== 'Monstrosity') put(j.en, j.ja);
     const NOQ = new Set(['jeuno', 'requiem', 'fly high']);
     const qf = path.join(DATA, 'quests.json'); const Q = fs.existsSync(qf) ? fixQuests(JSON.parse(fs.readFileSync(qf, 'utf8'))) : {};
+    const wqf = path.join(ROOT, 'src', 'quests_wiki.json'); if (fs.existsSync(wqf)) for (const g of JSON.parse(fs.readFileSync(wqf, 'utf8')).areas || []) for (const x of g.list || []) if (x.en && x.ja && /\s\S+\s/.test(x.en)) put(x.en, x.ja); // 外のウィキから足したクエスト（3語以上の名前だけ。2026-12-26）
     for (const k of ['quests', 'missions']) for (const g of Q[k] || []) for (const x of g.list || []) if (x.en && x.ja && !NOQ.has(low(x.en))) put(x.en, x.ja);
     const kf = path.join(ROOT, 'src', 'ki_quest_ja.json'); if (fs.existsSync(kf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(kf, 'utf8')))) put(en, ja);
     // ⑤用語辞典で英語名が一致した名前（src/names_ja.json：バトルフィールド・ENM・アビセアのクエスト・公式イベントなど。12/24）

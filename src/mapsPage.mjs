@@ -202,7 +202,11 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
   // このエリアで進むミッション（src/mission_steps.json の行く所の逆引き。通るだけの手は除く・2026-12-25）→ エリア番号 → [[組のkey, 組の名, [[番号, 名], …]], …]
   const missZ = new Map();
   { const sF = path.join(DATA, '..', 'src', 'mission_steps.json'), qF = path.join(DATA, 'quests.json'); if (fs.existsSync(sF) && fs.existsSync(qF)) { const ST = JSON.parse(fs.readFileSync(sF, 'utf8')); for (const g of fixQuests(JSON.parse(fs.readFileSync(qF, 'utf8'))).missions || []) for (const m of g.list || []) { const t = ST[g.key + ':' + m.no]; if (!t || !m.ja) continue; for (const id of new Set(t.s.filter(x => x[1] && x[4] !== 'm').map(x => +x[1]))) { if (!missZ.has(id)) missZ.set(id, []); const l = missZ.get(id); let e = l.find(x => x[0] === g.key); if (!e) l.push(e = [g.key, g.ja, []]); e[2].push([m.no, m.ja]); } } } }
-  { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = fixQuests(JSON.parse(fs.readFileSync(qF, 'utf8'))); for (const a of Q.quests || []) for (const q of a.list || []) { const k = zkey(q.zone); if (!k) continue; if (!questZ.has(k)) questZ.set(k, []); questZ.get(k).push({ en: q.en, ja: q.ja || q.en, key: a.key, area: a.ja, rep: q.rep }); } } }
+  { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = fixQuests(JSON.parse(fs.readFileSync(qF, 'utf8')));
+    // 外のウィキから足したクエスト（src/quests_wiki.json）も入れる（2026-12-26。前は元データの約530件だけで、約590件が地図に出ていなかった）。同じ名前は元データを優先（quests.mjs と同じ決まり）
+    const wF = path.join(DATA, '..', 'src', 'quests_wiki.json'), qk = s => (s || '').replace(/\s*\((Quest|Jeuno|Abyssea)\)$/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const WA = fs.existsSync(wF) ? fixQuests({ quests: JSON.parse(fs.readFileSync(wF, 'utf8')).areas }).quests : [], seenQ = new Set((Q.quests || []).flatMap(a => a.list.map(q => qk(q.en)))), areaJa = new Map((Q.quests || []).map(a => [a.key, a.ja]));
+    for (const a of [...(Q.quests || []).map(a => ({ ...a, list: a.list.filter(q => q.en !== 'Weight of Your Limits') })), ...WA.map(a => ({ ...a, ja: areaJa.get(a.key) || a.ja, list: a.list.filter(q => !seenQ.has(qk(q.en))) }))]) for (const q of a.list || []) { const k = zkey(q.zone); if (!k) continue; if (!questZ.has(k)) questZ.set(k, []); questZ.get(k).push({ en: q.en, ja: q.ja || q.en, key: a.key, area: a.ja, rep: q.rep }); } } }
   // お店で買える物（data/shops.json・src/fetch_shops.mjs ＋ LSB に無い分は外のウィキ＝src/wikiacq.mjs）。エリア番号ごとに店（NPC）を並べる
   const shopZ = new Map();
   // ギルドの店の品を買えるギルドの位（src/fetch_shops.mjs の RANKS の順）

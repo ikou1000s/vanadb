@@ -340,3 +340,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 元データの綴り違いに注意（Healer's Briault→Bliaut、Ken's Escort Reward→award）。公式の呼び名は、用語辞典の記事の英語名で確かめる（Vigil weapon＝鎮魂武器、Kinetic Units＝チャージポイント）。
 - 残っている英語は、日本語名を確かめられないクエスト名（Golden Rule など）と、英語表記のままのNPC・敵の名前。
 - 残りを数える時は、ページ全体でなく欄（c-req・c-rw）ごとに数える。12/25 は条件の欄だけを見ていて、報酬の欄の約160件を見落としていた。
+
+## 地図のページのクエスト（src/mapsPage.mjs・2026-12-26・Addness fc1958b6）
+
+- 「このエリアで受けるクエスト」「ここに来るクエスト」は、data/quests.json と src/quests_wiki.json の両方から作る。クエストを使う所を新しく作る時は、必ず2つとも読む（12/26まで地図は元データの約530件だけで、約590件が抜けていた）。
+- クエスト名の訳（src/obtain.mjs）も、quests_wiki.json の3語以上の名前を引く。
