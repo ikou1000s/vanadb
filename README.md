@@ -46,8 +46,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 | [Windower/Resources](https://github.com/Windower/Resources) | BSD 3-Clause | 装備・アイテムの名前と性能の文 | src/fetch.mjs |
 | [LandSandBoat/server](https://github.com/LandSandBoat/server) | GPL-3.0 | ドロップ・ぬすむ・お店・合成・HELM・宝箱・潮干狩り・オーグメント・見た目・Rare/Ex・売値・天気・からくり・調度品・園芸・ギルドポイント・JPギフトなど | src/fetch_lsb.mjs・fetch_mobs.mjs・fetch_shops.mjs ほか fetch_*.mjs |
 | [Tsukasa-17/Journal-FFXI-JP](https://github.com/Tsukasa-17/Journal-FFXI-JP) | GPL-3.0 | クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬） | src/fetch_quests.mjs |
-| [FFXIclopedia](https://ffxiclopedia.fandom.com/) | CC BY-SA 3.0 | ※印の入手方法・オデシー・Nolan・ユニティ・Oboro・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアスのオーグメント（src/augwiki.json・tools/augwiki/）・錬成・一部NM（src/wiki_nms.json）・クエストの補足・シナジー・釣り | src/wikiacq.mjs・wikisynth.mjs・fetch_synergy.mjs ほか |
-| [FF11用語辞典](https://wiki.ffo.jp/) | 転載・改変・引用は自由（載せた文も同じ扱いにする） | オーグメントの値の一部（Nolanの免罪装備101品＝src/augnolan.json、スカーム・Oboro製ジョブ専用装備・七宝＝src/augsets.json（tools/augwiki/sets.mjs）、首48品＝tools/augwiki/ffo_necks.json、ジョブマント22品＝src/augcape.json、醴泉島の装備39品＝src/augoseem.json（tools/augwiki/fetch_oseem.mjs）、シニスターレイン36品とジョブのマント22品＝src/augffo.json（tools/augwiki/sr_jse.mjs）、錬成の一覧＝tools/augwiki/ffo_syn.json、エアリキッドの5品＝tools/augwiki/extract.mjs、食い違いの直し）。自動取得は search.cgi と wiki.cgi を使わず、記事は1秒に1回・同時接続なし（https://wiki.ffo.jp/crawler.html） | tools/augwiki/ |
+| [FFXIclopedia](https://ffxiclopedia.fandom.com/) | CC BY-SA 3.0 | ※印の入手方法・オデシー・モンスター飼育（照合と、思い出で店に並ぶ品）・Nolan・ユニティ・Oboro・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアスのオーグメント（src/augwiki.json・tools/augwiki/）・錬成・一部NM（src/wiki_nms.json）・クエストの補足・シナジー・釣り | src/wikiacq.mjs・wikisynth.mjs・fetch_synergy.mjs ほか |
+| [FF11用語辞典](https://wiki.ffo.jp/) | 転載・改変・引用は自由（載せた文も同じ扱いにする） | オーグメントの値の一部（Nolanの免罪装備101品＝src/augnolan.json、スカーム・Oboro製ジョブ専用装備・七宝＝src/augsets.json（tools/augwiki/sets.mjs）、首48品＝tools/augwiki/ffo_necks.json、ジョブマント22品＝src/augcape.json、醴泉島の装備39品＝src/augoseem.json（tools/augwiki/fetch_oseem.mjs）、シニスターレイン36品とジョブのマント22品＝src/augffo.json（tools/augwiki/sr_jse.mjs）、モグガーデンとモンスター飼育＝tools/moggarden/、錬成の一覧＝tools/augwiki/ffo_syn.json、エアリキッドの5品＝tools/augwiki/extract.mjs、食い違いの直し）。自動取得は search.cgi と wiki.cgi を使わず、記事は1秒に1回・同時接続なし（https://wiki.ffo.jp/crawler.html） | tools/augwiki/ |
 | 公式ゲームマニュアル（PlayOnline） | 取り込まない（手本） | テキストコマンドの説明は自分の言葉で書く | src/commands.mjs |
 | FF11用語辞典（wiki.ffo.jp）・BG Wiki・FFXIAH | 取り込まない（リンクだけ） | 「くわしく見る」のリンク。用語辞典は説明を書く時の確かめと出典表示だけ | — |
 
@@ -76,3 +76,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - `node tools/check/findtest.mjs 語の一覧.txt`（読むだけ）。0件の語を見つけたら、①ページに載っている名前なら src/find.mjs の XL か ALIAS に足す ②略した言い方なら src/find.js の SAME に足す。
 - 新しい一覧ページを作ったら、XL に1行足して、行の名前でも引けるようにする（印章BF・ENM・上位BF・花鳥風月・ヴォイドウォッチは、足し忘れていた）。
+
+## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
+
+- 作りは src/moggarden.mjs。元は src/moggarden.json（畑の種45種・木立・鉱脈・網・漂着物）と src/mogmon.json（モンスター飼育84種）。どちらも番号だけ持ち、名前はゲームのデータから出す。
+- 作り直す時：用語辞典の記事を作業フォルダの mg/記事番号.html に置き（1秒に1回・search.cgi は使わない）、`node tools/moggarden/points.mjs <作業フォルダ>` と `node tools/moggarden/make.mjs <作業フォルダ>`。後ろの方は FFXIclopedia「Monster Rearing/◯◯」（wk.json）と84種を突き合わせ、食い違いを全部出す。
+- 品のページの「モグガーデンで手に入る」と一覧の一言は mogUse から自動で出る。

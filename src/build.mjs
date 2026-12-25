@@ -61,6 +61,7 @@ import { writePopnm } from './popnm.mjs';
 import { writeRegimes } from './regimes.mjs';
 import { writeZnm } from './znm.mjs';
 import { writeGarrison } from './garrison.mjs';
+import { writeMogGarden, mogUse } from './moggarden.mjs';
 import { writeSkill } from './skill.mjs';
 import { writeStatus } from './status.mjs';
 import { writeTravel } from './travel.mjs';
@@ -199,7 +200,7 @@ const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return
 // 外のウィキの入手方法（src/obtain.json）。アイテムのページを作る時に1回だけ用意する
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
-let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }); // 印章BF・ENM・宝箱（src/bfacq.mjs）
+let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }); // 印章BF・ENM・宝箱（src/bfacq.mjs）
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -216,7 +217,7 @@ const acqHtml = id => {
   const fw = fishOf.get(id);
   if (fw) h += '<h3>釣りで取れる' + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') : '<li class="nl">釣れる場所は元データに無し</li>') + '</ul><p class="note">釣りスキルの目安 ' + fw.skill + '。エサ・竿と、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
-  h += nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE });
+  h += nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id);
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
   if (steal.length) h += '<h3>ぬすむ</h3><ul class="acq">' + steal.slice(0, 20).map(([m, z]) => '<li><b>' + esc(mobName(m)) + '</b> <span class="zn">' + esc(zoneJaById(z)) + '</span></li>').join('') + '</ul>';
   if (dl.length || steal.length) h += '<p class="note">ドロップ・ぬすむは有志が公開しているデータから。モンスター名は英語、出やすさは目安です。' + (dl.some(x => x[4]) ? '※のNMのドロップは FFXIclopedia（CC BY-SA 3.0）から（出やすさの記載なし）。' : '') + '</p>';
@@ -236,6 +237,7 @@ const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落と�
   if ((mobsData.steal[id] || []).length) p.push('ぬすむ');
   if ((helmOf.get(id) || []).length) p.push('採集');
   if (gardenOf.get(id)) p.push('栽培');
+  if (mgu().has(id)) p.push('モグガーデン');
   if (fishOf.has(id)) p.push('釣り');
   return p.length ? '入手：' + p.join('・') + '。' : '';
 };
@@ -836,7 +838,7 @@ const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足',
 // トップの「そのほか」の節を、用途ごとの小見出しに分ける（2026-12-23 ボス「その他関係も上手く整理しといて」）。表に無いページは最後の組へ
 const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
-  ['毎日やる事・イベント・お金', ['daily', 'gobbie', 'currency', 'season']],
+  ['毎日やる事・イベント・お金', ['daily', 'moggarden', 'mogmonster', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'hightier', 'sealbf', 'enm', 'garrison', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
   ['NM・モンスターから取る', ['nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
@@ -874,6 +876,8 @@ const regP = writeRegimes({ SITE, DATA, ROOT, head, foot, esc, BASE, ORIGIN, SIT
 ex.home = ex.home.replace('</div></section>', () => regP.tile + '</div></section>'); ex.urls.push(...regP.urls); console.log('自主訓練', regP.zones, regP.count);
 const znmP = writeZnm({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobsData, mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => znmP.tile + '</div></section>'); ex.urls.push(...znmP.urls); console.log('花鳥風月', znmP.count);
+const mgP = writeMogGarden({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => mgP.tile + '</div></section>'); ex.urls.push(...mgP.urls); console.log('モグガーデン・飼育', mgP.count);
 const garP = writeGarrison({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobsData, mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => garP.tile + '</div></section>'); ex.urls.push(...garP.urls); console.log('ガリスン', garP.count);
 const nmP = writeNmLists({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
@@ -992,8 +996,8 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <li>装備・アイテムの名前と性能の文：有志が公開しているゲームデータ（BSD 3-Clause）</li>
 <li>ドロップ・ぬすむ・お店・合成・採集・オーグメント・見た目が同じ装備など：有志が公開しているサーバー再現データ（GPL-3.0）。モンスター名は英語のまま、出やすさは目安です。</li>
 <li>クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬）：有志が公開している日本語のクエスト一覧データ（GPL-3.0）</li>
-<li>※印の入手方法・オデシー・Nolan・ユニティ・Oboro・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアス・アビセアの討伐証の防具・レリック装束・鍵の箱などで出る古い装備のオーグメント・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
-<li>オーグメントの値の一部（元データに値が無い首の装備やジョブマント・Nolanで強化する免罪装備・Oboro製ジョブ専用装備・スカームの武器と防具・七宝で付ける七支公の装備・リンバスの免罪防具とアウゲー武器・醴泉島の装備・アルビオン・スカームの装備・シニスターレインの報酬・幻光結晶のジョブのマント・レリック装束+2・リンバスの装備・メイジャンの試練の武器・追加シナリオの防具・「とある契約」の武器など、値が違った所）：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>。転載・改変・引用が自由な文章として公開されている物で、この部分も同じ条件で使えます。</li>
+<li>※印の入手方法・オデシー・Nolan・ユニティ・Oboro・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアス・アビセアの討伐証の防具・レリック装束・鍵の箱などで出る古い装備のオーグメント・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り・モンスター飼育（照合と、店に並ぶ品）：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
+<li>モグガーデンとモンスター飼育の内容、オーグメントの値の一部（元データに値が無い首の装備やジョブマント・Nolanで強化する免罪装備・Oboro製ジョブ専用装備・スカームの武器と防具・七宝で付ける七支公の装備・リンバスの免罪防具とアウゲー武器・醴泉島の装備・アルビオン・スカームの装備・シニスターレインの報酬・幻光結晶のジョブのマント・レリック装束+2・リンバスの装備・メイジャンの試練の武器・追加シナリオの防具・「とある契約」の武器など、値が違った所）：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>。転載・改変・引用が自由な文章として公開されている物で、この部分も同じ条件で使えます。</li>
 <li>テキストコマンドの説明：公式のゲームマニュアルを手本に、自分の言葉で書いています。用語の説明の一部は FF11用語辞典を確かめて書き、ページに出典を付けています。NMの名前のカタカナの読みも、FF11用語辞典の記事名の読みからです。</li>
 <li>各ページの「くわしく見る」の外のサイト（FF11用語辞典・BG Wiki・FFXIAH）は、リンクだけで記事の中身は取り込んでいません（FF11用語辞典は、上に書いたオーグメントの値などを除く）。</li>
 </ul>
