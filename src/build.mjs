@@ -301,18 +301,20 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function parseStats(text) {
   // 「詠唱中断率10%ダウン」「移動速度8%アップ」は数字が名前の途中にあり読めないので、「詠唱中断率-10%」「移動速度+8%」の形に直してから読む
   text = text.replace(/(召喚魔法の)?詠唱中断率(\d+)%ダウン/g, (_, p, n) => (p || '') + '詠唱中断率-' + n + '%')
-    .replace(/移動速度(\d+)%アップ/g, '移動速度+$1%');
+    .replace(/移動速度(\d+)%アップ/g, '移動速度+$1%')
+    .replace(/時々(\d+)-(\d+)回攻撃/g, '時々$1～$2回攻撃'); // 「時々2-3回攻撃」の「-3」を数字と読まない
   const main = {}, pet = {}, cond = {};
-  let state = main, petTag = '';
+  let state = main, petTag = '', condEnd = -1;
   const def = /^(?:\S+装備不可\s+)?防(\d+)/.exec(text); // 「両足装備不可 防1」の形もある
   if (def) main['防'] = Number(def[1]);
   const re = /(ペット|召喚獣|オートマトン|飛竜|羅盤)[:：]|([^\s:：+\-＋（）()\[\]「」]+?(?:（[^）]*）)?[:：])|([^\s\n+\-:：＋"「」（）()\[\]]+?)([+\-＋]\d+)(?:[～〜][+\-]?(\d+))?(%?)/g;
   for (const m of text.matchAll(re)) {
+    if (m[1] && m.index === condEnd) { condEnd = -1; continue; } // 「ユニティランク:召喚獣:魔攻+」は条件付きのまま
     if (m[1]) { state = pet; petTag = m[1] === 'ペット' ? '' : m[1]; continue; }
-    if (m[2]) { state = cond; petTag = ''; continue; } // ペットの後の「アフターマス:」「ユニティランク:」なども条件付きへ
+    if (m[2]) { state = cond; petTag = ''; condEnd = m.index + m[0].length; continue; } // ペットの後の「アフターマス:」「ユニティランク:」なども条件付きへ
     const key = (state === pet && petTag ? petTag + 'の' : '') + m[3] + (m[6] ? '%' : '');
     const val = Number(m[4].replace('＋', '+').replace(/\d+$/, n => m[5] || n)); // 「STR+2～5」はLvで伸びる物なので、上の値を使う（ラジャスリングなど）
-    if (key === '防') continue;
+    if (key === '防' && state === main && '防' in main) continue; // 「防+10」とだけ書いた物は、その数を防にする
     if (!(key in state)) state[key] = val; // 同じ物が2回ある時は先の値
   }
   return { main, pet, cond };
@@ -338,7 +340,7 @@ const petCount = new Map();
 for (const e of equip) for (const k of Object.keys(e.st.pet)) petCount.set(k, (petCount.get(k) || 0) + 1);
 
 // 低い方が良い性能（並べ替えの既定を小さい順にする）
-const LOWER_BETTER = /^(被.*ダメージ|敵対心|.*詠唱時間|.*詠唱中断率|.*使用間隔|召喚獣維持費|.*再詠唱間隔|隔)/;
+const LOWER_BETTER = /^(?!.*(?:TPに変換|無効|吸収|敵対心が))(被.*ダメージ|被クリティカルヒット|.*敵対心|.*詠唱時間|.*詠唱中断率|.*使用間隔|.*維持費|.*再詠唱間隔|.*攻撃間隔|隔|オーバーロード確率|ステップ消費TP|合成素材消失率|スロウ%|アドル%|.*の消費MP|.*のMP消費量)/;
 
 fs.rmSync(SITE, { recursive: true, force: true });
 fs.mkdirSync(path.join(SITE, 'item'), { recursive: true });
@@ -851,7 +853,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
  <div class="row"><label>防具<details class="qh"><summary title="説明">？</summary><p>部位（頭・胴・指輪など）で絞ります。防具と武器を合わせて2つ以上押すと「どれかの部位」になります。何も押さなければ全部の部位です。</p></details></label><div id="cats-armor" class="chips"></div></div>
  <div class="row"><label>武器</label><div id="cats-weapon" class="chips"></div></div>
  <div class="row"><label>性能<details class="qh"><summary title="説明">？</summary><p>ここで選べるのは1つです（ほかの性能も付いている物に絞る時は、下の「あわせて」）。その性能が付いている装備だけになり、値の大きい順に並びます（被ダメージなど小さい方が良い性能は、自動で小さい順）。押し直すと外れます。ボタンに無い性能は「そのほか」から。表の数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）は入りません（オーグメントは<a href="${BASE}augstat.html">オーグメントの性能から探す</a>）。</p></details></label><div class="statpick" id="statpick"></div></div>
- <div class="row"><label>あわせて<details class="qh"><summary title="説明">？</summary><p>ここで選んだ性能も付いている装備だけにします。いくつでも足せます（例：性能でヘイスト、ここで命中とストアTP）。並びは上の「性能」の値の順です。付けた物は押すと外れます。</p></details></label><div id="alsobox" class="chips"></div><select id="also" aria-label="あわせて付いていてほしい性能"><option value="">＋ 性能を足す</option></select></div>
+ <div class="row"><label>あわせて<details class="qh"><summary title="説明">？</summary><p>ここで選んだ性能も付いている装備だけにします。いくつでも足せます（例：性能でヘイスト、ここで命中とストアTP）。並びは上の「性能」の値の順です（「性能」を選んでいない時は、ILの高い順）。付けた物は押すと外れます。</p></details></label><div id="alsobox" class="chips"></div><select id="also" aria-label="あわせて付いていてほしい性能"><option value="">＋ 性能を足す</option></select></div>
  <div class="row"><label>並び</label><select id="dir"><option value="desc">大きい順</option><option value="asc">小さい順</option></select></div>
  <div class="row"><label>装備Lv<details class="qh"><summary title="説明">？</summary><p>装備できるレベルの範囲です。99と打てばLv99の装備だけになります。「IL装備だけ」はアイテムレベル（IL）の付いた物だけに絞ります。</p></details></label><input id="lvmin" type="number" min="1" max="99" value="1">〜<input id="lvmax" type="number" min="1" max="99" value="99">
   <label class="ck"><input id="il" type="checkbox">IL装備だけ</label><label class="ck"><input id="alljob" type="checkbox">全ジョブ装備できる物だけ</label></div>

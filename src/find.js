@@ -147,13 +147,21 @@
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('a[href*="#"]'); if (t && t.href === location.href) setTimeout(jump, 0); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jump); else jump();
 
+  // ── 装備のページ：「性能が近い装備」の上から4品と、性能で探すの「比べる」の表で並べて見る入口（2026-12-26）
+  const me = location.pathname.match(/\/item\/(\d+)\.html$/), simH = me && [...document.querySelectorAll('main h2')].find(h => h.textContent.startsWith('性能が近い装備'));
+  if (simH && simH.nextElementSibling) {
+    const ids = [...new Set([...simH.nextElementSibling.querySelectorAll('.r:not(.h) .c-n a')].map(a => (a.pathname.match(/\/item\/(\d+)\.html$/) || [])[1]).filter(x => x && x !== me[1]))].slice(0, 4);
+    if (ids.length) { const p = document.createElement('p'), l = document.createElement('a'); p.className = 'same'; l.href = '/search.html?cmp=' + [me[1], ...ids].join(','); l.textContent = 'この装備と近い' + ids.length + '品を、横に並べて比べる'; p.append(l); simH.after(p); }
+  }
+
   // ── オーグメントの検索・食事の検索：結果がまだ画面の下にある間だけ、件数と「結果を見る」を出す（性能で探すは app.js・2026-12-26）
   const rc = document.getElementById('apick') ? document.getElementById('acount') : document.getElementById('fpick') ? document.getElementById('fcount') : null;
-  if (rc && 'IntersectionObserver' in window) {
-    const w = document.createElement('div'), b = document.createElement('button'); let below = false;
+  if (rc) {
+    const w = document.createElement('div'), b = document.createElement('button'); let wait = 0;
     w.className = 'fbar'; b.type = 'button'; b.hidden = true; w.append(b); document.body.append(w);
-    const paint = () => { const n = rc.querySelector('b'); b.hidden = !below || !n; if (n) b.textContent = n.textContent + '品 ▼ 結果を見る'; };
-    new IntersectionObserver(es => { const e = es[es.length - 1]; below = !e.isIntersecting && e.boundingClientRect.top > 0; paint(); }).observe(rc);
+    const paint = () => { const n = rc.querySelector('b'); b.hidden = !n || rc.getBoundingClientRect().top <= innerHeight; if (n) b.textContent = n.textContent + '品 ▼ 結果を見る'; };
+    const check = () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; paint(); }); };
+    window.addEventListener('scroll', check, { passive: true }); window.addEventListener('resize', check); paint();
     new MutationObserver(paint).observe(rc, { childList: true });
     b.addEventListener('click', () => rc.scrollIntoView({ block: 'start' }));
   }

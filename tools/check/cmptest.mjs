@@ -22,7 +22,7 @@ const read="(()=>{const T=document.querySelector('.cmpt');return T?{h:[...T.quer
 for(let n=0;n<45;n++){const m=2+rnd(5);const pickd=[...new Set(Array.from({length:m},()=>eq[rnd(eq.length)]))];
  await open('search.html?cmp='+pickd.map(r=>r.id).join(','));const g=await ev(read);
  const keys=[...new Set(pickd.flatMap(r=>[...r.st.keys()]))];let why='';if(g.h.join()!==pickd.map(r=>r.name).join())why='名前';if(g.over>0)why='はみ出し';if(errs.length)why=errs[0];
- const got=new Map(g.r.map(x=>x));for(const key of keys){const nm=S[key][0],pc=/%$/.test(nm),v=pickd.map(r=>r.st.get(key)),num=v.map(x=>x??0),same=num.every(x=>x===num[0]),bst=S[key][2]?Math.min(...num):Math.max(...num);const want=v.map(x=>x===undefined?'—':(x>0&&nm!=='防'?'+':'')+x+(pc?'%':'')+(!same&&x===bst?'*':''));
+ const got=new Map(g.r.map(x=>x));for(const key of keys){const nm=S[key][0],pc=/%$/.test(nm),v=pickd.map(r=>r.st.get(key)),num=v.map(x=>x??0),same=num.every(x=>x===num[0]),bst=S[key][2]?Math.min(...num):Math.max(...num);const want=v.map(x=>x===undefined?'—':(x>0&&nm!=='防'?'+':'')+x+(pc?'%':'')+(!same&&x===bst&&!/敵対心$/.test(nm)?'*':''));
   const hit=g.r.some(x=>x[0]===nm.replace(/%$/,'')&&x[1].join()===want.join());if(!hit)why=nm+' '+want.join()+' / '+JSON.stringify(got.get(nm.replace(/%$/,'')));}
  const extra=g.r.filter(x=>!['種類','Lv／IL','D／隔','ジョブ','ほか'].includes(x[0])).length;if(extra!==keys.length)why='行の数 '+extra+' '+keys.length;
  if(why){bad++;console.log('違う',pickd.map(r=>r.id).join(),why)}else ok++;}

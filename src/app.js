@@ -119,7 +119,7 @@
     state.lvmin = Number($('lvmin').value) || 1; state.lvmax = Number($('lvmax').value) || 99; state.pet = Number($('pet').value) || 0;
     const jm = [...state.jobs].reduce((a, j) => a | (1 << Number(j)), 0);
     const q = wordsOf(state.q);
-    const sk = state.stat;
+    const sk = state.stat; $('dir').disabled = sk === '';
     // skip＝その条件だけ外して数える時の名前（0件の時の案内で使う）
     const match = (it, skip) =>
       (skip === 'job' || !jm || it.jobs & jm) && (skip === 'cat' || !state.cats.size || state.cats.has(it.cat)) &&
@@ -184,7 +184,7 @@
     if (state.cats.size) p.set('cat', [...state.cats].join(','));
     if (state.stat !== '') p.set('stat', STATS[state.stat][0]);
     if (state.also.length) p.set('with', state.also.map(k => STATS[k][0]).join(','));
-    if (state.dir !== (sk0() ? 'asc' : 'desc')) p.set('dir', state.dir); // 並びを手で変えた時も、戻った時に同じ並びで出す
+    if (state.stat !== '' && state.dir !== (sk0() ? 'asc' : 'desc')) p.set('dir', state.dir); // 並びを手で変えた時も、戻った時に同じ並びで出す
     if (state.lvmin !== 1) p.set('lvmin', state.lvmin);
     if (state.lvmax !== 99) p.set('lvmax', state.lvmax);
     if (state.il) p.set('il', '1');
@@ -195,9 +195,9 @@
     History.prototype.replaceState.call(history, null, '', p.toString() ? '?' + p : location.pathname);
   }
   // 操作欄が長い画面（スマホ）では、選んでも下の結果が見えない。結果がまだ画面の下にある間だけ、件数と結果へのボタンを出す（2026-12-26）
-  let resBelow = false;
-  function paintRes() { const any = [...new URLSearchParams(location.search).keys()].some(k => k !== 'cmp'); $('resbar').hidden = !resBelow || !any; $('resbar').textContent = result.length.toLocaleString() + '件 ▼ 結果を見る'; }
-  if ('IntersectionObserver' in window) new IntersectionObserver(es => { const e = es[es.length - 1]; resBelow = !e.isIntersecting && e.boundingClientRect.top > 0; paintRes(); }).observe($('count'));
+  function paintRes() { const resBelow = $('count').getBoundingClientRect().top > innerHeight; const any = [...new URLSearchParams(location.search).keys()].some(k => k !== 'cmp'); $('resbar').hidden = !resBelow || !any; $('resbar').textContent = result.length.toLocaleString() + '件 ▼ 結果を見る'; }
+  let resWait = 0; const resCheck = () => { if (!resWait) resWait = requestAnimationFrame(() => { resWait = 0; paintRes(); }); }; // 一気に飛んだ時も合うよう、動くたびに位置を見る
+  window.addEventListener('scroll', resCheck, { passive: true }); window.addEventListener('resize', resCheck);
   $('resbar').addEventListener('click', () => $('count').scrollIntoView({ block: 'start' }));
   // ── 選んだ装備を横に並べて比べる（6品まで。?cmp=番号,番号 で同じ画面を開ける・2026-12-26）
   const ORD = ['防', ...GENRES.flatMap(([, l]) => l)], ordOf = k => { const i = ORD.indexOf(STATS[k][0]); return i < 0 ? 999 : i; }; // 並びは上のボタンと同じ順
@@ -210,9 +210,9 @@
     bar.textContent = '比べる ' + n + '品：表を見る';
     const keys = [...new Set(its.flatMap(it => it.order))].map(Number).sort((a, b) => ordOf(a) - ordOf(b) || a - b);
     const cell = (k, v) => v === undefined ? '—' : (STATS[k][0] === '防' ? v : fmt(v)) + (/%$/.test(STATS[k][0]) ? '%' : '');
-    const line = k => {
+    const line = k => { // 敵対心は、上げたい人と下げたい人がいるので色を付けない
       const vs = its.map(it => it.st[k]), num = vs.map(v => v || 0), best = STATS[k][2] ? Math.min(...num) : Math.max(...num), diff = num.some(v => v !== num[0]);
-      return diff || !state.diff ? `<tr><th>${esc(pretty(STATS[k][0]))}</th>${vs.map(v => `<td>${diff && v !== undefined && v === best ? `<b class="hit">${cell(k, v)}</b>` : cell(k, v)}</td>`).join('')}</tr>` : '';
+      return diff || !state.diff ? `<tr><th>${esc(pretty(STATS[k][0]))}</th>${vs.map(v => `<td>${diff && v !== undefined && v === best && !/敵対心$/.test(STATS[k][0]) ? `<b class="hit">${cell(k, v)}</b>` : cell(k, v)}</td>`).join('')}</tr>` : '';
     };
     const info = (ja, f) => { const vs = its.map(f); return vs.some(Boolean) ? `<tr><th>${ja}</th>${vs.map(v => `<td>${v || '—'}</td>`).join('')}</tr>` : ''; };
     box.innerHTML = `<h2>装備を比べる（${n}品）</h2>${n < 2 ? '<p class="note">下の一覧で、もう1つ「比べる」を押すと、性能が横に並びます（6品まで）。</p>' : ''}
@@ -227,6 +227,8 @@
   $('list').addEventListener('click', e => { const b = e.target.closest('.cmpb'); if (b) toggleCmp(Number(b.dataset.id)); });
   $('cmp').addEventListener('click', e => { const b = e.target.closest('[data-off]'); if (!b) return; if (b.dataset.off === 'all') { state.cmp = []; paintCmp(); saveUrl(); } else toggleCmp(Number(b.dataset.off)); });
   $('cmp').addEventListener('change', e => { if (e.target.id === 'cmpd') { state.diff = e.target.checked; paintCmp(); } });
+  // 「よく使う」を押しても、比べる物は残す
+  document.querySelectorAll('.quick a').forEach(a => a.addEventListener('click', () => { const u = new URL(a.href); if (state.cmp.length) u.searchParams.set('cmp', state.cmp.join(',')); else u.searchParams.delete('cmp'); a.href = u.href; }));
   $('cmpbar').addEventListener('click', () => $('cmp').scrollIntoView({ block: 'start' }));
   render(true);
   // 比べる表のリンク（?cmp=）で開いた時は、表の所から見せる。戻る・進むで来た時は、ブラウザが戻す位置のまま
