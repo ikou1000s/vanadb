@@ -70,6 +70,23 @@
     $('dir').value = v && STATS[v][2] ? 'asc' : 'desc';
     render(true);
   }
+  // あわせて付いていてほしい性能（いくつでも。2026-12-26）
+  state.also = (params.get('with') || '').split(',').filter(n => idxOf.has(n)).map(n => String(idxOf.get(n)));
+  const alsoSel = $('also');
+  for (const [g, l] of [...GENRES, ['そのほか', STATS.filter(([n, c]) => c >= 5 && !used.has(n)).map(([n]) => n)]]) {
+    const og = document.createElement('optgroup'); og.label = g;
+    for (const n of l) if (idxOf.has(n)) og.append(new Option(pretty(n) + (/%$/.test(n) ? '%' : ''), String(idxOf.get(n))));
+    if (og.children.length) alsoSel.append(og);
+  }
+  function paintAlso() {
+    $('alsobox').replaceChildren(...state.also.map(k => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chip on'; b.textContent = pretty(STATS[k][0]) + (/%$/.test(STATS[k][0]) ? '%' : '') + ' ×'; b.title = '押すと外れます';
+      b.onclick = () => { state.also = state.also.filter(x => x !== k); paintAlso(); render(true); };
+      return b;
+    }));
+  }
+  alsoSel.onchange = () => { const v = alsoSel.value; alsoSel.value = ''; if (v && !state.also.includes(v)) { state.also.push(v); paintAlso(); render(true); } };
+  paintAlso();
   if (state.stat && !/^\d+$/.test(state.stat)) state.stat = idxOf.has(state.stat) ? String(idxOf.get(state.stat)) : '';
   statBtns.forEach((b, k) => b.classList.toggle('on', k === state.stat));
   if (!statBtns.has(state.stat)) sel.value = state.stat;
@@ -101,10 +118,13 @@
     const jm = [...state.jobs].reduce((a, j) => a | (1 << Number(j)), 0);
     const q = wordsOf(state.q);
     const sk = state.stat;
-    result = items.filter(it =>
-      (!jm || it.jobs & jm) && (!state.cats.size || state.cats.has(it.cat)) &&
-      it.lv >= state.lvmin && it.lv <= state.lvmax && (!state.il || it.il) && (!state.all || (it.jobs & ALLJ) === ALLJ) &&
-      (!q.length || (it.nq = it.nq || nrm(it.name) + '|' + nrm(it.en), q.every(w => it.nq.includes(w)))) && (sk === '' || sk in it.st) && (!state.pet || it.pet & state.pet));
+    // skip＝その条件だけ外して数える時の名前（0件の時の案内で使う）
+    const match = (it, skip) =>
+      (skip === 'job' || !jm || it.jobs & jm) && (skip === 'cat' || !state.cats.size || state.cats.has(it.cat)) &&
+      (skip === 'lv' || (it.lv >= state.lvmin && it.lv <= state.lvmax)) && (skip === 'il' || !state.il || it.il) && (skip === 'all' || !state.all || (it.jobs & ALLJ) === ALLJ) &&
+      (skip === 'q' || !q.length || (it.nq = it.nq || nrm(it.name) + '|' + nrm(it.en), q.every(w => it.nq.includes(w)))) && (skip === 'stat' || sk === '' || sk in it.st) &&
+      state.also.every(k => skip === 'with' + k || k in it.st) && (skip === 'pet' || !state.pet || it.pet & state.pet);
+    result = items.filter(it => match(it, ''));
     const asc = state.dir === 'asc';
     result.sort(sk === '' ? (a, b) => b.il - a.il || b.lv - a.lv || b.id - a.id
       : (a, b) => (asc ? a.st[sk] - b.st[sk] : b.st[sk] - a.st[sk]) || b.il - a.il || b.lv - a.lv);
@@ -117,31 +137,51 @@
     $('list').insertAdjacentHTML('beforeend', next.map(row).join(''));
     shown += next.length;
     $('count').innerHTML = `<b>${result.length.toLocaleString()}</b>件（全${items.length.toLocaleString()}件）${sk !== '' ? `　<b>${esc(pretty(STATS[sk][0]))}</b> の${state.dir === 'asc' ? '小さい' : '大きい'}順` : ''}`;
+    if (reset && !result.length) hint(match);
     $('more').hidden = shown >= result.length;
   }
   $('more').onclick = () => render(false);
+  // 0件の時：どの条件を外すと何件出るかをボタンで出す（2026-12-26）
+  function hint(match) {
+    const off = id => $(id).querySelectorAll('.on').forEach(b => b.classList.remove('on'));
+    const nm = k => pretty(STATS[k][0]);
+    const conds = [
+      state.jobs.size && ['job', 'ジョブ', () => { state.jobs.clear(); off('jobs'); }], state.cats.size && ['cat', '部位・武器', () => { state.cats.clear(); off('cats-armor'); off('cats-weapon'); }],
+      state.stat !== '' && ['stat', nm(state.stat), () => setStat('')], ...state.also.map(k => ['with' + k, nm(k), () => { state.also = state.also.filter(x => x !== k); paintAlso(); }]),
+      (state.lvmin !== 1 || state.lvmax !== 99) && ['lv', '装備Lv', () => { $('lvmin').value = 1; $('lvmax').value = 99; }], state.il && ['il', 'IL装備だけ', () => { $('il').checked = false; }],
+      state.all && ['all', '全ジョブ装備できる物だけ', () => { $('alljob').checked = false; }], state.pet && ['pet', 'ペット', () => { $('pet').value = ''; }], state.q && ['q', '名前', () => { $('q').value = ''; }],
+    ].filter(Boolean).map(c => [...c, items.filter(it => match(it, c[0])).length]).filter(c => c[3]).sort((a, b) => b[3] - a[3]);
+    const p = document.createElement('p'); p.className = 'note hint0';
+    p.append(conds.length ? '合う装備がありません。1つ外すと出ます：' : '合う装備がありません。条件を2つ以上外してみてください。');
+    for (const [, ja, undo, n] of conds) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = '「' + ja + '」を外す（' + n.toLocaleString() + '件）'; b.onclick = () => { undo(); render(true); }; p.append(b); }
+    $('list').append(p);
+  }
 
   function row(it) {
     const sk = state.stat;
     const v = sk !== '' ? `<div class="c-v">${fmt(it.st[sk])}${/%$/.test(STATS[sk][0]) ? '%' : ''}</div>` : '';
     const st = it.order.map(k => [k, it.st[k]]).map(([k, val]) => {
       const n = STATS[k][0];
-      return n === '防' ? `防${val}` : `${n.replace(/%$/, '')}${fmt(val)}${/%$/.test(n) ? '%' : ''}`;
+      const t = esc(n === '防' ? `防${val}` : `${n.replace(/%$/, '')}${fmt(val)}${/%$/.test(n) ? '%' : ''}`);
+      return k === sk || state.also.includes(k) ? `<b class="hit">${t}</b>` : t; // 選んだ性能は目立たせる
     }).join(' ');
     return `<div class="r${sk !== '' ? ' hasv' : ''}"><div class="c-n"><a href="item/${it.id}.html">${esc(it.name)}</a><small>${esc(it.en)}</small></div>`
       + `<div class="c-lv">${it.lv}</div><div class="c-il">${it.il || ''}</div><div class="c-df">${esc(catJa.get(it.cat) || '')}${it.dmg ? `<br>D${it.dmg} 隔${it.delay}` : ''}</div>`
-      + `<div class="c-jb">${jobCells(it.jobs)}</div>${v}<div class="c-fx">${esc(st)}${it.pet ? ' <b class="tag">' + petTag(it.pet) + 'の性能あり</b>' : ''}${it.cond ? ' <b class="tag">条件付きの性能あり</b>' : ''}</div></div>`;
+      + `<div class="c-jb">${jobCells(it.jobs)}</div>${v}<div class="c-fx">${st}${it.pet ? ' <b class="tag">' + petTag(it.pet) + 'の性能あり</b>' : ''}${it.cond ? ' <b class="tag">条件付きの性能あり</b>' : ''}</div></div>`;
   }
   const PET_JA = [[1, 'ペット'], [2, '召喚獣'], [4, 'オートマトン'], [8, '飛竜'], [16, '羅盤']];
   const petTag = m => PET_JA.filter(([b]) => m & b).map(([, ja]) => ja).join('・');
   const fmt = v => (v > 0 ? '+' : '') + v;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  const sk0 = () => state.stat !== '' && STATS[state.stat][2]; // 小さい方が良い性能か
   function saveUrl() {
     const p = new URLSearchParams();
     if (state.jobs.size) p.set('job', [...state.jobs].join(','));
     if (state.cats.size) p.set('cat', [...state.cats].join(','));
     if (state.stat !== '') p.set('stat', STATS[state.stat][0]);
+    if (state.also.length) p.set('with', state.also.map(k => STATS[k][0]).join(','));
+    if (state.dir !== (sk0() ? 'asc' : 'desc')) p.set('dir', state.dir); // 並びを手で変えた時も、戻った時に同じ並びで出す
     if (state.lvmin !== 1) p.set('lvmin', state.lvmin);
     if (state.lvmax !== 99) p.set('lvmax', state.lvmax);
     if (state.il) p.set('il', '1');

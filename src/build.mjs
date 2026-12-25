@@ -667,6 +667,7 @@ const jobId = ens => JOB_LIST.find(j => j.ens === ens).id;
 const homeSec = (html, id) => { const m = html.match(new RegExp(`<section class="box" id="${id}">[\\s\\S]*?</section>`)); return m ? m[0] : ''; };
 const QUICK = [
   ['忍者・頭のヘイスト', qs({ job: jobId('NIN'), cat: 'head', stat: 'ヘイスト%' })],
+  ['忍者・ヘイストと命中とストアTPが全部付く', qs({ job: jobId('NIN'), stat: 'ヘイスト%', with: '命中,ストアTP' })],
   ['赤魔・胴のファストキャスト', qs({ job: jobId('RDM'), cat: 'body', stat: 'ファストキャスト%' })],
   ['黒魔・MBダメージ', qs({ job: jobId('BLM'), stat: 'マジックバーストダメージ' })],
   ['全ジョブ装備・被ダメージ', qs({ stat: '被ダメージ%', all: 1 })],
@@ -849,7 +850,8 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
  <div class="row"><label>ジョブ<details class="qh"><summary title="説明">？</summary><p>押したジョブが装備できる物に絞ります。2つ以上押すと「どれかのジョブが装備できる物」になります（全部のジョブが装備できる物だけにしたい時は下の「全ジョブ装備できる物だけ」）。もう一度押すと外れます。</p></details></label><div id="jobs" class="chips"></div></div>
  <div class="row"><label>防具<details class="qh"><summary title="説明">？</summary><p>部位（頭・胴・指輪など）で絞ります。防具と武器を合わせて2つ以上押すと「どれかの部位」になります。何も押さなければ全部の部位です。</p></details></label><div id="cats-armor" class="chips"></div></div>
  <div class="row"><label>武器</label><div id="cats-weapon" class="chips"></div></div>
- <div class="row"><label>性能<details class="qh"><summary title="説明">？</summary><p>選べるのは1つです。その性能が付いている装備だけになり、値の大きい順に並びます（被ダメージなど小さい方が良い性能は、自動で小さい順）。押し直すと外れます。ボタンに無い性能は「そのほか」から。表の数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）は入りません（オーグメントは<a href="${BASE}augstat.html">オーグメントの性能から探す</a>）。</p></details></label><div class="statpick" id="statpick"></div></div>
+ <div class="row"><label>性能<details class="qh"><summary title="説明">？</summary><p>ここで選べるのは1つです（ほかの性能も付いている物に絞る時は、下の「あわせて」）。その性能が付いている装備だけになり、値の大きい順に並びます（被ダメージなど小さい方が良い性能は、自動で小さい順）。押し直すと外れます。ボタンに無い性能は「そのほか」から。表の数字は装備そのものの値で、オーグメント・セット効果・条件付き（○○時）は入りません（オーグメントは<a href="${BASE}augstat.html">オーグメントの性能から探す</a>）。</p></details></label><div class="statpick" id="statpick"></div></div>
+ <div class="row"><label>あわせて<details class="qh"><summary title="説明">？</summary><p>ここで選んだ性能も付いている装備だけにします。いくつでも足せます（例：性能でヘイスト、ここで命中とストアTP）。並びは上の「性能」の値の順です。付けた物は押すと外れます。</p></details></label><div id="alsobox" class="chips"></div><select id="also" aria-label="あわせて付いていてほしい性能"><option value="">＋ 性能を足す</option></select></div>
  <div class="row"><label>並び</label><select id="dir"><option value="desc">大きい順</option><option value="asc">小さい順</option></select></div>
  <div class="row"><label>装備Lv<details class="qh"><summary title="説明">？</summary><p>装備できるレベルの範囲です。99と打てばLv99の装備だけになります。「IL装備だけ」はアイテムレベル（IL）の付いた物だけに絞ります。</p></details></label><input id="lvmin" type="number" min="1" max="99" value="1">〜<input id="lvmax" type="number" min="1" max="99" value="99">
   <label class="ck"><input id="il" type="checkbox">IL装備だけ</label><label class="ck"><input id="alljob" type="checkbox">全ジョブ装備できる物だけ</label></div>
