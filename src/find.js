@@ -29,14 +29,14 @@
   const split = q => q.normalize('NFKC').replace(/[()/【】『』「」]+/g, ' ').split(/\s+/).map(w => w.replace(/^サポ[戦モ白黒赤シナ暗獣吟狩侍忍竜召青コカか踊学風剣]$/, 'サポートジョブ').replace(/^(.{2,})(クエスト|ミッション|スキル|装備|地図|NM)$/, '$1 $2')).filter(Boolean).join(' ');
   // 空白で区切った語をすべて含む物。分類の名前（「胴」「白魔法」など）にも当たる
   // 0件の時だけ、カタカナの書き方のゆれをそろえて探し直す（シームルグ→シムルグ、バルクルム→ヴァルクルム。2026-12-17）：ヴ→バ行・小さい字→大きい字・「ー」「ッ」は無視
-  const loose = s => s.replace(/ヴァ/g, 'バ').replace(/ヴィ/g, 'ビ').replace(/ヴェ/g, 'ベ').replace(/ヴォ/g, 'ボ').replace(/ヴ/g, 'ブ').replace(/[ーッ]/g, '').replace(/[ァィゥェォャュョヮ]/g, c => String.fromCharCode(c.charCodeAt(0) + 1));
+  const loose = s => s.replace(/[ァィゥェォャュョヮッ]/g, c => String.fromCharCode(c.charCodeAt(0) + 1)).replace(/ヴア/g, 'バ').replace(/ヴイ/g, 'ビ').replace(/ヴエ/g, 'ベ').replace(/ヴオ/g, 'ボ').replace(/ヴ/g, 'ブ').replace(/[ーツ]|[^\p{L}\p{N}]/gu, ''); // 「+1」の + や「：」「【】」も無視。「ッ」は「ツ」と打つ人もいるので、両方外す（2026-12-26）
   let near = ''; // 直前の結果が探し直した物なら、その断り書き
   const searchNear = q => {
     const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(loose);
-    if (!words.length || !words.every(w => /^[ァ-ヶ]{3,}$/.test(w))) return []; // カタカナ（ひらがな）で3文字以上の語だけ
+    if (!words.length || words.some(w => !w) || !words.some(w => w.length > 2 && /[ァ-ヶ]/.test(w) || w.length > 3 && /[一-龠]/.test(w))) return []; // カタカナを含む3文字以上か、漢字を含む4文字以上の語がある時だけ（英数字や「+1」が混じってもよい。2026-12-26。前は全部カタカナの語だけで、装備の名前の多くに効かなかった）
     const out = [];
     for (const r of data.rows) {
-      if (r.l == null) r.l = loose([r.k, r.e, r.y].join('|'));
+      if (r.l == null) r.l = [r.k, r.e, r.y].map(loose).join('|');
       if (words.every(w => r.l.includes(w))) out.push(r);
     }
     return out.sort((x, y) => x.l.length - y.l.length || x[2].localeCompare(y[2], 'ja'));
@@ -44,7 +44,7 @@
   // 0件の時、後ろの数字を段階（ローマ数字・壱弐参）に読み替える（ケアル4→ケアルIV、空蝉3→空蝉の術:参、メヌエット5→猛者のメヌエットV。2026-12-17）
   const ROMA = ['', '', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix'], KAN = ['', '壱', '弐', '参'];
   const searchNum = q => {
-    const words = q.split(/[\s　]+/).map(norm).filter(Boolean), num = words.filter(w => /^[^0-9a-z]{2,}[1-9]$/.test(w));
+    const words = q.split(/[\s　]+/).map(norm).filter(Boolean), num = words.filter(w => /^[^0-9]{2,}[1-9]$/.test(w));
     if (num.length !== 1) return [];
     const base = num[0].slice(0, -1), n = +num[0].slice(-1), rest = words.filter(w => w !== num[0]).join(' ');
     const end = new RegExp('(?:' + [n > 1 ? '[^ivx]' + ROMA[n] : '', KAN[n] ? ':' + KAN[n] : ''].filter(Boolean).join('|') + ')$');
