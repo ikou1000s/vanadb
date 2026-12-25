@@ -14,11 +14,11 @@ export function kiFx({ keyItems, esc, BASE, itemLink, got }) {
   const ch = m => { const c = cheers(m); return [c.own.map(esc).join('・'), c.fel.length ? 'フェイス：' + c.fel.map(esc).join('・') : ''].filter(Boolean).join('・'); };
   return id => { const n = (keyItems.get(id) || {}).ja || ''; let h = '';
     const c = /^チャチャルンの応援：(.+)$/.exec(n), o = /^(.+)の思い出$/.exec(n), m = byMon.get((c || o || [])[1]);
-    if (H[id]) h = esc(H[id]);
+    if (nm.has(id)) { const l = [...nm.get(id)]; h = l.length > 3 ? l.slice(0, 3).join('／') + ` ほか${l.length - 3}体` : l.join('／'); } // 一覧へのリンクが付くので先
+    else if (H[id]) h = esc(H[id]);
     else if (c && m) h = `${ch(m)}（${a('mogmonster.html', 'モンスター飼育')}の応援）`;
     else if (o && m) h = `${a('mogmonster.html', 'モンスター飼育')}の「${esc(m.ja)}」からもらう。応援「${ch(m)}」が使えるようになる`;
     else if (/^オーケストリオン譜：/.test(n)) h = 'モグハウスの調度品「オーケストリオン」で流せる曲が増える';
     else if (/^ジョブエモーション：/.test(n)) h = `「/jobemote」で、${esc(n.split('：')[1])}のエモーションができる`;
-    else if (nm.has(id)) { const l = [...nm.get(id)]; h = l.length > 3 ? l.slice(0, 3).join('／') + ` ほか${l.length - 3}体` : l.join('／'); }
     return h ? `<small class="acq1"><b>説明</b>${h}</small>` : ''; };
 }
