@@ -5,6 +5,7 @@ import { spellMore } from './spellmore.mjs';
 import { trustPage } from './trustpage.mjs';
 import { matUse } from './matuse.mjs';
 import { likeItems } from './likeitems.mjs';
+import { scrollInfo } from './scrollinfo.mjs';
 import { mapShop } from './mapshop.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import fs from 'node:fs';
@@ -186,6 +187,8 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   const MOG_EL_T = ['', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
   const useHtml = matUse({ synth, iname, ilink, esc, BASE, hasPage: x => equipById.has(x) || itemCatOf.has(x) });
   const LIKE = likeItems({ foodById, furn, mogJa, EL: MOG_EL_T, iname, items, ilink, esc, BASE });
+  const scrollIdOf = new Map(); for (const [i, k] of itemCatOf) if (k === 'scroll') scrollIdOf.set((items.get(i).en || '').replace(/^scroll of /i, '').toLowerCase(), i);
+  const SCI = scrollInfo({ ROOT: path.join(DATA, '..'), spells, scrollOf: x => scrollIdOf.get((x.en || '').toLowerCase()), JOB_LIST, ELEMENT_JA, esc, BASE });
   const infoText = (id, made, uses) => {
     const p = [];
     if (made.length) { const m = Object.entries(made[0].skills).sort((a, b) => b[1] - a[1])[0]; if (m) p.push(`合成：${m[0]}${m[1] && m[1] < 200 ? m[1] : ''}${made.length > 1 ? `ほか${made.length - 1}通り` : ''}。`); }
@@ -210,7 +213,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
 <div class="ingame">${esc(d).replace(/\n/g, '<br>') || '（説明なし）'}</div>
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法など）</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((it.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${foodById.has(id) ? `<h2>食事の効果</h2><ul class="stats">${Object.entries(foodById.get(id).s).map(([k, a]) => `<li><a href="${BASE}food.html?stat=${encodeURIComponent(k)}">${esc(k.replace(/%$/, ''))}</a> <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>${Object.keys(foodById.get(id).p).length ? `<h2>ペットへの効果</h2><ul class="stats">${Object.entries(foodById.get(id).p).map(([k, a]) => `<li>${esc(k.replace(/%$/, ''))} <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>` : ''}<p class="note">効果の名前を押すと、その効果の大きい順に食事が並びます（<a href="${BASE}food.html">食事の効果で探す</a>）。</p>` : ''}
-${sp ? `<h2>この巻物で覚える魔法</h2><p><a class="bd cat" href="${BASE}spell/${sp.id}.html">${esc(sp.ja)}</a></p>` : ''}
+${sp ? `<h2>この巻物で覚える魔法</h2><p><a class="bd cat" href="${BASE}spell/${sp.id}.html">${esc(sp.ja)}</a></p>${SCI(sp)}` : ''}
 ${gardenBySeed.has(id) ? `<h2>栽培すると取れる物（${gardenBySeed.get(id).length}通り）</h2><p class="note">植木鉢に植えて、育つ途中で与えたクリスタルの組み合わせごとに取れる物です${gardenBySeed.get(id)[0].tree ? '（この種類は2回与えます：1回目→2回目）' : '（1回与えます）'}。「なし」は与えない時。出やすさと数は載せていません。</p><ul class="acq">${gardenBySeed.get(id).map(g => `<li><b>${esc(gardenFeed(g))}</b> ${g.items.map(ilink).join('・')}</li>`).join('')}</ul>` : ''}
 ${despoilHtml(id)}
 ${furn.html(id).replace('効き目の大きさは載せていません。</p>', `効き目の大きさは載せていません。同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">属性・ストレージ・モグハンスで探す</a>。</p>`)}
