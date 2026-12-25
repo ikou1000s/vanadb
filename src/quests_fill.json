@@ -398,7 +398,7 @@
 "The Beast Within":{"items":"Blue Mage's Testimony","title":"Master of Ambition","next":"New Worlds Await"},
 "The Wayward Automaton":{"next":"Operation Teatime"},
 "Saga of the Skyserpent":{"items":"Lilac Ribbon","title":"Skyserpent Aggrandizer","next":"Ode to the Serpents","req":"Treasures of Aht Urhgan, Rughadjeen present in Al Zahbi"},
-"Ode to the Serpents":{"title":"No","next":"Concurrent:, When the Bow Breaks, Fist of the People, Next:, Soothing Waters","req":"Treasures of Aht Urhgan, Rughadjeen present in Al Zahbi"},
+"Ode to the Serpents":{"next":"Concurrent:, When the Bow Breaks, Fist of the People, Next:, Soothing Waters","req":"Treasures of Aht Urhgan, Rughadjeen present in Al Zahbi"},
 "Soothing Waters":{"items":"Colorful Hair","title":"Springserpent Sentry","next":"Embers of His Past"},
 "Embers of His Past":{"items":"Hydrangea","title":"Flameserpent Facilitator","req":"Treasures of Aht Urhgan, Gadalar present in Al Zahbi"},
 "No Strings Attached":{"items":"Antique automaton","title":"Proud Automaton Owner","next":"The Wayward Automaton"},

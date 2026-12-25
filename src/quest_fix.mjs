@@ -73,7 +73,19 @@ const REQ_ADD = {
   "outlands|The Missing Piece": "Level 10",
   "other|Picture Perfect": "Fellow Lv50",
 };
+// 前提の直し（2026-12-26）：全クエストの前提を FFXIclopedia と照らし、足りないか違う物のうち、用語辞典の記事も同じだった物
+const PRE_FIX = {
+  "sandoria|Chasing Quotas": "A Craftsman's Work", // 元データは竜騎士になるクエスト（The Holy Crest）
+  "other|Picture Perfect": "A Pose by Any Other Name",
+  "other|The Real Gift": "The Gift, The Sand Charm",
+  "other|Survival of the Wisest": "Seeing Blood-red, Riding on the Clouds",
+  "outlands|The Search for Goldmane": "Chasing Dreams",
+  "whitegate|The Beast Within": "Transformations, Riding on the Clouds",
+  "whitegate|Breaking the Bonds of Fate": "Against All Odds, Riding on the Clouds",
+  "whitegate|Ode to the Serpents": "Saga of the Skyserpent", // 元データの2つは、このクエストを受けた後に出る物
+};
 export function fixQuests(Q) {
+  for (const a of Q.quests || []) for (const x of a.list || []) { const p = PRE_FIX[a.key + '|' + x.en]; if (p) x.prereq = p; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_ADD[a.key + '|' + x.en]; if (r && !String(x.req || '').includes(r)) x.req = [x.req, r].filter(Boolean).join(', '); }
   for (const a of Q.quests || []) for (const x of a.list || []) { const n = NPC_FIX[a.key + '|' + x.en]; if (n) x.npc = n; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REWARD_FIX.get(a.key + '|' + x.en); if (r) x.reward = r; }

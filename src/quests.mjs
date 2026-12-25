@@ -330,7 +330,21 @@ export function writeQuests(ctx) {
   // 進め方で「渡す」品のうち、文 t0（欄に出ている字）に無い物。前の手で手に入る品は除く（クエストの「持っていく物」用。ミッションの「使う物」は途中の品も入れるので all を付ける）
   const jaLink = n => jaItem.get(n) ? `<a href="${BASE}item/${jaItem.get(n)}.html">${esc(n)}</a>` : esc(n) + '<small class="ki">（だいじなもの）</small>';
   const giveMore = (st, t0, all) => { const got = new Set(), out = []; for (const y of (st ? st.s : [])) { if (!y[5]) continue; for (const n of y[5].split('・')) { if (y[4] !== 'g') got.add(n); else if (jaItem.has(n) && (all || (jaItem.get(n) && !got.has(n))) && !t0.includes(n) && !out.includes(n)) out.push(n); } } return out.map(jaLink); };
-  const bring = (key, q) => { const h = q.items ? itemsTxt(q.items) : '', add = giveMore(QST[key + ':' + q.en], h.replace(/<[^>]*>/g, '')); return h || add.length ? `<div class="pre">持っていく物：${h ? h + '<sup class="nl" title="外のウィキから">※</sup>' : ''}${h && add.length ? '・' : ''}${add.join('・')}</div>` : ''; };
+  // クエストの補いは、手順を1件ずつ見て決めた物だけ出す（2026-12-26。自動だけだと、途中でもらう品や、どれか1つでよい品まで並んだ）
+  // true＝手順の「渡す」品をそのまま足す／文＝この文にする（{品名}はリンク）／''＝足さない。表に無い物は出さず、組み立ての時に知らせる
+  const oneOf = (...w) => w.map(x => '{' + x + '}').join('か');
+  const GIVE = { "sandoria:A Sentry's Peril": '', 'sandoria:Waters of the Cheval': '', 'sandoria:The Pickpocket': '', 'windurst:All at Sea': '', 'windurst:Water Way to Go!': '', 'whitegate:Rat Race': '',
+    'bastok:Wish Upon a Star': true, 'windurst:Rock Racketeer': true, "other:Fisherman's Heart": true, 'outlands:Fish Favors the Bold': true, 'outlands:Thanks for All the Fish': true, 'adoulin:No Laughing Matter': true,
+    'bastok:Synergistic Support': '{スライムオイル}（「錬成指南」をクリア済みなら不要）', 'jeuno:The Road to Aht Urhgan': '下級の場合は{ガガンボの腹虫}・{陸ガニのふんどし}・{呪われたサレコウベ}・{野兎の尻尾}・{ダルメルの唾液}・{血染めの衣}（代わりに中級か上級の品、またはギルでもよい）',
+    'other:In the Name of Science': '属性チップと、' + oneOf('銀の帯', 'ゴルゲット', 'シルバーピアス') + 'のどれか1つ', 'other:Monstrosity': oneOf('野兎の毛皮', 'トカゲの尻尾', 'マンドラゴラの双葉') + 'のどれか1つ',
+    "whitegate:Totoroon's Treasure Hunt": '', // 条件の欄に、果物と道具の決まりが書いてある
+    'other:A Generous General?': '{野牛の毛皮}・{大羊のなめし革}・{ゴブリンコイフ}（途中でもらうゴブリン頭巾シートで作る）', 'other:An Understanding Overlord?': '{野牛の毛皮}・{雄羊のなめし革}・{オークヘルム}（途中でもらうオーク冑シートで作る）', 'other:An Affable Adamantking?': '{ブガードのなめし革}・{海亀の甲羅}・{クゥダフバルバト}（途中でもらうクゥダフ冑パーツで作る）' };
+  const giveOf = (k, st, t0) => { const add = giveMore(st, t0); if (!add.length) return []; let g = GIVE[k];
+    if (g === undefined && /^jeuno:The Gobbiebag Part /.test(k)) g = true;
+    if (g === undefined && /^other:Kupofried's .+ Moogle Magic$/.test(k)) return [add.join('か') + (add.length > 1 ? 'のどちらか1つ' : '') + '（エンピリアンウェポンはLv90以上、コイン武器はLv99）'];
+    if (g === undefined) { console.log('クエストの持っていく物：見て決めていない補い', k, add.map(x => x.replace(/<[^>]*>/g, '')).join('・')); return []; }
+    return g === true ? add : g ? [g.replace(/\{([^}]+)\}/g, (m, n) => { if (!jaItem.has(n)) console.log('持っていく物の補い：品名が無い', n); return jaItem.has(n) ? jaLink(n) : esc(n); })] : []; };
+  const bring = (key, q) => { const h = q.items ? itemsTxt(q.items) : '', add = giveOf(key + ':' + q.en, QST[key + ':' + q.en], h.replace(/<[^>]*>/g, '')); return h || add.length ? `<div class="pre">持っていく物：${h ? h + '<sup class="nl" title="外のウィキから">※</sup>' : ''}${h && add.length ? '・' : ''}${add.join('・')}</div>` : ''; };
   const stNote = '<p class="note">番号の付いた「進め方」は、FF11用語辞典（<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">wiki.ffo.jp</a>）の各ミッションの記事から、必ず行く場所・座標・相手だけを順に並べた物です。寄り道や細かい注意は「見る」の先の記事にあります。ゲームの中では確かめていないので、違う所があれば教えてください。</p>';
   const qstNote = stNote.replace('番号の付いた「進め方」', '「進め方」').replace('各ミッションの記事', '各クエストの記事');
 
