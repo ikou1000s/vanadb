@@ -31,7 +31,7 @@ export function cleanSubject(s) {
   }
   t = t.replace(/[。・、：\s]+$/, '');
   if (cutLong) t += '…';
-  return t;
+  return t.replace('星唄89件', '星唄84件'); // 12/25 の題の数の書き間違い
 }
 
 export function readLog(ROOT, max = 400) {

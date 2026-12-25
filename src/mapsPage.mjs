@@ -194,6 +194,9 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   // このエリアで受けるクエスト（data/quests.json の受ける場所＝英語のエリア名で突き合わせ）。クエストの一覧の、そのエリアの帯へリンク
   const zkey = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const questZ = new Map();
+  // このエリアで進むミッション（src/mission_steps.json の行く所の逆引き。通るだけの手は除く・2026-12-25）→ エリア番号 → [[組のkey, 組の名, [[番号, 名], …]], …]
+  const missZ = new Map();
+  { const sF = path.join(DATA, '..', 'src', 'mission_steps.json'), qF = path.join(DATA, 'quests.json'); if (fs.existsSync(sF) && fs.existsSync(qF)) { const ST = JSON.parse(fs.readFileSync(sF, 'utf8')); for (const g of JSON.parse(fs.readFileSync(qF, 'utf8')).missions || []) for (const m of g.list || []) { const t = ST[g.key + ':' + m.no]; if (!t || !m.ja) continue; for (const id of new Set(t.s.filter(x => x[1] && x[4] !== 'm').map(x => +x[1]))) { if (!missZ.has(id)) missZ.set(id, []); const l = missZ.get(id); let e = l.find(x => x[0] === g.key); if (!e) l.push(e = [g.key, g.ja, []]); e[2].push([m.no, m.ja]); } } } }
   { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = fixQuests(JSON.parse(fs.readFileSync(qF, 'utf8'))); for (const a of Q.quests || []) for (const q of a.list || []) { const k = zkey(q.zone); if (!k) continue; if (!questZ.has(k)) questZ.set(k, []); questZ.get(k).push({ ja: q.ja || q.en, key: a.key, area: a.ja, rep: q.rep }); } } }
   // お店で買える物（data/shops.json・src/fetch_shops.mjs ＋ LSB に無い分は外のウィキ＝src/wikiacq.mjs）。エリア番号ごとに店（NPC）を並べる
   const shopZ = new Map();
@@ -288,6 +291,8 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     if (wz.length) h += `<h3>天候の出やすさ <span class="cnt">${wz.length}種類</span></h3><p class="note">2160日（ヴァナ・ディール日）でひと回りする天候の移り変わりのうち、その天候が出ている時間の割合の目安です。季節や時刻で出やすい天候は変わります。</p><ul class="chips">${wz.map(([w, p]) => `<li>${esc(wName(w))} <small>${p}%</small></li>`).join('')}</ul>${whenLines(z, wz)}`;
     const qs = questZ.get(zkey(zen(z))) || [];
     if (qs.length) { const ks = [...new Set(qs.map(q => q.key))]; h += `<h3>このエリアで受けるクエスト <span class="cnt">${qs.length}件</span></h3>${qs.length > 30 ? `<p class="note">30件まで。全部は${ks.map(k => { const q = qs.find(x => x.key === k); return `<a href="${BASE}quest/${k}.html#${encodeURIComponent(zname(z))}">${esc(q.area)}のクエスト一覧</a>`; }).join('・')}で。</p>` : ''}<ul class="chips">${qs.slice(0, 30).map(q => `<li><a href="${BASE}quest/${q.key}.html#${encodeURIComponent(zname(z))}">${esc(q.ja)}</a>${q.rep ? ' <small>くり返し可</small>' : ''}</li>`).join('')}</ul>`; }
+    const ms = missZ.get(z) || [], msN = ms.reduce((n, e) => n + e[2].length, 0);
+    if (msN) h += `<h3 id="missions">このエリアで進むミッション <span class="cnt">${msN}件</span></h3>${ms.map(([k, ja, l]) => `<p class="note"><a href="${BASE}mission/${k}.html">${esc(ja)}</a></p><ul class="chips">${l.map(([no, n]) => `<li><a href="${BASE}mission/${k}.html#r-${encodeURIComponent(k + ':' + no)}">${esc(n)}</a></li>`).join('')}</ul>`).join('')}`;
     // 同じ地方のほかのエリア（隣のエリアに出た物は除く）。モンスターのいない街・船などのページにも行き先を
     const nbS = new Set(nb), same = g ? g[2].filter(x => x !== z && !nbS.has(x)) : [];
     if (same.length) h += `<h3>${esc(g[1])}のほかのエリア <span class="cnt">${same.length}件</span></h3><ul class="chips">${same.map(x => `<li><a href="${BASE}maps/${x}.html">${esc(zname(x))}</a> <small>${byZone.get(x).length}枚</small></li>`).join('')}</ul>`;
