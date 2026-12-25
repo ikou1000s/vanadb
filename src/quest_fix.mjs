@@ -84,7 +84,10 @@ const PRE_FIX = {
   "whitegate|Breaking the Bonds of Fate": "Against All Odds, Riding on the Clouds",
   "whitegate|Ode to the Serpents": "Saga of the Skyserpent", // 元データの2つは、このクエストを受けた後に出る物
 };
+// くり返せるのに印が無かった物（2026-12-26）：全クエストを FFXIclopedia と照らし、違う30件のうち、用語辞典の記事も「くり返せる」だった8件。残りは用語辞典に記述が無いか、逆（「釣り人の心」は今は1回だけ）なので、そのまま
+const REP_FIX = new Set(["windurst|Teacher's Pet", "windurst|A Feather in One's Cap", 'other|Test My Mettle', 'other|Uninvited Guests', 'other|Waking the Beast', 'other|A Generous General?', 'outlands|The Firebloom Tree', 'crystal|Seeing Spots']);
 export function fixQuests(Q) {
+  { let n = 0; for (const a of Q.quests || []) for (const x of a.list || []) if (REP_FIX.has(a.key + '|' + x.en)) { x.rep = true; n++; } if (n && n !== REP_FIX.size) console.log('くり返しの直し：見つからないクエスト', n, '/', REP_FIX.size); }
   for (const a of Q.quests || []) for (const x of a.list || []) { const p = PRE_FIX[a.key + '|' + x.en]; if (p) x.prereq = p; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_ADD[a.key + '|' + x.en]; if (r && !String(x.req || '').includes(r)) x.req = [x.req, r].filter(Boolean).join(', '); }
   for (const a of Q.quests || []) for (const x of a.list || []) { const n = NPC_FIX[a.key + '|' + x.en]; if (n) x.npc = n; }
