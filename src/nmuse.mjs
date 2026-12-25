@@ -6,12 +6,19 @@ import { slug } from './nmlists.mjs';
 import { ZONES } from './garrison.mjs';
 import { LINES } from './znm.mjs';
 export const need = cl => (cl < 99 ? [3, 1000] : cl < 119 ? [30, 5000] : [50, 10000]); // 「+1」に要る素材の数とユニティポイント
-export function nmUse({ ROOT, zoneJa }) {
+// 1体ずつ書いた出し方（src/nmhand.json）のうち、品を渡す物を「品とNM」の形にする（popnm.html と、品のページの「使い道」で使う・2026-12-25）
+export function handTrig({ ROOT, items }) {
+  const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')), by = new Map(), ap = J('mob_apos.json'), k = (z, n) => z + '|' + n.toLowerCase().replace(/[^a-z0-9]/g, ''), have = new Set(J('qmpop.json').map(x => k(x.z, x.en))); for (const [id, x] of items) if (x.ja && !by.has(x.ja)) by.set(x.ja, id);
+  return J('nmhand.json').filter(x => /\[\[/.test(x.h) && /渡/.test(x.h) && !have.has(k(x.z, x.en))).map(x => { const t = x.h.replace(/\[\[|\]\]/g, ''), m = /^\[\[[^\]]+\]\]を(?:、)?(.*)“\?\?\?”(?:（(.+?)）)?に渡す$/.exec(x.h);
+    return { z: x.z, en: ap[x.en] || x.en, it: [...x.h.matchAll(/\[\[(.+?)\]\](\d+)?(?:個|つ)?/g)].map(m => [by.get(m[1]), +(m[2] || 1)]), note: m ? (m[2] ? `“???”の場所：${m[2]}` : m[1] ? `${m[1]}“???”` : '') : t }; });
+}
+export function nmUse({ ROOT, zoneJa, items: IT }) {
   const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')), pop = new Map(), mat = new Map(), made = new Map(), add = (m, id, x) => { if (typeof id !== 'number') return; if (!m.has(id)) m.set(id, []); m.get(id).push(x); };
   for (const r of J('wanted.json')) r.gear.forEach((g, i) => { if (!r.up[i]) return; for (const m of r.mat) { add(mat, m, [g, r.up[i], r.cl]); add(made, r.up[i], [g, m, r.cl, r.en]); } });
   const G = J('geas.json'); for (const r of G.l) for (const [id, q] of r.need) add(pop, id, { n: r.en, z: G.GR[r.g][0], h: 'geas.html#n-' + slug(r.en), q, any: r.any });
   for (const x of J('abyssea_nm.json')) for (const id of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), h: `abyssea-nm.html#z${x.z}-${slug(x.en)}`, q: 1, more: x.it.length > 1 });
   const zn = new Set(LINES.flatMap(l => l[3].map(x => slug(x[2])))); for (const x of J('qmpop.json')) for (const [id, q] of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), h: zn.has(slug(x.en)) || x.en === 'Pandemonium Warden' ? 'znm.html' : 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 && !x.or });
+  for (const x of handTrig({ ROOT, items: IT })) for (const [id, q] of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), h: 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 });
   const nm = (id, items) => (items.get(id) || {}).ja || '';
   return {
     use: (id, { items, esc, BASE }) => { const p = pop.get(id) || [], m = mat.get(id) || []; if (!p.length && !m.length) return ''; let h = '<h2 id="use">使い道</h2>';
