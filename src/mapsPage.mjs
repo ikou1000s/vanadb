@@ -22,7 +22,7 @@ const REGIONS = [
 ];
 // NMの行の印（地図ページの #r-nm-… と、名前で探すの索引で同じ物を使う）
 // NMの読み（カタカナ）。tools/nms/yomi.mjs で作る。無くても組み立ては止めない（2026-12-17）
-export const readNmYomi = root => { try { return JSON.parse(fs.readFileSync(path.join(root, 'src', 'nm_yomi.json'), 'utf8')); } catch { return {}; } };
+export const readNmYomi = root => { try { const y = JSON.parse(fs.readFileSync(path.join(root, 'src', 'nm_yomi.json'), 'utf8')); for (const [a, b] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'src', 'mob_apos.json'), 'utf8')))) if (y[a] && !y[b]) y[b] = y[a]; return y; } catch { return {}; } };
 export const nmSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // 地方の対応表に無いエリア（船・アドゥリンの一部・エスカなど）
 const EXTRA = { 29: 'Riverne', 30: 'Riverne', 46: 'Ships', 47: 'Ships', 58: 'Ships', 59: 'Ships', 220: 'Ships', 221: 'Ships', 223: 'Ships', 224: 'Ships', 225: 'Ships', 226: 'Ships', 263: 'Ulbuka', 264: 'Ulbuka', 266: 'Ulbuka', 267: 'Ulbuka', 272: 'Ulbuka', 273: 'Ulbuka', 274: 'Ulbuka', 275: 'Ulbuka', 276: 'Ulbuka', 288: 'Escha', 289: 'Escha', 291: 'Escha' };
