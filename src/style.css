@@ -741,3 +741,32 @@ h1 .cnt{white-space:nowrap}
 .fbar button{border:1px solid var(--gold);background:#14244a;color:var(--gold);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
 .fbar button[hidden]{display:none}
 @media (max-width:860px){.cmpt th,.cmpt td{min-width:0;padding:5px 4px;font-size:12px;overflow-wrap:anywhere;white-space:normal}.cmpt th:first-child{min-width:0;width:6.6em;max-width:6.6em}.cmpt thead th:not(:first-child),.cmpt td{min-width:7.6em;max-width:10em}}
+/* 装備一式の合計（set.html・2026-12-26） */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:10px 0}
+.sl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--edge);border-radius:8px;padding:6px 8px}
+.sln{width:3.6em;color:var(--sub);font-size:12.5px}
+.slb{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 2px;overflow-wrap:anywhere}
+.slb small{display:block;color:var(--sub);font-size:11px}
+.slb.none{color:var(--sub)}
+.slx{background:none;border:1px solid var(--edge);border-radius:6px;color:var(--sub);cursor:pointer;min-width:34px;min-height:34px;font-size:15px}
+.sl .agsel{flex-basis:100%;min-width:0;font-size:12.5px;padding:5px}
+.sbtn{display:flex;flex-wrap:wrap;gap:8px}
+.stt .sv{font-weight:700;white-space:nowrap}
+.stt .sd{white-space:nowrap}
+.stt td.stc{text-align:left;white-space:normal}
+.stt .stc small{display:block;color:var(--sub);font-size:11.5px}
+.stt .full{color:var(--gold)}
+@media (max-width:860px){.stt{width:100%}.stt th,.stt td{padding:5px 6px;font-size:12.5px;white-space:normal;overflow-wrap:anywhere;min-width:0}.stt th:first-child{width:7em;max-width:7em;min-width:0}.stt .sv,.stt .sd{white-space:nowrap}}
+.swarn{color:var(--gold)}
+.pick{width:min(720px,96vw);max-width:none;height:min(86vh,900px);max-height:none;padding:0;border:1px solid var(--edge);border-radius:12px;background:#0e1c3c;color:inherit}
+.pick[open]{display:flex;flex-direction:column}
+.pick::backdrop{background:rgba(0,0,0,.6)}
+.ph,.pf{display:flex;gap:8px;align-items:center;padding:10px 12px 0}
+.ph span{flex:1;color:var(--sub);font-size:12.5px}
+.pf input,.pf select{flex:1;min-width:0;width:auto;font-size:16px}
+.pl{flex:1;overflow:auto;padding:10px 12px;overscroll-behavior:contain}
+.pi{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--edge);color:inherit;font:inherit;padding:9px 2px;cursor:pointer}
+.pi:hover,.pi:focus-visible{background:rgba(255,255,255,.06)}
+.pi small{color:var(--sub);font-size:11.5px}
+.pi .hit{color:var(--gold);margin-left:8px}
+.pi span{display:block;color:var(--sub);font-size:12px;line-height:1.5}
