@@ -21,7 +21,7 @@ import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
 import { writeSynth } from './synth.mjs';
-import { vagueHtml, writeVague } from './vague.mjs'; import { krankHtml } from './krank.mjs';
+import { vagueHtml, writeVague } from './vague.mjs'; import { krankHtml } from './krank.mjs'; import { setFx } from './setfx.mjs';
 import { writeSellHigh } from './sellhigh.mjs';
 import { writeCells } from './cells.mjs';
 import { writeInstincts } from './instincts.mjs';
@@ -222,7 +222,7 @@ const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return
 // 外のウィキの入手方法（src/obtain.json）。アイテムのページを作る時に1回だけ用意する
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
-let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + keyUse(id, { DATA, items, mapZs, zoneJa: zoneJaById, esc, BASE }) + abjUse(id, { items, esc, BASE, known: i => equipById.has(i) && obt().html(i, false).includes('Alphollon') }) + syUse().use(id) + usedIn(id, { items, esc, BASE, has: q => qsu().has(id, q) }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
+let _sf = null; const sfxOf = () => _sf || (_sf = setFx({ items, desc, hasPage: i => equipById.has(i), esc, BASE, SLOT: x => slotNames(x.slots) })); let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + keyUse(id, { DATA, items, mapZs, zoneJa: zoneJaById, esc, BASE }) + abjUse(id, { items, esc, BASE, known: i => equipById.has(i) && obt().html(i, false).includes('Alphollon') }) + syUse().use(id) + usedIn(id, { items, esc, BASE, has: q => qsu().has(id, q) }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -609,7 +609,7 @@ function writeItemPages() {
 
   for (const e of equip) {
     const { id, it, text, st, skill } = e;
-    const slot = slotNames(it.slots);
+    const slot = slotNames(it.slots); const sfx = sfxOf();
     const cat = catOf.get(id);
     const kind = cat ? cat[1] : (skill || slot);
     const lines = text.split('\n').map(esc).join('<br>');
@@ -641,7 +641,7 @@ ${uses.length ? `<section class="box blogsets"><h2>この装備を使ってい�
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a><a href="${bg(it.en)}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
-${vagueHtml(id, esc, BASE)}${jugPetHtml(id)}
+${sfx.html(id)}${vagueHtml(id, esc, BASE)}${jugPetHtml(id)}
 ${latentHtml(id)}
 ${Object.keys(st.cond).length ? `<p class="note">※潜在能力などの条件付きの性能は、内訳と絞り込みに含めていません（上のゲーム内の文を見てください）。</p>` : ''}
 ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants)}` : ''}
@@ -995,7 +995,7 @@ console.log('オーグメント', au.count);
 const as2 = writeAugStat({ ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, pageHtml: au.pageHtml, catOf, baseOf: id => ((equipById.get(id) || {}).st || {}).main || {}, cats: ALL_CATS.map(([k, ja]) => [k, ja]), jobs: JOB_LIST.map(j => [j.id, j.jas, j.ja]) });
 const en2 = writeEnchant({ items, desc, hasPage: id => equipById.has(id), acqShort, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => en2.tile + '</div></section>'); ex.urls.push(...en2.urls); console.log('使うと効果が出る装備', en2.count, en2.by, '効果なし', en2.miss);
-const sb2 = writeSetBonus({ items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
+const sb2 = writeSetBonus({ short: sfxOf().short, items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => sb2.tile + '</div></section>'); ex.urls.push(...sb2.urls); console.log('コンビネーション', sb2.count, sb2.kinds, sb2.by);
 const ag2 = writeAbGear({ items, desc, DATA, lsb, hasPage: id => equipById.has(id), JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => ag2.tile + '</div></section>'); ex.urls.push(...ag2.urls); console.log('アビリティを強化する装備', ag2.count, ag2.gear, '入口', ag2.link, ag2.by);
@@ -1149,7 +1149,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
   //  ・装備：1,500字以上。ただし「＋1・＋2…」は、同じ部位に元の名前のページがあれば元だけ
   //  ・装備以外：700字以上、または作る・使う・納品・食べるなど探される用途の節がある
   //  ・同じ名前・同じ種類のページは、一番くわしい1つだけ
-  //  似た物と比べる表（id="like"）は字数に数えない（似た表が並ぶページを検索に増やさない・12/25）
+  //  似た物と比べる表（id="like"）は字数に数えない（似た表が並ぶページを検索に増やさない・12/25）。揃える効果（id="combo"・src/setfx.mjs）も同じ
   const thinSet = new Set();
   {
     const keep = new Set(JSON.parse(fs.readFileSync(new URL('./search_keep.json', import.meta.url), 'utf8')).ids);
@@ -1159,7 +1159,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       const m = u.match(/\/item\/(\d+)\.html$/); if (!m) continue;
       const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
       const h = fs.readFileSync(f, 'utf8');
-      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/の(?:入手方法|作り方|使い道)(?:・(?:作り方|使い道))*$/, '').replace(/（No\.\d+）/, '').trim(); // 題名の「の入手方法・作り方・使い道」（more.mjs）は品名ではない
       pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])), set: h.includes('class="box blogsets"') });

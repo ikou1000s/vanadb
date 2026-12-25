@@ -1,5 +1,5 @@
 // 揃えると効果が付く装備（コンビネーション）→ setbonus.html（2026-12-25・Addness fc1958b6）
-// 元はゲームの性能の文の「コンビネーション:」だけ。いくつ揃えると何が何％付くかは性能の文に書かれていない物が多いので、数字は足さない
+// 元はゲームの性能の文の「コンビネーション:」だけ。いくつ揃えると何が付くかは src/setfx.mjs（12/25に追加）
 import fs from 'node:fs';
 import path from 'node:path';
 const G = [
@@ -12,7 +12,7 @@ const G = [
 ];
 // 上から順に見る前に、能力値だけの物とジョブの能力を先に分ける
 const pick = e => (/^(?:(?:STR|DEX|VIT|AGI|INT|MND|CHR)\+\d*\s*)+$/.test(e) ? 'stat' : /性能アップ|風水魔法|契約の履行|^\(召喚獣/.test(e) ? 'job' : G.find(g => g[3].test(e))[1]);
-export function writeSetBonus({ items, desc, hasPage, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile }) {
+export function writeSetBonus({ short, items, desc, hasPage, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile }) {
   const by = new Map(); let n = 0;
   for (const [id, it] of items) {
     if (!['Weapon', 'Armor'].includes(it.category) || !it.ja || !hasPage(id)) continue;
@@ -25,7 +25,7 @@ export function writeSetBonus({ items, desc, hasPage, head, foot, esc, BASE, ORI
     const g = new Map(); for (const x of l) { const e = x[1].en || '', k = ((/^[Ａ-Ｚ]{2}/.exec(x[1].ja) || [''])[0] || e.replace(/[^A-Za-z]/g, '').slice(0, 4)) + '|' + ((/\+\d$/.exec(e) || [''])[0]) + '|' + lv(x[1]) + '|' + x[1].jobs; if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
     const s = [...g.values()].sort((x, y) => (y[0][1].item_level || y[0][1].level) - (x[0][1].item_level || x[0][1].level) || x[0][0] - y[0][0]);
     const big = s.filter(x => x.length >= 3), one = s.filter(x => x.length < 3).flat();
-    const lines = [...big.map(x => `<small>${lv(x[0][1])}</small> ${x.map(a).join('・')}`), ...(one.length ? [(big.length ? '<small>ほか</small> ' : '') + one.map(x => `${a(x)}<small>（${lv(x[1])}）</small>`).join('・')] : [])];
+    const lines = [...big.map(x => `<small>${lv(x[0][1])}</small> ${x.map(a).join('・')}${short(x[0][0]) ? `<br><small>${esc(short(x[0][0]))}</small>` : ''}`), ...(one.length ? [(big.length ? '<small>ほか</small> ' : '') + one.map(x => `${a(x)}<small>（${lv(x[1])}）</small>`).join('・')] : [])];
     return lines.length > 6 ? lines.slice(0, 4).join('<br>') + `<details class="abmore"><summary>残りの${lines.length - 4}組を見る</summary>${lines.slice(4).join('<br>')}</details>` : lines.join('<br>');
   };
   const L = G.map(([ja, id, al]) => [ja, id, al, [...by].filter(([k]) => pick(k) === id).sort((x, y) => Math.max(...y[1].map(z => z[1].item_level || z[1].level)) - Math.max(...x[1].map(z => z[1].item_level || z[1].level)) || y[1].length - x[1].length)]).filter(g => g[3].length);
@@ -33,7 +33,7 @@ export function writeSetBonus({ items, desc, hasPage, head, foot, esc, BASE, ORI
   const html = head(`揃えると効果が付く装備（コンビネーション）の一覧｜セット効果${by.size}種類｜${SITE_SHORT}`, `FF11の、決まった装備を揃えると効果が付く装備（コンビネーション）${n.toLocaleString()}品の一覧。命中・ヘイスト・リフレシュ・被ダメージなど、付く効果ごとに揃える装備が分かります。`, `${ORIGIN}/setbonus.html`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 揃えると効果が付く装備</p><h1>揃えると効果が付く装備（コンビネーション） <span class="cnt">${n.toLocaleString()}品</span></h1>
 <p class="lead">性能の文に「コンビネーション」と書かれた装備は、決まった仲間といっしょに装備すると、その効果が付きます。付く効果ごとに分け、装備のレベルが高い順に並べました。</p>
-<p class="note">「命中+」のように数字の無い物は、ゲームの性能の文にも数字がありません。同じ効果でも、別の揃いの装備どうしでは効果が付かない物があります。いくつ揃えればよいか、どれが仲間になるかは、このサイトの元のデータには無いので、装備のページから用語辞典などで確かめてください。</p>
+<p class="note">ゲームの性能の文には数字の無い物が多いので、分かる物は「2つで いくつ 〜 5つで いくつ」を装備の下に書きました。同じ効果でも、別の揃いの装備どうしでは付かない物があります。途中の数の値と、どれが仲間になるかは、それぞれの装備のページにあります。※は、確かめられた資料が1つだけの値です。</p>
 <nav class="bands">${L.map(([ja, id, , l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="row"><label>効果・名前</label><input type="search" class="tfilter" data-for="setb" placeholder="効果や名前の一部で絞る（例：ヘイスト・リフレシュ・フラマ）"></div>
 <div class="tbl simple2" id="setb"><div class="r h"><div class="c-n">付く効果</div><div class="c-fx">その効果が書かれている装備（1行に1シリーズ）</div></div>${L.map(([ja, id, , l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種類</span></div>${l.map(([k, x]) => `<div class="r"><div class="c-n"><b>${show(k)}</b><small>${x.length}品</small></div><div class="c-fx">${cell(x)}</div></div>`).join('')}`).join('')}</div>
