@@ -488,7 +488,7 @@ p.src{color:var(--sub);font-size:12px;margin-top:18px}
  .tbl.spells .c-jl{order:9}
  .tbl.spells.blue .r{grid-template-columns:190px 50px 56px 64px 46px 60px 50px 130px 130px 150px minmax(80px,1fr)}
  .tbl.quests .r{grid-template-columns:240px 150px 140px 180px minmax(180px,1fr) 70px}
- .tbl.missions .r{grid-template-columns:60px 360px 80px}
+ .tbl.missions .r{grid-template-columns:60px 640px 80px}
  .tbl.simple .r{grid-template-columns:280px 360px 80px}
  .tbl.simple2 .r{grid-template-columns:260px minmax(320px,1fr)}
  .tbl.simple3 .r{grid-template-columns:260px 260px}
@@ -717,3 +717,6 @@ table.grid.wrap td{white-space:normal;text-align:left;font-weight:400;line-heigh
 /* エミネンス・レコードの一覧（2026-12-25）：長い文の欄だけ折り返す */
 .grid.roe th{white-space:normal;min-width:7em}.grid.roe tr:first-child th{white-space:nowrap;min-width:0}.grid.roe td:nth-child(2),.grid.roe td:nth-child(6),.grid.roe td:nth-child(7){white-space:normal;text-align:left;min-width:11em}
 .grid.pass td{white-space:normal;text-align:left}
+/* ミッションの進め方（2026-12-25） */
+h1 .cnt{white-space:nowrap}
+.c-n .stp{margin:5px 0 3px;padding-left:22px;font-size:13px;line-height:1.65;font-weight:400}.c-n .stp li{margin:0}.c-n .stp li::marker{color:var(--gold);font-size:11px}.tbl.missions .c-n .stp a{font-size:inherit;font-weight:400}.c-n .stp b{font-weight:600;overflow-wrap:anywhere}.c-n .stc{display:block;margin:0 0 3px 22px}

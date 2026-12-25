@@ -36,6 +36,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - setbonus.html（コンビネーション・src/setbonus.mjs）・abgear.html（アビリティ・特性・魔法を強化する装備・src/abgear.mjs）・addeffect.html（追加効果・src/addeffect.mjs）・condgear.html（場所・曜日・天候・相手などの条件・src/condgear.mjs）。元はゲームの性能の文だけなので、毎月の新しい装備も自動で入る。文に無い数字（性能アップの中身・発動率・揃える数）は足さない
 - 前後比較は `node tools/ws/cmp.mjs save 控え.json` → 直して組み立て → `node tools/ws/cmp.mjs diff 控え.json`。組み立て中に本番と比べると「違う」と出るので、終わってから比べる
 
+## ミッションの進め方（2026-12-25〜）
+- mission/*.html の番号の付いた進め方（src/mission_steps.json・表示は src/quests.mjs の steps）。作り方：① node tools/missions/ffo_fetch.mjs で用語辞典の各記事を控えに取る（1秒に1回）② 記事を読んで [エリア, 座標, 相手, 動作, 品] の下書きを作る（文は写さない）③ node tools/missions/steps_check.mjs で、下書きの名前が全部元の記事にあるか・外のウィキの同じミッションの記事と合うかを確かめて書く。座標は、ウィキにも出てくる物（か、別のミッションで確かめられた物）だけ残る
+- 手で回す道具。新しいミッションが増えたら①〜③をその分だけ足す
+- css・js の `?v=` は中身から作る（組み立てのたびに変えると、Google の読み取りの約2割が同じ css・js の読み直しになる）
+
 ## 名前で探すの読み（2026-12-15〜）
 - 漢字を含む名前に、作る時に読み（カタカナ）を付けて find.json・find-x.json の各行の7つ目に入れる（src/yomi.mjs・kuromoji＝Apache-2.0、辞書 IPADIC）。ブラウザには読みの字だけ渡す
 - 誤読の直し表：**src/yomi_fix.json**（{"語": "読み（カタカナ）"}。名前の一部でも名前そのものでもよい。長い語から先に当てはめる）。足したら build し直すだけ

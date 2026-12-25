@@ -307,7 +307,7 @@ export function writeQuests(ctx) {
   const ffoQ = q => q.ffo ? `https://wiki.ffo.jp/html/${q.ffo}.html` : ffo(q.ja || q.en);
   const wikiNote = n => n ? `<p class="note">※の付いたクエスト（${n}件）は、元データに無いので、外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Quests" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の区分から足した物です。日本語名は、FF11用語辞典の記事で英語名が合うことを確かめた物だけで、確かめられない物は英語のままです。場所・依頼する人は最初に受ける所の1つだけです。この部分は同じ CC BY-SA 3.0 で使えます（<a href="${BASE}data/quests_wiki.json">データ</a>）。</p>` : '';
   const fillNote = n => n ? `<p class="note">※の付いた「持っていく物」「称号」と、※の付いた条件・前提・報酬（${n}件のクエスト）は、外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Quests" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各クエストの欄から補った物です（英語のままの物は、日本語名を確かめられなかった物）。この部分は同じ CC BY-SA 3.0 で使えます（<a href="${BASE}data/quests_fill.json">データ</a>）。「次」には、ほかのクエストの前提に名前がある物も入れています。</p>` : '';
-  const credit = `<p class="note">一覧の元データ：有志が公開しているデータ（GPL-3.0・<a href="${BASE}data/quests.json">このサイトで使った形のデータ</a>）。名前・場所・依頼する人・条件・報酬だけを使い、手順の文は載せていません。名声の条件のうち、「FF11用語辞典」の記事と違っていた${Object.keys(REQ_FIX).length}件は、記事の値に直しています。手順や細かい条件は、各クエストの「用語辞典」から見てください。</p>`;
+  const credit = `<p class="note">一覧の元データ：有志が公開しているデータ（GPL-3.0・<a href="${BASE}data/quests.json">このサイトで使った形のデータ</a>）。名前・場所・依頼する人・条件・報酬だけを使い、そのデータの手順の文は載せていません。名声の条件のうち、「FF11用語辞典」の記事と違っていた${Object.keys(REQ_FIX).length}件は、記事の値に直しています。手順や細かい条件は、各クエストの「用語辞典」から見てください。</p>`;
   for (const a of Q.quests) {
     const byZone = new Map();
     for (const q of a.list) { const z = zoneTxt(q.zone) || 'そのほか'; if (!byZone.has(z)) byZone.set(z, []); byZone.get(z).push(q); }
@@ -341,15 +341,24 @@ ${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).
     return p.map(h => `<small class="acq1 mf">${h}</small>`).join(''); };
   const mfNote = '<p class="note">「受ける」「条件」「作戦」「報酬」と、「称号」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Missions" rel="noopener" target="_blank">Category:Missions</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各ミッションの欄を元に、日本語にできた部分だけを出した物です（受ける相手の名前は英語のまま。欄が空のミッションには出ません）。この部分は同じ CC BY-SA 3.0 で使えます。今のゲームと違う所があり得ます。</p>';
   const msGot = (x, noTi) => { const p = []; if (!noTi && gotTi(x.en)) p.push('称号 ' + gotTi(x.en)); if (gotKi(x.en)) p.push('だいじなもの ' + gotKi(x.en)); return p.length ? `<small class="acq1"><b>手に入る</b>${p.join('／')}</small>` : ''; };
+  // 進め方（src/mission_steps.json＝tools/missions/steps_check.mjs。用語辞典の記事から場所・座標・相手・動作だけを順に取り出し、元の記事と外のウィキに出てくるかを機械で確かめた物。2026-12-25）
+  const stF = path.join(DATA, '..', 'src', 'mission_steps.json'), ST = fs.existsSync(stF) ? JSON.parse(fs.readFileSync(stF, 'utf8')) : {};
+  const zMap = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'maps.json'), 'utf8'))).map(v => +v[1])), zPage = id => zMap.has(+id); const ALIAS = { roz: 'ジラートミッション', cop: 'プロマシアミッション', toau: 'アトルガンミッション', wotg: 'アルタナミッション', adoulin: 'アドゥリンミッション', rov: '星唄ミッション', tvr: 'エンブリオミッション' };
+  const stepLi = ([z, id, g, w, a, it]) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
+    const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : 'へ行く';
+    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v) ? '：' : ''}${v}${I && a !== 'g' ? `（${I}）` : ''}</li>`; };
+  const steps = (key, x) => { const t = ST[key + ':' + x.no]; return t && t.s.length ? `<ol class="stp">${t.s.map(stepLi).join('')}</ol>${t.c ? `<small class="stc">${esc(t.c)}</small>` : ''}` : ''; };
+  const stNote = '<p class="note">番号の付いた「進め方」は、FF11用語辞典（<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">wiki.ffo.jp</a>）の各ミッションの記事から、必ず行く場所・座標・相手だけを順に並べた物です。寄り道や細かい注意は「見る」の先の記事にあります。ゲームの中では確かめていないので、違う所があれば教えてください。</p>';
   const AS = assaultParts({ ROOT: path.join(DATA, '..'), DATA, SITE, items, hasPage: () => true, esc, BASE });
   for (const m of Q.missions) {
     const isA = m.key === 'assault', fill = x => (isA ? AS.row(x.no, msFill(m.key, x)) : msFill(m.key, x));
-    write(`mission/${m.key}.html`, head(`${m.ja}のミッション一覧（${m.list.length}件）｜チェックリスト｜${SITE_SHORT}`,
-      `FF11「${m.ja}」のミッション${m.list.length}件を順番に一覧。進めた物にチェックを付けて、どこまで進んだか確認できます。`, `${ORIGIN}/mission/${m.key}.html`)
-      + `<main class="wide">${crumb(`<a href="${BASE}mission/index.html">ミッション</a>`, esc(m.ja))}<h1>${esc(m.ja)} <span class="cnt">${m.list.length}件</span></h1>${mNav(m.key)}${isA ? AS.top : ''}
+    const stN = m.list.filter(x => steps(m.key, x)).length, hj = stN ? 'の進め方と一覧' : /ミッション$/.test(m.ja) ? 'の一覧' : 'のミッション一覧', al = ALIAS[m.key] ? `（${ALIAS[m.key]}）` : '';
+    write(`mission/${m.key}.html`, head(`${m.ja}${al}${hj}（${m.list.length}件）｜${stN ? '行く場所と座標・報酬' : 'チェックリスト'}｜${SITE_SHORT}`,
+      `FF11「${m.ja}」${al}の${m.list.length}件を順番に一覧。${stN ? '行く場所と座標、話す相手、倒す敵、報酬を1つずつ。' : ''}進めた物にチェックを付けて、どこまで進んだか確認できます。`, `${ORIGIN}/mission/${m.key}.html`)
+      + `<main class="wide">${crumb(`<a href="${BASE}mission/index.html">ミッション</a>`, esc(m.ja))}<h1>${esc(m.ja)}${stN ? 'の進め方と一覧' : ''} <span class="cnt">${m.list.length}件</span></h1>${mNav(m.key)}${isA ? AS.top : ''}
 <div class="tbl missions" data-ck="ms"><div class="r h"><div class="c-no">番号</div><div class="c-n">ミッション</div><div class="c-x">用語辞典</div></div>
-${m.list.map((x, i) => `<div class="r" data-id="${esc(m.key + ':' + x.no)}"><div class="c-no">${i + 1}</div><div class="c-n"><b>${esc(x.ja || x.en)}</b><small>${esc(x.en)}</small>${fill(x)}${msGot(x, msFill(m.key, x).includes('<b>称号</b>'))}</div><div class="c-x"><a href="${ffo(x.ja || x.en)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>
-${credit}${isA ? AS.note : ''}${m.list.some(x => msFill(m.key, x)) ? mfNote : ''}${m.list.some(x => msGot(x)) ? gotNote.replace('◆の付いた「称号」', '「称号」') : ''}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+${m.list.map((x, i) => `<div class="r" data-id="${esc(m.key + ':' + x.no)}"><div class="c-no">${i + 1}</div><div class="c-n"><b>${esc(x.ja || x.en)}</b><small>${esc(x.en)}</small>${steps(m.key, x)}${fill(x)}${msGot(x, msFill(m.key, x).includes('<b>称号</b>'))}</div><div class="c-x"><a href="${(ST[m.key + ':' + x.no] || {}).n ? `https://wiki.ffo.jp/html/${ST[m.key + ':' + x.no].n}.html` : ffo(x.ja || x.en)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>
+${stN ? stNote : ''}${credit}${isA ? AS.note : ''}${m.list.some(x => msFill(m.key, x)) ? mfNote : ''}${m.list.some(x => msGot(x)) ? gotNote.replace('◆の付いた「称号」', '「称号」') : ''}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   }
   write('mission/index.html', head(`ミッションの一覧（${mTotal}件）｜ストーリーごとのチェックリスト｜${SITE_SHORT}`, `FF11のミッション${mTotal}件をストーリーごとに。`, `${ORIGIN}/mission/index.html`)
     + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>${credit}</main>` + foot);
