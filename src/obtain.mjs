@@ -248,7 +248,7 @@ export function makeObtain(ctx) {
     // かっこの中のテンポラリアイテムの印（({{temp}})）も「()」と残っていた（12/23）
     s = s.replace(/\s*\(\s*\{\{temp(?:\|[^{}]*)?\}\}\s*\)/gi, '（テンポラリアイテム）');
     // ほかの言語のウィキへのリンク（[[de:…]]・閉じの欠けた [[ja:…]）、空の [[]]、改行の <br>、途中で切れた [[… は出さない（12/3まで文字のまま出ていた）
-    s = wikiTags(s).replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
+    s = wikiTags(s.replace(/\{\{NM\|([^\]{}|]+)\]\]\}\}/g, '{{NM|$1}}').replace(/(^|[^\[])\[([^\[\]]+)\]\]/g, '$1[[$2]]')).replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
     let h = esc(unent(s.replace(/&nbsp;/gi, ' '))); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
     h = h.replace(/\{\{KeyItem\}\}\s*/gi, 'だいじなもの');
     h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, z, g) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), g) + '\u0001');

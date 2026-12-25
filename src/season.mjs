@@ -54,7 +54,7 @@ export function writeSeason({ items, SITE, head, foot, esc, BASE, ORIGIN, SITE_S
   const tbl = (a, b, rows) => `<div class="tbl simple2"><div class="r h"><div class="c-n">${a}</div><div class="c-fx">${b}</div></div>${rows.join('')}</div>`;
   const secs = EV.map(([id, m, name, alias, term, from, lead, l]) => `<h2 id="${id}" data-a="${esc(alias)}">${esc(name)}</h2><p>${esc(lead)}</p>
 ${tbl('項目', '内容', [row(`${YEAR}年の期間`, term), ...(from ? [row('もとになった行事', esc(from))] : []), ...l.map(([h, s]) => row(esc(h), s.split('、').map(it).join('　')))])}`);
-  const title = `季節のイベント｜${EV.map(e => e[2]).join('・')}｜${SITE_SHORT}`;
+  const title = `季節のイベントの時期と関わる装備の一覧（${EV.length}種・星芒祭など）｜${SITE_SHORT}`;
   const html = head(title, `FF11で毎年ほぼ決まった時期に行われる季節のイベント（シーズナルイベント）の一覧。${EV.slice(0, 3).map(e => e[2]).join('・')}から星芒祭まで、時期・内容・関わる装備と調度品。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 季節のイベント</p><h1>季節のイベント <span class="cnt">${EV.length}種</span></h1>
 <p class="lead">毎年ほぼ決まった時期に行われるイベント（シーズナルイベント）を、月の順にまとめました。期間は${YEAR}年の物です。次の年の日にちは変わるので、始まる前に公式の告知を見てください。</p>

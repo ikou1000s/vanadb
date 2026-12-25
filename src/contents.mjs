@@ -98,7 +98,7 @@ export function writeContents(ctx) {
   }
   const rel = 'contents.html';
   const names = SECS.filter(s => C[s[0]]).map(s => s[1]);
-  const html = head(`バトルコンテンツの入口｜${names.join('・')}｜${SITE_SHORT}`, `FF11のバトルコンテンツ（${names.join('・')}）の入口。舞台のエリアの地図・だいじなもの・手に入る装備のページへ。`, `${ORIGIN}/${rel}`)
+  const html = head(`バトルコンテンツの一覧（${names.length}種）と手に入る装備の入口｜${SITE_SHORT}`, `FF11のバトルコンテンツ（${names.join('・')}）の入口。舞台のエリアの地図・だいじなもの・手に入る装備のページへ。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › バトルコンテンツの入口</p><h1>バトルコンテンツの入口 <span class="cnt">${secs.length}種</span></h1>
 <p class="lead">コンテンツごとに、いつ・どこで・何が手に入るかを短くまとめ、このサイトの中のページ（舞台のエリアの地図・だいじなもの・装備の性能）へつないでいます。攻略の手順や報酬の細かい条件は、ここには載せていません。</p>
 <p class="same">${SECS.filter(s => C[s[0]]).map(([k, n]) => `<a href="#${k}">${esc(n)}</a>`).join('')}<a href="#ihen">ヴァナ・ディールの異変を再調査せよ（期間限定）</a></p>

@@ -9,7 +9,7 @@ export function medFx({ items, esc, BASE, ilink }) {
   const html = id => { const o = D[id]; let h = '';
     if (o && o.f) h += `<h2 id="eat">食べた時の効果</h2><p><b>${o.f.map(esc).join('　')}</b>${o.t ? `（${o.t}）` : ''}</p>${o.who ? `<p>そのまま食べられるのは、基本は${o.who}だけです。</p>` : ''}<p class="note">ゲーム内の説明には出ない効果です。${o.x ? '外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。' : NOTE}<a href="${BASE}items/raw-food.html">食材をそのまま食べた時の効果の一覧</a></p>`;
     if (o && (o.l || o.g)) { const li = (o.l || []).map(x => `<li>${esc(x)}</li>`); if (o.g) li.push(...o.g.map(([i, n, m]) => `<li>使うと、${ilink(i)} が <b>${q(n, m)}</b> 個になる</li>`)); if (it(id).cast_time > 1) li.push(`<li>使い終わるまで ${it(id).cast_time}秒</li>`);
-      h += `<h2 id="use">使うとどうなるか</h2><ul class="acq">${li.join('')}</ul><p class="note">${o.g && !o.l ? '数値は参考です。' : NOTE}<a href="${BASE}items/medicine-effect.html">薬品の回復量・効果の一覧</a></p>`; }
+      h += `<h2 id="eff">使うとどうなるか</h2><ul class="acq">${li.join('')}</ul><p class="note">${o.g && !o.l ? '数値は参考です。' : NOTE}<a href="${BASE}items/medicine-effect.html">薬品の回復量・効果の一覧</a></p>`; }
     const p = pack.get(id); if (p) h += `<h2 id="pack">この品をまとめた物</h2><ul class="acq">${p.map(([k, n, m]) => `<li>${ilink(k)}（使うと ${q(n, m)}個）</li>`).join('')}</ul>`;
     return h; };
   return { D, html, q };

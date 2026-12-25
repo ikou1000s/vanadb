@@ -306,13 +306,21 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
   };
   // エリアごと（同じ日本語名のエリア＝飛空艇航路4つなどは、題名に英語名を足して見分ける）
   const znCount = new Map(); for (const z of zones) znCount.set(zname(z), (znCount.get(zname(z)) || 0) + 1);
+  // 題名と説明は、そのページに実際に出ている節から作る（前は全エリア「◯◯の地図」「地図◯枚。」だけだった・2026-12-25）
+  const sumOf = h => {
+    const c = re => { const m = re.exec(h); return m ? m[1] || '' : null; }, n = t => c(new RegExp('<h3[^>]*>' + t + ' <span class="cnt">([^<]*)</span>'));
+    const nm = n('このエリアのNM'), chest = n('このエリアの宝箱'), mob = n('このエリアの敵（レベル順）'), drop = n('このエリアで落とすアイテム'), shop = n('お店で買える物'), quest = n('このエリアで受けるクエスト'), visit = n('ほかのエリアで受けて、ここに来るクエスト'), miss = n('このエリアで進むミッション'), warp = n('ワープできる場所'), fish = n('釣れる物'), helm = n('採集（[^）]*）で取れる物'), dig = n('チョコボの穴掘りで掘れる物');
+    const T = [[nm, 'NM'], [chest, '宝箱'], [mob, '敵のレベル'], [shop, 'お店'], [quest, 'クエスト'], [helm, '採集'], [fish, '釣り'], [miss, 'ミッション']].filter(x => x[0] !== null).slice(0, 3).map(x => x[1]);
+    const D = [[nm, 'NM'], [chest, '宝箱'], [mob, '敵のレベル', 1], [drop, '落とすアイテム'], [shop && shop.split('・')[0], 'お店'], [helm, '採集で取れる物', 1], [fish, '釣れる物'], [dig, '穴掘りで掘れる物'], [quest, '受けるクエスト'], [visit, '立ち寄るクエスト'], [miss, '進むミッション'], [warp, 'ワープ']].filter(x => x[0] !== null).slice(0, 7).map(x => x[1] + (x[2] ? '' : x[0]));
+    return [T, [...D, '天候の出やすさ']];
+  };
   for (const z of zones) {
-    const l = byZone.get(z).sort((a, b) => a[1] - b[1]);
+    const l = byZone.get(z).sort((a, b) => a[1] - b[1]), about = aboutOf(z), [sT, sD] = sumOf(about);
     const r2 = `maps/${z}.html`;
-    fs.writeFileSync(path.join(SITE, r2), head(`${zname(z)}${znCount.get(zname(z)) > 1 && zen(z) ? `（${zen(z)}）` : ''}の地図｜${SITE_SHORT}`, `FF11 ${zname(z)}（${zen(z)}）のゲーム内の地図${l.length > 1 ? `${l.length}枚` : ''}。`, `${ORIGIN}/${r2}`)
+    fs.writeFileSync(path.join(SITE, r2), head(`${zname(z)}${znCount.get(zname(z)) > 1 && zen(z) ? `（${zen(z)}）` : ''}の地図${sT.length ? `と${sT.join('・')}` : ''}｜${SITE_SHORT}`, `FF11 ${zname(z)}（${zen(z)}）のゲーム内の地図${l.length > 1 ? `${l.length}枚` : ''}。${sD.join('・')}も載せています。`, `${ORIGIN}/${r2}`)
       + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, esc(zname(z)))}<h1>${esc(zname(z))} <span class="cnt">${esc(zen(z))}</span></h1>
 <div class="maps">${l.map(([n], i) => `<figure><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" alt="${esc(zname(z))}の地図${l.length > 1 ? ' ' + (i + 1) : ''}"></a>${l.length > 1 ? `<figcaption>地図 ${i + 1} / ${l.length}</figcaption>` : ''}</figure>`).join('')}</div>
-${aboutOf(z)}
+${about}
 ${note}</main>` + foot);
     urls.push(`${ORIGIN}/${r2}`);
   }

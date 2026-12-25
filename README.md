@@ -68,6 +68,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## 全体の点検（2026-12-25）
 
+`node tools/check/text.mjs`（約3秒・読むだけ・組み立ての後）：全ページの見える字から、undefined・NaN・字のままの記号・ウィキの書式・空の見出し・h1の数・題名の長さ・説明の短さを拾う。「Infinity」3件（クエスト名・品名）と changes.html の2件は、正しい字なので残る。
+
 `node src/build.mjs` のあと `node tools/check/site.mjs`（約20秒・読むだけ）。リンク切れ・ページ内の飛び先・題名と説明の重複・サイトマップとの食い違い・どこからも入れないページを見る。大きく変えた時は公開の前に走らせる。
 
 ## NMの出し方（地図のページ・popnm.html・nm-special.html）
