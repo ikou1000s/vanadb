@@ -66,6 +66,7 @@ import { writeMogGarden, mogUse } from './moggarden.mjs';
 import { writeEscutcheon } from './escutcheon.mjs';
 import { writeCraftGuild } from './craftguild.mjs';
 import { officialHtml, officialShort } from './official.mjs';
+import { writeOrvail, orvailHtml, orvailShort } from './orvail.mjs';
 import { writeSkill } from './skill.mjs';
 import { writeStatus } from './status.mjs';
 import { writeTravel } from './travel.mjs';
@@ -221,7 +222,7 @@ const acqHtml = id => {
   const fw = fishOf.get(id);
   if (fw) h += '<h3>釣りで取れる' + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') : '<li class="nl">釣れる場所は元データに無し</li>') + '</ul><p class="note">釣りスキルの目安 ' + fw.skill + '。エサ・竿と、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
-  h += officialHtml(id, { ROOT, esc, BASE }) + nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id);
+  h += orvailHtml(id, items.get(id), { zoneJa: zoneJaById, esc, BASE }) + officialHtml(id, { ROOT, esc, BASE }) + nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id);
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
   if (steal.length) h += '<h3>ぬすむ</h3><ul class="acq">' + steal.slice(0, 20).map(([m, z]) => '<li><b>' + esc(mobName(m)) + '</b> <span class="zn">' + esc(zoneJaById(z)) + '</span></li>').join('') + '</ul>';
   if (dl.length || steal.length) h += '<p class="note">ドロップ・ぬすむは有志が公開しているデータから。モンスター名は英語、出やすさは目安です。' + (dl.some(x => x[4]) ? '※のNMのドロップは FFXIclopedia（CC BY-SA 3.0）から（出やすさの記載なし）。' : '') + '</p>';
@@ -231,6 +232,7 @@ const acqHtml = id => {
 const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落とすモンスターのエリア名も出す
   const p = [];
   if (officialShort(id, ROOT)) p.push(officialShort(id, ROOT));
+  if (orvailShort(id, items.get(id))) p.push(orvailShort(id, items.get(id)));
   const shops = shopOf.get(id) || [];
   if (shops.length) { const g = shops.map(x => x[2]).filter(Boolean); p.push('お店（' + (g.length ? Math.min(...g).toLocaleString() + 'ギル〜・' : '') + shops.length + '店）'); }
   const qs = rewardOf.get(id) || [];
@@ -846,7 +848,7 @@ const MORE_GROUPS = [
   ['毎日やる事・イベント・お金', ['daily', 'moggarden', 'mogmonster', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'hightier', 'sealbf', 'enm', 'garrison', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
-  ['NM・モンスターから取る', ['nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
+  ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
   ['宝箱・採集・栽培・チョコボ', ['chest', 'helm', 'garden', 'dig', 'chocobo']],
@@ -887,6 +889,8 @@ const esP = writeEscutcheon({ SITE, items, hasPage: id => equipById.has(id) || m
 ex.home = ex.home.replace('</div></section>', () => esP.tile + '</div></section>'); ex.urls.push(...esP.urls); console.log('エスカッション', esP.count);
 const cgP = writeCraftGuild({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => cgP.tile + '</div></section>'); ex.urls.push(...cgP.urls); console.log('合成ギルド', cgP.count);
+const ovP = writeOrvail({ SITE, items, zoneJa: zoneJaById, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => ovP.tile + '</div></section>'); ex.urls.push(...ovP.urls); console.log('アドゥリンの新NM', ovP.count);
 const garP = writeGarrison({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobsData, mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => garP.tile + '</div></section>'); ex.urls.push(...garP.urls); console.log('ガリスン', garP.count);
 const nmP = writeNmLists({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
