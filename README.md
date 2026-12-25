@@ -292,3 +292,6 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## サルベージの真輝管（salvage-cells.html・2026-12-25〜）
 - src/cells.mjs。解く物はゲーム内の説明文を組み立ての時に読む（読めなければ組み立てが止まる）。落とす敵は公開データと src/obtain.json（外のウィキ）を重ね、両方にある敵に●。銀海遺構はどちらにも無い。入口：contents.html のサルベージ・遺構の地図3枚・管20品のページ。
+
+## モンストロスの知識（monstrosity-instincts.html・2026-12-25〜）
+- src/instincts.mjs。「◯◯の知識」の品の説明文から、効果とコストを組み立ての時に読む。欲しい効果ごとの上位は WANT に1行足すと増える。

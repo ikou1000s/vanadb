@@ -24,6 +24,7 @@ import { writeSynth } from './synth.mjs';
 import { vagueHtml, writeVague } from './vague.mjs';
 import { writeSellHigh } from './sellhigh.mjs';
 import { writeCells } from './cells.mjs';
+import { writeInstincts } from './instincts.mjs';
 import { writeSkillUp } from './skillup.mjs';
 import { synthX, writeSynthX } from './synthx.mjs';
 import { writeFishing } from './fishing.mjs';
@@ -983,6 +984,8 @@ console.log('数字の無い効果', vgw.count);
 const slh = writeSellHigh({ lsb, items, helmOf, gardenOf, drops: mobsData.drops, fams: mobsData.fams, mobName, CHANCE_JA, HELM_JA, sku, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, zoneJaById, mapZs, ilink: id => (equipById.has(id) || more.itemCatOf.has(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || `#${id}`)}</a>` : esc((items.get(id) || {}).ja || `#${id}`)) });
 console.log('店に売ると高い物', slh.count, slh.per);
 const cel = writeCells({ items, desc, drops: mobsData.drops, mobName, CHANCE_JA, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, zoneJaById, mapZs, ilink: id => `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || `#${id}`)}</a>` });
+const ins = writeInstincts({ items, desc, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT });
+console.log('モンストロスの知識', ins.count, '組', ins.multi, '1つだけ', ins.single, '効果', ins.top);
 console.log('真輝管', cel.count, '遺構', cel.zs.join('・'), '敵の行', cel.all, '両方', cel.both, '公開データだけ', cel.a, 'ウィキだけ', cel.w);
 console.log('合成分解', syx.desynth, '特殊技法', syx.special);
 const fi = writeFishing({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
@@ -1182,7 +1185,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
   { let n = 0; const keepS = u => { const f = path.join(SITE, u.slice(ORIGIN.length + 1)), h = fs.readFileSync(f, 'utf8'), t = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       if (t.length >= 300 || !/覚えるジョブとLv<\/span><span class="lvs"><span class="nl">—/.test(h)) return; fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">')); thinSet.add(u); n++; };
     for (const u of new Set(more.urls)) if (/\/spell\/\d+\.html$/.test(u)) keepS(u); console.log('検索から外した魔法', n); if (n > 100) throw new Error('検索から外す魔法が多すぎる ' + n); }
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...syx.urls, ...sku.urls, slh.url, cel.url, ...vgw.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...stp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...syx.urls, ...sku.urls, slh.url, cel.url, ins.url, ...vgw.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...stp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);

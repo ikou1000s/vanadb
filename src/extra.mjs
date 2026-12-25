@@ -210,7 +210,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   counts.mon = fams.length;
   const moves = f => [...String(f.tp_moves || '').matchAll(/\[(\d+)\]\s*=\s*(\d+)/g)].map(m => [msk.get(Number(m[1])), Number(m[2])]).filter(([s]) => s).sort((a, b) => a[1] - b[1]);
   page('monstrosity.html', `モンストロスの種族とTP技（${fams.length}種族）`, `FF11モンストロスの${fams.length}種族と、覚えるTP技（Lv・TP）の一覧。`, 'モンストロス', `${fams.length}種族`,
-    `${filterBox('mo')}<div class="tbl simple2" id="mo" data-ck="mo"><div class="r h"><div class="c-n">種族</div><div class="c-fx">TP技（覚えるLv）</div></div>${fams.map(f => `<div class="r" data-id="${f.id}"><div class="c-n"><b>${esc(f.ja)}</b><small>${esc(f.en)}</small></div><div class="c-fx c-jl">${moves(f).map(([s, lv]) => `<span class="lv1"><b>Lv${lv}</b>${esc(s.ja)}</span>`).join('') || '<span class="nl">—</span>'}</div></div>`).join('')}</div>`);
+    `<p class="same"><a href="${BASE}monstrosity-instincts.html">モンストロスの知識（インスティンクト）の一覧：効果とコスト</a></p>${filterBox('mo')}<div class="tbl simple2" id="mo" data-ck="mo"><div class="r h"><div class="c-n">種族</div><div class="c-fx">TP技（覚えるLv）</div></div>${fams.map(f => `<div class="r" data-id="${f.id}"><div class="c-n"><b>${esc(f.ja)}</b><small>${esc(f.en)}</small></div><div class="c-fx c-jl">${moves(f).map(([s, lv]) => `<span class="lv1"><b>Lv${lv}</b>${esc(s.ja)}</span>`).join('') || '<span class="nl">—</span>'}</div></div>`).join('')}</div>`);
 
   // エリア
   const zones = load('zones').filter(z => z.ja !== 'unknown').sort((a, b) => a.id - b.id);
