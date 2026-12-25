@@ -1154,7 +1154,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       const h = fs.readFileSync(f, 'utf8');
       const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
-      const name = nm.replace(/（No\.\d+）/, '').trim();
+      const name = nm.replace(/の(?:入手方法|作り方|使い道)(?:・(?:作り方|使い道))*$/, '').replace(/（No\.\d+）/, '').trim(); // 題名の「の入手方法・作り方・使い道」（more.mjs）は品名ではない
       pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])) });
     }
     const best = new Map();
