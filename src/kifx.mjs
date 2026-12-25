@@ -2,7 +2,7 @@
 // ①手で書いた文 src/ki_fx.json（番号 → 文。元はFF11用語辞典）②モンスター飼育の応援（src/mogmon.json の cheer と同じ）③名前の型で決まる物
 import fs from 'node:fs'; import { cheers } from './moggarden.mjs'; import { slug } from './nmlists.mjs';
 export function kiFx({ keyItems, esc, BASE, itemLink, got }) {
-  const J = f => { const u = new URL(f, import.meta.url); return fs.existsSync(u) ? JSON.parse(fs.readFileSync(u, 'utf8')) : null; }, H = J('./ki_fx.json') || {}, M = J('./mogmon.json') || [], byMon = new Map(M.map(m => [m.ja, m]));
+  const J = f => { const u = new URL(f, import.meta.url); return fs.existsSync(u) ? JSON.parse(fs.readFileSync(u, 'utf8')) : null; }, H = J('./ki_fx.json') || {}, M = J('./mogmon.json') || [], byMon = new Map(M.map(m => [m.ja, m])), MG = J('./mount_get.json') || {};
   const a = (u, t) => `<a href="${BASE}${u}">${esc(t)}</a>`;
   // NMを呼び出すだいじなもの（一覧のページと同じ元データから逆に引く）
   const nm = new Map(), put = (id, t) => { if (!nm.has(id)) nm.set(id, new Set()); nm.get(id).add(t); }, il = id => (typeof id === 'number' ? itemLink(id) : esc(id));
@@ -19,6 +19,12 @@ export function kiFx({ keyItems, esc, BASE, itemLink, got }) {
     else if (c && m) h = `${ch(m)}（${a('mogmonster.html', 'モンスター飼育')}の応援）`;
     else if (o && m) h = `${a('mogmonster.html', 'モンスター飼育')}の「${esc(m.ja)}」からもらう。応援「${ch(m)}」が使えるようになる`;
     else if (/^オーケストリオン譜：/.test(n)) h = 'モグハウスの調度品「オーケストリオン」で流せる曲が増える';
+    else if (/^♪/.test(n) && MG[n.slice(1)]) h = `${a('mounts.html', 'マウント')}を呼び出せる。${esc(MG[n.slice(1)])}`;
+    else if (/^(.+)補給物資$/.test(n)) h = `補給クエストで、${esc(n.replace(/補給物資$/, ''))}の監視所の兵に届ける荷物。期限は次のコンクェストの集計まで。届けなくても罰は無い`;
+    else if (/^(.+)遠征軍参加証$/.test(n)) h = `${esc(n.replace(/遠征軍参加証$/, ''))}の遠征軍に参加すると渡される`;
+    else if (/^トリビューン(II)? /.test(n)) h = '2012年5月の冒険者さんありがとうキャンペーンで、Aspiring Adventurerから集めるよう頼まれた品';
+    else if (/預り証$/.test(n)) h = `装備品保管のNPCに「${esc(n.replace(/預り証$/, ''))}」の一式を預けている証`;
+    else if (/^モーグリの(すごい)?応援：/.test(n)) h = `モグハウスの1階に置いた${a('items/furnishing-mog.html', '調度品')}で決まるモーグリの応援。同時に持てるのは1つだけ`;
     else if (/^ジョブエモーション：/.test(n)) h = `「/jobemote」で、${esc(n.split('：')[1])}のエモーションができる`;
     return h ? `<small class="acq1"><b>説明</b>${h}</small>` : ''; };
 }
