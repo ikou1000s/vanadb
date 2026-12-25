@@ -366,3 +366,5 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - `node tools/campaign/make.mjs`（数秒・手で回す）が、用語辞典 13969 の表から246件を読む。「読めた 246 / 246」にならない時は、名前の書き方が変わっている。
 - 外のウィキの報酬（src/missions_fill.json の stars）は増額の前の数字が多いので出さない。必要な勲章だけ minrank から使う。
 - 気づいた穴：missions_fill.json には、集めたのに画面に出していない欄があった。新しい欄を足す時は、出しているかを1ページ開いて見る。
+
+- ミッションの「使う物」（12/26〜）：missions_fill.json の items を出す。全部が日本語になる物だけ。ならない物は組み立ての時に「ミッションの持っていく物：訳が無い」と出るので、src/mission_items.mjs に書く。目安のレベル（level）は昔の基準なので出さない。

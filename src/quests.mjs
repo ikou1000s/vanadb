@@ -1,7 +1,7 @@
 // クエスト・ミッションのチェックリスト（data/quests.json＝Journal-FFXI-JP・GPL-3.0 から名前・場所・NPC・条件・報酬だけ）
 import { assaultParts } from './assault.mjs';
 import { fixQuests, JA_FIX } from './quest_fix.mjs';
-import { WHOLE, PART, CELLS } from './quest_req.mjs'; import { campaign } from './campaign.mjs';
+import { WHOLE, PART, CELLS } from './quest_req.mjs'; import { campaign } from './campaign.mjs'; import { MITEMS } from './mission_items.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -358,16 +358,18 @@ ${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).
   const mfF = path.join(DATA, '..', 'src', 'missions_fill.json'); const MF = fs.existsSync(mfF) ? JSON.parse(fs.readFileSync(mfF, 'utf8')) : {};
   const jaOnly = h => !/[A-Za-z]{3}/.test(h.replace(/<[^>]*>/g, '').replace(/Lv\d+/g, ''));
   const parts = (r, f) => String(r).split(/\s*,\s*(?![0-9]{3})/).filter(Boolean).map(f).filter(h => h && jaOnly(h));
+  const isStage = k => k === 'assault' || k === 'campaign';
   const msFill = (key, x) => { const f = MF[key + ':' + x.no]; if (!f) return '';
     const p = [];
     if (f.npc) { const z = f.zone || f.loc ? locTxt(f.zone || String(f.loc).replace(/\s*\([A-Z]-\d+\)\s*$/, ''), f.loc) : ''; p.push('<b>受ける</b>' + esc(f.npc) + (z && jaOnly(z.replace(/<span class="grid">.*?<\/span>/, '')) ? `（${z}）` : '')); }
     if (f.req) { const l = parts(f.req, reqTxt); if (l.length) p.push('<b>条件</b>' + l.join('・').replace(/・または/g, 'または').replace(/：・/g, '：').replace(/^または/, '')); }
     if (key === 'assault') { const a = []; if (f.area && jaOnly(esc(zoneTxt(f.area)))) a.push(esc(zoneTxt(f.area))); if (f.members) a.push(esc(f.members) + '人'); if (/^\d+$/.test(f.time || '')) a.push('制限時間' + f.time + '分'); if (a.length) p.push('<b>作戦</b>' + a.join('・')); }
+    if (f.items && !isStage(key)) { const h = MITEMS[key + ':' + x.no] !== undefined ? named(MITEMS[key + ':' + x.no]) : itemsTxt(f.items); if (h && jaOnly(h)) p.push('<b>使う物</b>' + h.replace(/ x ?(\d+)/g, '×$1')); else if (h) console.log('ミッションの持っていく物：訳が無い', key + ':' + x.no, f.items); }
     const rw = []; if (f.reward) { const am = /^([\d,]+(?:-[\d,]+)?) Assault Points$/.exec(f.reward); if (am) rw.push('作戦戦績 ' + am[1]); else rw.push(...parts(f.reward, rewardTxt)); }
     if (rw.length) p.push('<b>報酬</b>' + rw.join('・'));
     if (f.title) { const l = parts(f.title, titleTxt); if (l.length) p.push('<b>称号</b>' + l.join('・')); }
     return p.map(h => `<small class="acq1 mf">${h}</small>`).join(''); };
-  const mfNote = '<p class="note">「受ける」「条件」「作戦」「報酬」と、「称号」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Missions" rel="noopener" target="_blank">Category:Missions</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各ミッションの欄を元に、日本語にできた部分だけを出した物です（受ける相手の名前は英語のまま。欄が空のミッションには出ません）。この部分は同じ CC BY-SA 3.0 で使えます。今のゲームと違う所があり得ます。</p>';
+  const mfNote = '<p class="note">「受ける」「条件」「作戦」「使う物」「報酬」と、「称号」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Missions" rel="noopener" target="_blank">Category:Missions</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各ミッションの欄を元に、日本語にできた部分だけを出した物です（受ける相手の名前は英語のまま。「使う物」には、途中でもらう物も入っています。欄が空のミッションには出ません）。この部分は同じ CC BY-SA 3.0 で使えます。今のゲームと違う所があり得ます。</p>';
   const msGot = (x, noTi) => { const p = []; if (!noTi && gotTi(x.en)) p.push('称号 ' + gotTi(x.en)); if (gotKi(x.en)) p.push('だいじなもの ' + gotKi(x.en)); return p.length ? `<small class="acq1"><b>手に入る</b>${p.join('／')}</small>` : ''; };
   const AS = assaultParts({ ROOT: path.join(DATA, '..'), DATA, SITE, items, hasPage: () => true, esc, BASE });
   const CP = campaign({ ROOT: path.join(DATA, '..'), DATA, readLua, esc });
