@@ -324,3 +324,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - 型（src/quests.mjs の reqOne）に当たらない文だけ、1つずつ訳を書く。WHOLE は欄の全体を始まりで比べ、PART は「,」で区切った1つ分を小文字で比べる。{英語名} はミッション・クエストの日本語名とリンクに変わる。
 - 「数字の書いていない効果の値」に、マジックバーストダメージボーナス5品（元データ＝FFXIclopedia の物だけ）を追加。
+
+## 食事の効果時間（src/food_dur.json・tools/food/dur.mjs・2026-12-26〜・Addness fc1958b6）
+
+- `node tools/food/dur.mjs <控えの置き場所>`（約35秒・手で回す。先に組み立てておく）。元データと FFXIclopedia の時間が同じ物だけ載せる。812品中578品が一致、47品は違うので載せない。food.html の605品では446品に付く。

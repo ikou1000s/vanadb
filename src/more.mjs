@@ -143,6 +143,8 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   function catNavItems(cur) { return `<nav class="catnav"><div><span class="lbl">アイテム</span>${ITEM_CATS.map(([k, ja]) => k === cur ? `<b>${esc(ja)}</b>` : `<a href="${BASE}items/${k}.html">${esc(ja)}</a>`).join('')}</div></nav>`; }
 
   // ── 食事の効果で探す（説明文を効果に分ける：「攻+12% (最大75)」→ 割合12・上限75）
+  // 効果時間（分）：2つの資料が同じ物だけ（src/food_dur.json・tools/food/dur.mjs・2026-12-26）
+  const FDUR = JSON.parse(fs.readFileSync(new URL('./food_dur.json', import.meta.url), 'utf8')), durTx = m => (m >= 60 ? m / 60 + '時間' : m + '分');
   const FOOD_RE = /(ペット[:：])|([^\s\n+\-:：＋"「」（）()\[\]『』×]+?)([+\-＋]\d+)(%?)(?:\s*[（(]最大(\d+)[）)])?/g;
   const parseFood = d => {
     const s = {}, p = {}; let tgt = s;
@@ -173,6 +175,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   FOOD_GENRES.push(fAuto('キラー・レジスト・耐性', k => /キラー$|^レジスト|^耐/.test(k)));
   FOOD_GENRES.push(fAuto('合成・釣り', k => /合成|ハイクォリティー|釣り/.test(k)));
   FOOD_GENRES.push(fAuto('そのほか', () => true));
+  for (const f of foods) if (FDUR[f.i]) f.t = durTx(FDUR[f.i]);
   const foodGenres = FOOD_GENRES.map(([g, l]) => [g, l.filter(k => foodStats.has(k)).map(k => [k, foodStats.get(k)])]).filter(([, l]) => l.length);
   const petList = [...petStats].sort((a, b) => b[1] - a[1]);
   write('food.html', head(`食事の効果で探す（${foods.length}品）｜攻・命中・魔攻・リジェネなど｜${SITE_SHORT}`,
@@ -227,7 +230,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
 <div class="badges"><a class="bd cat" href="${BASE}items/${c}.html">${esc(cj[1])}</a>${it.stack > 1 ? `<span class="bd">スタック ${it.stack}</span>` : '<span class="bd">スタックなし</span>'}${rxBadges(id)}</div></section>
 <div class="ingame">${esc(d).replace(/\n/g, '<br>') || '（説明なし）'}</div>
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法など）</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((it.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
-${foodById.has(id) ? `<h2>食事の効果</h2><ul class="stats">${Object.entries(foodById.get(id).s).map(([k, a]) => `<li><a href="${BASE}food.html?stat=${encodeURIComponent(k)}">${esc(k.replace(/%$/, ''))}</a> <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>${Object.keys(foodById.get(id).p).length ? `<h2>ペットへの効果</h2><ul class="stats">${Object.entries(foodById.get(id).p).map(([k, a]) => `<li>${esc(k.replace(/%$/, ''))} <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>` : ''}<p class="note">効果の名前を押すと、その効果の大きい順に食事が並びます（<a href="${BASE}food.html">食事の効果で探す</a>）。</p>` : ''}
+${foodById.has(id) ? `<h2>食事の効果</h2>${FDUR[id] ? `<p>効果時間：<b>${durTx(FDUR[id])}</b></p>` : ''}<ul class="stats">${Object.entries(foodById.get(id).s).map(([k, a]) => `<li><a href="${BASE}food.html?stat=${encodeURIComponent(k)}">${esc(k.replace(/%$/, ''))}</a> <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>${Object.keys(foodById.get(id).p).length ? `<h2>ペットへの効果</h2><ul class="stats">${Object.entries(foodById.get(id).p).map(([k, a]) => `<li>${esc(k.replace(/%$/, ''))} <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>` : ''}<p class="note">効果の名前を押すと、その効果の大きい順に食事が並びます（<a href="${BASE}food.html">食事の効果で探す</a>）。${FDUR[id] ? '効果時間はゲーム内の説明に出ないため、有志が公開しているデータと外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）が同じ値の物だけを載せています。' : ''}</p>` : ''}
 ${sp ? `<h2>この巻物で覚える魔法</h2><p><a class="bd cat" href="${BASE}spell/${sp.id}.html">${esc(sp.ja)}</a></p>${SCI(sp)}` : ''}
 ${gardenBySeed.has(id) ? `<h2>栽培すると取れる物（${gardenBySeed.get(id).length}通り）</h2><p class="note">植木鉢に植えて、育つ途中で与えたクリスタルの組み合わせごとに取れる物です${gardenBySeed.get(id)[0].tree ? '（この種類は2回与えます：1回目→2回目）' : '（1回与えます）'}。「なし」は与えない時。出やすさと数は載せていません。</p><ul class="acq">${gardenBySeed.get(id).map(g => `<li><b>${esc(gardenFeed(g))}</b> ${g.items.map(ilink).join('・')}</li>`).join('')}</ul>` : ''}
 ${despoilHtml(id)}

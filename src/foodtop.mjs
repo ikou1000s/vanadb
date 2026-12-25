@@ -14,9 +14,9 @@ export function foodTop({ foods, genres, esc, BASE }) {
         .filter(f => { const t = f.n + JSON.stringify(f.s); if (seen.has(t)) return false; seen.add(t); return true; });
       if (a.length < MIN) continue; const id = 't' + ++i;
       ch.push(`<a href="#${id}">${esc(nm(k))}</a>`);
-      out.push(`<h3 id="${id}">${esc(nm(k))}が上がる食事の上位 <span class="cnt">${a.length}品中 ${Math.min(N, a.length)}品</span></h3><div class="tbl simple2"><div class="r h"><div class="c-n">名前</div><div class="c-fx">効果</div></div>${a.slice(0, N).map(f => `<div class="r"><div class="c-n"><a href="${BASE}item/${f.i}.html">${esc(f.n)}</a></div><div class="c-fx"><b>${tx(k, f.s[k])}</b>${Object.entries(f.s).filter(([o]) => o !== k).map(([o, v]) => '・' + tx(o, v)).join('')}</div></div>`).join('')}</div>`);
+      out.push(`<h3 id="${id}">${esc(nm(k))}が上がる食事の上位 <span class="cnt">${a.length}品中 ${Math.min(N, a.length)}品</span></h3><div class="tbl simple2"><div class="r h"><div class="c-n">名前</div><div class="c-fx">効果</div></div>${a.slice(0, N).map(f => `<div class="r"><div class="c-n"><a href="${BASE}item/${f.i}.html">${esc(f.n)}</a>${f.t ? `<small>${f.t}</small>` : ''}</div><div class="c-fx"><b>${tx(k, f.s[k])}</b>${Object.entries(f.s).filter(([o]) => o !== k).map(([o, v]) => '・' + tx(o, v)).join('')}</div></div>`).join('')}</div>`);
     }
     if (ch.length) nav.push(`<div><span class="lbl">${esc(g)}</span>${ch.join('')}</div>`);
   }
-  return `<h2 id="top">効果ごとの上位</h2><p>よく探される効果ごとに、大きい順で上から${N}品です。割合の物は上限（最大）の大きい順に並べています。上限に届くかは、元の数値しだいです。生魚や果物などは<a href="${BASE}items/raw-food.html">食材をそのまま食べた時の効果</a>へ。</p><nav class="catnav">${nav.join('')}</nav>${out.join('')}`;
+  return `<h2 id="top">効果ごとの上位</h2><p>よく探される効果ごとに、大きい順で上から${N}品です。割合の物は上限（最大）の大きい順に並べています。上限に届くかは、元の数値しだいです。名前の横の時間は効果時間で、2つの資料で同じ値だった物だけに付けています。生魚や果物などは<a href="${BASE}items/raw-food.html">食材をそのまま食べた時の効果</a>へ。</p><nav class="catnav">${nav.join('')}</nav>${out.join('')}`;
 }

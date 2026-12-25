@@ -42,7 +42,7 @@
     var head = '<div class="r h' + (k ? ' hasv' : '') + '"><div class="c-n">名前</div>' + (k ? '<div class="c-v">' + esc((pet ? 'ペット：' : '') + pretty(k)) + '</div>' : '') + '<div class="c-fx">効果（ゲーム内の表記）</div></div>';
     $('flist').innerHTML = head + list.map(function (f) {
       var m = pet ? f.p : f.s;
-      return '<div class="r' + (k ? ' hasv' : '') + '"><div class="c-n"><a href="item/' + f.i + '.html">' + esc(f.n) + '</a><small>' + esc(f.e || '') + '</small></div>'
+      return '<div class="r' + (k ? ' hasv' : '') + '"><div class="c-n"><a href="item/' + f.i + '.html">' + esc(f.n) + '</a><small>' + esc(f.e || '') + (f.t ? '　効果時間 ' + esc(f.t) : '') + '</small></div>'
         + (k ? '<div class="c-v">' + fmt(k, m[k]) + '</div>' : '') + '<div class="c-fx">' + esc(f.d) + '</div></div>';
     }).join('');
     $('fcount').innerHTML = '<b>' + list.length + '</b>品（全' + F.foods.length + '品）' + (k ? '　<b>' + esc((pet ? 'ペット：' : '') + pretty(k)) + '</b> の大きい順' : '');
