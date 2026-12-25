@@ -69,6 +69,7 @@ import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
 import { writeRoeList, roeUse } from './roelist.mjs';
 import { writeSignet } from './signet.mjs';
+import { writeFellow } from './fellow.mjs';
 import { writeOrvail, orvailHtml, orvailShort } from './orvail.mjs';
 import { writeSkill } from './skill.mjs';
 import { writeStatus } from './status.mjs';
@@ -851,7 +852,7 @@ const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'moggarden', 'mogmonster', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
-  ['戦いの知識', ['contents', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
+  ['戦いの知識', ['contents', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
   ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
@@ -900,6 +901,7 @@ ex.home = ex.home.replace('</div></section>', () => roP.tile + '</div></section>
 const rlP = writeRoeList({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, zoneBy: (m => n => m.get(n))(new Map([...zonesW].filter(([z]) => z).reverse().map(([z, x]) => [x.ja, z]))) });
 ex.home = ex.home.replace('</div></section>', () => rlP.tile + '</div></section>'); ex.urls.push(...rlP.urls); console.log('エミネンスの目標の一覧', rlP.count);
 const sgP = writeSignet({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => sgP.tile + '</div></section>'); ex.urls.push(...sgP.urls);
+const flP = writeFellow({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => flP.tile + '</div></section>'); ex.urls.push(...flP.urls);
 const garP = writeGarrison({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobsData, mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => garP.tile + '</div></section>'); ex.urls.push(...garP.urls); console.log('ガリスン', garP.count);
 const nmP = writeNmLists({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
