@@ -125,9 +125,18 @@
     for (const th of document.querySelectorAll('tr > th:first-child')) { const t = th.firstChild; if (th.textContent.trim() === n || (t && t.textContent.trim() === n)) return th.parentNode; } // 「ゴブリン（3体中2体）」のように小さい字が付く行も、名前だけで当てる
     return null;
   };
+  // 見出しへのリンク（#map など）：開いた後に上の表の高さが決まって、見出しが画面の外へずれることがある。人が動かす前なら、もう一度合わせる（2026-12-26）
+  let touched = false;
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => window.addEventListener(t, () => { touched = true; }, { passive: true }));
+  const toHead = () => {
+    let e; try { e = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (x) { return; }
+    if (!e) return;
+    touched = false;
+    [50, 500].forEach(t => setTimeout(() => { const y = e.getBoundingClientRect().top; if (!touched && (y < 0 || y > innerHeight / 2)) e.scrollIntoView(); }, t));
+  };
   // ── 一覧のページで #r-… の行へ飛んで光らせる（検索から来た時）
   const jump = () => {
-    const m = location.hash.match(/^#([rn])-(.+)$/); if (!m) return;
+    const m = location.hash.match(/^#([rn])-(.+)$/); if (!m) return toHead();
     let id; try { id = decodeURIComponent(m[2]); } catch (e) { return; }
     const row = m[1] === 'r' ? document.querySelector('.r[data-id="' + CSS.escape(id) + '"]') : rowByName(id); if (!row) return;
     document.querySelectorAll('.me').forEach(x => x.classList.remove('me'));
