@@ -141,6 +141,7 @@
     $('count').innerHTML = `<b>${result.length.toLocaleString()}</b>件（全${items.length.toLocaleString()}件）${sk !== '' ? `　<b>${esc(pretty(STATS[sk][0]))}</b> の${state.dir === 'asc' ? '小さい' : '大きい'}順` : ''}`;
     if (reset && !result.length) hint(match);
     $('more').hidden = shown >= result.length;
+    paintRes();
   }
   $('more').onclick = () => render(false);
   // 0件の時：どの条件を外すと何件出るかをボタンで出す（2026-12-26）
@@ -193,6 +194,11 @@
     if (state.cmp.length) p.set('cmp', state.cmp.join(','));
     History.prototype.replaceState.call(history, null, '', p.toString() ? '?' + p : location.pathname);
   }
+  // 操作欄が長い画面（スマホ）では、選んでも下の結果が見えない。結果がまだ画面の下にある間だけ、件数と結果へのボタンを出す（2026-12-26）
+  let resBelow = false;
+  function paintRes() { const any = [...new URLSearchParams(location.search).keys()].some(k => k !== 'cmp'); $('resbar').hidden = !resBelow || !any; $('resbar').textContent = result.length.toLocaleString() + '件 ▼ 結果を見る'; }
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { const e = es[es.length - 1]; resBelow = !e.isIntersecting && e.boundingClientRect.top > 0; paintRes(); }).observe($('count'));
+  $('resbar').addEventListener('click', () => $('count').scrollIntoView({ block: 'start' }));
   // ── 選んだ装備を横に並べて比べる（6品まで。?cmp=番号,番号 で同じ画面を開ける・2026-12-26）
   const ORD = ['防', ...GENRES.flatMap(([, l]) => l)], ordOf = k => { const i = ORD.indexOf(STATS[k][0]); return i < 0 ? 999 : i; }; // 並びは上のボタンと同じ順
   let cmpSeen = false; // 表が見えている間は、下の「表を見る」を隠す
@@ -201,7 +207,7 @@
     const box = $('cmp'), bar = $('cmpbar'), its = state.cmp.map(id => byId.get(id)), n = its.length;
     document.querySelectorAll('.cmpb').forEach(b => { const on = state.cmp.includes(Number(b.dataset.id)); b.classList.toggle('on', on); b.textContent = on ? '比べる ✓' : '比べる'; });
     box.hidden = !n; bar.hidden = !n || cmpSeen; if (!n) { box.innerHTML = ''; return; }
-    bar.textContent = '比べる ' + n + '品 ▲ 表を見る';
+    bar.textContent = '比べる ' + n + '品：表を見る';
     const keys = [...new Set(its.flatMap(it => it.order))].map(Number).sort((a, b) => ordOf(a) - ordOf(b) || a - b);
     const cell = (k, v) => v === undefined ? '—' : (STATS[k][0] === '防' ? v : fmt(v)) + (/%$/.test(STATS[k][0]) ? '%' : '');
     const line = k => {
@@ -223,4 +229,7 @@
   $('cmp').addEventListener('change', e => { if (e.target.id === 'cmpd') { state.diff = e.target.checked; paintCmp(); } });
   $('cmpbar').addEventListener('click', () => $('cmp').scrollIntoView({ block: 'start' }));
   render(true);
+  // 比べる表のリンク（?cmp=）で開いた時は、表の所から見せる。戻る・進むで来た時は、ブラウザが戻す位置のまま
+  const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  if (state.cmp.length > 1 && !(nav && nav.type !== 'navigate')) $('cmp').scrollIntoView({ block: 'start' });
 })();

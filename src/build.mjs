@@ -860,7 +860,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
 </div>
 <div id="cmp" hidden></div>
 <p id="count" class="count"></p>
-<div id="list" class="tbl"></div><button type="button" id="cmpbar" hidden></button>
+<div id="list" class="tbl"></div><div class="fbar"><button type="button" id="resbar" hidden></button><button type="button" id="cmpbar" hidden></button></div>
 <p class="more"><button id="more" hidden>もっと見る</button></p>
 <noscript><p>絞り込みにはJavaScriptが要ります。</p></noscript>
 </main><script src="${BASE}app.js?v=${VER['app.js']}"></script>` + foot);
