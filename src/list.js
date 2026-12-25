@@ -186,7 +186,7 @@
   if (box) box.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; job = b.getAttribute('data-job') || '';
     var u = new URL(location.href); if (job) u.searchParams.set('job', job); else u.searchParams.delete('job');
-    history.replaceState(null, '', u.pathname + u.search + u.hash); apply();
+    History.prototype.replaceState.call(history, null, '', u.pathname + u.search + u.hash); apply();
   });
   if (ilBox) ilBox.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; il = b.getAttribute('data-il') || '';

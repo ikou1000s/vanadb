@@ -162,7 +162,7 @@
     };
     kc.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k === '' ? null : +b.dataset.k; shown = 200; draw(); });
     res.addEventListener('click', e => { if (e.target.id === 'fmore') { shown += 400; draw(); } });
-    fq.addEventListener('input', () => { kind = null; shown = 200; history.replaceState(null, '', fq.value.trim() ? '?q=' + encodeURIComponent(fq.value.trim()) : location.pathname); draw(); });
+    fq.addEventListener('input', () => { kind = null; shown = 200; History.prototype.replaceState.call(history, null, '', fq.value.trim() ? '?q=' + encodeURIComponent(fq.value.trim()) : location.pathname); draw(); });
     fq.form.addEventListener('submit', e => { e.preventDefault(); });
     cnt.textContent = '読み込み中…';
     more.push(draw);

@@ -345,3 +345,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - 「このエリアで受けるクエスト」「ここに来るクエスト」は、data/quests.json と src/quests_wiki.json の両方から作る。クエストを使う所を新しく作る時は、必ず2つとも読む（12/26まで地図は元データの約530件だけで、約590件が抜けていた）。
 - クエスト名の訳（src/obtain.mjs）も、quests_wiki.json の3語以上の名前を引く。
+
+## 画面の住所の書き換えとGA4のPV（2026-12-26・Addness 62ef583c）
+
+- GA4の標準の設定（拡張計測）は、history.replaceState で住所が変わるたびに1PVと数える。検索・一覧の絞り込みを押すたびにPVが増えていた（/search.html は68人で1,146PV）。
+- 絞り込みの住所の書き換えは、必ず `History.prototype.replaceState.call(history, null, '', 住所)` と書く。GA4が差し替えるのは history.replaceState だけなので、この書き方なら数えられない。
+- 12/26より前の30日のPVは多めに出ている。比べる時は /search.html などを除いた数で見る。

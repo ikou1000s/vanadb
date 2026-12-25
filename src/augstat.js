@@ -20,7 +20,7 @@
     $('acat').onchange = function () { st.cat = this.value; lim = 60; render(); }; $('ail').onchange = function () { st.il = this.checked; lim = 60; render(); }; $('asort').onchange = function () { st.sort = this.value; lim = 60; render(); }; $('aq').addEventListener('input', function () { lim = 60; render(); }); $('amore').onclick = function () { lim += 120; render(); };
   }
   function render() {
-    var u = new URL(location.href), q = $('aq').value.trim(), ql = q.toLowerCase(); [['stat', st.stat], ['job', st.jobs.join(',')], ['cat', st.cat], ['il', st.il ? '1' : ''], ['sort', st.sort], ['q', q]].forEach(function (x) { if (x[1]) u.searchParams.set(x[0], x[1]); else u.searchParams.delete(x[0]); }); history.replaceState(null, '', u.pathname + u.search);
+    var u = new URL(location.href), q = $('aq').value.trim(), ql = q.toLowerCase(); [['stat', st.stat], ['job', st.jobs.join(',')], ['cat', st.cat], ['il', st.il ? '1' : ''], ['sort', st.sort], ['q', q]].forEach(function (x) { if (x[1]) u.searchParams.set(x[0], x[1]); else u.searchParams.delete(x[0]); }); History.prototype.replaceState.call(history, null, '', u.pathname + u.search);
     if (!st.stat) { $('alist').innerHTML = first; $('amore').hidden = true; $('acount').innerHTML = st.jobs.length || st.cat || st.il || q ? '性能を1つ選ぶと、絞り込みの結果が出ます。' : ''; return; }
     var mask = st.jobs.reduce(function (a, k) { return a | (1 << k); }, 0), ci = D.cats.findIndex(function (c) { return c[0] === st.cat; });
     var l = by[st.stat][2].filter(function (r) { var x = D.items[r[0]]; return (!mask || (x[4] & mask)) && (!st.cat || x[5] === ci) && (!st.il || x[2] >= 119 || (!x[2] && x[3] >= 99)) && (!q || x[0].indexOf(q) >= 0 || x[1].toLowerCase().indexOf(ql) >= 0 || D.secs[r[2]][1].indexOf(q) >= 0); });

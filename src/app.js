@@ -145,7 +145,7 @@
     if (state.all) p.set('all', '1');
     if (state.q) p.set('q', state.q);
     if (state.pet) p.set('pet', state.pet);
-    history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+    History.prototype.replaceState.call(history, null, '', p.toString() ? '?' + p : location.pathname);
   }
   render(true);
 })();
