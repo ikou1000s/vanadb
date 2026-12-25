@@ -9,11 +9,14 @@ const GENRES = [
   ['能力値', ['STR', 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR']],
   ['そのほか', ['移動速度%', 'トレジャーハンター', 'リゲイン', '召喚獣維持費', '契約の履行使用間隔']],
 ];
-export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, stats }) {
+export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, stats, jobs }) {
   const miss = GENRES.flatMap(g => g[1]).filter(n => !stats.includes(n)); if (miss.length) console.log('装備一式の合計：データに無い性能名', miss.join('・'));
   // 被ダメージの組は、足した行（被物理・被魔法・被ブレスの合計）で上限を出すので、ここからは外す
   const caps = STAT_PAGES.filter(s => s[6] && !/^被/.test(s[1]) && s[1] !== 'ケアル詠唱時間%').map(s => [s[1], s[4] * s[6], s[7]]).concat([['ケアル回復量II%', 30, '「ケアル回復量」の上限50%とは別の枠です。']]);
   const json = (id, v) => `<script type="application/json" id="${id}">${JSON.stringify(v).replace(/</g, '\\u003c')}</script>`, link = s => `<a href="${BASE}stat/${s[0]}.html">${esc(s[2])}</a>`;
+  // 姉妹ブログの組（src/blogsets.json・tools/blogsets.mjs で作り直す）。組の住所は無数にあるので、検索のロボットにはたどらせない（nofollow）
+  const bs = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'blogsets.json'), 'utf8')), posts = new Map(); for (const x of bs) { if (!posts.has(x[0])) posts.set(x[0], []); posts.get(x[0]).push(x); }
+  const blog = [...posts.values()].sort((a, b) => a[0][1] - b[0][1] || a[0][0] - b[0][0]).map(l => `<details class="abmore"><summary>${esc((jobs.find(j => j.id === l[0][1]) || {}).ja || '')}${l[0][0] === 170 ? '（歌）' : ''}　${l.length}組</summary><ul>${l.map(([id, job, t, sid, s]) => `<li><a rel="nofollow" href="${BASE}set.html?job=${job}&amp;s=${s}">${esc(t)}</a>　<small><a href="https://ff11ikou.blog.fc2.com/blog-entry-${id}.html${sid ? '#' + sid : ''}" target="_blank" rel="noopener">選んだ理由</a></small></li>`).join('')}</ul></details>`).join('');
   fs.copyFileSync(path.join(ROOT, 'src', 'setsum.js'), path.join(SITE, 'setsum.js'));
   fs.writeFileSync(path.join(SITE, 'set.html'), head(`装備一式の合計を計算する（ヘイスト・被ダメージの上限まであといくつ）｜${SITE_SHORT}`,
     'FF11の装備を16部位ぶん選ぶと、ヘイスト・被ダメージ・ファストキャスト・ストアTPなどの合計と、上限まであといくつかが出ます。オデシーやユニティなどのオーグメントも足せて、2つの組の差も見られます。', `${ORIGIN}/set.html`)
@@ -26,6 +29,7 @@ export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SH
 <h2>性能の合計</h2><div id="sum"></div><div id="rest"></div><div class="fbar"><button type="button" id="sbar" hidden>▼ 合計を見る</button></div></div>
 <dialog id="pick" class="pick"><div class="ph"><b id="pt"></b><span id="pn"></span><button type="button" class="chip" id="pc">閉じる</button></div><div class="pf"><input id="pq" type="search" placeholder="名前の一部（日本語・英語）" aria-label="名前で絞る"><select id="ps" aria-label="並べる性能"><option value="">性能で並べる</option></select></div><div id="pl" class="pl"></div></dialog>
 <noscript><p>計算にはJavaScriptが要ります。</p></noscript>
+<h2 id="blog">ブログの組から始める <span class="cnt">${bs.length}組</span></h2><p>姉妹ブログの装備記事で組んでいる装備です。押すと、その組が入った状態で開きます。記事で品が決まっていない部位や、書いていないオーグメントは空のままです。</p>${blog}
 <h2>合計に入る物・入らない物</h2><ul><li>入る物：装備の説明文に書いてある性能と、選んだオーグメント（最大まで強化した時の値）、<a href="${BASE}setbonus.html">揃えると付く効果</a>（内訳に「揃い」と出ます。値を2つ以上の資料で確かめられた物だけで、ほかは「合計に入っていない性能」に文字で出します）。</li><li>入らない物：「○○時」などの条件付きの性能、ペットの性能、ジョブ特性、メリットポイント、食事、魔法や歌の強化。</li><li>サブに持った武器の「短剣スキル」などの武器のスキル・魔命スキル・受け流しスキル・魔法剣ダメージは、その武器だけに効く物として足していません（強化魔法スキルなどの魔法のスキルは足しています）。</li><li>「あと○%」は、装備だけを見た数です。ファストキャスト・スナップショット・連携ボーナスなどの上限は、ジョブ特性や魔法の分も合わせた物なので、その分だけ装備は少なくて済みます。</li><li>アンバスケードのジョブマントは、素材5種類ごとに1つずつ選べます。ランダムに付くオーグメントと「七宝」で付ける物は選べません。値は、それぞれの装備のページにあります。</li></ul>
 <h2>上限のある性能</h2><p>上限に届いた後は、同じ性能を足しても効きません。残りの部位を、ほかの性能に回せます。くわしくは<a href="${BASE}caps.html">能力の上限</a>へ。</p>
 <div class="tw"><table class="grid"><thead><tr><th>性能</th><th>上限</th><th>補足</th></tr></thead><tbody>${STAT_PAGES.filter(s => s[6]).map(s => `<tr><th>${link(s)}</th><td>${s[4] * s[6] > 0 ? '+' : '−'}${s[6]}${/%$/.test(s[1]) ? '%' : ''}</td><td>${esc(s[7])}</td></tr>`).join('')}</tbody></table></div>
