@@ -18,6 +18,8 @@ export function writeQuests(ctx) {
   const W = fs.existsSync(wfile) ? JSON.parse(fs.readFileSync(wfile, 'utf8')) : { areas: [] };
   if (W.areas.length) fs.copyFileSync(wfile, path.join(SITE, 'data', 'quests_wiki.json')); // CC BY-SA 3.0：足した分のデータも公開する
   const qk = s => (s || '').replace(/\s*\((Quest|Jeuno|Abyssea)\)$/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  // 元データの「Weight of Your Limits」は、外のウィキの「The Weight of Your Limits」と同じクエスト（日本語名・相手・場所が同じ）。条件のあるウィキの方だけ残す（2026-12-26）
+  if (W.areas.some(x => x.list.some(q => q.en === 'The Weight of Your Limits'))) for (const a of Q.quests) a.list = a.list.filter(q => q.en !== 'Weight of Your Limits');
   const seen = new Set(Q.quests.flatMap(a => a.list.map(q => qk(q.en))));
   for (const wa of W.areas) {
     let a = Q.quests.find(x => x.key === wa.key);
