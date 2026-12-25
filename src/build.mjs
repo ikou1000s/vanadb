@@ -112,7 +112,8 @@ const BASE = '/'; // 独自ドメインの直下に置く前提
 const VER = Object.fromEntries(fs.readdirSync(new URL('./', import.meta.url)).filter(f => /\.(js|css)$/.test(f)).map(f => [f, createHash('md5').update(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8)])); // ファイルごと（12/25。全部の合算だと、1つ直すたびに全ページの読み込み先が変わる）
 const ADSENSE = 'ca-pub-4200741999536694'; // ブログと同じAdSense（ikou1000s）
 const GA4 = 'G-EVZ5W27DWW'; // Google アナリティクス（ikou1000s・アカウント「ヴァナDB」a417697129・プロパティ vanadb.com p566218570）の測定ID。空なら入れない
-const GA4_TAG = GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}');</script>` : '';
+// 手元（localhost）で開いて確かめた分は、PVに数えない（2026-12-26。ga-disable は Google 公式の止め方）
+const GA4_TAG = GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>if(/^(localhost$|127\\.)/.test(location.hostname))window['ga-disable-${GA4}']=true;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}');</script>` : '';
 
 const items = readLua(path.join(DATA, 'items.lua'));
 // レリック・ミシック・エンピリアンなどの武器 → その装備のページから rema.html の該当の節へ（src/rema.mjs と同じ data/rema.json）
