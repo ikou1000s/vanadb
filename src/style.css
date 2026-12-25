@@ -105,6 +105,7 @@ h1 .cnt{font-size:14px;color:var(--sub);font-weight:normal;margin-left:10px}
 .jfilter button:hover,.chip:hover{border-color:var(--edge2);background:rgba(143,193,255,.1)}
 .jfilter button.on,.chip.on{background:linear-gradient(180deg,#5a8be0,var(--on));color:#fff;border-color:#8fb5f0;box-shadow:0 0 8px rgba(90,139,224,.45)}
 .secnav~h2,.secnav~div h2{scroll-margin-top:calc(var(--bh,48px) + 14px)}
+.bands~h2{scroll-margin-top:calc(var(--bh,44px) + 14px)} /* 目次（.bands）が貼り付くページで、見出しが隠れない（2026-12-25） */
 .bands{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;gap:4px;padding:8px 0;background:linear-gradient(180deg,var(--bg) 70%,rgba(10,17,32,0))}
 .bands a{background:rgba(63,115,196,.22);border:1px solid var(--edge);color:#e3ecff;border-radius:6px;padding:2px 10px;font-size:12.5px}
 .bands a span{margin-left:5px;font-size:11px;color:var(--gold)}

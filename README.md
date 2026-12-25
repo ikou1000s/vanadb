@@ -77,6 +77,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - `node tools/check/findtest.mjs 語の一覧.txt`（読むだけ）。0件の語を見つけたら、①ページに載っている名前なら src/find.mjs の XL か ALIAS に足す ②略した言い方なら src/find.js の SAME に足す。
 - 新しい一覧ページを作ったら、XL に1行足して、行の名前でも引けるようにする（印章BF・ENM・上位BF・花鳥風月・ヴォイドウォッチは、足し忘れていた）。
 
+## エスカッション（escutcheon.html・2026-12-25〜）
+
+- 作りは src/escutcheon.mjs、元は src/escutcheon.json（`node tools/escutcheon/make.mjs <作業フォルダ>`。用語辞典の記事を置いて手で回す）。材料は data/synth.json の32レシピと一致。
+
 ## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
 
 - 作りは src/moggarden.mjs。元は src/moggarden.json（畑の種45種・木立・鉱脈・網・漂着物）と src/mogmon.json（モンスター飼育84種）。どちらも番号だけ持ち、名前はゲームのデータから出す。
