@@ -13,10 +13,13 @@ export function spellMore({ ROOT, desc, items, esc, BASE, spells, abils, avatarO
   const itemByJa = new Map(); for (const [id, it] of items) if (it.ja && !itemByJa.has(it.ja)) itemByJa.set(it.ja, id);
   const secT = v => (v % 60 ? (v > 60 ? `${Math.floor(v / 60)}分${v % 60}秒` : `${v}秒`) : `${v / 60}分`);
   const bf = path.join(ROOT, 'src', 'blue_fx.json'), BLUE = fs.existsSync(bf) ? JSON.parse(fs.readFileSync(bf, 'utf8')) : {}; // 青魔法（ゲーム内に説明の品が無い。元はFF11用語辞典・手で回す：README）
-  const effect = s => (s.type === 'BlueMagic' ? BLUE[s.id] || '' : by.get(s.ja) || '');
+  // 説明の品が無い魔法：手で書いた文（src/spell_fx.json・番号 → 文）→ 同じ系統の下の段（ファイアVI → ファイアV …、:参 → :弐）の説明
+  const sf = path.join(ROOT, 'src', 'spell_fx.json'), SFX = fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : {}, RO = ['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'], KJ = [':壱', ':弐', ':参'];
+  const lower = s => { for (const T of [RO, KJ]) { const m = T.filter(x => x && s.ja.endsWith(x)).sort((x, y) => y.length - x.length)[0], i = T.indexOf(m); if (!m || i < 1) continue; const b = s.ja.slice(0, -T[i].length); for (let k = i - 1; k >= 0; k--) if (by.has(b + T[k])) return [b + T[k], by.get(b + T[k])]; } return null; };
+  const effect = s => (s.type === 'BlueMagic' ? BLUE[s.id] || '' : by.get(s.ja) || SFX[s.id] || (lower(s) || ['', ''])[1]);
   const html = s => {
     const e = effect(s), d = DUR[s.id], li = [];
-    if (e) li.push(`<li>${esc(e)}</li>`);
+    if (e) li.push(`<li>${esc(e)}${s.type !== 'BlueMagic' && !by.has(s.ja) && !SFX[s.id] && lower(s) ? `<span class="nl">（「${esc(lower(s)[0])}」の上の段の魔法です）</span>` : ''}</li>`);
     if (/^ジオ/.test(s.ja) && s.type === 'Geomancy') { const p = 'インデ' + s.ja.slice(2); if (geo.has(p) && by.has(p)) li.push(`<li>同じ種類の <a href="${BASE}spell/${geo.get(p)}.html">${esc(p)}</a> の効果：${esc(by.get(p))}（ジオは、風水師の周りではなく、置いた羅盤の周りに効きます）</li>`); }
     if (/^インデ/.test(s.ja) && s.type === 'Geomancy') { const p = 'ジオ' + s.ja.slice(3); if (geo.has(p)) li.push(`<li>羅盤を置いて使う同じ種類の魔法：<a href="${BASE}spell/${geo.get(p)}.html">${esc(p)}</a></li>`); }
     if (tools.has(s.ja)) { const n = tools.get(s.ja), id = itemByJa.get(n); li.push(`<li>使う忍具：${id && hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(n)}</a>` : `<b>${esc(n)}</b>`}</li>`); }
