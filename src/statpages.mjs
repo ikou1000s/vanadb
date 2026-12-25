@@ -2,7 +2,7 @@
 //  「ファストキャスト 装備」のように性能の名前で探す人が読む固定のページ。それまでは search.html（ボタンを押すと出る）しか無く、検索から中身が見えなかった
 //  元は build.mjs の equip（ゲーム内の説明文を分解した物）だけ。オーグメント・セット効果・条件付きの性能は入らない。毎日自動で作り直す
 //  上限の数字は src/caps.mjs（上限のページ）と同じ
-import fs from 'node:fs'; import path from 'node:path'; import { vagueStat } from './vague.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { vagueStat } from './vague.mjs'; import { STAT_HOW, statHow } from './stathow.mjs';
 // [ページ名, 性能の鍵, 見出しの名前, 組, 向き(1=大きい順 -1=小さい順), 呼び名, 上限(合計と比べる数・無ければ 0), ひとこと, 合計の表を出すか]
 export const STAT_PAGES = [
   ['hp', 'HP', 'HP', 'base', 1, 'HP装備・HPブースト・最大HP', 0, '', 1],
@@ -81,6 +81,7 @@ export const statNav = (BASE, esc, cur) => `<nav class="catnav">${G.map(([g, ja]
 export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }) {
   fs.mkdirSync(path.join(SITE, 'stat'), { recursive: true });
   const perJob = new Map(JOB_LIST.map(j => [j.id, []])); // ジョブのページに出す合計
+  const badHow = Object.keys(STAT_HOW).filter(k => !STAT_PAGES.some(p => p[0] === k)); if (badHow.length) throw new Error('効き方：性能のページに無い名前 ' + badHow.join());
   const urls = [], ARM = ALL_CATS.filter(c => c[3] === 'armor' && c[0] !== 'shield'), all = JOB_LIST.reduce((a, j) => a | (1 << j.id), 0);
   const jobs = m => ((m & all) === all ? '全ジョブ' : JOB_LIST.filter(j => m & (1 << j.id)).map(j => j.jas).join('')), lv = it => (it.item_level ? `IL${it.item_level}` : `Lv${it.level}`);
   const link = e => `<a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a>`, slot = e => (catOf.get(e.id) || [])[0];
@@ -100,7 +101,7 @@ export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, co
       `FF11で「${ja}」が付いた装備${list.length.toLocaleString()}件を、部位ごとに効果の大きい順で並べました。${best.map(([s, e]) => `${s}は${e.it.ja}の${fmt(val(e))}`).join('、')}など。${memo}`, url)
       + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}search.html">性能で探す</a> › ${esc(ja)}</p><h1>${esc(ja)}の装備一覧 <span class="cnt">${list.length.toLocaleString()}件</span></h1>
 <p class="lead" data-a="${esc(alias)}">「${esc(k.replace(/%$/, ''))}」が付いた装備を、部位ごとに効果の大きい順で上から${TOP}件まで並べました。${esc(memo)}</p>
-<p>数字は、ゲーム内の説明文にある、いつでも効く分です。オーグメントで付く分は<a href="${BASE}augstat.html">オーグメントの性能から探す</a>、上限の決まりは<a href="${BASE}caps.html">上限（キャップ）の一覧</a>へ。</p>${vagueStat(slug, BASE)}
+<p>数字は、ゲーム内の説明文にある、いつでも効く分です。オーグメントで付く分は<a href="${BASE}augstat.html">オーグメントの性能から探す</a>、上限の決まりは<a href="${BASE}caps.html">上限（キャップ）の一覧</a>へ。</p>${statHow(slug, ja, esc)}${vagueStat(slug, BASE)}
 <nav class="catnav"><div><span class="lbl">このページ</span>${secs.map(([id, s, l]) => `<a href="#${id}">${s}<span class="cnt">${l.length}</span></a>`).join('')}${jt ? '<a href="#job">ジョブごとの合計</a>' : ''}</div></nav>
 ${secs.map(([id, s, l]) => `<h2 id="${id}">${s} <span class="cnt">${l.length}件${l.length > TOP ? `中 ${TOP}件` : ''}</span></h2><div class="tbl foods"><div class="r h hasv"><div class="c-n">名前</div><div class="c-v">${esc(ja)}</div><div class="c-fx">性能（ゲーム内の表記）</div></div>${l.slice(0, TOP).map(row).join('')}</div>${l.length > TOP ? `<p class="more"><a href="${BASE}search.html?${qs(id === 'weapon' ? { stat: k } : { cat: id, stat: k })}">${id === 'weapon' ? '全部の部位' : s}の残りも性能で探す</a></p>` : ''}`).join('\n')}
 ${jt}
