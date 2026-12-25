@@ -188,6 +188,8 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   const useHtml = matUse({ synth, iname, ilink, esc, BASE, hasPage: x => equipById.has(x) || itemCatOf.has(x) });
   const LIKE = likeItems({ foodById, furn, mogJa, EL: MOG_EL_T, iname, items, ilink, esc, BASE });
   const scrollIdOf = new Map(); for (const [i, k] of itemCatOf) if (k === 'scroll') scrollIdOf.set((items.get(i).en || '').replace(/^scroll of /i, '').toLowerCase(), i);
+  // 元データのどれにも入手方法が無い品だけ、用語辞典で確かめて手で書いた物（src/hand_acq.json）
+  const HAND = JSON.parse(fs.readFileSync(new URL('./hand_acq.json', import.meta.url), 'utf8'));
   const SCI = scrollInfo({ ROOT: path.join(DATA, '..'), spells, scrollOf: x => scrollIdOf.get((x.en || '').toLowerCase()), JOB_LIST, ELEMENT_JA, esc, BASE });
   const infoText = (id, made, uses) => {
     const p = [];
@@ -219,7 +221,7 @@ ${despoilHtml(id)}
 ${furn.html(id).replace('効き目の大きさは載せていません。</p>', `効き目の大きさは載せていません。同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">属性・ストレージ・モグハンスで探す</a>。</p>`)}
 ${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}${autoSk.attHtml(id)}
 ${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}${autoSk.headHtml(id, `ほかのヘッドの魔法は <a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。`)}
-${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || obt().html(id, false)) ? `<h2>入手方法</h2>${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
+${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || HAND[id] || obt().html(id, false)) ? `<h2>入手方法</h2>${HAND[id] ? `<ul class="acq">${HAND[id].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
 ${guildHtml(id)}
 ${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。${made.slice(0, 6).some(r => r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span></div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">→ NQ：${ilink(r.result)}${r.hq.filter(Boolean).length ? `　HQ：${[...new Set(r.hq.filter(Boolean))].map(ilink).join('・')}` : ''}</div></div>`).join('')}` : ''}
 ${useHtml(id, uses)}${c === 'food' ? LIKE.food(id) : c === 'furnishing' ? LIKE.fur(id) : ''}
@@ -488,7 +490,9 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
     const tip = ch.map(c => `Lv${c[1]}：${c[2]}回・${recastTxt(c[3])}ごと`).join(' ／ ') + (top[4] ? '（メリポで短くなる）' : '');
     return `<span title="${esc(tip)}">チャージ${top[2]}回<br><small>${recastTxt(top[3])}ごと${ch.length > 1 ? '（Lv' + top[1] + '）' : ''}</small></span>`;
   };
-  const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small>${enmityAb(a.id, BASE)}</div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${recastCell(x)}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
+  // アビリティの効果（src/abfx.json・番号 → 短い文。元はFF11用語辞典。手で回す：README「アビリティの効果」）
+  const ABFX = (() => { try { return JSON.parse(fs.readFileSync(new URL('./abfx.json', import.meta.url), 'utf8')); } catch { return {}; } })();
+  const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small>${enmityAb(a.id, BASE)}${ABFX[a.id] ? `<span class="abfx">${esc(ABFX[a.id])}</span>` : ''}</div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${recastCell(x)}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
   const abTbl = (list, lv = true) => `<div class="tbl ab${lv ? '' : ' nolv'}" data-ck="ab">${abHead(lv)}${list.map(a => abRow(a, lv)).join('')}</div>`;
   const AVATARS = ['カーバンクル', 'ケット・シー', 'イフリート', 'タイタン', 'リヴァイアサン', 'ガルーダ', 'シヴァ', 'ラムウ', 'フェンリル', 'ディアボロス', 'セイレーン', 'アトモス', 'オーディン', 'アレキサンダー', 'そのほか'];
   const isBp = a => /^BloodPact/.test(a.type);

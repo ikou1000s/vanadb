@@ -175,3 +175,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## 巻物のページ（src/scrollinfo.mjs・2026-12-25〜）
 - 覚える魔法のジョブとLv・MP・詠唱・再詠唱・効果時間・同じ系統の巻物。元は data/spells.lua（100以上の数字はジョブポイントの数）
+
+## アビリティの「効果」（src/abfx.json・2026-12-25〜）
+- アビリティの一覧とジョブ別のページの、名前の下の短い説明。番号 → 文。元はFF11用語辞典の各記事で、文は写さず事実だけを自分の言葉にした物。手で回す：tools/missions/ffo_get.mjs で記事を取る → 決まり（家PC _work/vanadb-steps/RULE_AB.md）どおりに書く → 数字が元の記事にあるか照合
+
+## ファントムロール（rolls.html・2026-12-25〜）
+- src/rolls.mjs・src/rolls.json（node tools/rolls/make.mjs <用語辞典の31記事の控え> <公開データの計算表>）。出目の数字は用語辞典、違うロールはページの下に書く
+
+## 手で書いた入手方法（src/hand_acq.json・2026-12-25〜）
+- どの元データにも入手方法が無い素材42品だけ。用語辞典で確かめた物
