@@ -807,7 +807,7 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
   // ペットを使うジョブ：ペットの性能が付いた装備の一覧へ（search.html の ?pet=。ビットは petBits と同じ）
   const PET_JOB = { BST: [1, 'ペット（種類なし）'], SMN: [2, '召喚獣'], PUP: [4, 'オートマトン'], DRG: [8, '飛竜'], GEO: [16, '羅盤'] }[j.ens];
   const petN = PET_JOB ? mine.filter(e => petBits(e.st.pet) & PET_JOB[0]).length : 0;
-  const petNote = petN ? `<p>${PET_JOB[1]}の性能が付いた装備（${petN}件）は <a href="${BASE}search.html?${qs({ job: j.id, pet: PET_JOB[0] })}">性能で探す（${PET_JOB[1]}で絞った一覧）</a> で見られます。</p>` : '';
+  const petNote = petN ? `<p>${PET_JOB[1]}の性能が付いた装備（${petN}件）は <a href="${BASE}search.html?${qs({ job: j.id, pet: PET_JOB[0] })}">性能で探す（${PET_JOB[1]}で絞った一覧）</a> で見られます。性能ごとの上位は <a href="${BASE}stat/${{ BST: "pet-jug", SMN: "pet-avatar", PUP: "pet-automaton", DRG: "pet-wyvern", GEO: "pet-luopan" }[j.ens]}.html">${PET_JOB[1].replace("（種類なし）", "")}を強くする装備</a> へ。</p>` : '';
   const url = `${ORIGIN}/job/${j.ens.toLowerCase()}.html`;
   jobPages.push(url);
   fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}｜装備・アビリティ・魔法・WS・特性・メリポ・クエスト｜${SITE_SHORT}`,
