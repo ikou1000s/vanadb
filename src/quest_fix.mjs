@@ -1,0 +1,18 @@
+// クエスト・ミッションの題名の誤り・抜けの直し（2026-12-25・Addness fc1958b6）。data/quests.json を読む所は、必ずこの fixQuests を通す
+// 元データは、同じ英語名の別の物の日本語名が入っている所（バストゥークの「Ghosts of the Past」にアトルガンミッションの題名）と、空の所がある。
+// どれも用語辞典の各記事で、日本語名と英語名の両方を確かめた。鍵は「区分|英語名」
+export const JA_FIX = { 'bastok|Ghosts of the Past': 'さまよえる亡霊', 'adoulin|"Always more," Quoth the Ravenous': 'ただの食いしん坊のごとく', "adoulin|A Pioneer's Best (Imaginary) Friend": '開拓支援の不思議な力', 'whitegate|Promotion: Captain': '昇進試験～大尉',
+    'whitegate|VW Op. 050: Aht Urhgan Assault': 'VW作戦第050計画 西アトルガン地方', 'whitegate|VW Op. 068: Subterranean Skirmish': 'VW作戦第068計画 エジワ蘿洞', 'crystal|VW Op. No. 126: Qufim Incursion': 'VW作戦第126計画 クフィム島', 'jeuno|VW Op. No. 115: Valkurm Duster': 'VW作戦第103計画 バルクルム砂丘', 'jeuno|VW Op. No. 118: Buburimu Squall': 'VW作戦第118計画 ブブリム半島',
+    'crystal|Her Memories: Verdure Footfalls': '彼女の想ひ出～翠の足跡', 'jeuno|Beam Me Up... No, Not There!': 'ストレンジワープ', 'jeuno|Lure of the Wildcat': '山猫の招待', 'jeuno|Mixed Signals': '心のシグナル', 'jeuno|Past Reflections': '双対の力', 'other|Glittering Gals': 'たね★うえ？' };
+export function fixQuests(Q) {
+  for (const a of Q.quests || []) for (const x of a.list || []) { const j = JA_FIX[a.key + '|' + x.en]; if (j) x.ja = j; }
+  if (Q.missions) {
+    const M = k => (Q.missions.find(m => m.key === k) || { list: [] }).list, set = (k, no, en, ja) => { const m = M(k).find(x => x.no === no); if (m) Object.assign(m, { en, ja }); else console.log('題名の直し：見つからないミッション', k, no); };
+    set('roz', 2, 'The New Frontier', '新たなる世界'); set('asa', 4, 'Enemy of the Empire (I)', 'アルド暗殺計画　その1'); set('asa', 5, 'Enemy of the Empire (II)', 'アルド暗殺計画　その2');
+    set('rov', 130, 'Eddies of Despair', '害毒の渦'); set('rov', 232, 'Eddies of Despair', '迷宮の渦');
+    // モグ祭りの夜：元データの6・7番目に別のシナリオの題名が入り、本来の6番目と13番目が抜けている（用語辞典 16528 の一覧は14本）
+    set('mkd', 6, 'Shock! Arrant Abuse of Authority', '愕然！今日から借金王'); const L = M('mkd'), i7 = L.findIndex(x => x.no === 7 && !x.ja); if (i7 >= 0) L.splice(i7, 1);
+    const i14 = L.findIndex(x => x.no === 14); if (i14 >= 0 && !L.some(x => /Malevolent/.test(x.en))) L.splice(i14, 0, { no: 113, en: 'Smash! A Malevolent Menace', ja: '砕け！邪なる者の野望' });
+  }
+  return Q;
+}

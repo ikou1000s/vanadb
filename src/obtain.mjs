@@ -1,5 +1,6 @@
 // 装備の入手方法（FFXIclopedia・CC BY-SA 3.0 の「How to Obtain」。src/obtain.json・tools/obtain/fetch.mjs）を、日本語の名前に置き換えて出す
 // 見出し（入手の種類）は日本語に、地名・アイテム名・だいじなものは日本語の名前に（地名は地図へリンク）。説明の文は英語のまま。
+import { fixQuests } from './quest_fix.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -169,7 +170,7 @@ export function makeObtain(ctx) {
     const luaF = n => fs.existsSync(path.join(DATA, n)) ? [...readLua(path.join(DATA, n)).values()] : [];
     for (const j of luaF('jobs.lua')) if (j.id > 0 && j.en !== 'Monstrosity') put(j.en, j.ja);
     const NOQ = new Set(['jeuno', 'requiem', 'fly high']);
-    const qf = path.join(DATA, 'quests.json'); const Q = fs.existsSync(qf) ? JSON.parse(fs.readFileSync(qf, 'utf8')) : {};
+    const qf = path.join(DATA, 'quests.json'); const Q = fs.existsSync(qf) ? fixQuests(JSON.parse(fs.readFileSync(qf, 'utf8'))) : {};
     for (const k of ['quests', 'missions']) for (const g of Q[k] || []) for (const x of g.list || []) if (x.en && x.ja && !NOQ.has(low(x.en))) put(x.en, x.ja);
     const kf = path.join(ROOT, 'src', 'ki_quest_ja.json'); if (fs.existsSync(kf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(kf, 'utf8')))) put(en, ja);
     // ⑤用語辞典で英語名が一致した名前（src/names_ja.json：バトルフィールド・ENM・アビセアのクエスト・公式イベントなど。12/24）

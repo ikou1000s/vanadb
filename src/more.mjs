@@ -1,5 +1,6 @@
 // 装備以外：アイテム（全部）・だいじなもの・魔法・ウェポンスキル・アビリティ
 // build.mjs から writeMore(ctx) で呼ぶ。返り値：トップに出す節（home）・サイトマップのURL（urls）
+import { fixQuests } from './quest_fix.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -223,7 +224,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   // 名前の揺れ（先頭の The・「Aht Urhgan Mission 2: 」・記号）をならした鍵でも引く
   const qn = n => '~' + String(n).toLowerCase().replace(/^.*\bmission \d+(-\d+)?:\s*/, '').replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
   const qmJa = new Map(); // クエスト・ミッションの英語名 → 日本語名（data/quests.json）
-  { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = JSON.parse(fs.readFileSync(qF, 'utf8')); for (const g of [...(Q.quests || []), ...(Q.missions || [])]) for (const q of g.list || []) if (q.en && q.ja) { qmJa.set(q.en.trim().toLowerCase(), q.ja); if (!qmJa.has(qn(q.en))) qmJa.set(qn(q.en), q.ja); } } }
+  { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = fixQuests(JSON.parse(fs.readFileSync(qF, 'utf8'))); for (const g of [...(Q.quests || []), ...(Q.missions || [])]) for (const q of g.list || []) if (q.en && q.ja) { qmJa.set(q.en.trim().toLowerCase(), q.ja); if (!qmJa.has(qn(q.en))) qmJa.set(qn(q.en), q.ja); } } }
   { const f3 = path.join(DATA, '..', 'src', 'quests_wiki.json'); if (fs.existsSync(f3)) for (const g of JSON.parse(fs.readFileSync(f3, 'utf8')).areas || []) for (const q of g.list || []) if (q.en && q.ja) { if (!qmJa.has(q.en.trim().toLowerCase())) qmJa.set(q.en.trim().toLowerCase(), q.ja); if (!qmJa.has(qn(q.en))) qmJa.set(qn(q.en), q.ja); } }
   // 用語辞典などで確かめた、クエスト・ミッションの英語名 → 日本語名（src/ki_quest_ja.json。data/quests.json に無い名前の分）
   { const f2 = path.join(DATA, '..', 'src', 'ki_quest_ja.json'); if (fs.existsSync(f2)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(f2, 'utf8')))) { if (!qmJa.has(en.trim().toLowerCase())) qmJa.set(en.trim().toLowerCase(), ja); if (!qmJa.has(qn(en))) qmJa.set(qn(en), ja); } }

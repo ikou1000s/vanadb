@@ -1,4 +1,5 @@
 // クエスト・ミッションのチェックリスト（data/quests.json＝Journal-FFXI-JP・GPL-3.0 から名前・場所・NPC・条件・報酬だけ）
+import { fixQuests, JA_FIX } from './quest_fix.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -7,7 +8,7 @@ export function writeQuests(ctx) {
   const { items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile } = ctx;
   const file = path.join(DATA, 'quests.json');
   if (!fs.existsSync(file)) return { home: '', urls: [], counts: { quests: 0, missions: 0 } };
-  const Q = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const Q = fixQuests(JSON.parse(fs.readFileSync(file, 'utf8')));
   fs.mkdirSync(path.join(SITE, 'data'), { recursive: true }); fs.copyFileSync(file, path.join(SITE, 'data', 'quests.json')); // GPL-3.0：使った形のデータも公開する
   // 元データに無いクエスト（ジュノ・アビセア・アドゥリンなど）を外のウィキ FFXIclopedia（CC BY-SA 3.0）から足す（src/quests_wiki.json・tools/quests/make.mjs が作る。12/10 ボス「項目は全部載せる勢いに」）。
   // 元データにある名前は足さない。区分が元データに無い物（アビセア・アドゥリン）は後ろに足す。足した分の行には※と出典の注記
@@ -21,6 +22,9 @@ export function writeQuests(ctx) {
     if (!a) { a = { key: wa.key, ja: wa.ja, list: [] }; Q.quests.push(a); }
     for (const q of wa.list) if (!seen.has(qk(q.en))) { seen.add(qk(q.en)); a.list.push({ ...q, wiki: true }); }
   }
+  // どちらの元にも無いクエスト（用語辞典 37915）：セイレーンの召喚契約
+  { const a = Q.quests.find(x => x.key === 'adoulin'); if (a && !seen.has(qk('The Silent Forest'))) a.list.push({ en: 'The Silent Forest', ja: '静かなる森', ffo: 37915, npc: 'Ploh Trishbahk', zone: 'Eastern Adoulin', loc: '(K-9)', req: 'アドゥリンミッション「若き指導者」と、星唄ミッション第3章「すべてが星の唄となる」を終えて、フェイス「アシェラ」を覚えていること', prereq: '', reward: "Ability to summon Siren or, Ligeia Scythe or, Ligeia Ring or, Ligeia Sash or, 10,000 bayld", rep: true }); }
+  fixQuests({ quests: Q.quests }); { const have = new Set(Q.quests.flatMap(a => a.list.map(x => a.key + '|' + x.en))), no = Object.keys(JA_FIX).filter(k => !have.has(k)); if (no.length) console.log('題名の直し：見つからないクエスト', no.join('、')); }
   // 各クエストの欄を外のウィキ（FFXIclopedia の {{Quest}} の欄）から補う（src/quests_fill.json・tools/quests/fill.mjs。12/15 ボス「取り敢えず情報を増やしていく」）：
   // 持っていく物・もらえる称号・次のクエストと、元データで空だった条件・前提・報酬。補った欄には※
   const ffile = path.join(path.dirname(DATA), 'src', 'quests_fill.json');

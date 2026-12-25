@@ -1,5 +1,6 @@
 // 地図：ゲーム内の地図をそのまま（手を加えず）エリアごとに見せる → maps/index.html・maps/<エリア番号>.html
 // 絵は家PCのFF11の地図ファイルから書き出した物（src/maps/*.webp・src/maps.json＝[名前, エリア番号, 階]）。毎日の組み立てでは作り直さない。
+import { fixQuests } from './quest_fix.mjs';
 import { nmHow } from './nmuse.mjs';
 import fs from 'node:fs';
 import { famKeys, zoneMobs, zoneMobsHtml } from './family.mjs';
@@ -193,7 +194,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   // このエリアで受けるクエスト（data/quests.json の受ける場所＝英語のエリア名で突き合わせ）。クエストの一覧の、そのエリアの帯へリンク
   const zkey = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const questZ = new Map();
-  { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = JSON.parse(fs.readFileSync(qF, 'utf8')); for (const a of Q.quests || []) for (const q of a.list || []) { const k = zkey(q.zone); if (!k) continue; if (!questZ.has(k)) questZ.set(k, []); questZ.get(k).push({ ja: q.ja || q.en, key: a.key, area: a.ja, rep: q.rep }); } } }
+  { const qF = path.join(DATA, 'quests.json'); if (fs.existsSync(qF)) { const Q = fixQuests(JSON.parse(fs.readFileSync(qF, 'utf8'))); for (const a of Q.quests || []) for (const q of a.list || []) { const k = zkey(q.zone); if (!k) continue; if (!questZ.has(k)) questZ.set(k, []); questZ.get(k).push({ ja: q.ja || q.en, key: a.key, area: a.ja, rep: q.rep }); } } }
   // お店で買える物（data/shops.json・src/fetch_shops.mjs ＋ LSB に無い分は外のウィキ＝src/wikiacq.mjs）。エリア番号ごとに店（NPC）を並べる
   const shopZ = new Map();
   // ギルドの店の品を買えるギルドの位（src/fetch_shops.mjs の RANKS の順）

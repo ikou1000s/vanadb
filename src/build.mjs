@@ -51,6 +51,7 @@ import { writeSubjob } from './subjob.mjs';
 import { writeExp } from './exp.mjs';
 import { writeChest } from './chest.mjs';
 import { bfAcq } from './bfacq.mjs';
+import { fixQuests } from './quest_fix.mjs';
 import { nmUse } from './nmuse.mjs';
 import { writeSealbf } from './sealbf.mjs';
 import { writeEnm } from './enm.mjs';
@@ -153,7 +154,7 @@ console.log('ウィキから足したNM', wikiNmAdded);
   for (const [id, l] of Object.entries(mobsData.steal || {})) { const seen = new Set(); mobsData.steal[id] = l.filter(v => { const k = mobName(v[0]) + '|' + v[1]; return seen.has(k) ? false : seen.add(k); }); }
   // ぬすむ（[敵, エリア]）も同じ理由でエリアの番号 → 敵の名前の順に
   for (const l of Object.values(mobsData.steal || {})) l.sort((a, b) => Number(a[1]) - Number(b[1]) || (String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0)); }
-const questsData = fs.existsSync(path.join(DATA, 'quests.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'quests.json'), 'utf8')) : { quests: [] };
+const questsData = fs.existsSync(path.join(DATA, 'quests.json')) ? fixQuests(JSON.parse(fs.readFileSync(path.join(DATA, 'quests.json'), 'utf8'))) : { quests: [] };
 const rewardOf = new Map();
 {
   const byEn = new Map(); for (const [id, it] of items) if (it.en && it.category !== 'Gil') { const k = it.en.toLowerCase(); if (!byEn.has(k)) byEn.set(k, id); }
