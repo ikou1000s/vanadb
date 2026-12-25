@@ -45,14 +45,14 @@ for (const [title, text] of Object.entries(pages)) {
   // 「==Synthesis Recipes==」の欄だけ（次の == 見出しまで）
   const secs = text.split(/^==([^=\n].*?)==\s*$/m);
   for (let s = 1; s < secs.length; s += 2) {
-    // 合成分解：品1つ → NQ・HQ1〜3。数の書いていない物は1、HQの品が書いていない段は前の段と同じ
-    if (/desynthesis recipe/i.test(secs[s])) for (const m of secs[s + 1].matchAll(/\{\{\s*Synthesis Recipe\s*\n([\s\S]*?)\n\}\}/g)) {
+    // 合成分解：品1つ → NQ・HQ1〜3。数・品とも、書いていない段は前の段と同じ（ウィキのひな形 Template:Synthesis Recipe と同じ決まり。2026-12-26に直した）
+    if (/desynthesis recipe/i.test(secs[s])) for (const m of secs[s + 1].matchAll(/\{\{\s*Synthesis Recipe\s*\n([\s\S]*?)(?:\n\}\}|(?<=\d)\}\}(?=\s*\n))/g)) {
       const f = {}; for (const l of m[1].split('\n')) { const x = /^\s*\|\s*([^=]+?)\s*=\s*(.*?)\s*$/.exec(l); if (x) f[low(x[1])] = x[2]; }
       if (low(f.craft) === 'synergy' || !f.result) continue;
       const skills = {}; for (const [c, v] of [[f.craft, f.cap], [f.subcraft, f['subcraft cap']], [f['subcraft 2'], f['subcraft 2 cap']], [f['subcraft 3'], f['subcraft 3 cap']]]) { const ja = CRAFT_JA[low(c)], n = parseInt((/\d+/.exec(String(v || '')) || [])[0], 10); if (ja) skills[ja] = n || 255; }
       const src = f.ingredient && !/^this$|pagename/i.test(f.ingredient) ? idOf(f.ingredient) : idOf(title), crystal = CRYSTAL[low(f.crystal).replace(/ crystal$/, '')] || 0, K = ['', 'hq ', 'hq 2 ', 'hq 3 '];
       let p = 0, y = 1, bad = !src || !crystal || !Object.keys(skills).length || f['ingredient 2']; const ids = [], q = [];
-      for (const k of K) { const t = f[k + 'result'], n = parseInt(f[k + 'yield'] || '0', 10) || 0; if (t) { const id = idOf(t); if (!id) bad = true; y = n || 1; p = id; } else if (n) y = n; ids.push(p); q.push(y); }
+      for (const k of K) { const t = f[k + 'result'], n = parseInt(f[k + 'yield'] || '0', 10) || 0; if (t) { const id = idOf(t); if (!id) bad = true; p = id; } if (n) y = n; ids.push(p); q.push(y); }
       if (bad) { deBad++; continue; }
       const r = { skills, crystal, ings: [[src, 1]], result: ids[0], hq: ids.slice(1), q }, j = JSON.stringify(r); if (!de.some(x => JSON.stringify(x) === j)) de.push(r);
     }

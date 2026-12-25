@@ -1,7 +1,8 @@
 // クエストの「条件」の欄で、決まった型（src/quests.mjs の reqOne）に当たらない文の訳（2026-12-26・Addness fc1958b6）
 // WHOLE＝欄の全体（途中で切れている物があるので、始まりで比べる）。PART＝「,」で区切った1つ分（小文字で比べる）。{…} はミッション・クエストの英語名で、リンク付きの日本語名に変わる
-const ECO = c => `レベル制限25・${c} 名声 1・ほかの国の「Eco-Warrior」を受けていないこと・三国のどれか1つを、コンクェストの集計ごとに1回だけ`;
+const ECO = c => `レベル制限25・${c} 名声 1・ほかの国の「退魔の報酬」を受けていないこと・三国のどれか1つを、コンクェストの集計ごとに1回だけ`;
 export const WHOLE = [
+  ['Balamor, the Deathborne Xol cleared', 'アドゥリンミッション{Balamor, the Deathborne Xol}をクリア'], ['Abyssea Fame 2', 'アビセア-ミザレオ 名声 2'], ['Abyssea Fame 3', 'アビセア-ブンカール 名声 3'], // 名声はエリアごと。依頼人のいるエリア（Soil and Green＝ミザレオ、Scattered Shells＝ブンカール）
   ["Level Cap: 25, San d'Oria Fame 1, Eco-Warrior", ECO('サンドリア')], ['Bastok Fame 1, Level Cap: 25, Eco-Warrior', ECO('バストゥーク')],
   ["Paladin 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'], ["Paladin Level 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'],
   ["Red Mage Level 50+, San d'Oria Rank 2, or Bastok/Windurst Mission", '赤魔道士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならミッション2-3）'], ["Red Mage Level 50+, San d'Oria Rank: 2", '赤魔道士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'],
@@ -9,13 +10,13 @@ export const WHOLE = [
   ['Bastok Fame 1, Level 7+ WAR', 'バストゥーク 名声 1・クリアする時に戦士・赤魔道士・ナイト・獣使い・侍のどれかがLv7以上（受けるだけなら要らない）'], ['Bastok Fame 1, To complete:', 'バストゥーク 名声 1・クリアには2人以上のパーティが必要・全員がLv1〜15か、Lv10〜15の人がいてレベルシンクを使うこと'],
   ['Level 5 for Naji', 'ナジはLv5以上、アヤメはランク3以上、フォルカーはランク6以上'], ['Level 5 for Excenmille', 'エグセニミルはLv5以上、クリルラはランク3以上、トリオンはランク6以上'],
   ["San d'Oria Fame 1 or, Windurst Fame 1 or, Bastok Fame 1", '三国のどれかの名声 1・飛空艇パス'], ['Champion of the Dawn completed *If', '{Champion of the Dawn}をクリア・クリアした直後は、日本時間の0時を過ぎてから'],
-  ['Fame 2, Level 81+, Wearing Empyrean', '名声 2・Lv81以上・エンピリアン装束を着ていること'], ['Abyssea - Misareaux Fame Rank 4, or Cirein', 'アビセア-ミザレオ 名声 4（名声 1でも、Cirein-croin を倒して{I Dream of Flowers}をクリアしていれば可）'],
+  ['Fame 2, Level 81+, Wearing Empyrean', '名声 2・Lv81以上・エンピリアン装束を着ていること'], ['Abyssea - Misareaux Fame Rank 4, or Cirein', 'アビセア-ミザレオ 名声 4（名声 1でも、キレイン・キロインを倒して{I Dream of Flowers}をクリアしていれば可）'],
   ["Must begin quest before March 27","2012年3月27日より前に受けた人だけ"],
   ["Able to wield Axe of Trials","両手斧スキル240以上・トライアルアクスを装備できるジョブのLv71以上・ほかのWSNMのクエストを受けていないこと"],
   ["Green Recommendation Letter","初めて過去の国に所属する時は、クロウラーの巣〔S〕でもらう翠の紹介状"],
   ["Blue Recommendation Letter","初めて過去の国に所属する時は、エルディーム古墳〔S〕でもらう蒼の紹介状"],
   ["Red Recommendation Letter","初めて過去の国に所属する時は、ガルレージュ要塞〔S〕でもらう紅の紹介状"],
-  ["Must have the following frontier stations","ケイザック古戦場・ヤッセの狩り場・エヌティエル水林・モリマー台地・マリアミ渓谷などのフロンティア・ステーションのワープを使えること"],
+  ["Must have the following frontier stations","ケイザック古戦場・ヤッセの狩り場・エヌティエル水林・モリマー台地・マリアミ渓谷・ヨルシア森林・カミール山麓の7か所すべてで、フロンティア・ステーションのワープを使えること・アドゥリン 名声 4"],
 ];
 export const PART = {
   "any three of:": "次のうち3つ：",
@@ -25,7 +26,6 @@ export const PART = {
   "nation rank 4: magicite": "所属国のランク4（{Magicite}）",
   "no frontier station in marjami ravine": "マリアミ渓谷にフロンティア・ステーションが無い時",
   "no frontier station in yorcia weald": "ヨルシア森林にフロンティア・ステーションが無い時",
-  "the deathborne xol cleared": "the Deathborne Xol を倒していること",
   "completed the light within and monstrosity (quest)": "{The Light Within}と{Monstrosity}をクリア",
   "adoulin fame higher than 4 at least": "アドゥリン 名声 5以上",
   "recommended:": "あると良い：",
@@ -51,7 +51,7 @@ export const PART = {
   "minimum total of 30 fishing skill (includes gear and synthesis support bonuses)": "釣りスキル30以上（装備や支援で上がる分も入る）",
   "promathia mission 4-2: the savage or higher": "{The Savage}か、それより先",
   "the secrets of worship or later": "{The Secrets of Worship}か、それより先",
-  "to have access to the sacrarium": "礼拝堂に入るため",
+  "to have access to the sacrarium": "（礼拝堂に入るため）",
   "chains of promathia; access to sacrarium": "プロマシアの呪縛・礼拝堂に入れること",
   "ifrit": "イフリート",
   "titan": "タイタン",
@@ -69,7 +69,7 @@ export const PART = {
   "gadalar present in al zahbi": "アルザビにガダラルがいる時",
   "complete all 50 assault missions.": "アサルト50種類をすべてクリア",
   "complete all treasures of aht urhgan missions": "アトルガンミッションをすべてクリア",
-  "successful completion of all three \"finding faults\" fights": "「Finding Faults」の戦い3つにすべて勝っていること",
+  "successful completion of all three \"finding faults\" fights": "{Finding Faults}の戦い3つにすべて勝っていること",
   "5 items spaces available in your gobbiebag to begin the quest": "受ける時に、かばんの空きが5つ",
   "start cook's pride quest.": "{Cook's Pride}を受けていること",
   "25pts assaults as pfc": "アサルトで傭兵ランクのポイントを25ためる",

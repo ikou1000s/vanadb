@@ -14,12 +14,10 @@ export function synthX({ DATA, esc, BASE, iname, ilink }) {
   const full = r => r.hq.reduce((a, h, i) => [...a, h || a[i]], [r.result]);
   { const has = new Set(D.map(r => r.ings[0][0])), by = new Map();
     for (const r of JSON.parse(fs.readFileSync(new URL('./wiki_synth.json', import.meta.url), 'utf8')).desynth || []) {
-      // 同じ品なのに HQ で数が1に減るのは、ウィキの数の欄が空なだけ。前の段と同じ数にする
-      const ids = full(r), q = [...(r.q || [])]; q.forEach((n, i) => { if (i && n === 1 && ids[i] === ids[i - 1] && q[i - 1] > 1) q[i] = q[i - 1]; });
-      const w = { ...r, q }, k = r.ings[0][0]; if (!has.has(k)) D.push({ ...w, wiki: true }); else { if (!by.has(k)) by.set(k, []); by.get(k).push(w); }
+      const w = r, k = r.ings[0][0]; if (!has.has(k)) D.push({ ...w, wiki: true }); else { if (!by.has(k)) by.set(k, []); by.get(k).push(w); }
     }
     const sig = r => full(r).join() + '|' + (r.q || []).join(), near = (a, b) => full(a).filter((x, i) => x === full(b)[i]).length;
-    for (const r of D) { const l = by.get(r.ings[0][0]); if (r.wiki || !l || l.some(w => sig(w) === sig(r))) continue; r.altR = l.slice().sort((a, b) => near(b, r) - near(a, r))[0]; } }
+    for (const r of D) { const l = (by.get(r.ings[0][0]) || []).filter(w => w.crystal === r.crystal); if (r.wiki || !l.length || l.some(w => sig(w) === sig(r))) continue; r.altR = l.slice().sort((a, b) => near(b, r) - near(a, r))[0]; } }
   const W = r => (r.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''), WN = '※は外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。';
   const from = new Map(), to = new Map(), put = (m, k, r) => { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(r)) m.get(k).push(r); };
   for (const r of D) { put(from, r.ings[0][0], r); for (const x of [r.result, ...r.hq]) if (x) put(to, x, r); }
