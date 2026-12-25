@@ -56,7 +56,10 @@ const REWARD_FIX = new Map([
   ["outlands|The Kuftal Tour","8,000 gil"],
   ["outlands|Don't Forget the Antidote","Dotanuki (first time), 1,800 gil (repeats)"],
 ]);
+// 依頼する人の直し（2026-12-26）：用語辞典の手順と FFXIclopedia が一致し、元データだけが違う物
+const NPC_FIX = { 'crystal|The Flipside of Things': 'Rarcasmeault', 'outlands|A Question of Taste': 'Etteh Sulaej' };
 export function fixQuests(Q) {
+  for (const a of Q.quests || []) for (const x of a.list || []) { const n = NPC_FIX[a.key + '|' + x.en]; if (n) x.npc = n; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REWARD_FIX.get(a.key + '|' + x.en); if (r) x.reward = r; }
   for (const a of Q.quests || []) for (const x of a.list || []) if (x.en === 'A Discerning Eye (Kazham)') x.rep = true; // 国別の4つとも中身は同じで、くり返せる（用語辞典 10709）
   // 外のウィキの「A Discerning Eye」は国別の4つ（元データにある）のまとめなので、一覧には出さない（2026-12-26）
