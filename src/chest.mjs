@@ -64,7 +64,7 @@ ${tbl('知りたい事', '答え', [
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="chl" placeholder="エリア・カギ・敵・中身で絞る（例：ダボイ）"></div>
 ${tbl('エリア', 'カギと中身', sec('CHEST'), 'chl')}
 <h2 id="coffer" data-a="トレジャーカファー・トレジャーコッファー・Treasure Coffer・コッファー・宝のカギ・AFの箱開け・AF取り・古びた小手">Treasure Coffer（宝箱） <span class="cnt">${cnt('COFFER')}か所</span></h2>
-<p class="note">「AF」は、そのジョブのアーティファクトのクエストで開ける箱です。クエストを受けた後、そのジョブで開けると手に入ります。「古びた小手」は、AFの両手を作るクエストの品です。</p>
+<p class="note">「AF」は、そのジョブのアーティファクトのクエストで開ける箱です。クエストを受けた後、そのジョブで開けると手に入ります。「古びた小手」は、AFの両手を作るクエストの品です。こちらは、クエストを受けた時と別のジョブで開けても手に入ります。</p>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="cfl" placeholder="エリア・カギ・敵・中身で絞る（例：クロウラー・バラード）"></div>
 ${tbl('エリア', 'カギと中身', sec('COFFER'), 'cfl')}
 <h2 id="map" data-a="宝箱から出る地図・魔法の地図の取り方">宝箱から出る地図 <span class="cnt">${maps.length}件</span></h2>
