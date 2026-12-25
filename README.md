@@ -184,3 +184,6 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## 手で書いた入手方法（src/hand_acq.json・2026-12-25〜）
 - どの元データにも入手方法が無い素材42品だけ。用語辞典で確かめた物
+
+## ジョブ特性の「効果」（src/trfx.json・2026-12-25〜）
+- 特性の一覧とジョブ別のページ。作り方はアビリティの「効果」と同じ（決まり＝家PC _work/vanadb-steps/RULE_TR.md）。覚えるジョブとLvは data/lsb.json の traits から毎日自動

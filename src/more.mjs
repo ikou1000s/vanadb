@@ -490,6 +490,7 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
     const tip = ch.map(c => `Lv${c[1]}：${c[2]}回・${recastTxt(c[3])}ごと`).join(' ／ ') + (top[4] ? '（メリポで短くなる）' : '');
     return `<span title="${esc(tip)}">チャージ${top[2]}回<br><small>${recastTxt(top[3])}ごと${ch.length > 1 ? '（Lv' + top[1] + '）' : ''}</small></span>`;
   };
+  const TRFX = JSON.parse(fs.readFileSync(new URL('./trfx.json', import.meta.url), 'utf8')); // 特性の効果（src/trfx.json）。段階のある物は最初の段階にだけ出す
   // アビリティの効果（src/abfx.json・番号 → 短い文。元はFF11用語辞典。手で回す：README「アビリティの効果」）
   const ABFX = (() => { try { return JSON.parse(fs.readFileSync(new URL('./abfx.json', import.meta.url), 'utf8')); } catch { return {}; } })();
   const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small>${enmityAb(a.id, BASE)}${ABFX[a.id] ? `<span class="abfx">${esc(ABFX[a.id])}</span>` : ''}</div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${recastCell(x)}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
@@ -551,7 +552,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
     // ジョブ特性（覚えるLvの順・ランク）
     const tr = ((lsb && lsb.traits) || []).filter(t => t[1] === j.id).sort((a, b) => (a[2] - b[2]) || (a[0] - b[0]) || (a[3] - b[3]));
     const maxRank = new Map(); for (const t of tr) maxRank.set(t[0], Math.max(maxRank.get(t[0]) || 0, t[3]));
-    const trHtml = tr.length ? `<div class="tbl jtr"><div class="r h"><div class="c-no">Lv</div><div class="c-n">特性</div></div>${tr.map(t => { const w = traitsW.get(t[0]) || {}; return `<div class="r"><div class="c-no">${lvShow(t[2])}</div><div class="c-n"><b>${esc(w.ja || '')}${maxRank.get(t[0]) > 1 ? ' ' + ROMAN[t[3]] : ''}</b>${t[4] ? '<span class="tag ab-mp">メリポ</span>' : ''}<small>${esc(w.en || '')}</small></div></div>`; }).join('')}</div>` : '';
+    const trHtml = tr.length ? `<div class="tbl jtr"><div class="r h"><div class="c-no">Lv</div><div class="c-n">特性</div></div>${tr.map(t => { const w = traitsW.get(t[0]) || {}; return `<div class="r"><div class="c-no">${lvShow(t[2])}</div><div class="c-n"><b>${esc(w.ja || '')}${maxRank.get(t[0]) > 1 ? ' ' + ROMAN[t[3]] : ''}</b>${t[4] ? '<span class="tag ab-mp">メリポ</span>' : ''}<small>${esc(w.en || '')}</small>${TRFX[t[0]] && t[3] === 1 ? `<span class="abfx">${esc(TRFX[t[0]])}</span>` : ''}</div></div>`; }).join('')}</div>` : '';
     byJob.set(j.id, { ab: jobAbHtml.get(j.id) || { n: 0, html: '' }, sp: { n: sp.length, html: spHtml }, ws: { n: wsN, html: wsHtml }, tr: { n: tr.length, html: trHtml } });
   }
 

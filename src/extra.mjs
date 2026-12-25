@@ -5,7 +5,7 @@ import path from 'node:path';
 import { readLua } from './lua.mjs';
 
 export function writeExtra(ctx) {
-  const { mobName, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq } = ctx;
+  const { mobName, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq, lsb: lsbIn } = ctx;
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const load = f => (fs.existsSync(path.join(DATA, f + '.lua')) ? [...readLua(path.join(DATA, f + '.lua')).values()].filter(x => x.ja && x.ja !== '.') : []);
@@ -91,8 +91,11 @@ export function writeExtra(ctx) {
   // ジョブ特性・状態（強化／弱体）
   const traits = load('job_traits').sort((a, b) => a.id - b.id);
   counts.traits = traits.length;
-  page('traits.html', `ジョブ特性の一覧（${traits.length}件）`, `FF11のジョブ特性${traits.length}件の一覧（日本語名・英語名）。`, 'ジョブ特性', `${traits.length}件`,
-    `${filterBox('tr')}<div class="tbl simple" id="tr"><div class="r h"><div class="c-n">特性</div><div class="c-fx">英語名</div><div class="c-x">用語辞典</div></div>${traits.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b></div><div class="c-fx">${esc(t.en)}</div><div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
+  // 効果（src/trfx.json・元はFF11用語辞典・手で回す）と、覚えるジョブとLv（data/lsb.json の traits＝[特性, ジョブ, Lv, 段階, メリポ]・毎日取り直す）
+  const TRFX = JSON.parse(fs.readFileSync(new URL('./trfx.json', import.meta.url), 'utf8')), trBy = new Map(); for (const [t, j, lv, , mp] of ((lsbIn && lsbIn.traits) || [])) { if (!trBy.has(t)) trBy.set(t, new Map()); const m = trBy.get(t); if (!m.has(j)) m.set(j, []); m.get(j).push(mp ? 'メリポ' : lv); }
+  const trLv = id => (trBy.has(id) ? `<span class="lvs">${[...trBy.get(id)].sort((a, b) => a[0] - b[0]).map(([j, l]) => `<span class="lv1"><b>${esc((jobById.get(j) || {}).jas || (jobById.get(j) || {}).ja || '?')}</b>${[...new Set(l)].join('・')}</span>`).join('')}</span>` : '');
+  page('traits.html', `ジョブ特性の一覧（${traits.length}件）｜効果と覚えるジョブ・レベル`, `FF11のジョブ特性${traits.length}件の一覧。効果の説明と、覚えるジョブとレベルをまとめました。`, 'ジョブ特性', `${traits.length}件`,
+    `<p class="lead">特性ごとに、効果と覚えるジョブを並べました。数字は覚えるレベルで、2つ以上ある時は、そのレベルごとに効果が強くなります。</p>${filterBox('tr')}<div class="tbl simple" id="tr"><div class="r h"><div class="c-n">特性</div><div class="c-fx">効果・覚えるジョブとLv</div><div class="c-x">用語辞典</div></div>${traits.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b><small>${esc(t.en)}</small></div><div class="c-fx">${[TRFX[t.id] ? esc(TRFX[t.id]) : '', trLv(t.id)].filter(Boolean).join('<br>') || '—'}</div><div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
   const buffs = load('buffs').sort((a, b) => a.id - b.id);
   counts.buffs = buffs.length;
   // 強化・弱体・そのほか（分け方は fetch_lsb.mjs の buffKind。取れなかった時は分けずに1つの表）
