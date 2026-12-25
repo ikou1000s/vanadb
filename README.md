@@ -250,7 +250,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 青魔法の「覚えられる敵」（src/blue_acq.json・2026-12-25〜・Addness fc1958b6）
 
 - 元データから「同じ名前の技を使うモンスター」を出せない33種だけ。`node tools/blueacq/make.mjs`（組み立ての後・2秒・手で回す）。敵とエリアの225組のうち170組は data/mobs.json とも一致。条件つきの注記は src/more.mjs の BLUEN。
-- 表が無いので出していない：N.メディテイト・T.アップヒーヴ・A.ライベーション・クルエルジョーク。
+- FFXIclopedia に表が無い4種（N.メディテイト・T.アップヒーヴ・A.ライベーション・クルエルジョーク）は、BG-Wiki で確かめて make.mjs に手で書いた（18組中14組が data/mobs.json と一致）。
 
 ## 品のページの錬成（src/synergyuse.mjs・2026-12-25〜・Addness fc1958b6）
 
