@@ -1,6 +1,6 @@
 // 名前で探す：全ページ上の検索窓と find.html の元になる索引（find.json）を作る
 // build.mjs の最後で writeFind(ctx) を呼ぶ。出来上がった site/item・site/spell のページの見出しから読むので、ほかの作り方に依存しない
-import fs from 'node:fs';
+import fs from 'node:fs'; import { STAT_PAGES } from './statpages.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { nmSlug, readNmYomi } from './mapsPage.mjs';
@@ -125,11 +125,12 @@ export function writeFind(ctx) {
       'buffs.html': 'ステータス', 'magic/white.html': '回復魔法・範囲回復・ケアル・エン系・エンスペル・バ系・属性バ系・状態バ系・状態異常回復・ゲイン系',  'jug-pets.html': '獣使い・ジャグペット・ジャグ・ペット', 'magic/summon.html': '召喚獣・アバター', 'mission/adoulin.html': 'アドゥリン・SoA', 'mission/cop.html': 'プロマシア・CoP', 'mission/roz.html': 'ジラート・RoZ', 'mission/toau.html': 'アトルガン・ToAU', 'mission/wotg.html': 'アルタナ・WotG', 'mission/rov.html': '星唄・RoV', 'mission/tvr.html': 'TVR・エピソード・追加シナリオ', 'mission/abyssea.html': 'アビセア', 'mission/acp.html': '追加シナリオ・ACP', 'mission/mkd.html': '追加シナリオ・MKD', 'mission/asa.html': '追加シナリオ・ASA', 'items/medicine.html': '強化薬・回復薬・薬・ポーション・エーテル','job/geo.html': '羅盤', 'job/cor.html': 'ロール・ロール一覧', 'job/drg.html': '飛竜', 'job/run.html': '魔剣', 'traits.html': '特性・二刀流・トレジャーハンター・トレハン', 'synergy.html': 'シナジー', 'mounts.html': '乗り物', 'fishing.html': '釣り場・釣れる場所・金策', 'helm.html': '採集・HELM・金策', 'garden.html': '栽培・植木鉢・ガーデニング・金策', 'steal.html': '盗む・ぬすむ・シーフ・金策',
       'report.html': '問い合わせ・要望・不具合', 'daily.html': '日課・週課・デイリー・ウィークリー・リセット・毎日・毎週・毎月・リセット時間', 'gobbie.html': '不思議箱・ゴブ箱・ダイヤルキー・ダイアルキー・デイリーポイント・ダイヤル・ダイアル', 'worldtransfer.html': 'ワールド移転・ワールド移動・サーバー移動・サーバー移転・鯖移動・鯖移転・移転・移転権・World Transfer', 'config.html': 'コンフィグ・コンフィグ設定・設定・設定項目・環境設定・config・キーコンフィグ・キーアサイン・キー設定・ゲームパッド・コントローラー・ログウィンドウ・チャットフィルター', 'start.html': '初心者・初心者向け・復帰・復帰者・新規・はじめて・始め方・何から', 'about.html': 'ヴァナDB・運営者・プライバシーポリシー',
       'ki/slips.html': 'クレームスリップ', 'magic/blue.html': 'ラーニング', 'magic/song.html': '呪歌', 'ability/index.html': 'SPアビリティ・2時間アビ・2hアビ・1時間アビ', 'items/maze.html': 'モブリンズメイズモンガー', 'maps/index.html': 'マップ・天候・採集・HELM・採掘・伐採・収穫・草刈り', 'ws/index.html': '技連携・連携・湾曲・核熱・分解・重力・光連携・闇連携・二連携・三連携・極光・黒闇', 'items/furnishing.html': 'モグハウス・家具' };
+    for (const p of STAT_PAGES) ALIAS[`stat/${p[0]}.html`] = p[5]; // 性能ごとの装備一覧の呼び名（src/statpages.mjs）
     const JOBS = { war: 'WAR・戦', mnk: 'MNK・モ', whm: 'WHM・白', blm: 'BLM・黒', rdm: 'RDM・赤', thf: 'THF・シ', pld: 'PLD・ナ', drk: 'DRK・暗', bst: 'BST・獣', brd: 'BRD・吟', rng: 'RNG・狩', sam: 'SAM・侍', nin: 'NIN・忍', drg: 'DRG・竜', smn: 'SMN・召', blu: 'BLU・青', cor: 'COR・コ', pup: 'PUP・か', dnc: 'DNC・踊', sch: 'SCH・学', geo: 'GEO・風', run: 'RUN・剣・ルーンフェンサー' };
     const files = [];
     for (const f of fs.readdirSync(SITE).sort()) if (f.endsWith('.html') && !['404.html', 'find.html', 'index.html'].includes(f)) files.push(f);
     for (const d of ['ability', 'maps', 'mission', 'quest', 'ws']) if (fs.existsSync(path.join(SITE, d, 'index.html'))) files.push(d + '/index.html');
-    for (const d of ['job', 'list', 'magic', 'items', 'synth', 'looks', 'ki', 'mission', 'quest']) {
+    for (const d of ['job', 'list', 'magic', 'items', 'synth', 'looks', 'ki', 'mission', 'quest', 'stat']) {
       const p = path.join(SITE, d); if (!fs.existsSync(p)) continue;
       for (const f of fs.readdirSync(p).sort()) if (f.endsWith('.html') && !/-\d+\.html$/.test(f)) files.push(d + '/' + f);
     }

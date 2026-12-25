@@ -3,7 +3,7 @@
 // ケアル詠唱時間 27418・ケアル回復量アップ装備 20511・被ケアル回復量アップ装備 26946・MB.ボーナス 20225・連携ボーナス 20337・クリティカルヒット 1710・クリティカルヒットダメージアップ 23989・
 // 魔法クリティカルヒット 16083・被ダメージ 10199・被物理 12470・被魔法 12435・カウンター 567・モクシャ 3066・魔法回避率 16293・敵対心 2394・移動速度 3188・移動速度アップ装備 3189）。
 // 公式の発表ではなくプレイヤーの調べ。記事に「不明」とある物は不明と書く。推測で数字を足さない。
-import fs from 'node:fs';
+import fs from 'node:fs'; import { statUrl } from './statpages.mjs';
 import path from 'node:path';
 // [名前, 上限, 補足, 性能で探すの項目（無ければ空）]
 const ATK = [
@@ -45,7 +45,7 @@ const ETC = [
 export function writeCaps({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT }) {
   const rel = 'caps.html', n = ATK.length + PDIF.length + MAG.length + DEF.length + ETC.length;
   const stats = JSON.parse(fs.readFileSync(path.join(SITE, 'items.json'), 'utf8')).meta.stats.map(x => x[0]), miss = [];
-  const find = s => { if (!s) return ''; if (!stats.includes(s)) { miss.push(s); return ''; } return `<br><a href="${BASE}search.html?stat=${encodeURIComponent(s)}">この性能の装備を探す</a>`; };
+  const find = s => { if (!s) return ''; if (!stats.includes(s)) { miss.push(s); return ''; } const u = statUrl(s, /被/.test(s) ? -1 : 1); return `<br><a href="${BASE}${u || `search.html?stat=${encodeURIComponent(s)}`}">この性能の装備を探す</a>`; };
   const row = (l, b) => `<div class="r"><div class="c-n">${l}</div><div class="c-fx">${b}</div></div>`;
   const tbl = (a, b, rows) => `<div class="tbl simple2"><div class="r h"><div class="c-n">${a}</div><div class="c-fx">${b}</div></div>${rows.join('')}</div>`;
   const list = l => tbl('能力', '上限　／　補足', l.map(([a, c, t, s]) => row(esc(a), `<b>${esc(c)}</b>${t ? `<br><small>${esc(t)}</small>` : ''}${find(s)}`)));

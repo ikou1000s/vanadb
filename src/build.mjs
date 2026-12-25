@@ -47,7 +47,7 @@ import { writeDig } from './digging.mjs';
 import { writeRaising, raiseHtml } from './raising.mjs';
 import { writeSeason } from './season.mjs';
 import { writeFame } from './fame.mjs';
-import { writeCaps } from './caps.mjs';
+import { writeCaps } from './caps.mjs'; import { writeStatPages, statUrl, statNav } from './statpages.mjs';
 import { writeSubjob } from './subjob.mjs';
 import { writeExp } from './exp.mjs';
 import { writeChest } from './chest.mjs';
@@ -616,7 +616,7 @@ function writeItemPages() {
     const cover = coverOf(id);
     const recs = recipesOf.get(id) || [];
     const sameLinks = cat ? Object.keys(st.main).filter(k => statIdx.has(k) && k !== '防' && statCount.get(k) >= 30).slice(0, 8)
-      .map(k => `<a href="${BASE}search.html?cat=${cat[0]}&amp;stat=${encodeURIComponent(k)}">${esc(k.replace(/%$/, ''))}</a>`).join('') : '';
+      .map(k => { const u = statUrl(k, st.main[k]); return `<a href="${BASE}${u ? `${u}#${cat[3] === 'weapon' ? 'weapon' : cat[0]}` : `search.html?cat=${cat[0]}&amp;stat=${encodeURIComponent(k)}`}">${esc(k.replace(/%$/, ''))}</a>`; }).join('') : '';
     const mark = o => (o.id === id ? ' me' : '');
     const tbl = list => `<div class="tbl">${tableHead}${list.map(o => rowHtml(o).replace('<div class="r"', `<div class="r${mark(o)}"`)).join('')}</div>`;
     const descText = `${it.ja}（${kind}・Lv${it.level}${it.item_level ? '・IL' + it.item_level : ''}${titleTag.has(id) ? `・No.${id}` : ''}）の性能・装備できるジョブ・${recs.length ? '合成レシピ・' : ''}${variants.length > 1 ? '段階違い・' : ''}${sameLook.length > 1 ? '見た目が同じ装備・' : ''}性能が近い装備。` + text.replace(/\n/g, ' ').slice(0, 70);
@@ -835,6 +835,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
   `FF11の装備${equip.length.toLocaleString()}件を、ジョブ・部位・性能（ヘイスト・ファストキャスト・マジックバーストなど）で絞り込み、大きい順に並べられます。`, `${ORIGIN}/search.html`)
   + `<main class="finder"><p class="crumb"><a href="${BASE}">トップ</a> › 性能で探す</p><h1>性能で探す</h1>
 <div class="quick"><b>よく使う：</b>${QUICK.map(([label, q]) => `<a href="${BASE}search.html?${q}">${esc(label)}</a>`).join('')}</div>
+<details class="abmore"><summary>性能ごとの一覧（部位別の上位と、ジョブごとの合計）</summary>${statNav(BASE, esc)}</details>
 <div class="ctl">
  <div class="row"><label>ジョブ<details class="qh"><summary title="説明">？</summary><p>押したジョブが装備できる物に絞ります。2つ以上押すと「どれかのジョブが装備できる物」になります（全部のジョブが装備できる物だけにしたい時は下の「全ジョブ装備できる物だけ」）。もう一度押すと外れます。</p></details></label><div id="jobs" class="chips"></div></div>
  <div class="row"><label>防具<details class="qh"><summary title="説明">？</summary><p>部位（頭・胴・指輪など）で絞ります。防具と武器を合わせて2つ以上押すと「どれかの部位」になります。何も押さなければ全部の部位です。</p></details></label><div id="cats-armor" class="chips"></div></div>
@@ -936,6 +937,8 @@ const dg = writeDig({ ROOT, items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHO
 const ra = writeRaising({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const se = writeSeason({ items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const fa = writeFame({ SITE, DATA, quests: qs2.quests || [], head, foot, esc, BASE, ORIGIN, SITE_SHORT });
+const stp = writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }); // 性能ごとの装備一覧（src/statpages.mjs）
+ex.home = ex.home.replace('</div></section>', () => stp.tile + '</div></section>');
 const cp = writeCaps({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const sj = writeSubjob({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const gk = writeGenkai({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
@@ -1157,7 +1160,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
   { let n = 0; const keepS = u => { const f = path.join(SITE, u.slice(ORIGIN.length + 1)), h = fs.readFileSync(f, 'utf8'), t = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       if (t.length >= 300 || !/覚えるジョブとLv<\/span><span class="lvs"><span class="nl">—/.test(h)) return; fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">')); thinSet.add(u); n++; };
     for (const u of new Set(more.urls)) if (/\/spell\/\d+\.html$/.test(u)) keepS(u); console.log('検索から外した魔法', n); if (n > 100) throw new Error('検索から外す魔法が多すぎる ' + n); }
-  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
+  const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...stp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {
     const rel = u.slice(ORIGIN.length + 1);
