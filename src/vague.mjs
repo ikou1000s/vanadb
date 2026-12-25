@@ -20,3 +20,6 @@ ${secs.map(([k, i, l, u]) => `<h2 id="${i}">${esc(k)} <span class="cnt">${l.leng
 <p class="note">有志が公開しているデータ・外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）・<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の3つを見比べ、2つ以上で同じ値だった物だけに値を付けています。数値は参考です。説明に数字が出ている装備は<a href="${BASE}search.html">性能で探す</a>へ。</p></main>` + foot);
   return { urls: [`${ORIGIN}/${rel}`], count: n };
 }
+// 性能ごとの一覧（stat/◯◯.html）から：説明に数字の無い装備は、その一覧に入っていない
+const SL = { 'fast-cast': 'ファストキャスト効果アップ', 'dual-wield': '二刀流効果アップ', snapshot: 'スナップショット効果アップ', 'critical-damage': 'クリティカルヒットダメージアップ', critical: 'クリティカル発動率アップ', 'ws-damage': 'ウェポンスキルのダメージアップ', skillchain: '連携ボーナス効果アップ', zanshin: '残心効果アップ', 'kick-attacks': '蹴撃攻撃力アップ', 'rapid-shot': 'ラピッドショット発動率アップ' };
+export const vagueStat = (slug, BASE) => (SL[slug] ? `<p>説明に「${SL[slug]}」とだけ書いてあり、数字の無い装備は、この一覧に入っていません。値は<a href="${BASE}vague.html#v${KS.indexOf(SL[slug])}">数字の書いていない効果の値</a>へ。</p>` : '');
