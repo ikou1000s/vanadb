@@ -87,6 +87,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - craftguild.html：src/craftguild.mjs に直に書いた表（用語辞典の各ギルドの記事）。昇級試験の90品と営業時間は公開データと一致。
 - travel.html#campaign：src/travel.mjs の CAM。
 
+## アサルト（mission/assault.html・2026-12-25〜）
+
+- 説明・傭兵階級・昇進試験・交換品：src/assault.mjs。作戦の目標・戦績・戦闘の有無と交換品の点数：src/assault.json（`node tools/assault/make.mjs <作業フォルダ>`）。戦績は FFXIclopedia と23件中22件が一致（レベロス補給作戦は割れたので両方出す）。
+
 ## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
 
 - 作りは src/moggarden.mjs。元は src/moggarden.json（畑の種45種・木立・鉱脈・網・漂着物）と src/mogmon.json（モンスター飼育84種）。どちらも番号だけ持ち、名前はゲームのデータから出す。

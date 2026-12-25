@@ -1,0 +1,17 @@
+// アサルトの作戦の目標・戦績・戦闘の有無と、作戦戦績の交換品 → src/assault.json（手で回す・2026-12-25・Addness fc1958b6）
+// 使い方：node tools/assault/make.mjs <作業フォルダ>　作業フォルダに ffo_index.json・mg/記事番号.html（用語辞典の各作戦）・t/adata.lua（公開データの scripts/globals/assault/data.lua）
+import fs from 'node:fs'; import { readLua } from '../../src/lua.mjs'; import { text } from '../nmlist/table.mjs';
+const W = process.argv[2], I = JSON.parse(fs.readFileSync(W + '/ffo_index.json')), L = JSON.parse(fs.readFileSync('data/quests.json')).missions.find(m => m.key === 'assault').list, F = JSON.parse(fs.readFileSync('src/missions_fill.json')), items = readLua('data/items.lua');
+// 辞典の書き方がばらばらな戦績は、ここで言い直す（中身は変えない）
+const P = { 4: '残った薬草の数で変わる', 5: '1,000＋黒羊1頭につき500（最大3,500）', 6: '取り返した物資の数で変わる', 9: '5,000から、魔滅隊員が倒されるごとに200減る', 14: '2,400＋開けた箱1つにつき200', 15: '3,600から、人違いのたびに減る', 16: '回収した魔宝石の数で変わる', 17: '2,000＋第2波を倒すと2,200＋捕虜を助けると400', 18: '4,000から、殺したマーリドの数で減る', 19: '1,500＋症例1つにつき300（最大3,600）', 26: '500＋つがいの数で増える', 27: '3,000＋成虫を倒すごとに250', 28: '4,000から、雌が気絶するごとに400減る', 29: '4,200から、味方が倒されるごとに400減る', 37: '1,800＋地雷1つにつき200（最大4,800）', 38: '4,000（目安）', 39: '1,800＋マイムン1体につき300（最大3,600）', 45: '1,000＋キキルン1匹につき500（最大3,500）', 22: '3,000（別の資料では3,600）', 46: '1,500＋アプカル1匹につき500（最大4,000）', 48: '武装解除1人につき300・倒すと100（最大3,600）' };
+const op = {}, bad = [], RK = ['Private Second Class', 'Private First Class', 'Superior Private', 'Lance Corporal', 'Corporal', 'Sergeant', 'Sergeant Major', 'Chief Sergeant', 'Second Lieutenant', 'First Lieutenant']; let same = 0, cmp = 0;
+for (const x of L) { const T = text(fs.readFileSync(`${W}/mg/${I[x.ja]}.html`, 'utf8')).map(s => s.normalize('NFKC').replace(/注釈\d+/g, '')), g = k => (T.find(s => s.startsWith(k + ':')) || '').replace(/^[^:]*:/, '').trim();
+  const goal = g('作戦目標'), f = g('戦闘有無'), p = g('作戦戦績').replace(/^基本値/, ''), num = /^[\d,]+$/.test(p) ? +p.replace(/,/g, '') : 0; if (!goal) bad.push('目標 ' + x.ja);
+  const fight = !f ? '' : /^(なし|無し)/.test(f) ? (/場合/.test(f) ? '場合による' : 'なし') : /選択|次第|状況|運次第|絡まれ/.test(f) ? '場合による' : 'あり', m = F['assault:' + x.no] || {}, three = ((m.points || []).find(q => q[0] === 3) || [])[1];
+  if (num && num !== 1500 && /^[\d,]+$/.test(three || '')) { cmp++; if (Math.abs(num / 3 - +three.replace(/,/g, '')) <= 1) same++; else bad.push(`戦績 ${x.ja} 辞典${num} ウィキ3人${three}`); }
+  op[x.no] = [RK.indexOf(m.rank), goal, P[x.no] || (num === 1500 ? '1人1,500（人数で割らない）' : num ? num.toLocaleString() : ''), fight]; }
+const n0 = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, ''), by = new Map(); for (const [id, i] of items) for (const n of [i.en, i.enl]) if (n && !by.has(n0(n))) by.set(n0(n), id);
+const FIX = { YIGIT_BULAWA: 15000, AMIR_KOLLUKS: 20000 }; // 公開データだけ安い2品（用語辞典と、ほかの4か所の並び＝武器15,000・72の防具20,000 に合わせる）
+const D = fs.readFileSync(W + '/t/adata.lua', 'utf8'), shop = []; for (const b of D.slice(D.indexOf('assault.shops')).split(/\[xi\.assault\.assaultArea\./).slice(1)) shop.push([...b.matchAll(/xi\.item\.([A-Z0-9_]+),\s*price\s*=\s*(\d+)/g)].map(m => { const id = by.get(n0(m[1])); if (!id) bad.push('品 ' + m[1]); return [id, FIX[m[1]] || +m[2]]; }));
+fs.writeFileSync('src/assault.json', JSON.stringify({ op, shop }).replace(/\],"/g, '],\n"')); console.log('作戦', Object.keys(op).length, '戦績が2つの元で一致', same, '/', cmp, '交換品', shop.map(s => s.length).join('・'), '気になる物', bad.join('、') || 'なし');
+for (const [k, v] of Object.entries(op)) if (k % 7 === 0) console.log(k, v.join('|')); console.log(shop.map(s => s.map(x => items.get(x[0])?.ja).join('・')).join('\n'));
