@@ -1,6 +1,7 @@
 // クエスト・ミッションのチェックリスト（data/quests.json＝Journal-FFXI-JP・GPL-3.0 から名前・場所・NPC・条件・報酬だけ）
 import { assaultParts } from './assault.mjs';
 import { fixQuests, JA_FIX } from './quest_fix.mjs';
+import { WHOLE, PART } from './quest_req.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -104,7 +105,10 @@ export function writeQuests(ctx) {
   const COAL = ['', 'ルーキー', 'スタッフ', 'パートナー', 'アドバイザー', 'アーティスト', 'チーフ', 'マイスター', 'レジェンド'];
   const COAL_EN = { probationer: 2, disciple: 3, contributor: 4, contributer: 4, partner: 5, advisor: 6, magnate: 7, legend: 8 };
   const msName = n => { const k = zkey(n); const qn = qByZ.get(k); return qn ? qLink(qn) : msByZ.has(k) ? `<a href="${BASE}mission/${msByZ.get(k)[0]}.html">${esc(msByZ.get(k)[1])}</a>` : ''; };
+  const named = t => t.replace(/\{([^}]+)\}/g, (_, n) => msName(n) || `「${esc(n)}」`);
   const reqOne = x => { let m, h; x = x.trim();
+    if (PART[x.toLowerCase()]) return named(PART[x.toLowerCase()]);
+    if (/^"[^"]+"$/.test(x) && (h = findItem(x))) return h; if ((m = /^(Pioneer's Badge) ("[^"]+")$/i.exec(x)) && findItem(m[2])) return findItem(m[1]) + '・' + findItem(m[2]);
     if ((m = /^or (.+)$/i.exec(x))) { const o = reqOne(m[1]); return o ? 'または' + o : ''; }
     if ((m = /^complete (two|three) of the following quests:$/i.exec(x))) return `次のうち${{ two: 2, three: 3 }[m[1].toLowerCase()]}つをクリア：`;
     const jb = s => jobByEn.get(s.trim().toLowerCase()) || jobByEns.get(s.trim());
@@ -147,7 +151,7 @@ export function writeQuests(ctx) {
     if ((h = msName(x.replace(/^(?:.*?mission(?: [\d-]+)?|zm\d+|pm[\d-]+): /i, '')))) return h;
     if (/[\s']/.test(x) && (h = findItem(x))) return h;
     return ''; };
-  const reqTxt = r => { const l = String(r).replace(/Adieu, Lilisette/g, 'Adieu Lilisette').split(/\s*,\s*(?![0-9]{3})/).filter(Boolean); const o = l.map(reqOne); return l.map((x, i) => o[i] || reqTxt0(x)).join('・').replace(/・または/g, 'または').replace(/：・/g, '：'); };
+  const reqTxt = r => { const w = WHOLE.find(([k]) => String(r).startsWith(k)); if (w) return named(w[1]); const l = String(r).replace(/Adieu, Lilisette/g, 'Adieu Lilisette').split(/\s*,\s*(?![0-9]{3})/).filter(Boolean); const o = l.map(reqOne); return l.map((x, i) => o[i] || reqTxt0(x)).join('・').replace(/・または/g, 'または').replace(/：・/g, '：'); };
   // 桁区切りのカンマ（3,000 gil）で割れないよう、先に外す（12/15。前は「3・000ギル」と出ていた）
   const nocomma = s => (s || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
   const fmtN = n => Number(n).toLocaleString('en-US');
@@ -269,7 +273,7 @@ export function writeQuests(ctx) {
     return ki ? `${esc(ki)}<small class="ki">（だいじなもの）</small>` : '';
   };
   const itemOne = x0 => {
-    let x = x0.trim(), note = '', n = '';
+    let x = x0.trim(), note = '', n = ''; if (PART[x.toLowerCase()]) return named(PART[x.toLowerCase()]);
     const w = ITEM_WORD.get(x.toLowerCase()) || pointsTxt(x); if (w) return esc(w);
     const e0 = enTxt(x); if (e0 !== null) return e0;
     for (const [re, ja] of NOTE) if (re.test(x)) { x = x.replace(re, ''); note += ja; }

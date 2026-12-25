@@ -4,7 +4,7 @@ import fs from "node:fs"; import path from "node:path";
 const D = JSON.parse(fs.readFileSync(new URL('./vague_fx.json', import.meta.url), 'utf8'));
 export const vagueHtml = (id, esc, BASE) => { const o = D[id]; if (!o) return ''; const t = k => (k === 'ストンスキン効果アップ' ? '吸収する量 +' : k === 'マーシャルアーツ効果アップ' ? '+' : '+'); return `<h2 id="vague">数字の書いていない効果の値</h2><ul class="acq">${Object.entries(o).map(([k, v]) => `<li>${esc(k)}：<b>${t(k)}${esc(v)}</b></li>`).join('')}</ul><p class="note">ゲーム内の説明には数字が出ません。有志が公開しているデータ・外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）・FF11用語辞典の3つのうち、2つ以上で同じ値だった物だけを載せています。数値は参考です。<a href="${BASE}vague.html">数字の書いていない効果の値の一覧</a></p>`; };
 // 効果ごとの一覧（vague.html）：説明に数字の無い効果を持つ装備を、値の大きい順に。値を確かめていない物も名前は出す
-const KS = ['ファストキャスト効果アップ', '二刀流効果アップ', 'スナップショット効果アップ', 'クリティカルヒットダメージアップ', '魔法クリティカルヒットダメージアップ', 'クリティカル発動率アップ', 'ウェポンスキルのダメージアップ', '連携ボーナス効果アップ', '残心効果アップ', '蹴撃攻撃力アップ', 'マーシャルアーツ効果アップ', 'ラピッドショット発動率アップ', 'コンサーブMP効果アップ', '契約の履行ダメージアップ', '歌の効果時間延長', 'ジグ効果時間アップ', 'サンバ効果時間アップ', 'ストンスキン効果アップ', 'カーズナ効果アップ', 'ドレインとアスピルの効果アップ', '移動速度アップ'];
+const KS = ['ファストキャスト効果アップ', '二刀流効果アップ', 'スナップショット効果アップ', 'クリティカルヒットダメージアップ', '魔法クリティカルヒットダメージアップ', 'クリティカル発動率アップ', 'ウェポンスキルのダメージアップ', '連携ボーナス効果アップ', '残心効果アップ', '蹴撃攻撃力アップ', 'マーシャルアーツ効果アップ', 'ラピッドショット発動率アップ', 'コンサーブMP効果アップ', '契約の履行ダメージアップ', '歌の効果時間延長', 'ジグ効果時間アップ', 'サンバ効果時間アップ', 'ストンスキン効果アップ', 'カーズナ効果アップ', 'ドレインとアスピルの効果アップ', '移動速度アップ', 'マジックバーストダメージボーナス'];
 export function writeVague({ items, desc, equipById, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT }) {
   const by = new Map(KS.map(k => [k, []])), num = s => (s ? parseFloat(s) : -1);
   for (const id of equipById.keys()) { const it = items.get(id); if (!it) continue; for (const t of new Set(((desc.get(id) || {}).ja || '').split(/[\n　 ]+/))) { const k = t.replace(/^(歌の効果時間延長)[IV]+$/, '$1'); if (by.has(k)) by.get(k).push([id, (D[id] || {})[t] || '', it.level || 0, it.item_level || 0, it.ja]); } }
@@ -21,5 +21,5 @@ ${secs.map(([k, i, l, u]) => `<h2 id="${i}">${esc(k)} <span class="cnt">${l.leng
   return { urls: [`${ORIGIN}/${rel}`], count: n };
 }
 // 性能ごとの一覧（stat/◯◯.html）から：説明に数字の無い装備は、その一覧に入っていない
-const SL = { 'fast-cast': 'ファストキャスト効果アップ', 'dual-wield': '二刀流効果アップ', snapshot: 'スナップショット効果アップ', 'critical-damage': 'クリティカルヒットダメージアップ', critical: 'クリティカル発動率アップ', 'ws-damage': 'ウェポンスキルのダメージアップ', skillchain: '連携ボーナス効果アップ', zanshin: '残心効果アップ', 'kick-attacks': '蹴撃攻撃力アップ', 'rapid-shot': 'ラピッドショット発動率アップ' };
+const SL = { 'fast-cast': 'ファストキャスト効果アップ', 'dual-wield': '二刀流効果アップ', snapshot: 'スナップショット効果アップ', 'critical-damage': 'クリティカルヒットダメージアップ', critical: 'クリティカル発動率アップ', 'ws-damage': 'ウェポンスキルのダメージアップ', skillchain: '連携ボーナス効果アップ', zanshin: '残心効果アップ', 'kick-attacks': '蹴撃攻撃力アップ', 'rapid-shot': 'ラピッドショット発動率アップ', 'magic-burst': 'マジックバーストダメージボーナス' };
 export const vagueStat = (slug, BASE) => (SL[slug] ? `<p>説明に「${SL[slug]}」とだけ書いてあり、数字の無い装備は、この一覧に入っていません。値は<a href="${BASE}vague.html#v${KS.indexOf(SL[slug])}">数字の書いていない効果の値</a>へ。</p>` : '');
