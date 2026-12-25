@@ -1,5 +1,7 @@
 // ミッションの「持っていく物」の欄のうち、そのままでは訳せない物・言い方を直す物（鍵は「区分:番号」。{英語名} は日本語名とリンクに変わる。空の字は出さない）。元は src/missions_fill.json の items（FFXIclopedia）。2026-12-26・Addness fc1958b6
 export const MITEMS = {
+  "toau:3": "{Imperial Bronze Piece}（1,000ギルでもよい）",
+  "cop:728": "{Snow Lily}（任意）",
   "bastok:3": "クリスタル（ふつうの物をどれか1つ）",
   "bastok:12": "{Delkfutt Key}",
   "windurst:11": "{Rusty Dagger}×3（進み方によっては使わない）",
@@ -10,11 +12,11 @@ export const MITEMS = {
   "cop:228": "{Bronze Key}か、シーフと{Thief's Tools}",
   "cop:358": "{Gray Chip}・{Carmine Chip}・{Cyan Chip}のどれか1つ（1人1つ）・{Pso'Xja Pass}",
   "wotg:8": "{Lynx Meat}・{Gold Beastcoin}・{Nyumomo Doll}のどれか",
-  "wotg:20": "人によって違う：{Orcish Axe}・{Orc Helmet}・{Orc Pauldron}・{Gold Orcmask}のどれか、{Gysahl Greens}・{Crossbow Bolt}・{Gnole Claw}・{Angler's Cassoulet}",
+  "wotg:20": "必要な署名20人分だけなら要らない。もっと集める時：{Orcish Axe}・{Orc Helmet}・{Orc Pauldron}・{Gold Orcmask}のどれか、{Gysahl Greens}・{Crossbow Bolt}・{Gnole Claw}・{Angler's Cassoulet}",
   "wotg:40": "{Large memory fragment}（4つ）",
   "mkd:5": "{Orb of Batons}・{Orb of Cups}・{Orb of Coins}・{Orb of Swords}のどれか・5,000ギル",
   "asa:4": "{Soultrapper}か{Soultrapper 2000}・{Blank Soul Plate}",
-  "asa:9": "大樹の星屑（8つの属性のどれか）（だいじなもの）",
+  "asa:9": "大樹の星屑（だいじなもの。8つの属性のどれか。最初に入る1人が8つそろえると、敵が弱まる）",
   "adoulin:190": "{Eternal flame}・{Vial of untainted holy water}・{Piece of a stone wall}・{Weather vane wings}",
   "adoulin:256": "次のうち、頼まれた1つ：{Buffalo Horn}・{Buffalo Leather}・{Eft Skin}・{Manticore Hair}・{Manticore Leather}",
   "adoulin:280": "{Moontouched scale}・{Silvery plate}・{Starblessed scale}・{Sunkissed scale}・あると楽な物：{Map of Ra'Kaznar}",

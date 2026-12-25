@@ -26,11 +26,39 @@ const ZONE_FIX = new Map([
   ["crystal|Message on the Wind",["Metalworks","(K-9)",null]],
   ["crystal|Her Memories: Grave Resolve",["Chateau d'Oraguille","(I-9)",null]],
   ["crystal|Her Memories: Of Malign Maladies",["Southern San d'Oria","(G-6)",null]],
-  ["crystal|Her Memories: Homecoming Queen",["Southern San d'Oria","",null]],
-  ["crystal|Her Memories: Operation Cupid",["Batallia Downs (S)","",null]],
+  ["crystal|Her Memories: Homecoming Queen",["Southern San d'Oria","","Lilisette"]],
+  ["crystal|Her Memories: Operation Cupid",["Batallia Downs (S)","","Lilisette"]],
   ["crystal|The Price of Valor",["Southern San d'Oria (S)","(E-7)","Rholont"]],
 ]);
+// 報酬の直し（2026-12-26）：元データが外のウィキと食い違い、用語辞典の記事がウィキと同じだった物。「風の試練」は報酬の欄に条件（ラバオの名声2）が入っていた。「不滅」の上限は80でなく75
+const REWARD_FIX = new Map([
+  ["sandoria|Escort for Hire (San d'Oria)","10,000 gil once, Memoirs each time"],
+  ["bastok|Escort for Hire (Bastok)","10,000 gil once, Memoirs each time"],
+  ["windurst|Escort for Hire (Windurst)","10,000 gil once, Memoirs each time"],
+  ["outlands|Trial by Wind","Ability to summon Garuda or, 10,000g or, Bubbly Water or, Wind Belt or, Wind Ring or, Garuda's Dagger"],
+  ["sandoria|Trial by Ice","Ability to summon Shiva or, 10,000g or, Rust 'B' Gone or, Ice Belt or, Ice Ring or, Shiva's Claws"],
+  ["bastok|Trial by Earth","Ability to summon Titan or, 10,000g or, Desert Light or, Earth Belt or, Earth Ring or, Titan's Cudgel"],
+  ["sandoria|Thick Shells","750 gil"],
+  ["sandoria|To Cure a Cough","Scroll of Treasure, 3,000 gil"],
+  ["sandoria|A Taste For Meat","150 gil, Grilled Hare"],
+  ["sandoria|Her Majesty's Garden","Map of the Northlands Area, 2,000 gil, 2,000 EXP"],
+  ["crystal|Burden of Suspicion","Elixir, title: Assistant Detective"],
+  ["jeuno|Path of the Bard","Bard job, 3,000 gil"],
+  ["jeuno|Northward","Map of Castle Zvahl, 2,000 gil, 2,000 EXP"],
+  ["jeuno|The Antique Collector","Map of Delkfutt's Tower, 2,000 gil, 2,000 EXP"],
+  ["other|The Sand Charm","Map of Bostaunieux Oubliette, 2,000 gil, 2,000 EXP"],
+  ["crystal|Lost in Translocation","Map of Grauberg, 2,000 gil, 2,000 EXP"],
+  ["whitegate|The Beast Within","Raises level cap to 75, Scroll of Instant Warp"],
+  ["other|VW Op. 026: Tavnazian Terrors","Hyacinth stratum abyssite II"],
+  ["other|VW Op. 004: Bibiki Bombardment","Loot dropped by Bismarck"],
+  ["outlands|Chasing Dreams","Venerer Ring, 4,000 gil"],
+  ["outlands|The Search for Goldmane","Deluxe Carbine, 3,000 gil"],
+  ["outlands|The Kuftal Tour","8,000 gil"],
+  ["outlands|Don't Forget the Antidote","Dotanuki (first time), 1,800 gil (repeats)"],
+]);
 export function fixQuests(Q) {
+  for (const a of Q.quests || []) for (const x of a.list || []) { const r = REWARD_FIX.get(a.key + '|' + x.en); if (r) x.reward = r; }
+  for (const a of Q.quests || []) for (const x of a.list || []) if (x.en === 'A Discerning Eye (Kazham)') x.rep = true; // 国別の4つとも中身は同じで、くり返せる（用語辞典 10709）
   // 外のウィキの「A Discerning Eye」は国別の4つ（元データにある）のまとめなので、一覧には出さない（2026-12-26）
   for (const a of Q.quests || []) if (a.list) a.list = a.list.filter(x => x.en !== 'A Discerning Eye');
   for (const a of Q.quests || []) for (const x of a.list || []) { const z = ZONE_FIX.get(a.key + '|' + x.en); if (!z) continue; const g = z[1] ?? ((/\([A-P]-\d{1,2}\)/.exec(x.loc || '') || [''])[0]); x.zone = z[0]; x.loc = (z[0] + ' ' + g).trim(); if (z[2]) x.npc = z[2]; }

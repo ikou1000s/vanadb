@@ -280,6 +280,15 @@ export const PART = {
 
 // 前提・持っていく物・次・報酬・称号の欄を、欄ごと書き直した訳（始まりで比べる・2026-12-26）
 export const CELLS = [
+  ["10,000 gil once, Memoirs each time","10,000ギル（初回だけ）・{Miratete's Mem.}（毎回）"],
+  ["Scroll of Treasure, 3,000 gil","{Scroll of Treasure}（東ロンフォール H-6 の Signpost を調べると3,000ギル）"],
+  ["Loot dropped by Bismarck","Bismarck が落とす物"],
+  ["Dotanuki (first time), 1,800","{Dotanuki}（初回）・1,800ギル（2回目から）"],
+  ["Map of the Northlands Area, 2,000 gil, 2,000 EXP","{Map of the Northlands Area}（持っていない時だけ）・2,000ギル・経験値2,000"],
+  ["Map of Castle Zvahl, 2,000 gil, 2,000 EXP","{Map of Castle Zvahl}（持っていない時だけ）・2,000ギル・経験値2,000"],
+  ["Map of Delkfutt's Tower, 2,000 gil, 2,000 EXP","{Map of Delkfutt's Tower}（持っていない時だけ）・2,000ギル・経験値2,000"],
+  ["Map of Bostaunieux Oubliette, 2,000 gil, 2,000 EXP","{Map of Bostaunieux Oubliette}（持っていない時だけ）・2,000ギル・経験値2,000"],
+  ["Map of Grauberg, 2,000 gil, 2,000 EXP","{Map of Grauberg}（持っていない時だけ）・2,000ギル・経験値2,000"],
   ["None (confirmed)","特になし"],
   ["Varies; see Abyssea Main Quests","同時に進むクエストのうち、何番目にクリアしたかで変わる"],
   ["Random (See below)","特になし（採れた物・とれた魚がもらえるだけ）"],
