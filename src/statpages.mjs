@@ -33,7 +33,7 @@ export const STAT_PAGES = [
   ['kick-attacks', '蹴撃', '蹴撃', 'phys', 1, '蹴撃装備・モンクの蹴り', 0, '', 1],
   ['ranged-accuracy', '飛命', '飛命', 'rng', 1, '飛命装備・遠隔命中', 0, '', 1],
   ['ranged-attack', '飛攻', '飛攻', 'rng', 1, '飛攻装備・遠隔攻撃力', 0, '', 1],
-  ['snapshot', 'スナップショット', 'スナップショット', 'rng', 1, 'スナップ・遠隔攻撃の構え時間', 0, '', 1],
+  ['snapshot', 'スナップショット', 'スナップショット', 'rng', 1, 'スナップ・遠隔攻撃の構え時間', 70, '装備・魔法・アビリティなどを全部合わせて70%までです。', 1],
   ['rapid-shot', 'ラピッドショット', 'ラピッドショット', 'rng', 1, 'ラピッド', 0, '', 1],
   ['fast-cast', 'ファストキャスト%', 'ファストキャスト', 'mag', 1, 'FC・ファストキャスト装備・詠唱短縮', 80, '詠唱時間の短縮は、ジョブ特性なども合わせて80%までです。', 1],
   ['magic-attack', '魔攻', '魔攻', 'mag', 1, '魔法攻撃力・魔攻装備', 0, '', 1],
@@ -93,7 +93,7 @@ export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, co
     // ジョブごと：防具の10部位で、いちばん大きい物を足す（耳と指は違う品を2つ）
     const byJob = !sum ? [] : JOB_LIST.map(j => { const pick = ARM.flatMap(c => { const n = c[0] === 'ear' || c[0] === 'ring' ? 2 : 1, out = [], nm = new Set(); for (const e of list) { if (slot(e) !== c[0] || !((e.it.jobs || 0) & (1 << j.id)) || nm.has(e.it.ja) || coverOf(e.id).length) continue; nm.add(e.it.ja); out.push([c[1], e]); if (out.length === n) break; } return out; }); return { j, pick, t: pick.reduce((a, [, e]) => a + val(e), 0) }; }).filter(x => x.pick.length).sort((a, b) => (b.t - a.t) * dir);
     for (const x of byJob) if (x.pick.length >= 2) perJob.get(x.j.id).push([slug, ja, STAT_PAGES.find(p => p[0] === slug)[3], fmt(x.t), cap && Math.abs(x.t) >= cap ? 1 : 0, x.pick.length]);
-    const jt = byJob.length ? `<h2 id="job">ジョブごとの合計の目安</h2><p>そのジョブが装備できる物から、頭・胴・両手・両脚・両足・首・腰・背・耳2つ・指2つで、いちばん${dir > 0 ? '大きい' : '効果の大きい'}物を選んで足した数です。武器・盾・オーグメント・セット効果・条件付きの性能は入れていません。ほかの部位もふさぐ装備（胴と両脚が一体の物など）も除いています。${cap ? `上限（${dir < 0 ? '−' : ''}${cap}${pc}）を超えた分は効きません。` : ''}</p><div class="tbl foods"><div class="r h hasv"><div class="c-n">ジョブ</div><div class="c-v">合計</div><div class="c-fx">選んだ装備</div></div>${byJob.map(x => `<div class="r hasv"><div class="c-n"><a href="${BASE}search.html?${qs({ job: x.j.id, stat: k })}">${esc(x.j.ja)}</a></div><div class="c-v">${fmt(x.t)}${cap && Math.abs(x.t) >= cap ? '<small>上限に届く</small>' : ''}</div><div class="c-fx">${x.pick.map(([s, e]) => `${s}：${link(e)}（${fmt(val(e))}）`).join('、')}</div></div>`).join('')}</div>` : '';
+    const jt = byJob.length ? `<h2 id="job">ジョブごとの合計の目安</h2><p>そのジョブが装備できる物から、頭・胴・両手・両脚・両足・首・腰・背・耳2つ・指2つで、いちばん${dir > 0 ? '大きい' : '効果の大きい'}物を選んで足した数です。武器・盾・オーグメント・セット効果・条件付きの性能は入れていません。性能の文に数字の書いていない装備（「効果アップ」とだけある物）も足していないので、実際はこれより上げられることがあります。ほかの部位もふさぐ装備（胴と両脚が一体の物など）も除いています。${cap ? `上限（${dir < 0 ? '−' : ''}${cap}${pc}）を超えた分は効きません。` : ''}</p><div class="tbl foods"><div class="r h hasv"><div class="c-n">ジョブ</div><div class="c-v">合計</div><div class="c-fx">選んだ装備</div></div>${byJob.map(x => `<div class="r hasv"><div class="c-n"><a href="${BASE}search.html?${qs({ job: x.j.id, stat: k })}">${esc(x.j.ja)}</a></div><div class="c-v">${fmt(x.t)}${cap && Math.abs(x.t) >= cap ? '<small>上限に届く</small>' : ''}</div><div class="c-fx">${x.pick.map(([s, e]) => `${s}：${link(e)}（${fmt(val(e))}）`).join('、')}</div></div>`).join('')}</div>` : '';
     const url = `${ORIGIN}/stat/${slug}.html`; urls.push(url);
     const best = secs.filter(s => s[0] !== 'weapon').map(([, s, l]) => [s, l[0]]).sort((a, b) => (val(b[1]) - val(a[1])) * dir).slice(0, 3);
     fs.writeFileSync(path.join(SITE, 'stat', `${slug}.html`), head(`${ja}の装備一覧（${list.length.toLocaleString()}件）｜部位ごとの上位${byJob.length ? '・ジョブ別の合計' : ''}｜${SITE_SHORT}`,

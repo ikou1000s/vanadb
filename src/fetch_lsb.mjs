@@ -242,6 +242,8 @@ for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
       out.traits.push([tid, job, lv, rank, merit]);
     }
   }
+  // トゥルーショット（104）は元の表に無いので足す（BG-Wiki「True Shot」・2026-12-25）：狩人78・88・98、コルセア85・95
+  if (!out.traits.some(t => t[0] === 104)) for (const [j, ...l] of [[11, 78, 88, 98], [17, 85, 95]]) l.forEach((lv, i) => out.traits.push([104, j, lv, i + 1, 0]));
   if (out.traits.length < 300) throw new Error('ジョブ特性が少なすぎる ' + out.traits.length);
 }
 // フェイスのジョブ：mob_pools の呼び出し用の型（小文字の名前）→ [メイン, サポート]

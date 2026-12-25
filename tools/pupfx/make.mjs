@@ -37,6 +37,11 @@ delete out['mana booster'].w; for (const o of Object.values(out)) if (o.w) o.w =
 // 元データの値に意味がはっきりする名前が無く、外のウィキの表から手で写した物（x: 1）
 const HAND = { 'shock absorber': [['ストンスキンの量', 'なし', '200＋格闘か射撃のスキル×0.2', '200＋同×0.4', '200＋同×0.75']], 'shock absorber ii': [['ストンスキンの量', 'なし', '200＋格闘か射撃のスキル×0.4', '200＋同×0.75', '200＋同×1.0']], 'shock absorber iii': [['ストンスキンの量', 'なし', '200＋格闘か射撃のスキル×0.6', '200＋同×1.0', '200＋同×1.4']], heatsink: [['負荷の減り方（3秒ごと）', '−2', '−4', '−5', '−6']], replicator: [['分身の数', '使わない', '2枚', '3枚', '4枚']], hammermill: [['シールドバッシュに付くスロウ', 'なし', '約12%', '約19%', '約25%']], 'barrage turbine': [['乱れ撃ちの本数', '0', '3', '4', '5']], 'mana converter': [['使うMPの目安', '使わない', 'MP 40%未満', 'MP 60%未満', 'MP 65%未満']], eraser: [['消す状態異常の数', '使わない', '1つ', '2つ', '3つ']] };
 for (const [k, r] of Object.entries(HAND)) if (!out[k]) out[k] = { r, x: 1 };
+// 点検で直した物（2026-12-25。FF11用語辞典・BG-Wiki）：レプリケーターとバラージタービンは改定後の値、マナチャネラーは間隔が長くなる向き、マナコンバーターは69%
+if (out.replicator) out.replicator.r = [['分身の数', '使わない', '3枚', '7枚', '10枚']];
+if (out['barrage turbine']) Object.assign(out['barrage turbine'], { r: [['乱れ撃ちの本数', '0', '4', '6', '9']], w: ['0', '3', '4', '5'] });
+if (out['mana converter']) out['mana converter'].r = [['使うMPの目安', '使わない', 'MP 40%未満', 'MP 60%未満', 'MP 69%未満']];
+for (const k of ['mana channeler', 'mana channeler ii']) for (const x of (out[k] || { r: [] }).r) if (/次の魔法までの間隔/.test(x[0])) for (let i = 1; i < x.length; i++) x[i] = x[i].replace('−', '+');
 fs.writeFileSync('src/pup_fx.json', JSON.stringify(out, null, 0).replace(/\},"/g, '},\n"'));
 console.log('部品', Object.keys(out).length, 'ウィキと一致', same, '違う', diff.length, 'ウィキに表なし', only.length, only.join('、'), '出さない能力', [...drop].join(' ')); console.log(diff.join('\n'));
 const miss = [...wk].filter(([k, v]) => v && !out[k]); console.log('ウィキだけに表がある', miss.length); for (const [k, v] of miss) console.log(k, '｜', v.map(r => r.join(',')).join(' / '));
