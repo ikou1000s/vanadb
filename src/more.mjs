@@ -17,6 +17,7 @@ import { makeObtain } from './obtain.mjs';
 import { raiseHtml } from './raising.mjs';
 import { loadFurnishing, mogJa } from './furnishing.mjs';
 import { writeWsPages, mbHtml, mbKind, writeMbPage } from './wspages.mjs';
+import { medFx, writeMedFx } from './medfx.mjs';
 import { pupFx, writePupFx } from './pupfx.mjs';
 import { loadPuppet, loadAutoSkills, PUP_EL, PUP_SLOT } from './puppet.mjs';
 
@@ -36,6 +37,7 @@ export function writeMore(ctx) {
   const furn = loadFurnishing(DATA);
   const pup = loadPuppet(DATA);
   const pfx = pupFx({ items, esc, BASE });
+  const mfx = medFx({ items, esc, BASE, ilink: x => ilink(x) });
   const autoSk = loadAutoSkills(DATA, items, esc, BASE, [...pup.by.keys()]);
   // ぶんどるで盗んだ時に敵に付く弱体（data/despoil.json・src/fetch_despoil.mjs）
   const despoil = new Map(); try { for (const [i, , ja] of JSON.parse(fs.readFileSync(path.join(DATA, 'despoil.json'), 'utf8')).list) despoil.set(i, ja); } catch { }
@@ -226,7 +228,7 @@ ${despoilHtml(id)}
 ${furn.html(id).replace('効き目の大きさは載せていません。</p>', `効き目の大きさは載せていません。同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">属性・ストレージ・モグハンスで探す</a>。</p>`)}
 ${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}${pfx.html(id)}${autoSk.attHtml(id)}
 ${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}${autoSk.headHtml(id, `ほかのヘッドの魔法は <a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。`)}
-${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || HAND[id] || obt().html(id, false)) ? `<h2>入手方法</h2>${HAND[id] ? `<ul class="acq">${HAND[id].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
+${mfx.html(id)}${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || HAND[id] || obt().html(id, false)) ? `<h2>入手方法</h2>${HAND[id] ? `<ul class="acq">${HAND[id].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
 ${guildHtml(id)}
 ${made.length ? `<h2>作り方（合成）</h2><p class="note">数値は参考。${made.slice(0, 6).some(r => r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${made.slice(0, 6).map(r => `<div class="recipe"><div class="rq">${SK(r)}<span class="bd">${esc(iname(r.crystal))}</span>${SX.ki(r)}</div><div class="ri">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? ` ×${n}` : ''}`).join('　')}</div><div class="ro">${SX.out(r, ilink)}</div></div>`).join('')}` : ''}${SX.fromHtml(id)}${SX.toHtml(id)}
 ${useHtml(id, uses)}${c === 'food' ? LIKE.food(id) : c === 'furnishing' ? LIKE.fur(id) : ''}
@@ -613,9 +615,10 @@ ${autoSk.table(iname)}
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
 
+  const mfN = writeMedFx({ M: mfx, items, ilink, itemCatOf, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
   const pfN = writePupFx({ P: pfx, pup, items, iname, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
   // ── トップに出す節
-  const home =`<section class="box" id="items"><h2>アイテム（装備以外 ${[...itemCount.values()].reduce((a, b) => a + b, 0).toLocaleString()}件）</h2><div class="tiles">${ITEM_CATS.filter(([k]) => itemCount.get(k)).map(([k, ja, ic]) => tile(`${BASE}items/${k}.html`, ja, itemCount.get(k), ic, 'it')).join('')}${tile(`${BASE}food.html`, '食事の効果で探す', foods.length, '探', 'it hot')}${furn.by.size ? tile(`${BASE}items/furnishing-mog.html`, '調度品を属性で探す', [...furn.by.values()].filter(v => v.el >= 1 && v.el <= 8).length, '家', 'it') : ''}${pup.by.size ? tile(`${BASE}items/automaton-effect.html`, 'アタッチメントの効果の一覧', pfN, '効', 'it') + tile(`${BASE}items/automaton-element.html`, 'オートマトンの部品を属性で探す', [...pup.by.values()].filter(v => v.slot === 3).length, '機', 'it') : ''}</div></section>
+  const home =`<section class="box" id="items"><h2>アイテム（装備以外 ${[...itemCount.values()].reduce((a, b) => a + b, 0).toLocaleString()}件）</h2><div class="tiles">${ITEM_CATS.filter(([k]) => itemCount.get(k)).map(([k, ja, ic]) => tile(`${BASE}items/${k}.html`, ja, itemCount.get(k), ic, 'it')).join('')}${tile(`${BASE}food.html`, '食事の効果で探す', foods.length, '探', 'it hot')}${tile(`${BASE}items/medicine-effect.html`, '薬品の回復量・効果の一覧', mfN, '薬', 'it')}${furn.by.size ? tile(`${BASE}items/furnishing-mog.html`, '調度品を属性で探す', [...furn.by.values()].filter(v => v.el >= 1 && v.el <= 8).length, '家', 'it') : ''}${pup.by.size ? tile(`${BASE}items/automaton-effect.html`, 'アタッチメントの効果の一覧', pfN, '効', 'it') + tile(`${BASE}items/automaton-element.html`, 'オートマトンの部品を属性で探す', [...pup.by.values()].filter(v => v.slot === 3).length, '機', 'it') : ''}</div></section>
 <section class="box" id="magic"><h2>魔法（${[...spCount.values()].reduce((a, b) => a + b, 0)}件）</h2><div class="tiles">${SPELL_TYPES.map(([, k, ja]) => tile(`${BASE}magic/${k}.html`, ja, spCount.get(k) || 0, ja[0], 'mg')).join('')}</div></section>
 <section class="box" id="ws"><h2>ウェポンスキル・アビリティ</h2><div class="tiles">${tile(`${BASE}ws/index.html`, 'ウェポンスキル', [...wsBySkill.values()].flat().length, '技', 'w')}${tile(`${BASE}mb.html`, '連携とマジックバーストの早見表', 29, '連', 'w')}${tile(`${BASE}ability/index.html`, 'アビリティ', [...abByType.values()].flat().length, '能', 'w')}</div></section>
 <section class="box" id="ki"><h2>だいじなもの（${[...kiByCat.values()].flat().length.toLocaleString()}件）</h2><div class="tiles">${kiCats.map(c => tile(`${BASE}ki/${KI_KEY[c] || 'other'}.html`, KI_JA[c] || c, kiByCat.get(c).length, (KI_JA[c] || c)[0], 'ki')).join('')}</div></section>`;
