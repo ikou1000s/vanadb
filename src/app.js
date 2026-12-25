@@ -219,11 +219,15 @@
 <div class="tw"><table class="grid cmpt"><thead><tr><th>性能</th>${its.map(it => `<th><a href="item/${it.id}.html">${esc(it.name)}</a><button type="button" class="chip" data-off="${it.id}" aria-label="${esc(it.name)}を外す">外す</button></th>`).join('')}</tr></thead><tbody>${info('種類', it => esc(catJa.get(it.cat) || ''))}${info('Lv／IL', it => it.lv + (it.il ? '／' + it.il : ''))}${info('D／隔', it => it.dmg ? it.dmg + '／' + it.delay : '')}${info('ジョブ', it => { const js = meta.jobs.filter(([id]) => it.jobs & (1 << id)); return js.length >= 22 ? '全ジョブ' : js.map(j => esc(j[1])).join(' '); })}${keys.map(line).join('')}${info('ほか', it => [it.pet ? petTag(it.pet) + 'の性能あり' : '', it.cond ? '条件付きの性能あり' : ''].filter(Boolean).join('<br>'))}</tbody></table></div>
 <p class="cmpo"><label class="ck"><input type="checkbox" id="cmpd"${state.diff ? ' checked' : ''}>違う所だけ</label> <button type="button" class="chip" data-off="all">全部外す</button> <small>色の付いた数字が一番よい値。装備そのものの値だけで、オーグメント・セット効果・条件付きは入りません。</small></p>`;
   }
+  // 使われたかを数える印（GA4のイベント。PVには入らない・1回開くごとに1度だけ・中身は送らない）
+  const usedEv = {}, used1 = n => { if (!usedEv[n] && typeof window.gtag === 'function') { usedEv[n] = 1; window.gtag('event', n); } };
   function toggleCmp(id) {
     if (state.cmp.includes(id)) state.cmp = state.cmp.filter(x => x !== id);
     else if (state.cmp.length >= 6) { alert('比べられるのは6品までです。どれかを外してください。'); return; } else state.cmp.push(id);
-    paintCmp(); saveUrl();
+    paintCmp(); saveUrl(); if (state.cmp.length > 1) used1('use_compare');
   }
+  $('also').addEventListener('change', () => { if (state.also.length) used1('use_with'); });
+  $('resbar').addEventListener('click', () => used1('use_resbar'));
   $('list').addEventListener('click', e => { const b = e.target.closest('.cmpb'); if (b) toggleCmp(Number(b.dataset.id)); });
   $('cmp').addEventListener('click', e => { const b = e.target.closest('[data-off]'); if (!b) return; if (b.dataset.off === 'all') { state.cmp = []; paintCmp(); saveUrl(); } else toggleCmp(Number(b.dataset.off)); });
   $('cmp').addEventListener('change', e => { if (e.target.id === 'cmpd') { state.diff = e.target.checked; paintCmp(); } });
