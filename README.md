@@ -95,6 +95,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - src/mapshop.mjs と src/mapshop.json（`node tools/mapshop/make.mjs <作業フォルダ>`）。値段は公式フォーラム 64013 の表。値段が変わる告知が出たら、その表で作り直す。
 
+## 公式の告知との照らし合わせ（2026-12-25〜）
+
+- 公式フォーラムの「バージョンアップ情報」（forums/15）の表が、値段・交換品・初期値の一番確かな元。交換品は src/official.json（`node tools/official/make.mjs of.json`）→ 品のページの「交換・購入で手に入る」。
+- 新しい告知が出たら、表の数字をサイトと照らす（地図の値段・ファントムクォーツのメリット・設定の初期値・ログインポイントなど）。
+
 ## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
 
 - 作りは src/moggarden.mjs。元は src/moggarden.json（畑の種45種・木立・鉱脈・網・漂着物）と src/mogmon.json（モンスター飼育84種）。どちらも番号だけ持ち、名前はゲームのデータから出す。
