@@ -1145,6 +1145,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
   // 検索に載せるアイテムを絞る（noindex,follow・サイトマップからも外す。ページとサイト内リンク・名前で探すは残す・12/17 a4923878）
   // 12/1の基準（700字未満・入手方法なし）は、入手方法を全品に足した日に効かなくなっていたので作り直した。残す物：
   //  ・検索で表示された実績がある（src/search_keep.json）
+  //  ・ブログの装備セットで使っている装備（12/25。「短い装備」で外れていた約半分が、名前で一番探されている物だった）
   //  ・装備：1,500字以上。ただし「＋1・＋2…」は、同じ部位に元の名前のページがあれば元だけ
   //  ・装備以外：700字以上、または作る・使う・納品・食べるなど探される用途の節がある
   //  ・同じ名前・同じ種類のページは、一番くわしい1つだけ
@@ -1161,7 +1162,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/の(?:入手方法|作り方|使い道)(?:・(?:作り方|使い道))*$/, '').replace(/（No\.\d+）/, '').trim(); // 題名の「の入手方法・作り方・使い道」（more.mjs）は品名ではない
-      pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])) });
+      pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])), set: h.includes('class="box blogsets"') });
     }
     const best = new Map();
     for (const p of pages) { const k = p.name + '|' + p.cat; if (!best.has(k) || p.len > best.get(k).len) best.set(k, p); }
@@ -1169,6 +1170,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     for (const p of pages) {
       const w = keep.has(p.id) ? ''
         : best.get(p.name + '|' + p.cat) !== p ? '同名の重複'
+        : p.set ? '' // ブログの装備セットで実際に使っている装備は、性能の文が短くても探されるので残す（耳・指・背など・12/25）
         : p.gear ? (p.base !== p.name && best.has(p.base + '|' + p.cat) ? '＋N違い' : p.len < 1500 ? '短い装備' : '')
         : p.len >= 700 || p.use ? '' : '短いその他';
       if (!w) continue;
