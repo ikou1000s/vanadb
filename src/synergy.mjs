@@ -5,18 +5,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { enIndex } from './itemkey.mjs';
 
-const FE = ['火', '氷', '風', '土', '雷', '水', '光', '闇'];
-const CRAFT = { woodworking: '木工', smithing: '鍛冶', goldsmithing: '彫金', clothcraft: '裁縫', leathercraft: '革細工', bonecraft: '骨細工', alchemy: '錬金術', cooking: '調理', fishing: '釣り' };
+// 外のウィキのつづり間違い・長い呼び方 → ゲーム内の英語名（2026-12-25。つながらずに英語のまま出ていた物）
+const FIX = { 'kholomodumo hide': 'kholomo. hide', 'turbid broth': 'turpid broth', 'roasted almond': 'roasted almonds', 'kacura subligar+1': 'kacura subligar +1', 'swevern boots +1': 'sweven boots +1', 'titainum bolt heads': 'tit. bolt heads', 'lightweight steel sheet': 'lt. steel sheet', 'phantasmal tatter': 'phant. tatter', "oberon's gold ingot": "oberon's gold", "ru'lude orchid vase": 'r. orchid vase', "san d'orian grape": "san d'or. grape" };
+// 読んだレシピの名前をそろえる。HQの「+1」は、できる物の名前に付ける（ハイポーション+1 など）
+export const fixRows = l => l.map(r => ({ ...r, result: FIX[String(r.result).toLowerCase()] || r.result, ings: r.ings.map(([n, q]) => [FIX[String(n).toLowerCase()] || n, q]), hq: r.hq.map(h => (/^\+\d$/.test(h) ? `${r.result} ${h}` : FIX[String(h).toLowerCase()] || h)) }));
+export const FE = ['火', '氷', '風', '土', '雷', '水', '光', '闇'];
+export const CRAFT = { woodworking: '木工', smithing: '鍛冶', goldsmithing: '彫金', clothcraft: '裁縫', leathercraft: '革細工', bonecraft: '骨細工', alchemy: '錬金術', cooking: '調理', fishing: '釣り' };
 // 英語のランク名 → [その段の始めのスキル値, 日本語]
 const RANK = { amateur: [0, '素人'], recruit: [11, '見習'], initiate: [21, '徒弟'], novice: [31, '下級職人'], apprentice: [41, '名取'], journeyman: [51, '目録'], craftsman: [61, '印可'], artisan: [71, '高弟'], adept: [81, '皆伝'], veteran: [91, '師範'] };
-const capNum = t => { const r = RANK[String(t).trim().toLowerCase()]; if (r) return r[0]; const m = /\d+/.exec(t); return m ? Number(m[0]) : 0; };
-const capJa = t => { const r = RANK[String(t).trim().toLowerCase()]; return r ? r[1] : String(t || ''); };
+export const capNum = t => { const r = RANK[String(t).trim().toLowerCase()]; if (r) return r[0]; const m = /\d+/.exec(t); return m ? Number(m[0]) : 0; };
+export const capJa = t => { const r = RANK[String(t).trim().toLowerCase()]; return r ? r[1] : String(t || ''); };
 const BANDS = [[10, '素人（〜10）'], [20, '見習（11〜20）'], [30, '徒弟（21〜30）'], [40, '下級職人（31〜40）'], [50, '名取（41〜50）'], [60, '目録（51〜60）'], [70, '印可（61〜70）'], [80, '高弟（71〜80）'], [90, '皆伝（81〜90）'], [100, '師範（91〜100）'], [999, '高級（101〜）']];
 
 export function writeSynergy(ctx) {
   const { items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, hasPage } = ctx;
   const f = path.join(DATA, 'synergy.json');
-  const wiki = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
+  const wiki = fs.existsSync(f) ? fixRows(JSON.parse(fs.readFileSync(f, 'utf8'))) : [];
   // 英語名 → 品番（短い名前・長い名前・「piece of 〜」などを外した名前）
   const idx = enIndex(items, s => String(s).toLowerCase()); // 〜 of 外しの取り違えを防ぐ（src/itemkey.mjs・12/13）
   const idOf = n => idx.get(String(n || '').toLowerCase());

@@ -89,7 +89,7 @@ import { writeWorldTransfer } from './worldtransfer.mjs';
 import { writeConfig } from './config.mjs';
 import { writeGenkai } from './genkai.mjs';
 import { ihenHtml } from './event.mjs';
-import { writeSynergy } from './synergy.mjs';
+import { writeSynergy, fixRows } from './synergy.mjs'; import { synergyUse } from './synergyuse.mjs';
 import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
 import { enIndex } from './itemkey.mjs';
@@ -181,10 +181,11 @@ const rewardOf = new Map();
 // 釣りで取れる物：品番 → {skill, where:[エリア]}（lsb.fish。acqHtml が読んでいなかった・2026-12-12 常駐・Addness 62ef583c。ワカメ・モンケオンケの入手方法が空だった）
 const fishOf = new Map();
 for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, { skill: f.skill, where: [...new Set((f.where || []).map(w => w[0]))] });
+let _sy = null; const syUse = () => { if (!_sy) { _sy = synergyUse({ items, DATA, esc, BASE }); console.log('錬成の逆引き（材料・できる物）', _sy.size.join('・')); } return _sy; }; // 品のページの「使い道（錬成）」とレシピの中身（2026-12-25）
 // 錬成（シナジー）で作れる物：品番 → いちばん低い錬成スキル（数字が無ければ ''）。synergy.html からの片道だけで、アイテムのページに出ていなかった（2026-12-11 常駐・Addness 62ef583c。調度品のマリナーベッド・ギルドのカウンターなど約50ページの入手方法が空だった）
 const synOf = new Map();
 {
-  const f = path.join(DATA, 'synergy.json'); const sw = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
+  const f = path.join(DATA, 'synergy.json'); const sw = fs.existsSync(f) ? fixRows(JSON.parse(fs.readFileSync(f, 'utf8'))) : [];
   const idx = enIndex(items, s => String(s).toLowerCase()); // 〜 of 外しの取り違えを防ぐ（src/itemkey.mjs・12/13）
   for (const r of sw) { const id = idx.get(String(r.result || '').toLowerCase()); if (!id) continue; const m = /\d+/.exec(String(r.cap || '')); const c = m ? Number(m[0]) : ''; const o = synOf.get(id); if (o === undefined || (c !== '' && (o === '' || c < o))) synOf.set(id, c); }
   for (const r of lsb.synergy || []) if (!synOf.has(r.result)) synOf.set(r.result, '');
@@ -215,7 +216,7 @@ const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return
 // 外のウィキの入手方法（src/obtain.json）。アイテムのページを作る時に1回だけ用意する
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
-let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + keyUse(id, { DATA, items, mapZs, zoneJa: zoneJaById, esc, BASE }) + abjUse(id, { items, esc, BASE, known: i => equipById.has(i) && obt().html(i, false).includes('Alphollon') }) + usedIn(id, { items, esc, BASE, has: q => qsu().has(id, q) }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
+let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + keyUse(id, { DATA, items, mapZs, zoneJa: zoneJaById, esc, BASE }) + abjUse(id, { items, esc, BASE, known: i => equipById.has(i) && obt().html(i, false).includes('Alphollon') }) + syUse().use(id) + usedIn(id, { items, esc, BASE, has: q => qsu().has(id, q) }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -228,7 +229,7 @@ const acqHtml = id => {
   if (hm.length) h += '<h3>採集（' + (hm.every(x => x[0] === 'CLAMMING') ? '潮干狩り' : hm.some(x => x[0] === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM') + '）で取れる <span class="cnt">' + hm.length + 'か所</span></h3><ul class="acq">' + hm.map(([t, z, w, wk]) => '<li><b>' + HELM_JA[t] + '</b>' + (wk ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> <span class="nl">（' + (HELM_TOOL[t][0] ? '<a href="' + BASE + 'item/' + HELM_TOOL[t][0] + '.html">' + HELM_TOOL[t][1] + '</a>' : HELM_TOOL[t][1]) + 'を使う' + (w ? '・バケツの重さ' + w : '') + '）</span></li>').join('') + '</ul>' + (hm.some(x => x[3]) ? '<p class="note">※の場所は、元データに無いため' + WIKI_SRC + 'から足した物です。</p>' : '');
   const gd = gardenOf.get(id);
   if (gd) h += '<h3>栽培で取れる <span class="cnt">' + gd.size + '種</span></h3><ul class="acq">' + [...gd].map(([s, fs_]) => '<li><b><a href="' + BASE + 'item/' + s + '.html">' + esc((items.get(s) || {}).ja || ('#' + s)) + '</a></b> <span class="nl">（与えるクリスタル：' + (fs_.length >= gardenCombos.get(s) ? 'どれでも' : fs_.slice(0, 6).join('／') + (fs_.length > 6 ? ' ほか' + (fs_.length - 6) + '通り' : '')) + '）</span></li>').join('') + '</ul>';
-  if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>'; }
+  if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>' + syUse().made(id); }
   const fw = fishOf.get(id);
   if (fw) h += '<h3>釣りで取れる' + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') : '<li class="nl">釣れる場所は元データに無し</li>') + '</ul><p class="note">釣りスキルの目安 ' + fw.skill + '。エサ・竿と、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
