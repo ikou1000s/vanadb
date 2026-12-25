@@ -1,6 +1,6 @@
 // 名前で探す：全ページ上の検索窓と find.html の元になる索引（find.json）を作る
 // build.mjs の最後で writeFind(ctx) を呼ぶ。出来上がった site/item・site/spell のページの見出しから読むので、ほかの作り方に依存しない
-import fs from 'node:fs'; import { STAT_PAGES } from './statpages.mjs';
+import fs from 'node:fs'; import { STAT_PAGES } from './statpages.mjs'; import { PET_PAGES } from './petstat.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { nmSlug, readNmYomi } from './mapsPage.mjs';
@@ -126,6 +126,7 @@ export function writeFind(ctx) {
       'report.html': '問い合わせ・要望・不具合', 'daily.html': '日課・週課・デイリー・ウィークリー・リセット・毎日・毎週・毎月・リセット時間', 'gobbie.html': '不思議箱・ゴブ箱・ダイヤルキー・ダイアルキー・デイリーポイント・ダイヤル・ダイアル', 'worldtransfer.html': 'ワールド移転・ワールド移動・サーバー移動・サーバー移転・鯖移動・鯖移転・移転・移転権・World Transfer', 'config.html': 'コンフィグ・コンフィグ設定・設定・設定項目・環境設定・config・キーコンフィグ・キーアサイン・キー設定・ゲームパッド・コントローラー・ログウィンドウ・チャットフィルター', 'start.html': '初心者・初心者向け・復帰・復帰者・新規・はじめて・始め方・何から', 'about.html': 'ヴァナDB・運営者・プライバシーポリシー',
       'ki/slips.html': 'クレームスリップ', 'magic/blue.html': 'ラーニング', 'magic/song.html': '呪歌', 'ability/index.html': 'SPアビリティ・2時間アビ・2hアビ・1時間アビ', 'items/maze.html': 'モブリンズメイズモンガー', 'maps/index.html': 'マップ・天候・採集・HELM・採掘・伐採・収穫・草刈り', 'ws/index.html': '技連携・連携・湾曲・核熱・分解・重力・光連携・闇連携・二連携・三連携・極光・黒闇', 'items/furnishing.html': 'モグハウス・家具' };
     for (const p of STAT_PAGES) ALIAS[`stat/${p[0]}.html`] = p[5]; // 性能ごとの装備一覧の呼び名（src/statpages.mjs）
+    for (const p of PET_PAGES) ALIAS[`stat/${p[0]}.html`] = p[4];
     const JOBS = { war: 'WAR・戦', mnk: 'MNK・モ', whm: 'WHM・白', blm: 'BLM・黒', rdm: 'RDM・赤', thf: 'THF・シ', pld: 'PLD・ナ', drk: 'DRK・暗', bst: 'BST・獣', brd: 'BRD・吟', rng: 'RNG・狩', sam: 'SAM・侍', nin: 'NIN・忍', drg: 'DRG・竜', smn: 'SMN・召', blu: 'BLU・青', cor: 'COR・コ', pup: 'PUP・か', dnc: 'DNC・踊', sch: 'SCH・学', geo: 'GEO・風', run: 'RUN・剣・ルーンフェンサー' };
     const files = [];
     for (const f of fs.readdirSync(SITE).sort()) if (f.endsWith('.html') && !['404.html', 'find.html', 'index.html'].includes(f)) files.push(f);

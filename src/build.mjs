@@ -47,7 +47,7 @@ import { writeDig } from './digging.mjs';
 import { writeRaising, raiseHtml } from './raising.mjs';
 import { writeSeason } from './season.mjs';
 import { writeFame } from './fame.mjs';
-import { writeCaps } from './caps.mjs'; import { writeStatPages, statUrl, statNav } from './statpages.mjs';
+import { writeCaps } from './caps.mjs'; import { writeStatPages, statUrl, statNav } from './statpages.mjs'; import { writePetStats, petNav } from './petstat.mjs';
 import { writeSubjob } from './subjob.mjs';
 import { writeExp } from './exp.mjs';
 import { writeChest } from './chest.mjs';
@@ -835,7 +835,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
   `FF11の装備${equip.length.toLocaleString()}件を、ジョブ・部位・性能（ヘイスト・ファストキャスト・マジックバーストなど）で絞り込み、大きい順に並べられます。`, `${ORIGIN}/search.html`)
   + `<main class="finder"><p class="crumb"><a href="${BASE}">トップ</a> › 性能で探す</p><h1>性能で探す</h1>
 <div class="quick"><b>よく使う：</b>${QUICK.map(([label, q]) => `<a href="${BASE}search.html?${q}">${esc(label)}</a>`).join('')}</div>
-<details class="abmore"><summary>性能ごとの一覧（部位別の上位と、ジョブごとの合計）</summary>${statNav(BASE, esc)}</details>
+<details class="abmore"><summary>性能ごとの一覧（部位別の上位と、ジョブごとの合計）</summary>${statNav(BASE, esc)}</details>${petNav(BASE, esc)}
 <div class="ctl">
  <div class="row"><label>ジョブ<details class="qh"><summary title="説明">？</summary><p>押したジョブが装備できる物に絞ります。2つ以上押すと「どれかのジョブが装備できる物」になります（全部のジョブが装備できる物だけにしたい時は下の「全ジョブ装備できる物だけ」）。もう一度押すと外れます。</p></details></label><div id="jobs" class="chips"></div></div>
  <div class="row"><label>防具<details class="qh"><summary title="説明">？</summary><p>部位（頭・胴・指輪など）で絞ります。防具と武器を合わせて2つ以上押すと「どれかの部位」になります。何も押さなければ全部の部位です。</p></details></label><div id="cats-armor" class="chips"></div></div>
@@ -939,6 +939,7 @@ const se = writeSeason({ items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT,
 const fa = writeFame({ SITE, DATA, quests: qs2.quests || [], head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const stp = writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }); // 性能ごとの装備一覧（src/statpages.mjs）
 ex.home = ex.home.replace('</div></section>', () => stp.tile + '</div></section>');
+const pts = writePetStats({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), head, foot, esc, BASE, ORIGIN, SITE_SHORT, asof }); stp.urls.push(...pts.urls); // ペットを強くする装備（src/petstat.mjs）
 const cp = writeCaps({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const sj = writeSubjob({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const gk = writeGenkai({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
@@ -1007,7 +1008,7 @@ ${updates.slice(0, 2).map(u => updateBlock(u, false)).join('')}</section>
 <section class="box" id="job"><h2>ジョブ別</h2><div class="tiles small">${JOB_LIST.map(j => tile(`${BASE}job/${j.ens.toLowerCase()}.html`, j.ja, equip.filter(e => (e.it.jobs || 0) & (1 << j.id)).length, j.jas, 'j')).join('')}</div></section>
 <section class="box" id="weapon"><h2>武器（種類ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k]) => k).join(',')}`, '性能で探す', WEAPON_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'w hot')}${tile(`${BASE}gear/index.html#content`, 'コンテンツ別', ge.count, '戦', 'w hot').replace('件</span>', '種</span>')}${WEAPON_CATS.filter(([k]) => catCount.get(k)).map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k), ICON[k], 'w')).join('')}${rm.count ? tile(`${BASE}rema.html`, 'レリック・ミシック・エンピリアン', rm.count, '★', 'w') : ''}</div></section>
 <section class="box" id="armor"><h2>防具（部位ごと）</h2><div class="tiles">${tile(`${BASE}search.html?cat=${ARMOR_CATS.map(([k]) => k).join(',')}`, '性能で探す', ARMOR_CATS.reduce((a, [k]) => a + (catCount.get(k) || 0), 0), '探', 'hot')}${tile(`${BASE}gear/index.html#content`, 'コンテンツ別', ge.count, '戦', 'hot').replace('件</span>', '種</span>')}${tile(`${BASE}gear/index.html#series`, 'シリーズ別', ge.series, '式', 'hot').replace('件</span>', 'シリーズ</span>')}${ARMOR_CATS.map(([k, ja]) => tile(`${BASE}list/${k}.html`, ja, catCount.get(k) || 0, ICON[k])).join('')}${js.count ? tile(`${BASE}jobsets.html`, 'AF・レリック・エンピ装束', js.count, '◆') : ''}${od.count ? tile(`${BASE}odyssey.html`, 'オデシーの装備', od.count, '◎') : ''}</div>
-<div class="quick"><b>性能で探す・よく使う：</b>${QUICK.map(([label, q]) => `<a href="${BASE}search.html?${q}">${esc(label)}</a>`).join('')}</div><details class="abmore"><summary>性能ごとの装備一覧（${stp.urls.length}種・部位別の上位とジョブ別の合計）</summary>${statNav(BASE, esc)}</details></section>
+<div class="quick"><b>性能で探す・よく使う：</b>${QUICK.map(([label, q]) => `<a href="${BASE}search.html?${q}">${esc(label)}</a>`).join('')}</div><details class="abmore"><summary>性能ごとの装備一覧（${stp.urls.length - pts.urls.length}種・部位別の上位とジョブ別の合計）</summary>${statNav(BASE, esc)}</details>${petNav(BASE, esc)}</section>
 ${homeSec(more.home, 'items')}
 ${sy.home.replace(/<\/div><\/section>\s*$/, syn.home + fi.home + gu.home + '</div></section>')}
 ${homeSec(more.home, 'ki')}
