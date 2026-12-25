@@ -58,7 +58,23 @@ const REWARD_FIX = new Map([
 ]);
 // 依頼する人の直し（2026-12-26）：用語辞典の手順と FFXIclopedia が一致し、元データだけが違う物
 const NPC_FIX = { 'crystal|The Flipside of Things': 'Rarcasmeault', 'outlands|A Question of Taste': 'Etteh Sulaej' };
+// 条件の抜け（2026-12-26）：用語辞典と FFXIclopedia の両方に書いてあり、元データに無い物だけを足す。「Lv71 WSNM ◯◯」などの日本語は src/quest_req.mjs の PART
+const REQ_ADD = {
+  "sandoria|Methods Create Madness": "Lv71 WSNM Polearm",
+  "sandoria|Old Wounds": "Lv71 WSNM Sword",
+  "sandoria|Souls in Shadow": "Lv71 WSNM Scythe",
+  "windurst|From Saplings Grow": "Lv71 WSNM Archery",
+  "outlands|Cloak and Dagger": "Lv71 WSNM Dagger",
+  "sandoria|Healing the Land": "Level 10",
+  "sandoria|Advanced Teamwork": "Level 10",
+  "bastok|Faded Promises": "Ninja Lv20 at offer",
+  "other|A Generous General?": "Level 60",
+  "outlands|Stop Your Whining": "Level 10",
+  "outlands|The Missing Piece": "Level 10",
+  "other|Picture Perfect": "Fellow Lv50",
+};
 export function fixQuests(Q) {
+  for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_ADD[a.key + '|' + x.en]; if (r && !String(x.req || '').includes(r)) x.req = [x.req, r].filter(Boolean).join(', '); }
   for (const a of Q.quests || []) for (const x of a.list || []) { const n = NPC_FIX[a.key + '|' + x.en]; if (n) x.npc = n; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REWARD_FIX.get(a.key + '|' + x.en); if (r) x.reward = r; }
   for (const a of Q.quests || []) for (const x of a.list || []) if (x.en === 'A Discerning Eye (Kazham)') x.rep = true; // 国別の4つとも中身は同じで、くり返せる（用語辞典 10709）

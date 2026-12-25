@@ -25,6 +25,13 @@ export const WHOLE = [
   ["Must have the following frontier stations","ケイザック古戦場・ヤッセの狩り場・エヌティエル水林・モリマー台地・マリアミ渓谷・ヨルシア森林・カミール山麓の7か所すべてで、フロンティア・ステーションのワープを使えること・アドゥリン 名声 4"],
 ];
 export const PART = {
+  "lv71 wsnm polearm": "戦士・侍・竜騎士のどれかLv71以上",
+  "lv71 wsnm sword": "戦士・赤魔道士・ナイト・暗黒騎士・青魔道士・コルセア・魔導剣士のどれかLv71以上",
+  "lv71 wsnm scythe": "戦士・暗黒騎士・獣使いのどれかLv71以上",
+  "lv71 wsnm archery": "狩人Lv71以上",
+  "lv71 wsnm dagger": "戦士・赤魔道士・シーフ・獣使い・吟遊詩人・狩人・忍者・コルセア・踊り子のどれかLv71以上",
+  "ninja lv20 at offer": "忍者Lv20以上（受ける時だけ）",
+  "fellow lv50": "フェローLv50",
   'prior to 3-27-12:': '2012年3月27日より前：', 'mission:': 'ミッション：',
   "any three of:": "次のうち3つ：",
   "any one of the following:": "次のうち1つ：",
