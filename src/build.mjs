@@ -852,7 +852,7 @@ const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'moggarden', 'mogmonster', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
-  ['戦いの知識', ['contents', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
+  ['戦いの知識', ['contents', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
   ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],

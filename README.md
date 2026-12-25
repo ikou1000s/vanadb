@@ -112,6 +112,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - src/roe.mjs・src/roe.json（`node tools/roe/make.mjs <作業フォルダ>`）。目標が増えたら用語辞典 30979・40250 を取り直して作り直す。
 
+## 敵の感知（mob-detect.html・系統のページの「見つかり方」・2026-12-25〜）
+
+- src/detect.mjs・src/detect.json（`node tools/detect/make.mjs <作業フォルダ>`）。用語辞典「感知」の表と公開データを系統ごとに照らす。
+
 ## フェロー（fellow.html・2026-12-25〜）
 
 - src/fellow.mjs に手で書いた。元の記事は先頭のコメント。
