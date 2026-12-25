@@ -86,3 +86,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 作りは src/moggarden.mjs。元は src/moggarden.json（畑の種45種・木立・鉱脈・網・漂着物）と src/mogmon.json（モンスター飼育84種）。どちらも番号だけ持ち、名前はゲームのデータから出す。
 - 作り直す時：用語辞典の記事を作業フォルダの mg/記事番号.html に置き（1秒に1回・search.cgi は使わない）、`node tools/moggarden/points.mjs <作業フォルダ>` と `node tools/moggarden/make.mjs <作業フォルダ>`。後ろの方は FFXIclopedia「Monster Rearing/◯◯」（wk.json）と84種を突き合わせ、食い違いを全部出す。
 - 品のページの「モグガーデンで手に入る」と一覧の一言は mogUse から自動で出る。
+
+## クエスト・ミッションの題名と場所の直し（2026-12-25）
+
+- data/quests.json を読む所は、必ず src/quest_fix.mjs の fixQuests を通す。題名は JA_FIX、受ける場所の座標は src/quest_loc.json（`node tools/quests/loc.mjs <作業フォルダ>`。用語辞典と FFXIclopedia が一致して、元データだけが違う物）。
