@@ -100,6 +100,7 @@ import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
 import { enIndex } from './itemkey.mjs';
 import { writeChanges } from './changes.mjs';
+import { INDEXNOW_KEY } from './indexnow.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -1122,6 +1123,8 @@ fs.writeFileSync(path.join(SITE, '404.html'), head(`ページが見つかりま�
 <ul><li><a href="${BASE}">トップ（部位・武器・ジョブごとの一覧）</a></li><li><a href="${BASE}search.html">性能で探す（ヘイスト・ファストキャストなど）</a></li><li><a href="${BASE}new.html">新装備・新アイテム</a></li><li><a href="${BASE}#quest">ミッション・クエスト</a></li><li><a href="${BASE}#map">地図</a></li></ul>
 <script>document.getElementById('nf-path').textContent=decodeURIComponent(location.pathname);</script>
 </main>` + foot);
+// IndexNow（Bing などへ、変わったページの住所を知らせる・2026-12-26 ボス「やっといて」）。鍵は公開して持ち主を示す物で、秘密ではない
+fs.writeFileSync(path.join(SITE, INDEXNOW_KEY + '.txt'), INDEXNOW_KEY);
 fs.writeFileSync(path.join(SITE, 'ads.txt'),`google.com, ${ADSENSE.replace('ca-', '')}, DIRECT, f08c47fec0942fa0
 `);
 
@@ -1215,7 +1218,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       else if (r.status === 404) prev = {};
     } catch (e) { console.log('前回の lastmod.json が読めない（今回は lastmod を付けない）:', e.message); }
     if (prev) {
-      const out = {};
+      const out = {}, chg = [];
       let changed = 0;
       for (const u of all) {
         const rel = u.slice(ORIGIN.length + 1) || 'index.html';
@@ -1226,11 +1229,12 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
         const fp = crypto.createHash('sha1').update(main.replace(/\?v=[\w.-]+/g, '').replace(/\s+/g, ' ')).digest('base64').slice(0, 12);
         const p = prev[rel];
         const d = p && p[0] === fp ? p[1] : today;
-        if (!p || p[0] !== fp) changed++;
+        if (!p || p[0] !== fp) { changed++; chg.push(u); }
         out[rel] = [fp, d];
         lastmod.set(u, d);
       }
       fs.writeFileSync(path.join(SITE, 'lastmod.json'), JSON.stringify(out));
+      fs.writeFileSync(path.join(ROOT, 'indexnow.json'), JSON.stringify(Object.keys(prev).length ? chg : [])); // 公開した後に src/indexnow.mjs が送る
       console.log('lastmod：今日変わったページ', changed, '/', lastmod.size);
     }
   }

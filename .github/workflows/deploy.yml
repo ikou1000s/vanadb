@@ -63,6 +63,14 @@ jobs:
           key: data-${{ steps.day.outputs.d }}-${{ hashFiles('src/fetch*.mjs', 'src/net.mjs', 'src/lua.mjs') }}
       - run: node src/build.mjs
       - run: node src/hidecheck.mjs   # 外へ出さない名前（非公認ツール・元データの名前）が公開ページに出ていたら止める（ノウハウ帳 6節）
+      - uses: actions/upload-artifact@v4   # 変わったページの一覧（公開の後に IndexNow へ送る・2026-12-26）
+        continue-on-error: true
+        with:
+          name: indexnow
+          path: |
+            indexnow.json
+            src/indexnow.mjs
+          retention-days: 3
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -75,3 +83,9 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: indexnow
+      - run: sleep 20 && node src/indexnow.mjs indexnow.json
+        continue-on-error: true   # 送れなくても公開はそのまま

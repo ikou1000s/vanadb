@@ -17,3 +17,6 @@ tools/missions/raw.json
 
 # 手元の控え（公開しない・2026-12-26）
 *.bak-*
+
+# IndexNow へ送る一覧（作り直しの度にできる）
+indexnow.json
