@@ -65,7 +65,7 @@ export function setFx({ items, desc, hasPage, esc, BASE, SLOT }) {
   if (rest.length > 5) throw new Error('コンビネーション：組の分からない品が多い ' + rest.length + ' ' + rest.slice(0, 5).join(' '));
   const lvt = it => (it.item_level ? 'IL' + it.item_level : 'Lv' + it.level), sl = id => SLOT(items.get(id));
   const rows = l => { const g = new Map(); for (const id of l) { const it = items.get(id), k = !it.item_level && it.level >= 81 && it.level <= 89 && /\+2$/.test(it.en || '') ? 'Lv81〜89の＋2' : lvt(it) + ((/\+\d$/.exec(it.en || '') || [''])[0]).replace('+', 'の＋'); if (!g.has(k)) g.set(k, []); g.get(k).push(id); } return [...g].sort((a, b) => { const x = items.get(a[1][0]), y = items.get(b[1][0]); return (y.item_level || y.level) - (x.item_level || x.level) || (a[0] < b[0] ? 1 : -1); }); };
-  const vals = (v, c) => (v && v.length ? `<div class="tw"><table class="grid"><tr><th>着ける数</th><th>付く効果</th></tr>${v.map(([n, t]) => `<tr><td>${n}つ</td><td>${esc(t)}${c ? '※' : ''}</td></tr>`).join('')}</table></div>` : '');
+  const vals = (v, c) => (v && v.length ? `<div class="tw"><table class="grid wrap"><tr><th>着ける数</th><th>付く効果</th></tr>${v.map(([n, t]) => `<tr><td>${n}つ</td><td>${esc(t)}${c ? '※' : ''}</td></tr>`).join('')}</table></div>` : '');
   const html = id => { const gs = of.get(id); if (!gs) return ''; const [v, one, nt, what] = gs[0].v, k = gs[0].k[0], t = txt.get(id), many = gs.length > 1;
     const need = v && v[0][0] !== 2 ? `<b>${v[0][0]}つ全部</b>` : v && v.length === 1 ? '<b>2つ</b>' : '<b>2つ以上</b>', q = v ? `下の仲間を${need}いっしょに着けると付く効果です。` : what ? '下の仲間をいっしょに着けると付く効果です。' : '決まった仲間をいっしょに着けると付く効果です。';
     const lead = `<p>「コンビネーション」は、${q}${v && v.length > 1 ? '数が多いほど大きくなります。' : ''}${what ? esc(what) : ''}${/^\(召喚獣/.test(t) ? '自分ではなく、召喚獣にだけ付きます。' : ''}</p>`;

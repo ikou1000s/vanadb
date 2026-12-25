@@ -21,7 +21,7 @@ import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
 import { writeSynth } from './synth.mjs';
-import { vagueHtml, writeVague } from './vague.mjs'; import { krankHtml } from './krank.mjs'; import { setFx } from './setfx.mjs';
+import { vagueHtml, writeVague } from './vague.mjs'; import { krankHtml, howHtml } from './krank.mjs'; import { setFx } from './setfx.mjs';
 import { writeSellHigh } from './sellhigh.mjs';
 import { writeCells } from './cells.mjs';
 import { writeInstincts } from './instincts.mjs';
@@ -636,7 +636,7 @@ function writeItemPages() {
 <section class="ihead"><div class="nm"><h1>${esc(it.ja)}</h1><small>${esc(it.en)}</small></div>
 <div class="badges">${cat ? `<a class="bd cat" href="${BASE}list/${cat[0]}.html">${esc(cat[1])}</a>` : ''}<span class="bd">Lv${it.level}</span>${it.item_level ? `<span class="bd il">IL${it.item_level}</span>` : ''}${it.superior_level ? `<span class="bd">Su${it.superior_level}</span>` : ''}${it.damage ? `<span class="bd">D${it.damage}／隔${it.delay}</span>` : ''}${raceNames(it.races) ? `<span class="bd">${esc(raceNames(it.races))}</span>` : ''}${cover.length ? `<span class="bd cover" title="着ている間、${esc(cover.join('・'))}の枠には装備できません">${esc(cover.join('・'))}も覆う</span>` : ''}${rxBadges(id)}</div>
 <div class="jobsrow"><span class="lbl">装備できるジョブ</span>${jobCells(it.jobs || 0)}</div></section>
-<div class="ingame">${wsLink(lines) || '（性能の文なし）'}</div>${useHtml(it, BASE)}${krankHtml(id)}
+<div class="ingame">${wsLink(lines) || '（性能の文なし）'}</div>${useHtml(it, BASE)}${howHtml(id, text)}${krankHtml(id)}
 ${uses.length ? `<section class="box blogsets"><h2>この装備を使っているセット（姉妹ブログ）</h2><p class="note">実際に組んでいるセットです。場面ごとの組み合わせと選んだ理由は、各記事にあります。</p><ul class="uses">${uses.map(u => `<li><a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a> <span class="k">（${esc(u.parts.join('・'))}）</span></li>`).join('')}</ul></section>` : ''}
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a><a href="${bg(it.en)}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
@@ -1159,7 +1159,7 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
       const m = u.match(/\/item\/(\d+)\.html$/); if (!m) continue;
       const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
       const h = fs.readFileSync(f, 'utf8');
-      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<!--how-->[\s\S]*?<!--\/how-->/, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/の(?:入手方法|作り方|使い道)(?:・(?:作り方|使い道))*$/, '').replace(/（No\.\d+）/, '').trim(); // 題名の「の入手方法・作り方・使い道」（more.mjs）は品名ではない
       pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])), set: h.includes('class="box blogsets"') });
