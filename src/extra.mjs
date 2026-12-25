@@ -139,16 +139,18 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   if (pets && items) {
     const jugOf = {}; for (const [it, p] of Object.entries(jug)) (jugOf[p] ||= []).push(Number(it));
     const pName = s => s.replace(/\./g, '. ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+    // 日本語の名前は、壺の説明文（ゲーム内の表記）の「『◯◯』を呼び寄せます。」から（2026-12-25）
+    const pJa = p => { for (const it of jugOf[p] || []) { const m = /『([^』]+)』/.exec((desc.get(it) || {}).ja || ''); if (m) return m[1]; } return ''; };
     const tm = s => (s % 3600 ? `${Math.floor(s / 60)}分` : `${s / 3600}時間`);
     const DT = { 1: '突', 2: '斬', 3: '打', 4: '格' };
     const ids = Object.keys(pets).map(Number).sort((a, b) => pets[a][1] - pets[b][1] || pets[a][2] - pets[b][2] || a - b);
     const PB = [['Lv75まで（壺の装備Lv23〜75）', 'pb1', p => pets[p][1] <= 75], ['Lv76〜99（壺の装備Lv76〜96）', 'pb2', p => pets[p][1] > 75 && pets[p][1] < 99], ['Lv99から（アドゥリン以降・上限が99より上）', 'pb3', p => pets[p][1] >= 99]]
       .map(([ja, id, f]) => [ja, id, ids.filter(f)]).filter(g => g[2].length);
     const jugCell = p => (jugOf[p] || []).map(it => { const x = items.get(it); return x ? `<a href="${BASE}item/${it}.html">${esc(x.ja)}</a>` : `#${it}`; }).join('・') || '<span class="nl">—</span>';
-    const pRow = p => { const [n, mn, mx, t, d] = pets[p]; return `<div class="r" data-id="${p}"><div class="c-n"><b>${esc(pName(n))}</b><small>壺：${jugCell(p)}</small></div><div class="c-fx">装備Lv${mn}・ペットのLv上限${mx}・呼べる時間${tm(t)}${DT[d] ? `・攻撃は${DT[d]}` : ''}</div></div>`; };
+    const pRow = p => { const [n, mn, mx, t, d] = pets[p]; return `<div class="r" data-id="${p}"><div class="c-n"><b>${esc(pJa(p) || pName(n))}</b><small>${pJa(p) ? esc(pName(n)) : ''}</small><small>壺：${jugCell(p)}</small></div><div class="c-fx">装備Lv${mn}・ペットのLv上限${mx}・呼べる時間${tm(t)}${DT[d] ? `・攻撃は${DT[d]}` : ''}</div></div>`; };
     page('jug-pets.html', `獣使いの呼び出しペット（${ids.length}種）`, `FF11の獣使いが「よびだす」で呼べるペット${ids.length}種の一覧。使う壺、壺の装備Lv、ペットのLvの上限、呼べる時間、攻撃の種類。`, '獣使いの呼び出しペット', `${ids.length}種`,
       `<p class="lead">獣使いのアビリティ「よびだす」で呼べるペットです。壺（矢弾の欄に付ける物）ごとに呼べるペットが決まっています。<b>装備Lv</b>はその壺を付けられるLv、<b>ペットのLv上限</b>は呼んだペットがそれ以上には上がらないLv、<b>呼べる時間</b>は呼んでからいなくなるまでの時間です。</p>
-<p class="note">ペットの名前は、もとのデータの英語の表記です。Lvの上限（Lv99より上）はメリットポイント・装備で伸びる物があります。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
+<p class="note">ペットの日本語の名前は、壺の説明文に出てくるゲーム内の表記です。Lvの上限（Lv99より上）はメリットポイント・装備で伸びる物があります。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
 <nav class="bands">${PB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja.replace(/（.*/, ''))}<span>${l.length}</span></a>`).join('')}</nav>${filterBox('jp2')}
 <div class="tbl simple2" id="jp2"><div class="r h"><div class="c-n">ペット（壺）</div><div class="c-fx">Lv・時間</div></div>${PB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種</span></div>${l.map(pRow).join('')}`).join('')}</div>`);
   }

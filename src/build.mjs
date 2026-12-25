@@ -113,8 +113,9 @@ const lsb = fs.existsSync(path.join(DATA, 'lsb.json')) ? JSON.parse(fs.readFileS
 const jugPetHtml = id => {
   const p = (lsb.jug || {})[id], pt = p != null && lsb.pets ? lsb.pets[p] : null; if (!pt) return '';
   const [n, mn, mx, t, d] = pt, nm = n.replace(/\./g, '. ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\s+/g, ' ').trim();
+  const ja = (/『([^』]+)』/.exec((desc.get(+id) || {}).ja || '') || [])[1];
   const tm = t % 3600 ? `${Math.floor(t / 60)}分` : `${t / 3600}時間`, dt = { 1: '突', 2: '斬', 3: '打', 4: '格' }[d];
-  return `<h2>この壺で呼べるペット</h2><p>獣使いのジョブアビリティ「よびだす」で <b>${esc(nm)}</b> を呼べます（ペットのLv上限${mx}・呼べる時間${tm}${dt ? `・攻撃は${dt}` : ''}）。</p><p class="note">ほかの壺は <a href="${BASE}jug-pets.html">獣使いの呼び出しペット（全${Object.keys(lsb.pets).length}種）</a>。</p>`;
+  return `<h2>この壺で呼べるペット</h2><p>獣使いのジョブアビリティ「よびだす」で <b>${esc(ja || nm)}</b>${ja ? `（${esc(nm)}）` : ''} を呼べます（ペットのLv上限${mx}・呼べる時間${tm}${dt ? `・攻撃は${dt}` : ''}）。</p><p class="note">ほかの壺は <a href="${BASE}jug-pets.html">獣使いの呼び出しペット（全${Object.keys(lsb.pets).length}種）</a>。</p>`;
 };
 // 潜在能力などの効く条件（fetch_lsb.mjs の latent＝LSB sql/item_latents.sql、日本語は src/latent.mjs）
 const buffsW = fs.existsSync(path.join(DATA, 'buffs.lua')) ? readLua(path.join(DATA, 'buffs.lua')) : new Map();

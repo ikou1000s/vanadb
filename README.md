@@ -71,3 +71,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - src/mob_apos.json＝元のデータで落ちている「'」を戻す表（`node tools/namecheck/apos.mjs <ffo_index.json>`）。
 - 残りを数える・用語辞典の記事を読む：`node tools/nmlist/ffo_cond.mjs <作業フォルダ> count`。
 - どれも手で回す。バージョンアップで新しいNMが増えたら、残りの数を見て足す。
+
+## 名前で探すの点検（2026-12-25）
+
+- `node tools/check/findtest.mjs 語の一覧.txt`（読むだけ）。0件の語を見つけたら、①ページに載っている名前なら src/find.mjs の XL か ALIAS に足す ②略した言い方なら src/find.js の SAME に足す。
+- 新しい一覧ページを作ったら、XL に1行足して、行の名前でも引けるようにする（印章BF・ENM・上位BF・花鳥風月・ヴォイドウォッチは、足し忘れていた）。
