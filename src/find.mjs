@@ -146,7 +146,7 @@ export function writeFind(ctx) {
       const rs = secs.length ? rest.join('・').split('・').filter(x => !drop.has(x)).join('・') : rest.join('・');
       const sub = [ALIAS[f] || '', job, f.startsWith('synth/') ? '合成スキル・合成レシピ・HQ' : '', rs].filter(Boolean).join('・');
       rows.push([2, f, name, sub, kindOf('ページ'), '']);
-      if (job && fs.readFileSync(path.join(SITE, f), 'utf8').includes('id="jb-gf"')) rows.push([2, f + '#jb-gf', name + 'のギフト', 'ジョブポイント・ジョブギフト', kindOf('ページ'), '']); // 2026-12-25
+      if (job && fs.readFileSync(path.join(SITE, f), 'utf8').includes('id="jb-gf"')) rows.push([2, f + '#jb-gf', name + 'のギフト', 'ジョブギフト', kindOf('ページ'), '']); // 2026-12-25
       for (const m of secs) rows.push([2, `${f}#${m[1]}`, un(m[3]).trim(), [un(m[2]), name].filter(Boolean).join('・'), kindOf('ページ'), '']);
     }
   }
