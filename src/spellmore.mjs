@@ -5,7 +5,7 @@
 import fs from 'node:fs'; import path from 'node:path';
 const TOOL = /[。\s]*要[:：]\s*忍び道具「([^」]+)」。?/;
 export function spellMore({ ROOT, desc, items, esc, BASE, spells, abils, avatarOf, lvOf, SC_JA, hasPage }) {
-  const f = path.join(ROOT, 'src', 'spell_dur.json'), DUR = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  const f = path.join(ROOT, 'src', 'spell_dur.json'), DUR = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}, ABFX = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'abfx.json'), 'utf8'));
   const by = new Map(), tools = new Map();
   for (const [id, d] of desc) { const t = String(d.ja || ''), n = t.match(/『([^』]+)』/), e = t.match(/効果[:：]([\s\S]+)$/); if (!n || !e || by.has(n[1])) continue;
     let x = e[1].replace(/\s*\n\s*/g, ''); const u = x.match(TOOL); if (u) { tools.set(n[1], u[1]); x = x.replace(TOOL, '').trim(); if (!/。$/.test(x)) x += '。'; } by.set(n[1], x); }
@@ -25,6 +25,6 @@ export function spellMore({ ROOT, desc, items, esc, BASE, spells, abils, avatarO
   const pact = s => { if (s.type !== 'SummonerPact') return ''; const v = s.ja.replace(/召喚$/, ''), l = [...abils.values()].filter(a => /^BloodPact/.test(a.type) && avatarOf(a.id) === v); if (!l.length) return '';
     const n = a => lvOf(a) || 999;
     const kind = a => (a.type === 'BloodPactRage' ? '神獣' : '験術'), sc = a => [a.skillchain_a, a.skillchain_b, a.skillchain_c].filter(Boolean).map(x => SC_JA[x] || x).join('・');
-    return `<h2 id="pact">${esc(v)}の契約の履行 <span class="cnt">${l.length}件</span></h2><div class="tw"><table class="grid"><tr><th>技</th><th>種類</th><th>Lv</th><th>MP</th><th>連携属性</th></tr>${l.sort((a, b) => n(a) - n(b) || a.id - b.id).map(a => `<tr><th>${esc(a.ja)}<br><small>${esc(a.en)}</small></th><td>${kind(a)}</td><td>${lvOf(a) || '—'}</td><td>${a.mp_cost || '—'}</td><td>${sc(a) || '—'}</td></tr>`).join('')}</table></div><p class="note">神獣は主に攻撃、験術は主に味方の強化や敵の弱体の技です。ほかの召喚獣と並べて見る時は <a href="${BASE}ability/index.html">アビリティの一覧</a>。</p>`; };
+    return `<h2 id="pact">${esc(v)}の契約の履行 <span class="cnt">${l.length}件</span></h2><div class="tw"><table class="grid"><tr><th>技</th><th>効果</th><th>種類</th><th>Lv</th><th>MP</th><th>連携属性</th></tr>${l.sort((a, b) => n(a) - n(b) || a.id - b.id).map(a => `<tr><th>${esc(a.ja)}<br><small>${esc(a.en)}</small></th><td style="text-align:left;min-width:12em;white-space:normal">${esc(ABFX[a.id] || '') || '—'}</td><td>${kind(a)}</td><td>${lvOf(a) || '—'}</td><td>${a.mp_cost || '—'}</td><td>${sc(a) || '—'}</td></tr>`).join('')}</table></div><p class="note">神獣は主に攻撃、験術は主に味方の強化や敵の弱体の技です。ほかの召喚獣と並べて見る時は <a href="${BASE}ability/index.html">アビリティの一覧</a>。</p>`; };
   return { html, effect, count: by.size };
 }

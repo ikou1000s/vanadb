@@ -187,3 +187,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## ジョブ特性の「効果」（src/trfx.json・2026-12-25〜）
 - 特性の一覧とジョブ別のページ。作り方はアビリティの「効果」と同じ（決まり＝家PC _work/vanadb-steps/RULE_TR.md）。覚えるジョブとLvは data/lsb.json の traits から毎日自動
+
+## 状態（強化・弱体）の「どうなるか」（buffs.html・src/buffx.mjs・2026-12-25〜）
+- 上から順に、src/buff_fx.json（手で書いた文。番号 → 文）→ 状態異常のページの文 → 同じ名前のアビリティの効果 → 同じ名前の魔法のゲーム内の説明。新しい状態が増えて「—」になったら buff_fx.json に足す
+- 契約の履行の「効果」は src/abfx.json に入れた（アビリティの一覧・召喚士のページ・召喚獣の魔法のページに出る）。ファイアIIなど属性の名前の履行は、同じ名前の魔法の記事しか無いので「◯属性の魔法ダメージ」とだけ書いた
+- 作り方と決まりは家PC _work/vanadb-steps の RULE_P.md
