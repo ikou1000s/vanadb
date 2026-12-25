@@ -28,4 +28,5 @@ ${g(['した事', '増え方'], [['最初に手を出す', '累積200・揮発90
   return { urls: [`${ORIGIN}/${rel}`], tile: tile(`${BASE}${rel}`, '敵対心（ヘイト）の仕組みと数字', ab.length + sp.length, '怒', 'ex') };
 }
 // 魔法のページの札「敵対心 累積◯・揮発◯」（2026-12-25）。ダメージ・回復で増える分は別
+let _ab = null; export function enmityAb(id, BASE) { if (!_ab) _ab = new Map(JSON.parse(fs.readFileSync(new URL('./enmity.json', import.meta.url), 'utf8')).ab.map(x => [x[0], x])); const x = _ab.get(id); return x && x[1] + x[2] > 0 ? `<small class="acq1"><a href="${BASE}enmity.html">敵対心</a> 累積${x[1].toLocaleString('en-US')}・揮発${x[2].toLocaleString('en-US')}</small>` : ''; }
 let _sp = null; export function enmityBadge(id, BASE) { if (!_sp) _sp = new Map(JSON.parse(fs.readFileSync(new URL('./enmity.json', import.meta.url), 'utf8')).sp.map(x => [x[0], x])); const x = _sp.get(id); return x && x[1] + x[2] > 0 ? `<a class="bd" href="${BASE}enmity.html">敵対心 累積${x[1]}・揮発${x[2]}</a>` : ''; }

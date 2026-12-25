@@ -1,6 +1,6 @@
 // 装備以外：アイテム（全部）・だいじなもの・魔法・ウェポンスキル・アビリティ
 // build.mjs から writeMore(ctx) で呼ぶ。返り値：トップに出す節（home）・サイトマップのURL（urls）
-import { enmityBadge } from './enmity.mjs';
+import { enmityBadge, enmityAb } from './enmity.mjs';
 import { mapShop } from './mapshop.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import fs from 'node:fs';
@@ -472,7 +472,7 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
     const tip = ch.map(c => `Lv${c[1]}：${c[2]}回・${recastTxt(c[3])}ごと`).join(' ／ ') + (top[4] ? '（メリポで短くなる）' : '');
     return `<span title="${esc(tip)}">チャージ${top[2]}回<br><small>${recastTxt(top[3])}ごと${ch.length > 1 ? '（Lv' + top[1] + '）' : ''}</small></span>`;
   };
-  const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small></div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${recastCell(x)}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
+  const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small>${enmityAb(a.id, BASE)}</div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${recastCell(x)}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
   const abTbl = (list, lv = true) => `<div class="tbl ab${lv ? '' : ' nolv'}" data-ck="ab">${abHead(lv)}${list.map(a => abRow(a, lv)).join('')}</div>`;
   // 召喚獣：契約の履行の番号の並びから
   const avatarOf = id => (id >= 512 && id <= 520 || id === 773 ? 'カーバンクル' : id >= 521 && id <= 527 || id === 780 ? 'ケット・シー' : id >= 528 && id <= 543 ? 'フェンリル'

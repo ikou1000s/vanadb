@@ -1,6 +1,7 @@
 // FF11 装備データベース（試作）を作る
 // 使い方: node src/build.mjs   … data/*.lua（Windower Resources）から site/ を作り直す
 // データの取り込み: node src/fetch.mjs
+import { createHash } from 'node:crypto';
 import './fscache.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -98,7 +99,8 @@ const SITE_NAME = 'ヴァナDB（FF11 データベース）';
 const SITE_SHORT = 'FF11 ヴァナDB';
 const ORIGIN = 'https://vanadb.com';
 const BASE = '/'; // 独自ドメインの直下に置く前提
-const VER = Date.now().toString(36); // 更新のたびに css・js を読み直させる印
+// css・js の中身が変わった時だけ変わる印（2026-12-25。前は組み立てのたびに変えていて、Google の読み取りの約2割が同じ css・js の読み直しになっていた）
+const VER = (() => { const h = createHash('md5'); for (const f of fs.readdirSync(new URL('./', import.meta.url)).filter(f => /\.(js|css)$/.test(f)).sort()) h.update(f + '\n' + fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')); return h.digest('hex').slice(0, 8); })();
 const ADSENSE = 'ca-pub-4200741999536694'; // ブログと同じAdSense（ikou1000s）
 const GA4 = 'G-EVZ5W27DWW'; // Google アナリティクス（ikou1000s・アカウント「ヴァナDB」a417697129・プロパティ vanadb.com p566218570）の測定ID。空なら入れない
 const GA4_TAG = GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}');</script>` : '';
@@ -1023,7 +1025,7 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <li>ドロップ・ぬすむ・お店・合成・採集・オーグメント・見た目が同じ装備など：有志が公開しているサーバー再現データ（GPL-3.0）。モンスター名は英語のまま、出やすさは目安です。</li>
 <li>クエスト・ミッションの一覧（名前・場所・NPC・条件・報酬）：有志が公開している日本語のクエスト一覧データ（GPL-3.0）</li>
 <li>※印の入手方法・オデシー・Nolan・ユニティ・Oboro・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアス・アビセアの討伐証の防具・レリック装束・鍵の箱などで出る古い装備のオーグメント・錬成のレシピ・一部のNM・クエストの補足・シナジー・釣り・モンスター飼育（照合と、店に並ぶ品）：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）。この部分は同じ CC BY-SA 3.0 で使えます。</li>
-<li>モグガーデンとモンスター飼育の内容、オーグメントの値の一部（元データに値が無い首の装備やジョブマント・Nolanで強化する免罪装備・Oboro製ジョブ専用装備・スカームの武器と防具・七宝で付ける七支公の装備・リンバスの免罪防具とアウゲー武器・醴泉島の装備・アルビオン・スカームの装備・シニスターレインの報酬・幻光結晶のジョブのマント・レリック装束+2・リンバスの装備・メイジャンの試練の武器・追加シナリオの防具・「とある契約」の武器など、値が違った所）：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>。転載・改変・引用が自由な文章として公開されている物で、この部分も同じ条件で使えます。</li>
+<li>ミッションの進め方（行く場所・座標・相手）、モグガーデンとモンスター飼育の内容、オーグメントの値の一部（元データに値が無い首の装備やジョブマント・Nolanで強化する免罪装備・Oboro製ジョブ専用装備・スカームの武器と防具・七宝で付ける七支公の装備・リンバスの免罪防具とアウゲー武器・醴泉島の装備・アルビオン・スカームの装備・シニスターレインの報酬・幻光結晶のジョブのマント・レリック装束+2・リンバスの装備・メイジャンの試練の武器・追加シナリオの防具・「とある契約」の武器など、値が違った所）：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>。転載・改変・引用が自由な文章として公開されている物で、この部分も同じ条件で使えます。</li>
 <li>テキストコマンドの説明：公式のゲームマニュアルを手本に、自分の言葉で書いています。用語の説明の一部は FF11用語辞典を確かめて書き、ページに出典を付けています。NMの名前のカタカナの読みも、FF11用語辞典の記事名の読みからです。</li>
 <li>各ページの「くわしく見る」の外のサイト（FF11用語辞典・BG Wiki・FFXIAH）は、リンクだけで記事の中身は取り込んでいません（FF11用語辞典は、上に書いたオーグメントの値などを除く）。</li>
 </ul>
