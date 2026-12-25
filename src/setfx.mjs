@@ -33,6 +33,9 @@ const T = {
 };
 // 資料に値の無い新しい組：名前の頭3文字が同じ物どうしを並べるだけ
 const NEW = ['モクシャ+', '敵対心-', 'リフレシュ+', 'リジェネ+', 'オートリジェネ+'], NONUM = [null, 0, 'いくつで何が付くかの資料は、まだ見つかっていません。'];
+// 値が分かった新しい組（12/25・元はFF11用語辞典の「一式」の節だけ）。名前の頭3文字 → [組の名前, 値]
+const two2 = [null, 0, '2つから付き、数が多いほど大きくなります。量の資料は、まだ見つかっていません。'], REG = ['regen', [up(p('リジェネ'), 4, 6, 8, 10), 1, 'オロルンの装束とカリゴの装束は、部位が別なら混ぜて着けても数えます。3秒ごとに回復するHPの量です。']];
+const NV = { オロル: REG, カリゴ: REG, エグベ: ['egb', [up(p('リフレシュ'), 2, 3, 4, 5), 1, '3秒ごとに回復するMPの量です。']], ルーワ: ['ruwa', two2], ンザメ: ['nza', two2] };
 // エンピリアン装束（ジョブごと）：文 → [何が起きるか, 確率の資料があるか]。＋2（Lv81〜89）と打ち直し後のどれを混ぜても数える
 const R = 1, E = {
   'ダブルアタック性能アップ': ['ダブルアタックが出た時、時々、その攻撃のダメージが2倍になります。', R], '蹴撃性能アップ': ['蹴撃が出た時、時々、もう1回蹴ります。', R], '属性耐性魔法性能アップ': ['バ系の魔法がかかっている間、同じ属性の魔法ダメージを時々0にします。', R],
@@ -59,7 +62,7 @@ export function setFx({ items, desc, hasPage, esc, BASE, SLOT }) {
     if (E[t]) { add(`E|${E[t][0]}|${it.jobs}`, [E[t][1] ? up(x => `発動率 ${x}%`, 2, 3, 4, 5) : null, E[t][1], E[t][1] ? '' : '発動率の資料は、まだ見つかっていません。', E[t][0]], id); continue; }
     if (rawOf.has(id)) { add('S' + rawOf.get(id), V[rawOf.get(id)], id); continue; }
     if (T[t]) { add('T' + t, T[t], id); continue; }
-    if (NEW.includes(t)) { add('N' + it.ja.slice(0, 3), NONUM, id); continue; }
+    if (NEW.includes(t)) { const x = NV[it.ja.slice(0, 3)]; add('N' + (x ? x[0] : it.ja.slice(0, 3)), x ? x[1] : NONUM, id); continue; }
     rest.push(id + it.ja + ':' + t); }
   for (const id of acc) for (const [k, g] of [...G]) if (k[0] === 'A') { const [, t, j] = k.split('|'); if (t === txt.get(id) && (items.get(id).jobs & +j)) add(k, afv, id); }
   if (rest.length > 5) throw new Error('コンビネーション：組の分からない品が多い ' + rest.length + ' ' + rest.slice(0, 5).join(' '));
