@@ -146,6 +146,17 @@
   // 絞る欄（.tfilter）の無い長い一覧（60行以上）には、ここで欄を足す。ページの中の表を全部まとめて絞る（2026-12-26）
   var af = [], afN = null, afT = [].slice.call(document.querySelectorAll('.tbl'));
   // 横に送る枠など、表1つだけを包む入れ物がある時は、その枠ごと扱う
+  // 表（table.grid）の行を絞り、残った件数を返す。行をまたぐ欄のある表は、くずれるので触らない
+  function gridBy(w) {
+    var c = 0;
+    [].forEach.call(document.querySelectorAll('main table.grid'), function (t) {
+      if (t.querySelector('[rowspan]')) return;
+      var on = 0; [].forEach.call(t.rows, function (r) { if (!r.querySelector('td')) return; r._q = r._q || nrm(r.textContent); var ok = w.every(function (x) { return r._q.indexOf(x) >= 0; }); r.hidden = !ok; if (ok) on++; });
+      var h = headOf(t), off = w.length && !on; boxOf(t).style.display = off ? 'none' : ''; if (h) h.style.display = off ? 'none' : ''; c += on;
+    });
+    return c;
+  }
+  var gridN = 0;
   function boxOf(t) { while (t.parentNode && t.parentNode.tagName === 'DIV' && t.parentNode.children.length === 1) t = t.parentNode; return t; }
   function headOf(t) { var h = boxOf(t).previousElementSibling; return h && /^H[2-4]$/.test(h.tagName) ? h : null; }
   function addFilter(at, fn) {
@@ -157,16 +168,12 @@
     inp.addEventListener('input', function () { fn(inp.value.split(/[\s　]+/).map(nrm).filter(Boolean)); });
   }
   if (!document.querySelector('.tfilter')) {
-    if (document.querySelectorAll('.tbl .r:not(.h)').length >= 60) addFilter(document.querySelector('.bands') || document.querySelector('.ckbar') || headOf(afT[0]) || afT[0], function (w) { af = w; apply(); });
+    if (document.querySelectorAll('.tbl .r:not(.h)').length >= 60) addFilter(document.querySelector('.bands') || document.querySelector('.ckbar') || headOf(afT[0]) || afT[0], function (w) { af = w; gridN = gridBy(w); apply(); });
     else (function () { // 表（table.grid）の長い一覧（150行以上・行をまたぐ欄の無い物）。ページの中の表を全部絞る
       var ts = [].slice.call(document.querySelectorAll('main table.grid')), n = document.querySelectorAll('main table.grid tr').length;
       if (n < 150 || document.querySelector('main table.grid [rowspan]')) return;
       addFilter(headOf(ts[0]) || boxOf(ts[0]), function (w) {
-        var c = 0;
-        ts.forEach(function (t) {
-          var on = 0; [].forEach.call(t.rows, function (r) { if (!r.querySelector('td')) return; r._q = r._q || nrm(r.textContent); var ok = w.every(function (x) { return r._q.indexOf(x) >= 0; }); r.hidden = !ok; if (ok) on++; });
-          var h = headOf(t), off = w.length && !on; boxOf(t).style.display = off ? 'none' : ''; if (h) h.style.display = off ? 'none' : ''; c += on;
-        });
+        var c = gridBy(w);
         afN.textContent = w.length ? c.toLocaleString() + '件' : '';
       });
     })();
@@ -212,7 +219,7 @@
       if (rest) c.btn.innerHTML = '残り ' + rest.toLocaleString() + ' 件を表示（全 ' + all.toLocaleString() + ' 件）<small>上の窓で名前を入れると、全件から探します</small>';
     });
     if (afN && afT.length) {
-      afN.textContent = af.length ? shown.toLocaleString() + '件' : '';
+      afN.textContent = af.length ? (shown + gridN).toLocaleString() + '件' : '';
       // 当たる行の無い表は、すぐ上の見出しごと隠す
       afT.forEach(function (t) { var off = !!af.length && !t.querySelector('.r:not(.h):not([hidden])'), h = headOf(t); t.style.display = off ? 'none' : ''; if (h) h.style.display = off ? 'none' : ''; });
     }
