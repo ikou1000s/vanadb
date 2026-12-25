@@ -305,8 +305,8 @@ export function writeQuests(ctx) {
   const stF = path.join(DATA, '..', 'src', 'mission_steps.json'), ST = fs.existsSync(stF) ? JSON.parse(fs.readFileSync(stF, 'utf8')) : {};
   const zMap = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'maps.json'), 'utf8'))).map(v => +v[1])), zPage = id => zMap.has(+id); const ALIAS = { roz: 'ジラートミッション', cop: 'プロマシアミッション', toau: 'アトルガンミッション', wotg: 'アルタナミッション', adoulin: 'アドゥリンミッション', rov: '星唄ミッション', tvr: 'エンブリオミッション' };
   const stepLi = ([z, id, g, w, a, it]) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
-    const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : 'へ行く';
-    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v) ? '：' : ''}${v}${I && a !== 'g' ? `（${I}）` : ''}</li>`; };
+    const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'p' ? I + 'を置く' : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : 'へ行く';
+    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v) ? '：' : ''}${v}${I && a !== 'g' && a !== 'p' ? `（${I}）` : ''}</li>`; };
   const stepsOf = t => t && t.s.length ? `<ol class="stp">${t.s.map(stepLi).join('')}</ol>${t.c ? `<small class="stc">${esc(t.c)}</small>` : ''}` : '';
   const steps = (key, x) => stepsOf(ST[key + ':' + x.no]);
   // クエストの進め方（src/quest_steps.json。同じ作り方。鍵は「区分:英語名」）。一覧が長くなるので、押すと開く形
