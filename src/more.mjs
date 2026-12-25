@@ -1,6 +1,7 @@
 // 装備以外：アイテム（全部）・だいじなもの・魔法・ウェポンスキル・アビリティ
 // build.mjs から writeMore(ctx) で呼ぶ。返り値：トップに出す節（home）・サイトマップのURL（urls）
 import { enmityBadge, enmityAb } from './enmity.mjs';
+import { spellMore } from './spellmore.mjs';
 import { mapShop } from './mapshop.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import fs from 'node:fs';
@@ -283,6 +284,12 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   const spCount = new Map();
   const SC_NO = { 1: 'Transfixion', 2: 'Compression', 3: 'Liquefaction', 4: 'Scission', 5: 'Reverberation', 6: 'Detonation', 7: 'Induration', 8: 'Impaction', 9: 'Gravitation', 10: 'Distortion', 11: 'Fusion', 12: 'Fragmentation', 13: 'Light', 14: 'Darkness' };
   const traitsW = fs.existsSync(path.join(DATA, 'job_traits.lua')) ? readLua(path.join(DATA, 'job_traits.lua')) : new Map();
+  // 召喚獣：契約の履行の番号の並びから
+  const avatarOf = id => (id >= 512 && id <= 520 || id === 773 ? 'カーバンクル' : id >= 521 && id <= 527 || id === 780 ? 'ケット・シー' : id >= 528 && id <= 543 ? 'フェンリル'
+    : id >= 544 && id <= 559 ? 'イフリート' : id >= 560 && id <= 575 ? 'タイタン' : id >= 576 && id <= 591 ? 'リヴァイアサン' : id >= 592 && id <= 607 ? 'ガルーダ'
+    : id >= 608 && id <= 623 ? 'シヴァ' : id >= 624 && id <= 638 ? 'ラムウ' : id >= 656 && id <= 667 ? 'ディアボロス' : id === 668 || id === 669 ? 'アトモス'
+    : id === 670 ? 'オーディン' : id === 671 ? 'アレキサンダー' : id >= 960 && id <= 975 ? 'セイレーン' : 'そのほか');
+  const SPM = spellMore({ ROOT: path.join(DATA, '..'), desc, items, esc, BASE, spells, abils, avatarOf, lvOf: a => { const x = lsb && lsb.abil && lsb.abil[a.id]; return x ? x[1] || 1 : 0; }, SC_JA, hasPage: id => equipById.has(id) || itemCatOf.has(id) });
   const mbList = []; // マジックバーストになる魔法（早見表 mb.html 用）
   const blueOf = s => (lsb && lsb.blue ? lsb.blue[s.id] : null);
   const blueTrait = b => { const t = b && lsb.blueTraits[b.cat]; return t && t[0] ? ((traitsW.get(t[0][1]) || {}).ja || '') : ''; };
@@ -347,14 +354,14 @@ ${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).re
       // フェイス：同じ戦闘タイプのフェイス（品番の近い順に12件）
       const tt = key === 'trust' ? trustType(s) : '';
       const sameT = tt ? list.filter(o => o !== s && trustType(o) === tt).sort((a, b) => Math.abs(a.id - s.id) - Math.abs(b.id - s.id)).slice(0, 12).sort((a, b) => a.id - b.id) : [];
-      write(`spell/${s.id}.html`, head(`${s.ja}${dupTwin.length ? `（番号${s.id}）` : ''}｜${ja}｜${SITE_SHORT}`, `${s.ja}（${ja}${dupTwin.length ? `・番号${s.id}` : ''}）の覚えるジョブとレベル、消費MP${s.mp_cost}、詠唱${s.cast_time}秒、再詠唱${s.recast}秒、属性、対象${sc ? '、スクロール' : ''}。`, `${ORIGIN}/spell/${s.id}.html`)
+      write(`spell/${s.id}.html`, head(`${s.ja}${dupTwin.length ? `（番号${s.id}）` : ''}｜${ja}｜${SITE_SHORT}`, `${s.ja}（${ja}${dupTwin.length ? `・番号${s.id}` : ''}）の覚えるジョブとレベル、消費MP${s.mp_cost}、詠唱${s.cast_time}秒、再詠唱${s.recast}秒、属性、対象${sc ? '、スクロール' : ''}。${SPM.effect(s) ? `効果：${SPM.effect(s)}` : ''}`, `${ORIGIN}/spell/${s.id}.html`)
         + `<main class="item">${crumb(`<a href="${BASE}magic/${key}.html">${ja}</a>`, esc(s.ja))}
 <section class="ihead"><div class="nm"><h1>${esc(s.ja)}</h1><small>${esc(s.en)}</small></div>
 <div class="badges"><a class="bd cat" href="${BASE}magic/${key}.html">${ja}</a>${skills.get(s.skill) ? `<span class="bd">${esc(skills.get(s.skill).ja)}</span>` : ''}<span class="bd">MP ${s.mp_cost}</span><span class="bd">詠唱 ${s.cast_time}秒</span><span class="bd">再詠唱 ${s.recast}秒</span>${enmityBadge(s.id, BASE)}<span class="bd el${s.element}">${ELEMENT_JA[s.element] ?? ''}</span><span class="bd">対象：${tgt(s.targets || 0)}</span>${blueOf(s) ? `<span class="bd il">セット ${blueOf(s).sp}</span>${blueMod(s) ? `<span class="bd">セット中：${esc(blueMod(s))}</span>` : ''}${blueTrait(blueOf(s)) ? `<span class="bd">特性：${esc(blueTrait(blueOf(s)))}</span>` : ''}${blueSc(blueOf(s))}` : ''}</div>
 ${s.type === 'Trust' ? `<div class="jobsrow"><span class="lbl">戦闘タイプ</span><span class="lvs">${esc(trustType(s) || '—')}</span><span class="lbl">ジョブ</span><span class="lvs">${jobTxt(s)}</span></div>` : `<div class="jobsrow"><span class="lbl">覚えるジョブとLv</span><span class="lvs">${lvText(s) || '<span class="nl">—</span>'}</span></div>`}</section>
 <div class="extl"><a href="${ffo(s.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（効果・入手）</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((s.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a></div>
 ${dupTwin.length ? `<p class="note">同じ名前の${ja}がもう1つあります（ゲームのデータ上の番号違い）：${dupTwin.map(o => `<a href="${BASE}spell/${o.id}.html">番号${o.id}</a>（再詠唱${o.recast}秒）`).join('・')}。このページは番号${s.id}（再詠唱${s.recast}秒）です。</p>` : ''}
-${sc ? `<h2>スクロール</h2><p><a class="bd cat" href="${BASE}item/${sc}.html">${esc(iname(sc))}</a></p>` : ''}${autoSk.spellHtml(s.id, iname)}${(k => { if (!k) return ''; const what = (skills.get(s.skill) || {}).ja || ja; mbList.push([s, k, ELEMENT_JA[s.element], what]); return mbHtml(ELEMENT_JA[s.element], k, { SC_JA, esc, BASE, name: s.ja, what }); })(mbKind(s, (skills.get(s.skill) || {}).ja, blueOf(s)))}
+${(h => h && h + "\n")(SPM.html(s))}${sc ? `<h2>スクロール</h2><p><a class="bd cat" href="${BASE}item/${sc}.html">${esc(iname(sc))}</a></p>` : ''}${autoSk.spellHtml(s.id, iname)}${(k => { if (!k) return ''; const what = (skills.get(s.skill) || {}).ja || ja; mbList.push([s, k, ELEMENT_JA[s.element], what]); return mbHtml(ELEMENT_JA[s.element], k, { SC_JA, esc, BASE, name: s.ja, what }); })(mbKind(s, (skills.get(s.skill) || {}).ja, blueOf(s)))}
 ${fam.length ? `<h2>同じ系統の${ja} <span class="cnt">${fam.length}件</span></h2><div class="tbl spells fam"><div class="r h"><div class="c-n">名前</div><div class="c-jl">覚えるジョブとLv</div><div class="c-m">MP</div><div class="c-m">属性</div></div>${fam.sort((a, b) => minLv(a) - minLv(b) || a.id - b.id).map(o => `<div class="r"><div class="c-n"><a href="${BASE}spell/${o.id}.html">${esc(o.ja)}</a><small>${esc(o.en)}</small></div><div class="c-jl">${lvText(o) || '<span class="nl">—</span>'}</div><div class="c-m">${o.mp_cost ?? ''}</div><div class="c-m el el${o.element}">${ELEMENT_JA[o.element] ?? ''}</div></div>`).join('')}</div>` : ''}
 ${nj ? `<h2>${esc(nj.job.ja)}がLv${nj.lv}前後で覚える${ja} <span class="cnt">${nj.near.length}件</span></h2><div class="tbl spells fam"><div class="r h"><div class="c-n">名前</div><div class="c-jl">${esc(nj.job.jas || nj.job.ja)}のLv</div><div class="c-m">MP</div><div class="c-m">属性</div></div>${nj.near.map(([o, l]) => `<div class="r"><div class="c-n"><a href="${BASE}spell/${o.id}.html">${esc(o.ja)}</a><small>${esc(o.en)}</small></div><div class="c-jl">${l}</div><div class="c-m">${o.mp_cost ?? ''}</div><div class="c-m el el${o.element}">${ELEMENT_JA[o.element] ?? ''}</div></div>`).join('')}</div><p class="note"><a href="${BASE}magic/${key}.html">${ja}の一覧</a>で、ジョブを絞って全部を見られます。</p>` : ''}
 ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span class="cnt">${sameT.length}件</span></h2><div class="tbl trust fam"><div class="r h"><div class="c-n">名前</div><div class="c-tj">ジョブ</div></div>${sameT.map(o => `<div class="r"><div class="c-n"><a href="${BASE}spell/${o.id}.html">${esc(o.ja)}</a><small>${esc(o.en)}</small></div><div class="c-tj">${jobTxt(o)}</div></div>`).join('')}</div><p class="note"><a href="${BASE}magic/trust.html">フェイスの一覧</a>で、戦闘タイプごとに全部を見られます。</p>` : ''}
@@ -474,11 +481,6 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
   };
   const abRow = (a, lv = true) => { const x = abX(a); return `<div class="r" data-id="${a.id}">${lv ? `<div class="c-no">${x ? abLv(a) : '—'}</div>` : ''}<div class="c-n"><b>${esc(a.ja)}</b>${abTags(a)}<small>${esc(a.en)}</small>${enmityAb(a.id, BASE)}</div><div class="c-ty">${esc(TYPE_JA.get(a.type) || '')}</div><div class="c-m">${recastCell(x)}</div><div class="c-m">${cost(a)}</div><div class="c-x"><a href="${ffo(a.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; };
   const abTbl = (list, lv = true) => `<div class="tbl ab${lv ? '' : ' nolv'}" data-ck="ab">${abHead(lv)}${list.map(a => abRow(a, lv)).join('')}</div>`;
-  // 召喚獣：契約の履行の番号の並びから
-  const avatarOf = id => (id >= 512 && id <= 520 || id === 773 ? 'カーバンクル' : id >= 521 && id <= 527 || id === 780 ? 'ケット・シー' : id >= 528 && id <= 543 ? 'フェンリル'
-    : id >= 544 && id <= 559 ? 'イフリート' : id >= 560 && id <= 575 ? 'タイタン' : id >= 576 && id <= 591 ? 'リヴァイアサン' : id >= 592 && id <= 607 ? 'ガルーダ'
-    : id >= 608 && id <= 623 ? 'シヴァ' : id >= 624 && id <= 638 ? 'ラムウ' : id >= 656 && id <= 667 ? 'ディアボロス' : id === 668 || id === 669 ? 'アトモス'
-    : id === 670 ? 'オーディン' : id === 671 ? 'アレキサンダー' : id >= 960 && id <= 975 ? 'セイレーン' : 'そのほか');
   const AVATARS = ['カーバンクル', 'ケット・シー', 'イフリート', 'タイタン', 'リヴァイアサン', 'ガルーダ', 'シヴァ', 'ラムウ', 'フェンリル', 'ディアボロス', 'セイレーン', 'アトモス', 'オーディン', 'アレキサンダー', 'そのほか'];
   const isBp = a => /^BloodPact/.test(a.type);
   const used = new Set();

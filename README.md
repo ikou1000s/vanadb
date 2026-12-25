@@ -150,3 +150,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## クエスト・ミッションの題名と場所の直し（2026-12-25）
 
 - data/quests.json を読む所は、必ず src/quest_fix.mjs の fixQuests を通す。題名は JA_FIX、受ける場所の座標は src/quest_loc.json（`node tools/quests/loc.mjs <作業フォルダ>`。用語辞典と FFXIclopedia が一致して、元データだけが違う物）。
+
+## 魔法のページの「効果」（src/spellmore.mjs・2026-12-25〜）
+- 効果はゲーム内の巻物・楽譜などの説明の「効果:」から自動で出る（新しい巻物が増えれば自動で増える）。説明の無い魔法（青魔法・召喚獣など）には出さない
+- 基本の効果時間は src/spell_dur.json（手で回す：node tools/spelldur/make.mjs）。2つの資料が同じ秒数の物だけ。食い違う物は載せない
+- 召喚獣を呼ぶ魔法のページに、その召喚獣の契約の履行の表
