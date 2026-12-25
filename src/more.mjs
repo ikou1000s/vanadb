@@ -29,7 +29,7 @@ const JA_TYPES = [['JobAbility', 'job', 'ジョブアビリティ'], ['PetComman
   ['Scholar', 'stratagem', '戦術魔道書'], ['Rune', 'rune', 'ルーン'], ['Ward', 'ward', 'ワード'], ['Effusion', 'effusion', 'エフューズ'], ['BloodPactRage', 'bp-rage', '契約の履行：神獣'], ['BloodPactWard', 'bp-ward', '契約の履行：験術'], ['Monster', 'monster', 'モンストロス']];
 
 export function writeMore(ctx) {
-  const { items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth, tile, VER, rxBadges, rxTags, lsb, nmUseHtml, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, guildHtml, blogUses } = ctx;
+  const { items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth, tile, VER, rxBadges, rxTags, lsb, nmUseHtml, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, guildHtml, blogUses, zoneJaById } = ctx;
   // 種 → 与えるクリスタルの組み合わせごとの取れる物（栽培）
   const gardenBySeed = new Map(); for (const g of (gardenData || { garden: [] }).garden) { if (!gardenBySeed.has(g.seed)) gardenBySeed.set(g.seed, []); gardenBySeed.get(g.seed).push(g); }
   const furn = loadFurnishing(DATA);
@@ -287,11 +287,16 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
   // ── 魔法（種類ごとの一覧・1件のページ）
   const parseLv = s => [...String(s || '').matchAll(/\[(\d+)\]\s*=\s*(\d+)/g)].map(m => [Number(m[1]), Number(m[2])]);
   const jobS = new Map(JOB_LIST.map(j => [j.id, j]));
-  const lvText = s => parseLv(s.levels).map(([j, l]) => jobS.get(j) ? `<span class="lv1"><b>${esc(jobS.get(j).jas)}</b>${l}</span>` : '').join('');
+  // 100以上はレベルでなく、Lv99で使ったジョブポイントの合計。魔法のページと一覧だけ「忍 100」と出ていた（2026-12-25 直した）
+  // 「plate of ◯◯」（インデ系）「◯◯ schema」（学者の陣・門の計）は、巻物と英名の形が違うので日本語名でつなぐ（2026-12-25）
+  const plateOf = new Map(); for (const [i, it] of items) if (it.category === 'Usable' && /^plate of | schema$/i.test(it.enl || '') && itemCatOf.has(i)) plateOf.set(it.ja, i);
+  const GEORES = JSON.parse(fs.readFileSync(new URL('./geores.json', import.meta.url), 'utf8')); // ジオ系を覚える場所（tools/geores/make.mjs）
+  const lvJp = l => (l > 99 ? `<span title="Lv99で使ったジョブポイントの合計">JP${l}</span>` : l);
+  const lvText = s => parseLv(s.levels).map(([j, l]) => jobS.get(j) ? `<span class="lv1"><b>${esc(jobS.get(j).jas)}</b>${lvJp(l)}</span>` : '').join('');
   const tgt = t => [t & 1 ? '自分' : '', t & 0x0e ? '味方' : '', t & 32 ? '敵' : ''].filter(Boolean).join('・') || '—';
   // 魔法・フェイスの一覧の行に出す入手方法の一言：魔法はスクロール、フェイスは「盟-名前」の品の入手方法（2026-12-23）
   const cipherOf = new Map(); for (const it of items.values()) if (it.ja && /^盟-/.test(it.ja)) cipherOf.set(it.ja.slice(2), it.id);
-  const spAcq = s => { const id = scrollOf.get((s.en || '').toLowerCase()) || cipherOf.get(s.ja); return id && acqShort ? acqShort(id, false) : ''; };
+  const spAcq = s => { const gr = GEORES[s.id]; if (gr) return `<small class="acq1"><b>覚える所</b>${esc(zoneJaById(gr[0]))} ${gr[1]}</small>`; const id = scrollOf.get((s.en || '').toLowerCase()) || cipherOf.get(s.ja) || (s.type === 'Trust' ? 0 : plateOf.get(s.ja)); return id && acqShort ? acqShort(id, false) : ''; };
   const scrollOf = new Map(); for (const [id, c] of itemCatOf) if (c === 'scroll') scrollOf.set((items.get(id).en || '').replace(/^scroll of /i, '').toLowerCase(), id);
   const spNav = cur => `<nav class="catnav"><div><span class="lbl">魔法</span>${SPELL_TYPES.map(([, k, ja]) => k === cur ? `<b>${ja}</b>` : `<a href="${BASE}magic/${k}.html">${ja}</a>`).join('')}</div></nav>`;
   const spCount = new Map();
@@ -360,8 +365,10 @@ ${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).re
     };
     // 同じ名前の魔法が2つある時（例：スリプガ 273・363）は、題名に番号を足して検索で見分けが付くようにする
     const jaCount = new Map(); for (const o of list) jaCount.set(o.ja, (jaCount.get(o.ja) || 0) + 1);
+    const learnHtml = (s, sc) => { const jp = s.type === 'Trust' ? [] : parseLv(s.levels).filter(([j, l]) => l > 99 && jobS.get(j)); const gr = GEORES[s.id], indi = gr && list.find(o => o.ja === s.ja.replace(/^ジオ/, 'インデ')); if (!sc && !jp.length && !gr) return ''; const w = sc && acqShort ? acqShort(sc, false).replace(/^<small class="acq1"><b>入手<\/b>|<\/small>$/g, '') : '';
+      return `<h2 id="learn">覚え方</h2><ul class="acq">${sc ? `<li>巻物：<b><a href="${BASE}item/${sc}.html">${esc(iname(sc))}</a></b>${w ? `<br>入手：${w}` : ''}</li>` : ''}${jp.length ? `<li>ジョブポイント：${jp.map(([j, l]) => `<b>${esc(jobS.get(j).ja)}</b>はLv99で合計${l}`).join('・')}を使うと、使えるようになる</li>` : ''}${gr ? `<li>場所：<b>${mapZs.has(gr[0]) ? `<a href="${BASE}maps/${gr[0]}.html">${esc(zoneJaById(gr[0]))}</a>` : esc(zoneJaById(gr[0]))} ${gr[1]}</b> の“Geomantic Reservoir”を調べる（風水士Lv${gr[2]}から）</li>${indi ? `<li>先に覚えておく魔法：<a href="${BASE}spell/${indi.id}.html">${esc(indi.ja)}</a></li>` : ''}` : ''}</ul>${gr ? '<p class="note">場所は外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。</p>' : ''}`; };
     for (const s of list) {
-      const sc = scrollOf.get((s.en || '').toLowerCase());
+      const sc = scrollOf.get((s.en || '').toLowerCase()) || (s.type === 'Trust' ? undefined : plateOf.get(s.ja));
       const fam = famOf(s);
       const dupTwin = jaCount.get(s.ja) > 1 ? list.filter(o => o !== s && o.ja === s.ja) : [];
       const nj = nearJobOf(s, fam);
@@ -375,9 +382,9 @@ ${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).re
 ${s.type === 'Trust' ? `<div class="jobsrow"><span class="lbl">戦闘タイプ</span><span class="lvs">${esc(trustType(s) || '—')}</span><span class="lbl">ジョブ</span><span class="lvs">${jobTxt(s)}</span></div>` : `<div class="jobsrow"><span class="lbl">覚えるジョブとLv</span><span class="lvs">${lvText(s) || '<span class="nl">—</span>'}</span></div>`}</section>
 <div class="extl"><a href="${ffo(s.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（効果・入手）</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((s.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a></div>
 ${dupTwin.length ? `<p class="note">同じ名前の${ja}がもう1つあります（ゲームのデータ上の番号違い）：${dupTwin.map(o => `<a href="${BASE}spell/${o.id}.html">番号${o.id}</a>（再詠唱${o.recast}秒）`).join('・')}。このページは番号${s.id}（再詠唱${s.recast}秒）です。</p>` : ''}
-${(h => h && h + "\n")(SPM.html(s))}${s.type === 'Trust' ? TP.html(s) : TP.spellUsers(s)}${sc ? `<h2>スクロール</h2><p><a class="bd cat" href="${BASE}item/${sc}.html">${esc(iname(sc))}</a></p>` : ''}${autoSk.spellHtml(s.id, iname)}${(k => { if (!k) return ''; const what = (skills.get(s.skill) || {}).ja || ja; mbList.push([s, k, ELEMENT_JA[s.element], what]); return mbHtml(ELEMENT_JA[s.element], k, { SC_JA, esc, BASE, name: s.ja, what }); })(mbKind(s, (skills.get(s.skill) || {}).ja, blueOf(s)))}
+${(h => h && h + "\n")(SPM.html(s))}${s.type === 'Trust' ? TP.html(s) : TP.spellUsers(s)}${learnHtml(s, sc)}${autoSk.spellHtml(s.id, iname)}${(k => { if (!k) return ''; const what = (skills.get(s.skill) || {}).ja || ja; mbList.push([s, k, ELEMENT_JA[s.element], what]); return mbHtml(ELEMENT_JA[s.element], k, { SC_JA, esc, BASE, name: s.ja, what }); })(mbKind(s, (skills.get(s.skill) || {}).ja, blueOf(s)))}
 ${fam.length ? `<h2>同じ系統の${ja} <span class="cnt">${fam.length}件</span></h2><div class="tbl spells fam"><div class="r h"><div class="c-n">名前</div><div class="c-jl">覚えるジョブとLv</div><div class="c-m">MP</div><div class="c-m">属性</div></div>${fam.sort((a, b) => minLv(a) - minLv(b) || a.id - b.id).map(o => `<div class="r"><div class="c-n"><a href="${BASE}spell/${o.id}.html">${esc(o.ja)}</a><small>${esc(o.en)}</small></div><div class="c-jl">${lvText(o) || '<span class="nl">—</span>'}</div><div class="c-m">${o.mp_cost ?? ''}</div><div class="c-m el el${o.element}">${ELEMENT_JA[o.element] ?? ''}</div></div>`).join('')}</div>` : ''}
-${nj ? `<h2>${esc(nj.job.ja)}がLv${nj.lv}前後で覚える${ja} <span class="cnt">${nj.near.length}件</span></h2><div class="tbl spells fam"><div class="r h"><div class="c-n">名前</div><div class="c-jl">${esc(nj.job.jas || nj.job.ja)}のLv</div><div class="c-m">MP</div><div class="c-m">属性</div></div>${nj.near.map(([o, l]) => `<div class="r"><div class="c-n"><a href="${BASE}spell/${o.id}.html">${esc(o.ja)}</a><small>${esc(o.en)}</small></div><div class="c-jl">${l}</div><div class="c-m">${o.mp_cost ?? ''}</div><div class="c-m el el${o.element}">${ELEMENT_JA[o.element] ?? ''}</div></div>`).join('')}</div><p class="note"><a href="${BASE}magic/${key}.html">${ja}の一覧</a>で、ジョブを絞って全部を見られます。</p>` : ''}
+${nj ? `<h2>${esc(nj.job.ja)}が${nj.lv > 99 ? 'ジョブポイントで' : `Lv${nj.lv}前後で`}覚える${ja} <span class="cnt">${nj.near.length}件</span></h2><div class="tbl spells fam"><div class="r h"><div class="c-n">名前</div><div class="c-jl">${esc(nj.job.jas || nj.job.ja)}のLv</div><div class="c-m">MP</div><div class="c-m">属性</div></div>${nj.near.map(([o, l]) => `<div class="r"><div class="c-n"><a href="${BASE}spell/${o.id}.html">${esc(o.ja)}</a><small>${esc(o.en)}</small></div><div class="c-jl">${lvJp(l)}</div><div class="c-m">${o.mp_cost ?? ''}</div><div class="c-m el el${o.element}">${ELEMENT_JA[o.element] ?? ''}</div></div>`).join('')}</div><p class="note"><a href="${BASE}magic/${key}.html">${ja}の一覧</a>で、ジョブを絞って全部を見られます。</p>` : ''}
 ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span class="cnt">${sameT.length}件</span></h2><div class="tbl trust fam"><div class="r h"><div class="c-n">名前</div><div class="c-tj">ジョブ</div></div>${sameT.map(o => `<div class="r"><div class="c-n"><a href="${BASE}spell/${o.id}.html">${esc(o.ja)}</a><small>${esc(o.en)}</small></div><div class="c-tj">${jobTxt(o)}</div></div>`).join('')}</div><p class="note"><a href="${BASE}magic/trust.html">フェイスの一覧</a>で、戦闘タイプごとに全部を見られます。</p>` : ''}
 </main>` + foot);
     }

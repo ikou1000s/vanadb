@@ -238,3 +238,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 元は FFXIclopedia の各アイテムのページの「Other Uses」。`node tools/usedin/fetch.mjs <控え.json>`（約3分・裏で回す・途中から続けられる。断られたら「無い」と数えずに止まる）→ `node tools/usedin/make.mjs <控え.json>`（1秒）。月に1回くらい、または新しいクエストが増えた時に手で回す。
 - サイトの英語名とちょうど同じ名前だけつなぐ。つながらない物は最後に種類と件数を出す。進め方（quest_steps）から出した「渡す品」にもうあるクエストは、重ねて出さない。
 - カギの「使い道」は src/chest.mjs の keyUse（data/treasure.json）。
+
+## 魔法の「覚え方」（src/more.mjs の learnHtml・2026-12-25〜・Addness fc1958b6）
+
+- 巻物の入手先の一言、ジョブポイントで覚える物、ジオ系を覚える場所（src/geores.json。`node tools/geores/make.mjs`・2秒・手で回す）。
+- spells.lua のレベルが100以上の物は、レベルではなく「Lv99で使ったジョブポイントの合計」。画面には必ず JP を付けて出す（lvJp・lvShow）。
+- インデ系は「plate of ◯◯」、学者の陣・門の計は「◯◯ schema」という英名なので、日本語名で品とつなぐ（plateOf）。

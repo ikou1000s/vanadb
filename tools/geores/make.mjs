@@ -1,0 +1,11 @@
+// ジオ系の魔法を覚える場所（Geomantic Reservoir）→ src/geores.json（魔法の番号 → [エリア番号, 座標, 覚えられるLv]）。FFXIclopedia（CC BY-SA 3.0）の各魔法のページから
+// 使い方：node tools/geores/make.mjs（1回の問い合わせ・約2秒。2026-12-25・Addness fc1958b6）
+import fs from 'node:fs'; import { readLua } from '../../src/lua.mjs';
+const S = [...readLua('data/spells.lua').values()].filter(s => /^Geo-/.test(s.en) && s.type === 'Geomancy'), Z = new Map([...readLua('data/zones.lua').values()].map(z => [z.en.toLowerCase().replace(/[^a-z0-9]/g, ''), z])), out = {};
+const r = await fetch('https://ffxiclopedia.fandom.com/api.php?' + new URLSearchParams({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: '1', titles: S.map(s => s.en).join('|'), format: 'json' }), { headers: { 'User-Agent': 'vanadb/1.0 (+https://vanadb.com/)' } }); if (!r.ok) throw new Error(r.status);
+const P = new Map(Object.values((await r.json()).query.pages).map(p => [p.title.toLowerCase(), p.revisions ? p.revisions[0].slots.main['*'] : '']));
+for (const s of S) { const t = P.get(s.en.toLowerCase()) || '', i = t.search(/Geomantic Reservoir\]*\s*==/), sec = (i < 0 ? '' : t.slice(i, i + 900)).replace("'''Lv.'''5+", "'''Lv.5+'''").replace(/\{\{Location Tooltip\|[^}]*pos=([A-Z]-\d+)\}\}/g, '$1').replace(/\{\{Location\|([^|}]+)\|(?:map=[^|}]*\|)?([A-Z]-\d+)\}\}/g, '[[$1]] ($2)').replace('Lower Delkfutt Tower', "Lower Delkfutt's Tower"), row = /\|\s*\[\[Geomancer\]\]\s*'''Lv\.?\s*(\d+)\+?'''\s*\|+\s*(?:[A-Z]{2} corner of )?\[\[([^\]|]+)(?:\|[^\]]*)?\]\][^(|\n]*\(([A-Z]-\d+)[^)]*\)([^|]*)\|+\s*\[\[([^\]|]+)/.exec(sec);
+  if (!row) { console.log('読めない', s.en, s.ja, sec.replace(/\s+/g, ' ').slice(-420)); continue; } const z = Z.get(row[2].toLowerCase().replace(/[^a-z0-9]/g, '')); if (!z) { console.log('エリアが無い', row[2]); continue; }
+  if (row[5].toLowerCase() !== s.en.toLowerCase().replace(/^geo-/, 'indi-')) console.log('先に覚える物が違う', s.en, row[5]); const lv = /=(\d+)/.exec(s.levels)[1]; if (lv !== row[1]) console.log('Lvが違う', s.ja, lv, row[1]);
+  out[s.id] = [z.id, row[3], +row[1]]; console.log(s.ja, z.ja, row[3], row[1], row[4].trim()); }
+fs.writeFileSync('src/geores.json', '{\n' + Object.entries(out).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(',\n') + '\n}\n'); console.log('できた', Object.keys(out).length, '/', S.length);

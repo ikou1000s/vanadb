@@ -20,7 +20,7 @@ export function spellMore({ ROOT, desc, items, esc, BASE, spells, abils, avatarO
   const html = s => {
     const e = effect(s), d = DUR[s.id], li = [];
     if (e) li.push(`<li>${esc(e)}${s.type !== 'BlueMagic' && !by.has(s.ja) && !SFX[s.id] && lower(s) ? `<span class="nl">（「${esc(lower(s)[0])}」の上の段の魔法です）</span>` : ''}</li>`);
-    if (/^ジオ/.test(s.ja) && s.type === 'Geomancy') { const p = 'インデ' + s.ja.slice(2); if (geo.has(p) && by.has(p)) li.push(`<li>同じ種類の <a href="${BASE}spell/${geo.get(p)}.html">${esc(p)}</a> の効果：${esc(by.get(p))}（ジオは、風水師の周りではなく、置いた羅盤の周りに効きます）</li>`); }
+    if (/^ジオ/.test(s.ja) && s.type === 'Geomancy') { const p = 'インデ' + s.ja.slice(2); if (geo.has(p) && by.has(p)) li.push(`<li>同じ種類の <a href="${BASE}spell/${geo.get(p)}.html">${esc(p)}</a> の効果：${esc(by.get(p))}（ジオは、風水士の周りではなく、置いた羅盤の周りに効きます）</li>`); }
     if (/^インデ/.test(s.ja) && s.type === 'Geomancy') { const p = 'ジオ' + s.ja.slice(3); if (geo.has(p)) li.push(`<li>羅盤を置いて使う同じ種類の魔法：<a href="${BASE}spell/${geo.get(p)}.html">${esc(p)}</a></li>`); }
     if (tools.has(s.ja)) { const n = tools.get(s.ja), id = itemByJa.get(n); li.push(`<li>使う忍具：${id && hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(n)}</a>` : `<b>${esc(n)}</b>`}</li>`); }
     if (d) li.push(`<li>基本の効果時間：<b>${secT(d)}</b><span class="nl">（${s.type === 'BardSong' ? '楽器や装備' : 'ジョブ特性や装備'}で変わります${(s.targets & 32) && !(s.targets & 1) ? '。敵の抵抗で短くなることがあります' : ''}）</span></li>`);
