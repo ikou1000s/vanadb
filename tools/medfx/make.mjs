@@ -1,7 +1,7 @@
 // 薬品・使う物の「使うとどうなるか」（回復の量・効果時間・出てくる数）→ src/med_fx.json。手で回す（毎日の組み立てでは回さない）
 // 使い方：node tools/medfx/fetch.mjs <控えの置き場所>（約1分20秒）→ node tools/medfx/make.mjs <控えの置き場所>（1秒）（2026-12-25・Addness fc1958b6）
 // 元：LandSandBoat（GPL-3.0）の scripts/items。数字は FFXIclopedia（CC BY-SA 3.0）の「effects」とも照らす（食い違いは最後に出し、FIX で決める）
-import fs from 'node:fs'; import path from 'node:path'; import { readLua } from '../../src/lua.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { readLua } from '../../src/lua.mjs'; import { HAND } from './hand.mjs';
 const DIR = process.argv[2], J = f => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')), L = J('med_lsb.json'), WK = J('med_wiki.json'), I = readLua('data/items.lua');
 const EN = new Map([...fs.readFileSync(path.join(DIR, 'enum_item.lua'), 'utf8').matchAll(/^\s+([A-Z0-9_]+)\s*=\s*(\d+)/gm)].map(m => [m[1], +m[2]]));
 const T = s => (s >= 3600 && s % 3600 === 0 ? `${s / 3600}時間` : s >= 60 && s % 60 === 0 ? `${s / 60}分` : s > 90 ? `${Math.floor(s / 60)}分${s % 60}秒` : `${s}秒`);
@@ -53,7 +53,7 @@ const FIX = { 4155: { l: ['麻痺・静寂・暗闇・毒を治す（病気は�
   6187: { l: ["姿が変わる（スライム）"] },
   6188: { l: ["姿が変わる（スライムベス）"] },
   6189: { l: ["姿が変わる（メタルスライム）"] } }; // 1件ずつ、ゲーム内の説明・元データ・外のウィキを読み比べて決めた（2026-12-25）
-delete out[5320]; for (const [k, v] of Object.entries(FIX)) out[k] = v;
+delete out[5320]; for (const [k, v] of Object.entries({ ...FIX, ...HAND })) out[k] = v;
 // 食べた時の効果：ゲーム内の説明に数字が無い食材（生魚・生肉・果物など）。f＝効果、who＝食べられる種族、t＝時間、x＝外のウィキだけ
 const DS = readLua('data/item_descriptions.lua'), sg = v => (v > 0 ? '+' : '−') + Math.abs(v), ST7 = ['STR', 'DEX', 'VIT', 'AGI', 'INT', 'MND', 'CHR'];
 const FM = { FOOD_HP: 'HP', FOOD_MP: 'MP', HPHEAL: 'ヒーリングHP', MPHEAL: 'ヒーリングMP', EVA: '回避', DEF: '防', DEMON_KILLER: 'デーモンキラー', BIRD_KILLER: 'バードキラー', AQUAN_KILLER: 'アクアンキラー', SLEEPRES: 'レジストスリープ', SILENCERES: 'レジストサイレス', VIRUSRES: 'レジストウィルス', PARALYZERES: 'レジストパライズ', AMNESIARES: 'レジストアムネジア' }, PC = { FOOD_DEFP: ['防', 'FOOD_DEF_CAP'], DEFP: ['防', ''], FOOD_HPP: ['HP', 'FOOD_HP_CAP'], FOOD_MPP: ['MP', 'FOOD_MP_CAP'], FOOD_ATTP: ['攻', 'FOOD_ATT_CAP'], FOOD_RATTP: ['飛攻', 'FOOD_RATT_CAP'], FOOD_RACCP: ['飛命', 'FOOD_RACC_CAP'] };
