@@ -7,7 +7,7 @@ export const vagueHtml = (id, esc, BASE) => { const o = D[id]; if (!o) return ''
 const KS = ['ファストキャスト効果アップ', '二刀流効果アップ', 'スナップショット効果アップ', 'クリティカルヒットダメージアップ', '魔法クリティカルヒットダメージアップ', 'クリティカル発動率アップ', 'ウェポンスキルのダメージアップ', '連携ボーナス効果アップ', '残心効果アップ', '蹴撃攻撃力アップ', 'マーシャルアーツ効果アップ', 'ラピッドショット発動率アップ', 'コンサーブMP効果アップ', '契約の履行ダメージアップ', '歌の効果時間延長', 'ジグ効果時間アップ', 'サンバ効果時間アップ', 'ストンスキン効果アップ', 'カーズナ効果アップ', 'ドレインとアスピルの効果アップ', '移動速度アップ'];
 export function writeVague({ items, desc, equipById, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT }) {
   const by = new Map(KS.map(k => [k, []])), num = s => (s ? parseFloat(s) : -1);
-  for (const id of equipById.keys()) { const it = items.get(id); if (!it) continue; for (const t of new Set(((desc.get(id) || {}).ja || '').split(/[\n　 ]+/))) if (by.has(t)) by.get(t).push([id, (D[id] || {})[t] || '', it.level || 0, it.item_level || 0, it.ja]); }
+  for (const id of equipById.keys()) { const it = items.get(id); if (!it) continue; for (const t of new Set(((desc.get(id) || {}).ja || '').split(/[\n　 ]+/))) { const k = t.replace(/^(歌の効果時間延長)[IV]+$/, '$1'); if (by.has(k)) by.get(k).push([id, (D[id] || {})[t] || '', it.level || 0, it.item_level || 0, it.ja]); } }
   // 同じ名前・同じ値の品（段階違いの武器など）は1つにまとめる
   const secs = KS.map((k, i) => { const seen = new Set(), l = by.get(k).sort((a, b) => num(b[1]) - num(a[1]) || b[3] - a[3] || b[2] - a[2] || a[0] - b[0]).filter(x => { const t = x[4] + x[1]; if (seen.has(t)) return false; seen.add(t); return true; }); return [k, 'v' + i, l.filter(x => x[1]), l.filter(x => !x[1])]; }).filter(s => s[2].length);
   const n = secs.reduce((a, s) => a + s[2].length, 0); if (!n) return { urls: [], count: 0 };
