@@ -5,6 +5,15 @@
 import fs from 'node:fs'; import path from 'node:path';
 // [ページ名, 性能の鍵, 見出しの名前, 組, 向き(1=大きい順 -1=小さい順), 呼び名, 上限(合計と比べる数・無ければ 0), ひとこと, 合計の表を出すか]
 export const STAT_PAGES = [
+  ['hp', 'HP', 'HP', 'base', 1, 'HP装備・HPブースト・最大HP', 0, '', 1],
+  ['mp', 'MP', 'MP', 'base', 1, 'MP装備・MPブースト・最大MP', 0, '', 1],
+  ['str', 'STR', 'STR', 'base', 1, 'STR装備・STRブースト', 0, '', 1],
+  ['dex', 'DEX', 'DEX', 'base', 1, 'DEX装備・DEXブースト', 0, '', 1],
+  ['vit', 'VIT', 'VIT', 'base', 1, 'VIT装備・VITブースト', 0, '', 1],
+  ['agi', 'AGI', 'AGI', 'base', 1, 'AGI装備・AGIブースト', 0, '', 1],
+  ['int', 'INT', 'INT', 'base', 1, 'INT装備・INTブースト', 0, '', 1],
+  ['mnd', 'MND', 'MND', 'base', 1, 'MND装備・MNDブースト', 0, '', 1],
+  ['chr', 'CHR', 'CHR', 'base', 1, 'CHR装備・CHRブースト', 0, '', 1],
   ['haste', 'ヘイスト%', 'ヘイスト', 'phys', 1, 'ヘイスト装備・装備ヘイスト・攻撃間隔', 25, '装備のヘイストの上限は25%です。魔法や歌の分は、別の枠で足されます。', 1],
   ['store-tp', 'ストアTP', 'ストアTP', 'phys', 1, 'STP・ストアTP装備・得TP', 0, '', 1],
   ['double-attack', 'ダブルアタック%', 'ダブルアタック', 'phys', 1, 'DA・ダブルアタック装備', 0, '', 1],
@@ -18,6 +27,10 @@ export const STAT_PAGES = [
   ['damage-limit', '物理ダメージ上限%', '物理ダメージ上限', 'phys', 1, 'ダメージ上限アップ・PDL', 0, '', 1],
   ['skillchain', '連携ボーナス', '連携ボーナス', 'phys', 1, '連携ダメージ', 50, '装備やジョブ特性などを合わせて、上限は50%です。', 1],
   ['tp-bonus', 'TPボーナス', 'TPボーナス', 'phys', 1, 'TPボーナス装備', 0, '', 0],
+  ['quadruple-attack', 'クワッドアタック%', 'クワッドアタック', 'phys', 1, 'QA・クワッドアタック装備', 0, '', 1],
+  ['regain', 'リゲイン', 'リゲイン', 'phys', 1, 'オートリゲイン・TPが自動で増える装備', 0, '', 1],
+  ['zanshin', '残心', '残心', 'phys', 1, '残心装備', 0, '', 1],
+  ['kick-attacks', '蹴撃', '蹴撃', 'phys', 1, '蹴撃装備・モンクの蹴り', 0, '', 1],
   ['ranged-accuracy', '飛命', '飛命', 'rng', 1, '飛命装備・遠隔命中', 0, '', 1],
   ['ranged-attack', '飛攻', '飛攻', 'rng', 1, '飛攻装備・遠隔攻撃力', 0, '', 1],
   ['snapshot', 'スナップショット', 'スナップショット', 'rng', 1, 'スナップ・遠隔攻撃の構え時間', 0, '', 1],
@@ -42,6 +55,12 @@ export const STAT_PAGES = [
   ['summoning-skill', '召喚魔法スキル', '召喚魔法スキル', 'mag', 1, '召喚スキル', 0, '', 1],
   ['blue-skill', '青魔法スキル', '青魔法スキル', 'mag', 1, '青スキル', 0, '', 1],
   ['blood-pact', '契約の履行使用間隔', '契約の履行使用間隔の短縮', 'mag', -1, '履行間隔・履行短縮', 0, '', 1],
+  ['cure-cast', 'ケアル詠唱時間%', 'ケアル詠唱時間の短縮', 'mag', -1, 'ケアル詠唱短縮・ケアルFC', 80, 'ファストキャストなどと合わせて、短縮は80%までと考えられています。', 1],
+  ['waltz-potency', 'ワルツ回復量%', 'ワルツ回復量', 'mag', 1, 'ワルツ・ワルツ回復量アップ', 0, '', 1],
+  ['singing-skill', '歌唱スキル', '歌唱スキル', 'mag', 1, '歌スキル', 0, '', 1],
+  ['ninjutsu-skill', '忍術スキル', '忍術スキル', 'mag', 1, '忍術スキル装備', 0, '', 1],
+  ['avatar-perpetuation', '召喚獣維持費', '召喚獣維持費の軽減', 'mag', -1, '維持費・召喚維持費・維持費軽減', 0, '', 1],
+  ['hmp', 'ヒーリングMP', 'ヒーリングMP', 'mag', 1, 'hMP・ヒーリング装備・休憩のMP回復', 0, '', 1],
   ['damage-taken', '被ダメージ%', '被ダメージダウン', 'def', -1, '被ダメージカット・DT・ダメージカット装備', 50, '装備の上限は−50%です。被物理ダメージ・被魔法ダメージも、それぞれ合わせて−50%までです。', 1],
   ['physical-damage-taken', '被物理ダメージ%', '被物理ダメージダウン', 'def', -1, '被物理カット・PDT', 50, '「被ダメージ」と合わせて、上限は−50%です。', 1],
   ['magic-damage-taken', '被魔法ダメージ%', '被魔法ダメージダウン', 'def', -1, '被魔法カット・MDT', 50, '「被ダメージ」などと合わせて、上限は−50%です。', 1],
@@ -57,7 +76,7 @@ export const STAT_PAGES = [
 ];
 export const statUrl = (k, v = 1) => { const p = STAT_PAGES.find(x => x[1] === k && (v < 0) === (x[4] < 0)); // 向きが逆の装備（ヘイスト−など）は一覧に入らないので、リンクもしない
   return p ? `stat/${p[0]}.html` : ''; };
-const G = [['phys', '近接攻撃'], ['rng', '遠隔攻撃'], ['mag', '魔法'], ['def', '守り・敵対心'], ['etc', 'そのほか']], TOP = 15;
+const G = [['base', '基本の能力'], ['phys', '近接攻撃'], ['rng', '遠隔攻撃'], ['mag', '魔法'], ['def', '守り・敵対心'], ['etc', 'そのほか']], TOP = 15;
 export const statNav = (BASE, esc, cur) => `<nav class="catnav">${G.map(([g, ja]) => `<div><span class="lbl">${ja}</span>${STAT_PAGES.filter(p => p[3] === g).map(p => (p[0] === cur ? `<b>${esc(p[2])}</b>` : `<a href="${BASE}stat/${p[0]}.html">${esc(p[2])}</a>`)).join('')}</div>`).join('')}</nav>`;
 export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }) {
   fs.mkdirSync(path.join(SITE, 'stat'), { recursive: true });
