@@ -22,7 +22,8 @@ export function writeOdyssey(ctx) {
   const nF = path.join(DATA, 'odyssey_nms.json'), kF = path.join(DATA, 'key_items.lua');
   const NM = fs.existsSync(nF) ? JSON.parse(fs.readFileSync(nF, 'utf8')).nms : [];
   const KI = NM.length && fs.existsSync(kF) ? readLua(kF) : new Map();
-  const nmRows = NM.map(([n, ki, ids]) => { const k = KI.get(ki) || {}; const ja = (k.ja || '').replace(/の記録$/, '');
+  const HEN = [...items.values()].find(x => x.ja === 'オブシテナサッシュ'); // ヘンウェンの品は元の一覧に無い（用語辞典 38156・38137・12/26）
+  const nmRows = NM.map(([n, ki, ids0]) => { const ids = !ids0.length && /^Henwen$/i.test(n) && HEN ? [HEN.id] : ids0; const k = KI.get(ki) || {}; const ja = (k.ja || '').replace(/の記録$/, '');
     const l = ids.map(id => { const it = items.get(id); return it && it.ja ? (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : esc(it.ja)) : ''; }).filter(Boolean);
     return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(ja || n)}</b><small>${ja ? esc(n) : ''}</small></div><div class="c-fx">${l.join('・') || '—'}${k.ja ? `<br><small>だいじなもの「<a href="${BASE}ki/permanent.html#r-${ki}">${esc(k.ja)}</a>」</small>` : ''}</div></div>`; }).join('');
   const rel = 'odyssey.html';
@@ -34,7 +35,7 @@ export function writeOdyssey(ctx) {
 <h2 id="gear">武器・アクセサリー <span class="cnt">${O.gear.length}品</span></h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">名前（英語・ジョブ）</div></div>${gearRows}</div>
 ${NM.length ? `<h2 id="nms">シェオル ジェールのNM <span class="cnt">${NM.length}体</span></h2>
-<p class="note">倒すと、だいじなもの「◯◯の記録」が手に入り、ラバオ（G-6）のPilgrim Moogleで右の品が買えるようになります（防具のシリーズを落とすボスは上の7体）。NMの一覧は外のウィキ <a href="https://ffxiclopedia.fandom.com/wiki/Category:Odyssey" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）の「Information on ◯◯」のページから、日本語名はゲームのデータのだいじなものの名前から取りました。</p>
+<p class="note">倒すと、だいじなもの「◯◯の記録」が手に入り、ラバオ（G-6）のPilgrim Moogleで右の品が買えるようになります（防具のシリーズが買えるようになるのは上の7体）。買うのにはギルが要り、はじめは1つ200万～750万ギルです。ワールドで倒された数に応じて、最大で90%下がります。NMの一覧は外のウィキ <a href="https://ffxiclopedia.fandom.com/wiki/Category:Odyssey" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）の「Information on ◯◯」のページから、日本語名はゲームのデータのだいじなものの名前から取りました。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">NM（英語）</div><div class="c-fx">記録で買えるようになる品</div></div>${nmRows}</div>` : ''}
 <h2>関連</h2><p class="same"><a href="${BASE}augment.html">オーグメント（追加の性能）</a><a href="${BASE}rema.html">レリック・ミシック・エンピリアンなどの武器</a></p>
 <p class="note">名前の一覧は「FF11用語辞典」の「シェオル ジェール」の記事を参考に、ゲームのデータの名前と合った物だけを載せています。</p>

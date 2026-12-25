@@ -45,6 +45,8 @@ export function parseRecord(body) {
   return o;
 }
 
+// WSの連携属性：元データの順番・数が、ゲーム内のヘルプ（2017年10月から「連携属性:○、○。」と出る）と違う7件を直す（2026-12-26・Addness cb13ecac。用語辞典 2544・2417・720・722・20202・19996・20204 の説明文）
+const WSFIX = { 208: ['Liquefaction', 'Transfixion', ''], 2: ['Reverberation', 'Impaction', ''], 132: ['Transfixion', 'Impaction', ''], 134: ['Detonation', 'Impaction', ''], 58: ['Induration', 'Detonation', 'Impaction'], 219: ['Induration', 'Detonation', 'Impaction'], 91: ['Scission', 'Detonation', 'Impaction'] };
 export function readLua(file) {
   const text = fs.readFileSync(file, 'utf8');
   const out = new Map();
@@ -53,5 +55,6 @@ export function readLua(file) {
     if (!m) continue;
     out.set(Number(m[1]), parseRecord(m[2]));
   }
+  if (/weapon_skills\.lua$/.test(String(file))) for (const [id, p] of Object.entries(WSFIX)) { const w = out.get(+id); if (w) [w.skillchain_a, w.skillchain_b, w.skillchain_c] = p; }
   return out;
 }

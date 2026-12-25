@@ -1,0 +1,429 @@
+// 装備の入手方法（FFXIclopedia・CC BY-SA 3.0 の「How to Obtain」。src/obtain.json・tools/obtain/fetch.mjs）を、日本語の名前に置き換えて出す
+// 見出し（入手の種類）は日本語に、地名・アイテム名・だいじなものは日本語の名前に（地名は地図へリンク）。説明の文は英語のまま。
+import fs from 'node:fs';
+import path from 'node:path';
+import { readLua } from './lua.mjs';
+import { enIndex } from './itemkey.mjs';
+
+const HEAD = {
+  'odyssey': 'オデシー', 'sortie': 'ソーティ', 'ambuscade': 'アンバスケード', 'omen': 'オーメン', 'dynamis': 'デュナミス', 'dynamis - divergence': 'デュナミス-ダイバージェンス', 'dynamis divergence': 'デュナミス-ダイバージェンス',
+  'mog bonanza': 'モグボナンザ', 'high-tier mission battlefields': '上位ミッションバトルフィールド', 'high-tier battlefields': '上位バトルフィールド', 'unity concord': 'ユニティ', 'unity': 'ユニティ', 'unity wanted battles': 'ユニティ・ウォンテッド',
+  'sparks': 'スパークス', 'sparks of eminence': 'スパークス', 'records of eminence': 'エミネンス・レコード', 'domain invasion': 'ドメインベージョン', 'geas fete': 'ギアスフェット', 'escha': 'エスカ', 'reisenjima': '醴泉島',
+  'vagary': 'ヴァガリー', 'skirmish': 'スカーム', 'voidwatch': 'ヴォイドウォッチ', 'abyssea': 'アビセア', 'assault': 'アサルト', 'salvage': 'サルベージ', 'nyzul isle': 'ナイズル島', 'nyzul isle investigation': 'ナイズル島',
+  'einherjar': 'アインヘリヤル', 'limbus': 'リンバス', 'campaign': 'カンパニエ', 'wildskeeper reives': 'ワイルドキーパー・レイヴ', 'reives': 'レイヴ', 'coalition assignments': '傭兵の依頼',
+  'quest': 'クエスト', 'quests': 'クエスト', 'mission': 'ミッション', 'missions': 'ミッション', 'synthesis': '合成', 'crafting': '合成', 'desynthesis': '合成分解', 'synergy': '錬成',
+  'purchased from': 'お店', 'vendor': 'お店', 'vendors': 'お店', 'npc': 'NPC', 'dropped from': 'ドロップ', 'drop': 'ドロップ', 'drops': 'ドロップ', 'stolen from': 'ぬすむ', 'treasure casket': '宝箱（トレジャーキャスケット）', 'treasure chests': '宝箱', 'chests': '宝箱',
+  'aeonic weapons': 'エーオニック', 'mythic weapons': 'ミシック', 'relic weapons': 'レリック', 'empyrean weapons': 'エンピリアン', 'ergon weapons': 'エルゴン', 'magian trials': 'メイジャンの試練', 'magian': '魔法試練',
+  'reforged artifact armor': 'AF（リフォージ）', 'reforged relic armor': 'レリック装束（リフォージ）', 'reforged empyrean armor': 'エンピリアン装束（リフォージ）', 'reforged artifact armor +2': 'AF＋2（リフォージ）', 'reforged artifact armor +3': 'AF＋3（リフォージ）',
+  'reforged relic armor +2': 'レリック装束＋2', 'reforged relic armor +3': 'レリック装束＋3', 'reforged empyrean armor +2': 'エンピリアン装束＋2', 'reforged empyrean armor +3': 'エンピリアン装束＋3',
+  'login campaign': 'ログインキャンペーン', 'kupon': 'クーポン', 'gobbie mystery box': 'ゴブリンの不思議箱', 'mog garden': 'モグガーデン', 'fishing': '釣り', 'chocobo digging': 'チョコボ掘り', 'helm': '採集',
+  'battlefield': 'バトルフィールド', 'bcnm': 'BCNM', 'ksnm': 'KSNM', 'enm': 'ENM', 'hennetiel': 'ヘンネ', 'delve': 'メナスインスペクター', 'master trials': 'マスタートライアル', 'ambuscade armor': 'アンバスケード装束',
+  'auction house': '競売', 'bazaar': 'バザー', 'trade': 'トレード', 'exchange': '交換', 'conquest points': '個人戦績', 'imperial standing': '軍票', 'allied notes': '戦績', 'bayld': 'ベヤルド', 'gallimaufry': 'ガリモーフリ',
+  'dropped by': 'ドロップ', 'trial of the magians': 'メイジャンの試練', 'merchants': 'お店', 'guild merchants': 'ギルドのお店', 'special event': 'イベント', 'special events': 'イベント', 'dealer moogle': 'ディーラーモーグリ', 'guild merchant': 'ギルドのお店', 'contests': 'コンテスト', 'contest': 'コンテスト', 'community event': 'コミュニティイベント', 'community events': 'コミュニティイベント',
+  'abjuration': '呪物（アブジュレーション）', 'ambuscade rewards': 'アンバスケード', "aurix's relic reforging service": 'レリックの強化（Aurix）', 'unity concord wanted battles': 'ユニティ・ウォンテッド', 'walk of echoes': 'ウォークオブエコーズ', 'domain points exchange': 'ドメインポイントの交換',
+  'reforged relic armor +4': 'レリック装束＋4', 'reforged artifact armor +4': 'AF＋4', 'reforged empyrean armor +1': 'エンピリアン装束＋1', 'reforged relic armor +1': 'レリック装束＋1', 'reforged artifact armor +1': 'AF＋1', 'meeble burrows': 'ミーブル・バローズ', 'tenshodo coffer': '天晶堂の箱',
+  'nyzul isle uncharted area survey': 'ナイズル島（未踏査区域）', 'festive moogle': 'フェスティブモーグリ', "peacekeepers' coalition": 'ピースキーパー・ワークス', 'repeat login campaigns': 'ログインキャンペーン', 'repeat login campaign': 'ログインキャンペーン', 'curio vendor moogle': 'よろず屋モーグリ', 'legion': 'レギオン',
+  'notes': 'メモ', 'prime weapon tempering': 'プライム武器の鍛錬', 'other': 'そのほか', 'assault points': 'アサルトの戦績', 'limbus rewards': 'リンバス', 'battle trophies': '戦利品', 'gold sturdy pyxis': '頑丈な箱（金）', 'wildskeeper reive': 'ワイルドキーパー・レイヴ', 'garrison': '駐屯軍（ガリスン）',
+  // 合成の種類・ギルドポイント・クルオ（値段の行「150,000 Smithing Guild Points」などに出る。12/3）
+  'guild points': 'ギルドポイント', 'cruor': 'クルオ', 'smithing': '鍛冶', 'goldsmithing': '彫金', 'woodworking': '木工', 'clothcraft': '裁縫',
+  'leathercraft': '革細工', 'bonecraft': '骨細工', 'alchemy': '錬金術', 'cooking': '調理',
+  // 見出しに英語のまま残っていた種類（12/3。サイトの他の表と同じ言い方：採掘・伐採・収穫・発掘・潮干狩り・ぶんどる）
+  'dynamis-divergence': 'デュナミス-ダイバージェンス', 'mining': '採掘', 'logging': '伐採', 'harvesting': '収穫', 'excavating': '発掘', 'excavation': '発掘', 'clamming': '潮干狩り',
+  'sold by': 'お店', 'contained in': '中から出る', 'dispensed from': '出てくる所', 'dispensed by': '出てくる所', 'despoiled from': 'ぶんどる', 'besieged': 'ビシージ', 'seasonal events': '季節のイベント', 'seasonal event': '季節のイベント',
+  'mini-quest': 'ミニクエスト', 'historical background': '名前の由来', 'derivations': '名前の由来', 'cruor points': 'クルオ', 'treasure caskets': '宝箱（トレジャーキャスケット）', 'chocobuck exchange centers': 'チョコボレースの交換所（VCS）',
+  'high-tier mission battlefield': '上位ミッションバトルフィールド', 'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'salvage upgrade': 'サルベージ装備の強化', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'skirmish armor upgrades': 'スカーム装備の強化',
+  'skcnm': 'SKCNM', 'voidwatch notorious monsters': 'ヴォイドウォッチ', 'moblin maze mongers': 'メイズモンガー', 'alluvion skirmish': 'アルビオン・スカーム', 'mellidopt wing exchange': 'メリドプトの羽根の交換', 'merchant': 'お店', 'quest rewards': 'クエスト', 'mission rewards': 'ミッション',
+  // サイト内で言い方が決まっている物（12/3。栽培＝栽培の表、カンパニエ＝上の campaign、エスカッション・インカージョン・クラフターポイント＝obtain_ja.json の訳）
+  'gardening': '栽培', 'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'campaign union': 'カンパニエ・ユニオン', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション',
+  'crafter points': 'クラフターポイント', 'incursion': 'インカージョン', 'data mining': 'データ解析',
+  // 見出し [[Monster Rearing#Collect Items|Collected From]]（12/4。中の行は飼育のモンスター名。操作名「アイテム採取」は用語辞典 31583）
+  'collected from': 'モンスター飼育（アイテム採取）',
+  // 英語のまま残っていた見出しのうち、表の既存の言い方に揃えられる物と公式名の決まっている物（12/4。ユニティポイント＝32088、軍票・ビシージ・サルベージ・スカーム・ギルドのお店・バトルフィールドは上の言い方、蝕世のエンブリオ・チョコボ育成・モンストロス・プレッジは公式名）
+  'unity accolades': 'ユニティポイント', 'imperial standing accolades exchange': '軍票の交換', 'besieged rewards': 'ビシージ', 'salvage ii upgrade': 'サルベージII装備の強化', 'salvage ii upgrades': 'サルベージII装備の強化',
+  'skirmish weapon upgrades': 'スカーム武器の強化', 'skirmish weapon upgrade': 'スカーム武器の強化', 'relic armor upgrade': 'レリック装束の強化', 'artifact armor upgrade': 'AFの強化', 'armor exchange': '防具の交換', 'event': 'イベント', 'guild vendor': 'ギルドのお店',
+  'battlefields': 'バトルフィールド', 'enm reward exchange': 'ENMの報酬の交換', 'chocobo raising': 'チョコボ育成', 'the voracious resurgence missions': 'ミッション「蝕世のエンブリオ」', 'monstrosity': 'モンストロス・プレッジ', 'upgrading': '強化', 'prime weapon forging': 'プライム武器の作成',
+  // 公式の日本語を FF11用語辞典（wiki.ffo.jp）で確かめた物（12/3。宝探し＝公式名「宝探し」・用語辞典の記事名読みに The Chocobo Hot and Cold Game）
+  'monster rearing': 'モンスター飼育', 'green thumb moogle': 'グリーンサム・モーグリ', 'the chocobo hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し',
+  'sinister reign': 'シニスターレイン', 'ballista': 'バリスタ', 'dominion ops': 'ドミニオンオプス', 'dominion op': 'ドミニオンオプス',
+};
+// 説明の文の訳：名前・テンプレート・数字を穴にした「型」ごとの日本語（src/obtain_ja.json）
+// ジョブ名も穴に（「Enter 〜 as Monk」など、ジョブだけが違う文を1つの型に）。訳の表を作る道具（tools/obtain/tpl.mjs）と同じ決まり
+const JOB_EN = ['Warrior', 'Monk', 'White Mage', 'Black Mage', 'Red Mage', 'Thief', 'Paladin', 'Dark Knight', 'Beastmaster', 'Bard', 'Ranger', 'Samurai', 'Ninja', 'Dragoon', 'Summoner', 'Blue Mage', 'Corsair', 'Puppetmaster', 'Dancer', 'Scholar', 'Geomancer', 'Rune Fencer'];
+const JOB_JA = ['戦士', 'モンク', '白魔道士', '黒魔道士', '赤魔道士', 'シーフ', 'ナイト', '暗黒騎士', '獣使い', '吟遊詩人', '狩人', '侍', '忍者', '竜騎士', '召喚士', '青魔道士', 'コルセア', 'からくり士', '踊り子', '学者', '風水士', '魔導剣士'];
+const JRE = new RegExp('\\b(' + JOB_EN.join('|') + ')\\b', 'g');
+// ウィキの HTML の札（<u>・<font>・<nowiki>・<ref>…</ref>・<youtube>…</youtube> など）は札ごと消す（12/4まで「&lt;u&gt;」などが文字のまま約90か所に出ていた）
+const wikiTags = s => s.replace(/<\/br\s*>/gi, ' ').replace(/<level>/gi, '？').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[^>]*>[\s\S]*?<\/ref>/gi, '').replace(/<references\s*\/?>/gi, '').replace(/<youtube[^>]*>[\s\S]*?<\/youtube>/gi, '')
+  .replace(/<\/?(nowiki|u|b|i|font|center|small|big|tt|span|includeonly|noinclude|onlyinclude|sup|sub|div|p)\b[^>]*>/gi, '');
+const clean = l => wikiTags(l).replace(/^[*#:]+\s*/, '').replace(/'''|''/g, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/&nbsp;/gi, ' ').replace(/<\/?font[^>]*>/gi, '').replace(/==\s*Notes\s*==|__NOTOC__/gi, '').replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').trim();
+const toTpl = l => {
+  const N = [], T = [], D = [], J = [];
+  let s = clean(l);
+  s = s.replace(/\[\[[^\]]*\]\]/g, m => { N.push(m); return '\u0001N' + N.length + '\u0002'; });
+  s = s.replace(/\{\{[^}]*\}\}/g, m => { T.push(m); return '\u0001T' + T.length + '\u0002'; });
+  s = s.replace(JRE, m => { J.push(m); return '\u0001J' + J.length + '\u0002'; });
+  s = s.replace(/\d[\d,.]*/g, (m, off, str) => { if (/[NTJ]/.test(str[off - 1])) return m; D.push(m); return '\u0001D' + D.length + '\u0002'; });
+  s = s.replace(/\u0001([NTJD]\d+)\u0002/g, '{$1}').replace(/\s+/g, ' ').trim();
+  return [s, { N, T, D, J }];
+};
+const EL = { fire: '火', ice: '氷', wind: '風', earth: '土', lightning: '雷', thunder: '雷', water: '水', light: '光', dark: '闇' };
+
+// 属性の名前のリンク（[[Fire]]・[[Wind]] など）は、魔法の名前（ファイア）や英語のまま出ていた → 属性の字で出す（12/24）。
+// 後ろに +7 などの数字が続く行は耐性（耐火+7）、[[Light|{{Light|Light}}]] elements: は連携の光、[[Weather|{{Ice|Ice Weather}}]] は氷の天候
+const EL_RE = 'Fire|Ice|Wind|Earth|Lightning|Thunder|Water|Light|Dark';
+const elPre = s => s
+  .replace(/\[\[Light\|\{\{Light\|Light\}\}\]\](?= elements:)/g, '[[Light (Skillchain)|Light]]')
+  .replace(new RegExp('\\[\\[(' + EL_RE + ')\\|\\{\\{(?:' + EL_RE + ')\\|[^{}]*\\}\\}\\]\\]', 'g'), '[[$1 (Element)|$1]]')
+  .replace(new RegExp('\\[\\[Weather\\|\\{\\{(' + EL_RE + ')\\|[^{}]*\\}\\}\\]\\]', 'g'), '[[$1 (Weather)|$1]]')
+  .replace(new RegExp('\\[\\[(' + EL_RE + ')\\]\\](?=\\s*[+\\-]\\s*\\d)', 'g'), '[[$1 (Resist)|$1]]')
+  .replace(new RegExp('\\[\\[(' + EL_RE + ')\\]\\]', 'g'), '[[$1 (Element)|$1]]');
+// 能力の行（[[Evasion]] +5・Accuracy +3~5）の名前を、ゲーム内の装備の表記に（12/24）。表記に自信のある物だけ。無い名前は今までどおり
+const STAT_JA = { accuracy: '命中', acc: '命中', evasion: '回避', enmity: '敵対心', strength: 'STR', str: 'STR', dexterity: 'DEX', vitality: 'VIT', agility: 'AGI', intelligence: 'INT', mind: 'MND', charisma: 'CHR',
+  'ranged accuracy': '飛命', 'ranged attack': '飛攻', attack: '攻', defense: '防', def: '防', 'magic accuracy': '魔命', 'magical accuracy': '魔命', 'magic attack bonus': '魔攻', dmg: 'Ｄ', delay: '隔',
+  'subtle blow': 'モクシャ', haste: 'ヘイスト', 'store tp': 'ストアTP', 'conserve mp': 'コンサーブMP', 'fast cast': 'ファストキャスト', 'critical hit rate': 'クリティカルヒット', 'triple attack': 'トリプルアタック',
+  'treasure hunter': 'トレジャーハンター', gilfinder: 'ギルファインダー', regen: 'リジェネ', refresh: 'リフレシュ', snapshot: 'スナップショット', zanshin: '残心',
+  'hp recovered while healing': 'ヒーリングHP', 'mp recovered while healing': 'ヒーリングMP',
+  'resist stun': 'レジストスタン', 'resist poison': 'レジストポイズン', 'resist silence': 'レジストサイレス', 'resist slow': 'レジストスロウ', 'resist paralyze': 'レジストパライズ', 'resist petrify': 'レジストペトリ',
+  'resist curse': 'レジストカーズ', 'resist blind': 'レジストブライン', 'resist gravity': 'レジストグラビティ', 'resist charm': 'レジストチャーム',
+  'dark magic skill': '暗黒魔法スキル', 'blue magic skill': '青魔法スキル', 'summoning magic skill': '召喚魔法スキル', 'enhancing magic skill': '強化魔法スキル', 'divine magic skill': '神聖魔法スキル', 'healing magic skill': '回復魔法スキル', 'shield skill': '盾スキル',
+  // 12/24 続き：ゲーム内の装備の説明文（data/item_descriptions.lua）に同じ言い方がある物だけ。Pet: の行は「ペット:」を前に付ける
+  hp: 'HP', mp: 'MP', int: 'INT', mnd: 'MND', chr: 'CHR', dex: 'DEX', agi: 'AGI', vit: 'VIT', damage: 'Ｄ', counter: 'カウンター', 'double attack': 'ダブルアタック',
+  'magic critical hit rate': '魔法クリティカルヒット', 'magic critical hit damage': '魔法クリティカルヒットダメージ', 'crit. hit damage': 'クリティカルヒットダメージ', 'critical hit damage': 'クリティカルヒットダメージ',
+  'cure potency': 'ケアル回復量', 'cure spellcasting time': 'ケアル詠唱時間', 'spell interruption rate': '詠唱中断率', 'skillchain damage': '連携ダメージ', 'weapon skill damage': 'ウェポンスキルのダメージ', 'weapon skill accuracy': 'ウェポンスキルの命中',
+  'magic damage taken': '被魔法ダメージ', 'magic dmg. taken': '被魔法ダメージ', 'phys. dmg. taken': '被物理ダメージ', 'breath dmg. taken': '被ブレスダメージ', 'enemy crit. hit rate': '被クリティカルヒット',
+  'waltz potency': 'ワルツ回復量', 'blood pact ability delay': '契約の履行使用間隔', 'blood pact damage': '契約の履行ダメージ', 'blood pact recast time ii': '契約の履行使用間隔II', 'shield mastery': 'シールドマスタリー', 'lightning resist': '耐雷', 'light resistance': '耐光' };
+const statRow = s => {
+  const m = /^\s*[*#:]*\s*(.+?)\s*:?\s*(~?\s*[+\-]\s*\d[\d~%+\- ]*)$/.exec(s.replace(/'''?/g, '')); if (!m) return '';
+  // 名前の部分：リンクは見せる文字（無ければ行き先。行き先で引くと「recast time II」が II 無しの名前になる）、かぎかっこ（"Counter"）は外す。名前に英字・空白・点・コロン以外が残る行（文）は能力の行としない
+  let n = m[1].replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]|]+)\]\]/g, '$1').replace(/"/g, '').trim();
+  if (!/^[A-Za-z][A-Za-z .:]*$/.test(n)) return '';
+  const pet = /^pet:?\s+/i.test(n); if (pet) n = n.replace(/^pet:?\s+/i, '');
+  const j = STAT_JA[n.replace(/:$/, '').trim().toLowerCase()];
+  return j ? (pet ? 'ペット:' : '') + j + ' ' + m[2].trim() : '';
+};
+export function makeObtain(ctx) {
+  const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
+  const f = path.join(ROOT, 'src', 'obtain.json');
+  const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  const trF = path.join(ROOT, 'src', 'obtain_ja.json');
+  const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};
+  let trHit = 0, trAll = 0;
+  const low = s => String(s || '').trim().toLowerCase();
+  const itemBy = enIndex(items, low); // 〜 of 外しの取り違えを防ぐ（src/itemkey.mjs・12/13）
+  const Z = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
+  const zoneBy = new Map(); for (const z of Z.values()) if (z.en && z.ja && z.ja !== 'unknown') zoneBy.set(low(z.en), z);
+  const KI = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();
+  const kiBy = new Map(); for (const k of KI.values()) if (k.en && k.ja) kiBy.set(low(k.en), k.ja);
+  // ウィキの「Yorcia Weald (U)」は地名の表では「Yorcia Weald [U]」
+  // 〔S〕〔D〕も同じ（「Jugner Forest (S)」「Dynamis - Windurst (D)」。12/4）
+  // ウィキの綴りの揺れ「Crawler's Nest」「Eldieme Necropolis」（地名の表は Crawlers' Nest・The Eldieme Necropolis）は、先頭の The とアポストロフィを除いて引く（12/4 08:3x）
+  const znorm = s => low(s).replace(/\s*\(([usd])\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, '');
+  const zoneByN = new Map(); for (const [k, z] of zoneBy) if (!zoneByN.has(znorm(k))) zoneByN.set(znorm(k), z);
+  // ウィキの書き方の違いも引く（12/24）：「Riverne - Site B01」「Mine Shaft 2716」（# 抜け）、「Upper Delkfutt Tower」（'s 抜け）
+  const zget0 = name => zoneBy.get(low(name)) || zoneBy.get(low(name).replace(/\s*\(([usd])\)$/, ' [$1]')) || zoneByN.get(znorm(name));
+  const zget = name => zget0(name) || (/ [ab]?\d{2,4}$/i.test(String(name).trim()) && zget0(String(name).trim().replace(/ ([ab]?\d{2,4})$/i, ' #$1'))) || (/delkfutt tower/i.test(name) && zget0(String(name).replace(/delkfutt tower/i, "Delkfutt's Tower"))) || undefined;
+  // 「December 2025 Login Campaign」→「2025年12月ログインキャンペーン」（FF11用語辞典の記事名の書き方。12/4）
+  const MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
+  // 季節のイベント（用語辞典 6585 あますず祭り/Sunbreeze Festival・6588 星芒祭・12433 銀河祭）。「Sunbreeze Festival 2007」→「あますず祭り（2007年）」（12/4）
+  // 続き（同日）：4924 練武祭/Feast of Swords・6089 ひなまつり/Doll Festival・6581 エッグハント/Egg Hunt・3737 ハロウィン（36766 の英語名 Spooktacular Harvest Festival）
+  // モグガーデンの採集場所（用語辞典 29185 畑/Garden Furrow・29187 木立/Arboreal Grove・29186 鉱脈/Mineral Vein・29190 仕掛け網/Coastal Fishing Net。池と同じ言い方。12/4 08:1x）
+  // 用語辞典 10344 冒険者紹介システム/Vana'diel Adventurer Recruitment Program・36552 ダイヤルキー＃ANV・21818〜21823 トラップ強化任務I/II～アットワ編・ミザレオ編・ブンカール編/Crimson Carpet I/II（…）。12/4 08:2x
+  // 続き（同日 06:3x）：用語辞典の「記事名読み …/英語名」で確かめた17語（3837・4355・32068・4814・1338・15871・3939・28105・28106・1476・4813・10241・21517・12494・29184・18532）
+  // 12/6 用語辞典で確かめた（軍団戦績＝26700「Legion Point」・インベンター・ワークス＝27999「Inventors' Coalition」）
+  const LINK_JA = { 'conquest': 'コンクェスト', 'grounds of valor': 'グラウンド・オブ・ヴァラー', 'temporary item': 'テンポラリアイテム', 'temporary items': 'テンポラリアイテム', 'hallmarks': 'ホールマーク', 'hallmark': 'ホールマーク', 'total hallmarks': 'トータルホールマーク', 'gallantry': 'ガラントリー', 'ballista points': 'バリスタポイント', 'ballista point': 'バリスタポイント', 'chocobuck': 'チョココイン', 'chocobucks': 'チョココイン', 'legion': 'レギオン', 'a.m.a.n. trove': 'A.M.A.N. トローブ',
+    'legion points': '軍団戦績', 'legion point': '軍団戦績', "inventors' coalition": 'インベンター・ワークス', "inventor's coalition": 'インベンター・ワークス', 'flotsam': '漂着物', 'targeting the captain': 'アシュタリフ号船長暗殺指令',
+    'uninvited guests': '招かざる影たち', 'the goblin tailor': '仕立て屋ゴブリン', 'sunshine seeker': 'サンシャインシーカー', 'scouting the ashu talif': 'アシュタリフ号威力偵察',
+    'inside the belly': 'ハラキリ', 'beast from the east': '美女と野獣', 'in the name of science': '古の秘術', 'colonization reive': 'コロナイズ・レイヴ', 'lair reive': 'レイア・レイヴ',
+    'requiem of sin': '罪狩りたちの鎮魂歌', 'royal painter escort': '宮廷絵師護衛指令', 'brygid the stylist returns': 'ブリジッドのファッションチェックII', 'smoke over the coast': 'スモークオンザミザレオ',
+    'moment of truth': '再会の暁', 'pond dredger': 'モグガーデンの池', 'garden furrow': 'モグガーデンの畑', 'arboreal grove': 'モグガーデンの木立', 'mineral vein': 'モグガーデンの鉱脈', 'coastal fishing net': 'モグガーデンの仕掛け網', "vana'diel adventurer recruitment program": "冒険者紹介システム", "dial key anv": "ダイヤルキー＃ANV", "crimson carpet i (attohwa)": "トラップ強化任務I～アットワ編", "crimson carpet i (misareaux)": "トラップ強化任務I～ミザレオ編", "crimson carpet i (vunkerl)": "トラップ強化任務I～ブンカール編", "crimson carpet ii (attohwa)": "トラップ強化任務II～アットワ編", "crimson carpet ii (misareaux)": "トラップ強化任務II～ミザレオ編", "crimson carpet ii (vunkerl)": "トラップ強化任務II～ブンカール編", "ward warden i (attohwa)": "防壁修復資材運搬任務I～アットワ編", "ward warden i (misareaux)": "防壁修復資材運搬任務I～ミザレオ編", "ward warden i (vunkerl)": "防壁修復資材運搬任務I～ブンカール編", "ward warden ii (attohwa)": "防壁修復資材運搬任務II～アットワ編", "ward warden ii (misareaux)": "防壁修復資材運搬任務II～ミザレオ編", "ward warden ii (vunkerl)": "防壁修復資材運搬任務II～ブンカール編",
+    // 用語辞典 21806〜21811 防壁修復資材運搬任務I/II～◯◯編/Ward Warden I/II（…）、アインヘリヤルの部屋 15255〜15263 ◯◯の間・13163 オーディンの間・27099 オーディンの間-II。12/4 09:1x
+    "rossweisse's chamber": "ロスヴァイセの間", "grimgerde's chamber": "グリムゲルデの間", "siegrune's chamber": "ジークルーネの間", "helmwige's chamber": "ヘルムヴィーゲの間", "schwertleite's chamber": "シュヴェルトライテの間", "waltraute's chamber": "ヴァルトラウテの間", "ortlinde's chamber": "オルトリンデの間", "gerhilde's chamber": "ゲルヒルデの間", "brunhilde's chamber": "ブリュンヒルデの間", "odin's chamber": "オーディンの間", "odin's chamber ii": "オーディンの間-II", 'aquatic depopulation team': 'ＭＭＭ水産課',
+    // 上位ミッションバトルフィールド（★）の部屋名（12/4）：用語辞典の「★…/★英語名」の記事（37664・37676・37687・40166・37718・39386）か、
+    // ★の無い元のミッションの記事の英語名で引き、「★日本語名」が 30383 上位ミッションバトルフィールドの表にある物だけ
+    '★the shadow lord': '★ランク5ミッション', "★the warrior's path": '★武士道とは', '★legacy of the lost': '★亡国の遺産', "★return to delkfutt's tower": '★デルクフの塔再び',
+    '★the celestial nexus': '★宿星の座', '★one to be feared': '★畏れよ、我を', '★puppet in peril': '★少女の傀儡', '★a stygian pact': '★修羅の道',
+    '★champion of the dawn': '★暁よりの使者、再び', '★divine interference': '★白き神', '★the savage': '★猛き者たちよ', '★the wyrm god': '★神竜', '★head wind': '★向かい風',
+    '★ode of life bestowing': '★天よ聴け　魂の返歌', '★maiden of the dusk': '★翼もつ女神', '★maiden of dusk': '★翼もつ女神',"★the orb's radiance": '★勾玉の輝き', '★divine might': '★神威',
+    // 上位召喚獣バトルフィールド（用語辞典 33938）と上位バトルフィールド（31918）の★名、元の試練・クエスト（6091・7574・7571・7572・7573・5417・試練・改 6092・9375・11429・10707・11430・5418、5276・4606・7569・8225・4985・11508・11506）。12/4
+    'trial by fire': '火の試練', '★trial by fire': '★火の試練', 'trial size trial by fire': '火の試練・改', 'trial by ice': '氷の試練', '★trial by ice': '★氷の試練', 'trial size trial by ice': '氷の試練・改', 'trial by wind': '風の試練', '★trial by wind': '★風の試練', 'trial size trial by wind': '風の試練・改', 'trial by earth': '土の試練', '★trial by earth': '★土の試練', 'trial size trial by earth': '土の試練・改', 'trial by lightning': '雷の試練', '★trial by lightning': '★雷の試練', 'trial size trial by lightning': '雷の試練・改', 'trial by water': '水の試練', '★trial by water': '★水の試練', 'trial size trial by water': '水の試練・改', 'waking the beast': '神在月', '★waking the beast': '★神在月', 'waking dreams': '笑み曲ぐ夢魔と', '★waking dreams': '★笑み曲ぐ夢魔と', 'the moonlit path': '月の導き', '★the moonlit path': '★月の導き', 'tails of woe': '地獄の尻尾', '★tails of woe': '★地獄の尻尾', 'dismemberment brigade': '八つ裂き旅団', '★dismemberment brigade': '★八つ裂き旅団', 'legion xi comitatensis': '第11軍団独立支隊', '★legion xi comitatensis': '★第11軍団独立支隊', 'grimshell shocktroopers': '鉄甲突撃隊', '★grimshell shocktroopers': '★鉄甲突撃隊',
+    // 上位バトルフィールドの★名の続き（12/5）：用語辞典の「記事名読み …/英語名」（3499 暁/Dawn・11507 特命介錯人・11049 人形工房・3936 蒼の血族・8229 天誅六人衆・11462 攻城剛力組・8224 居候妖精・8223 地竜大王・11461 ドーフェ兄弟）で確かめ、「★日本語名」が 31918・30383 の★の表にある物だけ
+    '★dawn': '★暁', '★jungle boogymen': '★特命介錯人', '★factory rejects': '★人形工房', '★kindred spirits': '★蒼の血族', '★divine punishers': '★天誅六人衆', '★demolition squad': '★攻城剛力組',
+    '★steamed sprouts': '★居候妖精', "★the worm's turn": '★地竜大王', "★brothers d'aurphe": '★ドーフェ兄弟',
+    // 本文のリンク [[Dominion Notes]]（値段の行）も見出しと同じドミニオン札に（12/5。用語辞典 22253）
+    'dominion notes': 'ドミニオン札',
+    // 曜日と天候（12/24。訳の文の中の {N} に英語のまま出ていた）
+    'firesday': '火曜日', 'earthsday': '土曜日', 'watersday': '水曜日', 'windsday': '風曜日', 'iceday': '氷曜日', 'lightningday': '雷曜日', 'lightningsday': '雷曜日', 'lightsday': '光曜日', 'darksday': '闇曜日', 'weather': '天候' };
+  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年' };
+  // 「Dominion Op 05 (Altepa)」→「ドミニオンオプス No.5～アルテパ編」（用語辞典 22607：コンプリートリストに「ドミニオンオプス No.X～○○編」で載る。12/4）。用語辞典 32580 謹賀新年/Happy New Year も上の EVT に
+  const DOM = { 'altepa': 'アルテパ', 'grauberg': 'グロウベルグ', 'uleguerand': 'ウルガラン', 'uleguerand range': 'ウルガラン' };
+  const dom = t => { const m = /^dominion op (\d+) \((.+)\)$/i.exec(String(t).trim()); const z = m && DOM[low(m[2])]; return z ? `ドミニオンオプス No.${+m[1]}～${z}編` : ''; };
+  const evt = t => { const m = /^(.+?)(?: (\d{4}))?$/.exec(low(t)); const j = m && EVT[m[1]]; return j ? (m[2] ? `${j}（${m[2]}年）` : j) : ''; };
+  const zoneHtml = (name, grid) => { const z = zget(name); const ja = z ? z.ja : name; const t = esc(ja) + (grid ? ` (${esc(grid)})` : ''); return z && mapZs.has(z.id) ? `<a href="${BASE}maps/${z.id}.html">${t}</a>` : t; };
+  // 用語の辞書（12/24）：リンクの名前が英語のまま出ていた物を、手元のデータの日本語名で引く。先に入れた名前が勝つ
+  // ①ジョブ（data/jobs.lua）②クエスト・ミッション（data/quests.json）③用語辞典で確かめた名前（src/ki_quest_ja.json）④状態・アビリティは下に書いた名前だけ（data/buffs.lua・job_abilities.lua）
+  // 入れない物：地域・魔法・状態の名前と重なるクエスト名（Jeuno・Requiem・Fly High）、称号・魔法（モンスターやNPCの名前と重なる）。NPC・モンスターの名前は日本語名のデータが無いので英語のまま
+  const TERM = new Map(); {
+    const put = (en, ja) => { const k = low(en); if (k && ja && !TERM.has(k)) TERM.set(k, ja); };
+    const luaF = n => fs.existsSync(path.join(DATA, n)) ? [...readLua(path.join(DATA, n)).values()] : [];
+    for (const j of luaF('jobs.lua')) if (j.id > 0 && j.en !== 'Monstrosity') put(j.en, j.ja);
+    const NOQ = new Set(['jeuno', 'requiem', 'fly high']);
+    const qf = path.join(DATA, 'quests.json'); const Q = fs.existsSync(qf) ? JSON.parse(fs.readFileSync(qf, 'utf8')) : {};
+    for (const k of ['quests', 'missions']) for (const g of Q[k] || []) for (const x of g.list || []) if (x.en && x.ja && !NOQ.has(low(x.en))) put(x.en, x.ja);
+    const kf = path.join(ROOT, 'src', 'ki_quest_ja.json'); if (fs.existsSync(kf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(kf, 'utf8')))) put(en, ja);
+    const pick = (n, names) => { for (const b of luaF(n)) if (b.en && names.includes(low(b.en))) put(b.en, b.ja); };
+    pick('buffs.lua', ['signet', 'sanction', 'sigil', 'ionis', 'allied tags']); pick('job_abilities.lua', ['scavenge']); // ぬすむ・ぶんどるは「Despoiled」のように語尾が付く文があるので入れない
+    // サイトのほかの所と同じ言い方（モグハウス・ゴブリンの不思議箱＝src/gobbie.mjs・楽な相手＝訳の文）
+    put('Mog House', 'モグハウス'); put('Gobbie Mystery Box', 'ゴブリンの不思議箱'); put('Easy Prey', '楽な相手');
+  }
+  const MISS = new Map(); if (process.env.OBT_MISS) process.on('exit', () => fs.writeFileSync(process.env.OBT_MISS, [...MISS].sort((x, y) => y[1] - x[1]).map(x => x[1] + '\t' + x[0]).join('\n')));
+  const linkHtml = (target, text) => {
+    // 属性・耐性・連携・天候（elPre が付けた印と、ウィキの [[Fire (Element)|Fire]]・[[Darkness (Skillchain)|Darkness]]・[[Darkness|Dark]]。12/24）
+    const em = /^(fire|ice|wind|earth|lightning|thunder|water|light|dark|darkness) \((element|resist|skillchain|weather)\)$/i.exec(String(target).replace(/_/g, ' ').trim());
+    if (em) { const e = EL[low(em[1])] || '闇', k = low(em[2]); return k === 'resist' ? '耐' + e : k === 'weather' ? e + 'の天候' : e; }
+    if (/^darkness$/i.test(String(target).trim()) && text && /^dark$/i.test(text.trim())) return '闇';
+    // [[:category:Smithing|Smithing]] も名前で引く。見せる文字が違う物（[[:Category:Einherjar|Einherjar Merchant]]）は今までどおり文字のまま
+    const isCat = /^:\s*category:/i.test(target);
+    // 「Veridical Conflux 9」（ウォークオブエコーズの突入口の幽門石）→「第9ウォーク」（用語辞典 13678 ウォークオブエコーズ：第1〜第15ウォーク＝Veridical Conflux #01〜#15。12/4 09:3x）。[[Veridical Conflux #10]] の # も番号として読む
+    const vc = /^veridical conflux #?(\d+)$/i.exec(target.replace(/_/g, ' ').trim()); if (vc && +vc[1] >= 1 && +vc[1] <= 15 && (!text || low(text) === low(target.trim()))) return esc(`第${+vc[1]}ウォーク`);
+    { const tf = String(target).replace(/_/g, ' ').trim(); if (/#/.test(tf) && zget(tf)) return zoneHtml(tf); } // 「Riverne - Site #A01」「Mine Shaft #2716」は # までが名前（12/24）
+    const t = target.replace(/#.*$/, '').replace(/_/g, ' ').replace(/^:\s*category:\s*/i, '').trim();
+    // 「Relic Sword: Excalibur」（[[:Category:Relic Weapons#3|…]]）→「レリック：エクスカリバー」（用語辞典 21312 レリックウェポン/Relic Weapon。名前は品名の表。段階が複数あるのでリンクにしない。12/4）
+    const rl = text && /^relic [a-z ]+: (.+)$/i.exec(text.trim()); const rid = rl && itemBy.get(low(rl[1])); if (rid && (items.get(rid) || {}).ja) return esc('レリック：' + items.get(rid).ja);
+    if (isCat && text && low(text) !== low(t)) return esc(text);
+    const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
+    const z = zget(t); if (z) return zoneHtml(t);
+    const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
+    const c = camp(t) || evt(t) || dom(t); if (c) return esc(c);
+    // 「Mog Bonanza 2018」「Mog Bonanza 2018-2」（ウィキのページ名。-2 はその年の2回目。12/24）
+    const mb = /^mog bonanza (\d{4})(-2)?$/i.exec(t); if (mb && (!text || low(text) === low(t))) return esc(`モグボナンザ（${mb[1]}年${mb[2] ? '・2回目' : ''}）`);
+    // ウィキの「Rem's Tale Chapter 4」は品名の表では「Rem's Tale Ch.4」（12/4）
+    const ch = /^(.+) chapter (\d+)$/i.exec(t); const cid = ch && itemBy.get(low(`${ch[1]} Ch.${ch[2]}`)); if (cid) return linkHtml(`${ch[1]} Ch.${ch[2]}`);
+    // リンクの名前を公式・ゲーム中の言い方に（12/4。用語辞典 29188「海（モグガーデン）」：ゲーム中は「漂着物」／4815 アシュタリフ号船長暗殺指令/Targeting the Captain）
+    const lk = LINK_JA[low(t)]; if (lk && (!text || low(text) === low(t))) return esc(lk);
+    // 見せる文字が決まった言い方のリンク（12/24）：[[Removed Content|no longer be obtained]]・[[Records of Eminence/…|Total Hallmarks]]・[[Chocobuck|Chocobuck Exchange Vendor]]。訳の表（obtain_ja.json）の側も「入手できなくなった」が入る前提の文にしてある
+    if (text) { const dt = low(text.trim()); if (low(t) === 'removed content' && /^no longer (be obtained|obtainable|available)$/.test(dt)) return '入手できなくなった'; const dj = { 'total hallmarks': 'トータルホールマーク', 'chocobuck exchange vendor': 'チョココインの交換', 'chocobuck exchange center': 'チョココインの交換' }[dt]; if (dj) return esc(dj); }
+    // 見せる文字が文の一部になっているリンク（[[Monster Rearing#Parting|parting with a monster]]）は文字のまま（12/3。ほかは今までどおり訳で出す）
+    const h = HEAD[low(t)]; if (h) return (text && low(t) === 'monster rearing' && low(text) !== low(t)) ? esc(text) : esc(h);
+    // 下位ページへのリンクで、見せる文字が地名そのもの（[[Garrison/Xarcabard|Xarcabard]]）は地名の表で引く（12/4。駐屯軍の節で英語のまま出ていた）
+    const sub = /\/([^/]+)$/.exec(t); if (sub && text && low(sub[1]) === low(text) && zget(text)) return zoneHtml(text);
+    // 「[[Kindred Spirits II|★Kindred Spirits]]」のように、見せる文字の方が★の部屋名の物は、見せる文字で引く（12/5）
+    const lt = text && /^★/.test(text.trim()) && LINK_JA[low(text.trim())]; if (lt) return esc(lt);
+    // ここまでで引けなかった名前を、手元の日本語名の表で引く（12/24。ジョブ・クエスト・ミッション・状態・アビリティ。見せる文字が名前そのものの時だけ）
+    if (!text || low(text) === low(t)) { const tj = TERM.get(low(t)); if (tj) return esc(tj); }
+    if (text && low(text.trim()) !== low(t)) { const tx = text.trim(), a = low(t), b = low(tx);
+      if (a.startsWith(b + '/') || a.replace(/#/g, '') === b.replace(/#/g, '') || (b === 'legion' && a === 'maquette abdhaljs-legion')) { const r = linkHtml(tx); if (r !== esc(tx) && r !== esc(tx.replace(/#.*$/, '').trim())) return r; } }
+    if (process.env.OBT_MISS) { const mk = (text || t).trim(); MISS.set(mk, (MISS.get(mk) || 0) + 1); } // 訳の引けなかったリンクの名前を数える（OBT_MISS=出力先のファイル。12/24）
+    return esc(text || t);
+  };
+  // ウィキの元の文にある文字の参照（&quot; &dagger; &ndash; &lt;ft&gt; など）を字に戻してから esc する（12/8 まで17ページで「&quot;Cure&quot;」のように文字のまま出ていた）
+  const ENT = { quot: '"', apos: "'", lt: '<', gt: '>', dagger: '†', ddagger: '‡', ndash: '–', mdash: '—', hellip: '…', times: '×', deg: '°', rarr: '→', larr: '←' };
+  // 元の文で二重になっている物（&amp;quot;）もあるので2回戻す
+  const unent = s => unent1(unent1(s));
+  const unent1 = s => s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : Number(k.slice(1))) : (ENT[k.toLowerCase()] ?? m)).replace(/&amp;/gi, '&');
+  // 1行の書き方（ウィキの記法）を HTML に
+  const line = s => {
+    s = elPre(s);
+    { const st = statRow(s); if (st) return esc(st); }
+    // 画像の指定（[[File:…|thumb|説明]]）は、画像が無いのに「thumb|説明」と文に出ていた → 出さない。「？」の絵（Qmark.gif）は「？」に。[[:File:…|third floor]] は文の一部なので文字を残す（12/23）
+    s = s.replace(/\[\[\s*(?:file|image):\s*qmark\.gif[^\]]*\]\]/gi, '？').replace(/\[\[\s*(?:file|image):[^\]]*\]\]/gi, '').replace(/\[\[:(?:file|image):[^\]|]*\|([^\]]*)\]\]/gi, '$1');
+    // 座標（{{Location Tooltip|area=…|map=Map 3|pos=K-8}}）は消えていて、かっこだけ「()」と残っていた → 「地図3のK-8」。Wiki Map はウィキの中だけの番号なので座標だけ。text に地名がある物は地名も出す（12/23）
+    s = s.replace(/\{\{\s*Location Tooltip\s*\|([^{}]*)\}\}/gi, (m, a) => {
+      const v = Object.fromEntries(a.split('|').map(x => x.split('=')).filter(x => x.length > 1).map(([k, ...r]) => [k.trim().toLowerCase(), r.join('=').trim()]));
+      if (!v.pos) return '';
+      if (v.area && v.text && v.text.includes(v.area)) return '{{Location|' + v.area + '|' + v.pos + '}}';
+      const mp = /^Map (\d+)$/i.exec(v.map || ''), fl = /^Floor (\d+)$/i.exec(v.map || '');
+      return (mp ? '地図' + mp[1] + 'の' : fl ? fl[1] + '階の' : '') + v.pos;
+    });
+    // かっこの中のテンポラリアイテムの印（({{temp}})）も「()」と残っていた（12/23）
+    s = s.replace(/\s*\(\s*\{\{temp(?:\|[^{}]*)?\}\}\s*\)/gi, '（テンポラリアイテム）');
+    // ほかの言語のウィキへのリンク（[[de:…]]・閉じの欠けた [[ja:…]）、空の [[]]、改行の <br>、途中で切れた [[… は出さない（12/3まで文字のまま出ていた）
+    s = wikiTags(s).replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
+    let h = esc(unent(s.replace(/&nbsp;/gi, ' '))); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
+    h = h.replace(/\{\{KeyItem\}\}\s*/gi, 'だいじなもの');
+    h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, z, g) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), g) + '\u0001');
+    // {{formatnum:15000}} と {{question}} は消さずに数字・「？」で出す（12/3まで値段の数字が消えていた）
+    h = h.replace(/\{\{formatnum:\s*([\d,.]+)\s*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString()).replace(/\{\{question\}\}/gi, '？');
+    h = h.replace(/\{\{Price\|([\d,]+)[^}]*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString() + 'ギル');
+    // 通貨の値段の記法は消えていた（12/3まで。スパークス483品・よろず屋モーグリ269品など値段が出ていなかった）→ 値段で出す
+    const num = n => Number(String(n).replace(/,/g, '')).toLocaleString();
+    h = h.replace(/\{\{Sparks of Eminence\|\s*([\d,]+)\s*\}\}/gi, (m, n) => '値段：' + num(n) + 'スパークス');
+    h = h.replace(/\{\{Curio Vendor Moogle\|\s*([\d,]+)[^}]*\}\}/gi, (m, n) => '値段：' + num(n) + 'ギル');
+    h = h.replace(/\{\{Bayld\|\s*([\d,]+)\s*\}\}/gi, (m, n) => '値段：' + num(n) + 'ベヤルド');
+    h = h.replace(/\{\{CruorItem\|\s*([\d,]+)[^}]*\}\}/gi, (m, n) => '値段：' + num(n) + 'クルオ');
+    // 12/3まで消えていた記法（言い方は FF11用語辞典で確かめた：モンスター飼育 31583・ドミニオン札 22253・ユニティポイント 32088）
+    const un = a => a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'").trim();
+    // モンスター飼育の報酬（{{Rearing Reward|Lamb|Collect}}・476行）
+    h = h.replace(/\{\{Rearing Reward\|([^|}]+)\|\s*([a-z ]+?)\s*\}\}/gi, (m, a, b) => { const w = { collect: 'アイテム採取', c: 'アイテム採取', 'put down': 'やむなく命を絶つ', p: 'やむなく命を絶つ', both: 'アイテム採取・やむなく命を絶つ', b: 'アイテム採取・やむなく命を絶つ' }[low(b)]; return w ? `モンスター飼育（${a.trim()}）：${w}で手に入ることがある` : m; });
+    // グリーンサム・モーグリの値段とだいじなもの（{{Green Thumb Moogle|57|Buffalo calf memento}}・88行）
+    h = h.replace(/\{\{Green Thumb Moogle\|\s*([^|}]*?)\s*(?:\|\s*([^|}]*?)\s*)?\}\}/gi, (m, n, k) => {
+      const p = /^[\d,]+$/.test(n) ? num(n) + 'ギル' : '？';
+      // だいじなものの名前は引用符つきの物がある（"Sakura and the Fountain"）→ 引用符あり・なしの両方で引く
+      const kn = k ? k.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim() : '';
+      const bare = kn.replace(/^"|"$/g, '');
+      const kj = kn && !/^(\?\?\?|unknown)$/i.test(kn) ? (kiBy.get(low(kn)) || kiBy.get(low(bare)) || kiBy.get(low('"' + bare + '"')) || kiBy.get(low('\\"' + bare + '\\"')) || bare) : (kn ? '？' : '');
+      return `グリーンサム・モーグリ（モグガーデン） 値段：${p}` + (kj ? `・だいじなもの${/^『/.test(kj) ? '' : '「'}${esc(kj)}${/』$/.test(kj) ? '' : '」'}が要る` : '') + '。';
+    });
+    // ユニティ・コンコードの強化（{{Unity Concord Upgrade|元|強化後|素材|数|ポイント}}・45行）
+    h = h.replace(/\{\{Unity Concord Upgrade\|([^|}]*)\|([^|}]*)\|([^|}]*)\|([^|}]*)\|([^|}]*)\}\}/gi, (m, a, b, c, n, f) => {
+      const L = x => un(x) ? '\u0000' + linkHtml(un(x)) + '\u0001' : '？';
+      return `${L(a)}から、${L(c)}×${/^[\d,]+$/.test(n.trim()) ? num(n.trim()) : '？'}とユニティポイント${/^[\d,]+$/.test(f.trim()) ? num(f.trim()) : '？'}で${L(b)}に強化（ユニティ・コンコードのNPC）`;
+    });
+    // アビセアの Dominion Tactician でドミニオン札と交換（{{DominionItem|300|temp}}・5行）
+    h = h.replace(/\{\{DominionItem\|\s*([\d,]*)\s*(\|\s*temp\s*)?\}\}/gi, (m, n, t) => `Dominion Tactician でドミニオン札${n ? num(n) : '？'}と交換` + (t ? '（テンポラリアイテム）' : ''));
+    // 落とす割合（{{Drop Rate|2|56}}）は表の欄が空になっていた → 「3.6%（2/56）」
+    h = h.replace(/\{\{Drop Rate\|\s*(\d+)\s*\|\s*(\d+)\s*\}\}/gi, (m, a, b) => Number(b) ? `${(a / b * 100).toFixed(1)}%（${a}/${b}）` : `${a}/${b}`);
+    // 能力の記法（{{stat|hp|+3}}）は消えていた → 「HP+3」
+    h = h.replace(/\{\{stat\|([^|}]+)(?:\|([^|}]*))?\}\}/gi, (m, a, b) => { a = a.trim(); b = (b || '').trim(); return (/^(hp|mp|str|dex|vit|agi|int|mnd|chr|tp)$/i.test(a) ? a.toUpperCase() : a) + (!b || /^[+\-~]/.test(b) ? b : ' ' + b) + ' '; });
+    // NPC の名前（{{NPCLoc|Chayaya}}）は消えていた → 名前で出す
+    h = h.replace(/\{\{NPCLoc\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
+    h = h.replace(/\{\{Element\|([A-Za-z]+)[^}]*\}\}/gi, (m, e) => EL[low(e)] || e);
+    h = h.replace(/\{\{Cl\|([^|}]+)(?:\|([^|}]+))?\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&'), unent1(b || a)) + '\u0001');
+    // NM の名前（{{NM|Wopket}}）と品の名前（{{IIn|Bronzite}}）は消さずに出す（12/2まで消えていた）
+    h = h.replace(/\{\{NM\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
+    // {{In|Arthro's Coffer}} も {{IIn|…}} と同じ品の名前（12/3まで消えて「using an .」になっていた）
+    h = h.replace(/\{\{I?In\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, a, b) => '\u0000' + linkHtml(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim(), b && unent1(b)) + '\u0001');
+    // 「[[Colonization Reive]]s」の複数形の s は、日本語に置き換えた名前（LINK_JA）の時だけ落とす（12/4）
+    h = h.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\](s(?![a-z]))?/g, (m, a, b, s) => { const n = a.replace(/&amp;/g, '&').replace(/&#39;|&quot;/g, "'"); return '\u0000' + linkHtml(n, b && unent1(b)) + '\u0001' + (s && !b && (LINK_JA[low(n.replace(/_/g, ' ').trim())] || TERM.has(low(n.replace(/_/g, ' ').trim()))) ? '' : (s || '')); });
+    // 名前の無い外のリンク（[http://forum…]）はURLが文字のまま出ていた（12/3まで）→ 出さない
+    h = h.replace(/\[https?:[^\s\]]+\s+([^\]]+)\]/g, '$1').replace(/\s*\[https?:[^\s\]]+\]/g, '').replace(/\s*\(?\[https?:\S*$/, '').replace(/\{\{[^}]*\}\}/g, '').replace(/\{\{.*$/, '').replace(/^.*?\}\}/, '').replace(/'{2,}/g, '').replace(/\s*-\s*$/, '');
+    // 「第9ウォーク Surged Walk only.」などの後ろの英語の注記を、訳の文と同じ言い方に（12/4 09:3x）
+    h = h.replace(/(第\d+ウォーク)\u0001\s*(?:-\s*)?\(?\s*surged?(?:\s+walk)?\s+only\s*\)?\.?/gi, '$1\u0001（強化版のウォークだけ）').replace(/(第\d+ウォーク)\u0001\s*\(\s*surged\s*\)/gi, '$1\u0001（強化版）');
+    return h.replace(/\u0000|\u0001/g, '').replace(/\s+/g, ' ').trim();
+  };
+  const head = s => { const t = wikiTags(s).replace(/\[\[:Category:([^\]|]+)\]\]/gi, '[[$1]]').replace(/\{\{cl\|([^|}]+)(?:\|[^}]*)?\}\}/gi, '$1').replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, '$1').replace(/'''|''/g, '')
+    // 見出しの飾り（{{Gil Icon|h3}}）と閉じ方の崩れた記法（[[Curio Vendor Moogle}}・{Cl|…}}）が文字のまま出ていた（12/3まで）
+    .replace(/\{\{[^}]*\}\}/g, '').replace(/^\s*(\[\[|\{\{?cl\|)/i, '').replace(/(\]\]|\}\})\s*$/, '').trim(); const k = low(t.replace(/\s*:\s*$/, '')); return HEAD_ONLY[k] || HEAD[k] || EVT[k] || LINK_JA[k] || t; };
+  // 12/4 10:2x 見出しの後ろの「:」（<u>Dropped By:</u>）で訳が引けていなかった → 「:」を外して引く。季節のイベント名（Starlight Celebration など）は本文と同じ EVT の訳で
+  // 見出しの時だけ訳す物（12/4。本文のリンク [[Union]] は「カンパニエのUnionのロット」のように文の中に入り、訳すと「カンパニエのカンパニエ・ユニオン」と重なる）
+  // 12/4 用語辞典で確かめた（ヴァナ・バウト＝39684、畑＝29185、ピースキーパー・ワークス＝28155）。Curator Moogle・Geomantic Reservoir・Sturdy Pyxis は日本語版でも英語表記なのでそのまま
+  const HEAD_ONLY = { 'union': 'カンパニエ・ユニオン', "vana'bout": 'ヴァナ・バウト', 'garden furrow': 'モグガーデンの畑', "peacekeeper's coalition": 'ピースキーパー・ワークス', 'deeds of heroism': 'ディード', 'appraisal': '鑑定', 'quiver': '矢筒・箙', 'happy new year': '新年のイベント',
+    'also found in': 'ほかの入手先', 'login campaigns': 'ログインキャンペーン', 'reive': 'レイヴ', 'character creation': 'キャラクター作成時', 'treasure chest': '宝箱', 'chests/coffers': '宝箱', 'zeni notorious monsters': 'ZNM',
+    // 12/4 10:5x 見出しに英語で残っていた物（言い方はサイトの他の表と同じ：宝箱・お店・レリック装束＋1・AF＋1・ユニティ・ウォンテッドなど。種類の説明だけの物は日本語の言い方に）
+    'chest/coffer': '宝箱', 'brown treasure casket': '宝箱（トレジャーキャスケット・茶）', 'chocobo racing': 'チョコボレース', 'special event merchants': 'イベントのお店', 'purchase': 'お店',
+    'relic weapon upgrade': 'レリックの強化', 'relic armor +1': 'レリック装束＋1', 'artifact armor +1': 'AF＋1', 'relic armor upgrades': 'レリック装束の強化', 'unity wanted notorious monsters': 'ユニティ・ウォンテッド',
+    'assault (nyzul isle uncharted area survey)': 'ナイズル島（未踏査区域）', 'furniture quest': '家具のクエスト', 'anniversary event': '周年イベント', 'item code': 'アイテムコード', 'day 1': '1日目', 'day 2': '2日目',
+    'colonization/lair reive': 'コロナイズ・レイヴ／レイア・レイヴ', 'voidwalker notorious monsters': 'ヴォイドウォーカー', 'pictologica event': 'ピクトロジカのイベント', "valentione's day": 'ヴァレンティオン・デー',
+    // 12/4 11:2x 用語辞典で確かめた（採掘＝29282・伐採＝28557・収穫＝28561・潮干狩り＝3357・ビシージ＝24797・スカーム＝31667・インカージョン＝31752・アンバスケード＝35476・クルオ＝20274・シニスターレイン＝34043・バリスタ＝9944・サルベージ＝6979・カンパニエops＝13969・デュナミス～ダイバージェンス～＝36771）。
+    // 日本語名に自信の無い物（Despoiled From・Escutcheons・Dominion Ops・Hot and Cold Game・Excavating・High-Tier Mission Battlefield など）は残す
+    'mining': '採掘', 'logging': '伐採', 'harvesting': '収穫', 'clamming': '潮干狩り', 'besieged': 'ビシージ', 'incursion': 'インカージョン', 'cruor points': 'クルオ', 'sinister reign': 'シニスターレイン', 'ballista': 'バリスタ',
+    'skirmish armor upgrades': 'スカーム（防具の強化）', 'skirmish weapon upgrades': 'スカーム（武器の強化）', 'ambuscade equipment upgrades': 'アンバスケード装備の強化', 'salvage upgrade': 'サルベージ装備の強化', 'salvage ii upgrade': 'サルベージII装備の強化',
+    'campaign ops': 'カンパニエops', 'campaign unions': 'カンパニエ・ユニオン', 'dynamis-divergence': 'デュナミス～ダイバージェンス～', 'treasure caskets': '宝箱（トレジャーキャスケット）', 'relic armor upgrade': 'レリック装束の強化',
+    'unity wanted notorious monster': 'ユニティ・ウォンテッド', 'sold by': 'お店', 'guild vendor': 'ギルドのお店', 'guild points': 'ギルドポイント', 'seasonal events': '季節のイベント', 'event': 'イベント', 'mini-quest': 'ミニクエスト',
+    // 12/4 11:5x 用語辞典で確かめた（ドミニオン札＝22253・抵抗軍戦績＝21479・クーポン＝30153・フェローポイント＝15357・モグタブレット＝17442・真界＝26546・忍だすき＝8222・胴乱＝20252ほか・エスカッション＝35992・宝探し＝9173）。Dominion Tactician はNPC名で日本語版でも英語表記なのでそのまま
+    'dominion notes': 'ドミニオン札', 'resistance credits': '抵抗軍戦績', 'mog kupon': 'クーポン', 'fellow points': 'フェローポイント', 'mog-tablets': 'モグタブレット', 'mog tablets': 'モグタブレット',
+    'provenance': '真界', 'toolbag': '忍だすき', 'bullet pouch': '胴乱', 'escutcheons': 'エスカッション', 'escutcheon': 'エスカッション', 'hot and cold game': '宝探し', 'chocobo hot and cold game': '宝探し',
+    // 12/4 22:5x 用語辞典で確かめた（マッマーズ・ワークス＝27997・チョコボサーキット＝10952・カンパニエバトル＝13928・抵抗軍の工作任務＝21479 の本文）。
+    // 「Resistance OPs」の見出しは中身がドミニオンオプスの時もある（元のウィキの書き方の揺れ）ので、両方を含む言い方に。Linkshell Distributors・Treasure Coffer は種類の説明なのでサイトの言い方に
+    // まだ残す：Item Recovery Service・Adventurer Campaign（用語辞典で引けていない）。Legion Points・Inventors' Coalition は 12/6 に LINK_JA へ
+    "mummers' coalition": 'マッマーズ・ワークス', "mummer's coalition": 'マッマーズ・ワークス', "adoulin mummers' coalition": 'マッマーズ・ワークス', 'chocobo circuit': 'チョコボサーキット', 'campaign battle': 'カンパニエバトル',
+    'resistance ops': 'アビセアの任務（工作任務・ドミニオンオプス）', 'linkshell distributors': 'リンクシェルのお店', 'linkshell distributor': 'リンクシェルのお店', 'treasure coffer': '宝箱', 'treasure coffers': '宝箱' };
+  // 入手方法ではない節（名前の由来・神話や歴史の豆知識・動画・ほかのページへの案内）と文は出さない（12/23まで英語の読み物のまま出ていた）
+  const NOT_OBTAIN = /^(?:Background(?: Info)?|(?:Historical|Historic|Factual) Background|Derivations?|History|Video|See Also|Name|What is Manji\?)$/i;
+  const NOT_LINE = /^(?:=+[^=]+=+$|Tabi \(足袋\) are|Ochimusha and Ochiudo|Ochi- more to|The Heishi Shorinken \(|What fascinates me|The sections that follow need|A working link: |A habit is a distinctive|Each of the Item-slot items dropped)/;
+  // 催しの枠（{{Special Event|名前|year = 2005|year 2 = 2006…}}）は何行にもまたがり、丸ごと読み飛ばされて見出しだけが残っていた（12/24まで・61か所）→ 1行にまとめて「エッグハント（2005〜2018年）」
+  // 名前：冒険者さんありがとうキャンペーンは src/ki_quest_ja.json と同じ。モグボナンザ・サンシャインシーカーは LINK_JA と同じ
+  const SEVT = { 'adventurer appreciation campaign': '冒険者さんありがとうキャンペーン', 'adventurer gratitude campaign': '冒険者さん大感謝キャンペーン', 'mog bonanza': 'モグボナンザ', 'sunshine seeker': 'サンシャインシーカー', 'sunshine seekers': 'サンシャインシーカー' };
+  const sevText = body => {
+    const ps = body.split('|').map(x => x.trim()).filter(Boolean); const nm = ps[0] || '';
+    const ys = [...new Set(ps.slice(1).map(p => /^year\s*\d*\s*=\s*(\d{4})$/i.exec(p)).filter(Boolean).map(m => +m[1]))].sort((a, b) => a - b);
+    const run = ys.length > 1 && ys[ys.length - 1] - ys[0] === ys.length - 1;
+    const y = !ys.length ? '' : ys.length === 1 ? `（${ys[0]}年）` : run ? `（${ys[0]}〜${ys[ys.length - 1]}年）` : `（${ys.join('・')}年）`;
+    return (EVT[low(nm)] || SEVT[low(nm)] || nm) + y;
+  };
+  const sevJoin = ls => {
+    if (!ls.some(l => /\{\{\s*Special Event/i.test(l))) return ls;
+    const out = [];
+    for (let i = 0; i < ls.length; i++) {
+      let l = ls[i];
+      if (/\{\{\s*Special Event/i.test(l)) {
+        let d = (l.match(/\{\{/g) || []).length - (l.match(/\}\}/g) || []).length;
+        while (d > 0 && i + 1 < ls.length) { const n = ls[++i]; l += ' ' + n; d += (n.match(/\{\{/g) || []).length - (n.match(/\}\}/g) || []).length; }
+        l = l.replace(/\{\{\s*Special Event\s*\|([^{}]*)\}\}/gi, (m, b) => sevText(b))
+          .replace(/\s*-\s*Available for free from the \[\[Treasure Coffer \(Anniversary\)\]\] by the event Moogle\.?\s*$/i, '：イベントのモーグリのそばの宝箱から無料でもらえる')
+          .replace(/\s*\(Rank (\d)\)\s*$/i, '（$1等）');
+      }
+      out.push(l);
+    }
+    return out;
+  };
+  const html = (id, hasOwn) => {
+    const secs = data[id]; if (!secs) return '';
+    const body = secs.map(([hd, ls]) => {
+      if (NOT_OBTAIN.test(hd.trim())) return '';
+      // ウィキの表：{| |} ! の行は外し、|- で行を区切り、| の行のセルを「・」でつなぐ
+      const rows = []; let cur = [];
+      const flush = () => { if (cur.length) rows.push(cur.join(' ・ ')); cur = []; };
+      let depth = 0; // 何行にもまたがる {{ … }} は読み飛ばす
+      let com = false; // ウィキのコメント（<!-- … -->）は出さない。何行にもまたがる物も（12/24・8197）
+      for (let l of sevJoin(ls)) {
+        if (com) { if (!/-->/.test(l)) continue; com = false; l = l.replace(/^[\s\S]*?-->/, ''); }
+        l = l.replace(/<!--[\s\S]*?-->/g, '');
+        if (/<!--/.test(l)) { com = true; l = l.replace(/<!--[\s\S]*$/, ''); }
+        if (!l.trim()) continue;
+        if (/^(?:(?:class|style|valign|align|width|colspan|rowspan|bgcolor)="[^"]*"\s*)+$/i.test(l.trim())) { flush(); continue; } // 表の行の飾りだけの行が文字のまま出ていた（12/24・4097・18428）
+        const open = (l.match(/\{\{/g) || []).length, close = (l.match(/\}\}/g) || []).length;
+        if (depth > 0) { depth += open - close; continue; }
+        if (open > close) { depth = open - close; continue; }
+        l = l.replace(/^[*#:]+\s*(?=\{\||\||!)/, '');
+        if (/^\{\||^\|\}|^!/.test(l)) { if (/^\|\}/.test(l)) flush(); continue; }
+        if (/^\|-/.test(l)) { flush(); continue; }
+        if (/^<\/?(includeonly|noinclude|onlyinclude)>\s*$|<section (begin|end)=/i.test(l)) continue; // ウィキの部品が文字のまま出ていた（12/3まで）
+        if (/^\s*\[\[[a-z]{2}(-[a-z]+)?:[^\]]*\]\]\s*$/i.test(l)) continue; // ほかの言語のウィキへのリンク（[[de:Spannfeder]]）が「de:Spannfeder」と出ていた（12/3まで）
+        if (/^\|/.test(l)) {
+          for (const c of l.slice(1).split('||')) { const parts = c.split('|'); const v = parts.length > 1 && /=/.test(parts[0]) && !/\[\[|\{\{/.test(parts[0]) ? parts.slice(1).join('|') : c; if (v.trim()) cur.push(v.trim()); }
+          continue;
+        }
+        if (NOT_LINE.test(l.replace(/^[*#:]+\s*/, ''))) continue;
+        flush(); rows.push(l);
+      }
+      flush();
+      const bfCond = h => (/\d+[ -]?min(ute)?s?\b/i.test(h) && /\b(members?|players?|people|level|uncapped|restriction)\b/i.test(h) && h.length < 400) ? h
+        .replace(/\bno level (?:cap|limit|restriction)s?\b|\bno restrictions?\b|\buncapped\b|\b(?:level any|any level)\b/gi, 'レベル制限なし')
+        .replace(/\blevel (\d+)(?: cap)?\b/gi, 'レベル制限$1')
+        .replace(/(\d+(?:\s*-\s*\d+)?)[ -]?(?:member party|members?|player limit|players?|people)\b/gi, '$1人')
+        .replace(/(\d+)[ -]?min(?:ute)?s?(?: time)?(?: limit| timer)?\b/gi, '$1分') : h;
+      const ja = raw => {
+        // 末尾に注記の記法（{{…}}）が付くと訳の表に引けなかった（12/3まで）→ 末尾の {T最後} を外して引き直す
+        let [t, p] = toTpl(raw); let j = TR[t];
+        // 先頭の注記（{{Temp|nc}}）も同じ。外した分だけ {T} の番号を詰める
+        if (!j && p.T.length) {
+          const nT = p.T.length, endT = '{T' + nT + '}';
+          for (const [lead, trail] of [[0, 1], [1, 0], [1, 1]]) {
+            if (lead && !t.startsWith('{T1}')) continue; if (trail && !t.endsWith(endT)) continue; if (lead && trail && nT < 2) continue;
+            if ((lead && line(p.T[0])) || (trail && line(p.T[nT - 1]))) continue; // 表に何か出る記法（{{KeyItem}}＝だいじなもの など）は外さない
+            let u = t; if (trail) u = u.slice(0, -endT.length).trimEnd(); if (lead) u = u.slice(4).trimStart().replace(/\{T(\d+)\}/g, (m, n) => '{T' + (n - 1) + '}');
+            if (TR[u]) { t = u; j = TR[u]; if (lead) p = { ...p, T: p.T.slice(1) }; break; }
+          }
+        }
+        // 材料を並べただけの行（[[A]] x3, [[B]] x2, and [[C]]）は「A×3・B×2・C」に（12/23。型が並びごとに違うので、訳の表でなくここで）
+        if (!j && /^\{N1\}(?: x ?\{D\d+\})?(?:,? (?:and )?\{N\d+\}(?: x ?\{D\d+\})?)+\.?$/.test(t) && /\band\b| x ?\{D/.test(t)) j = t.match(/\{[ND]\d+\}/g).map((x, i) => x[1] === 'D' ? '×' + x : (i ? '・' : '') + x).join('');
+        if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
+        if (!j) return bfCond(line(raw)); // 訳の無い行でも、バトルフィールドの条件（レベル制限・人数・時間）だけは日本語に（12/24。サイトのほかの所と同じ「レベル制限なし・6人・30分」の言い方）
+        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
+      };
+      // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
+      const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
+      if (!items_.length && !hd) return '';
+      return `${hd ? `<h4>${esc(head(hd))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
+    }).join('');
+    if (!body) return '';
+    const note = `<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から。名前と、よく出る説明の文は日本語にしています（訳が無い文は英語のままです）。この欄は同じ CC BY-SA 3.0 で使えます。</p>`;
+    return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body}${note}`;
+  };
+  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && head(h)).filter(Boolean))] : []; };
+  // だいじなものの一覧の一言（2026-12-23）。型の訳（src/ki_obtain_ja.json）がある文は日本語で、無い文は出てくる名前だけを「関連：」で並べる（英語の文は出さない）
+  // nameJa：クエスト・ミッションの英語名 → 日本語名（無ければ ''）
+  const kiTrF = path.join(ROOT, 'src', 'ki_obtain_ja.json');
+  const KTR = fs.existsSync(kiTrF) ? JSON.parse(fs.readFileSync(kiTrF, 'utf8')) : {};
+  const kiLine = (raw, nameJa) => {
+    const [t, p] = toTpl(raw);
+    const nm = v => { const m = /^\[\[([^\]|#]+)/.exec(v); const j = m && nameJa ? nameJa(m[1].trim()) : ''; return j ? '「' + esc(j) + '」' : line(v); };
+    const j = KTR[t];
+    if (j) return esc(j).replace(/\{([NDJ])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; return v == null ? '' : k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : nm(v); });
+    // 名前だけ並べる時は、絵のファイル・分類・一般の語（Key Item・Party・Alliance など）へのリンクを外す
+    const junk = v => /^\[\[\s*:?\s*(file|image|category)\s*:/i.test(v) || /^\[\[\s*(key items?|temporary key items?|permanent key items?|party|alliance|weakness|notorious monsters?|nm|gil|quests?|missions?)\s*(\||\]\])/i.test(v);
+    const ns = [...new Set(p.N.filter(v => !junk(v)).map(nm).filter(Boolean))].slice(0, 4);
+    return ns.length ? '関連：' + ns.join('・') : '';
+  };
+  return { html, kinds, kiLine, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
+}

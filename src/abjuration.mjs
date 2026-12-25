@@ -25,6 +25,7 @@ export function writeAbjuration({ SITE, items, JOB_LIST, acqText, head, foot, es
 ${G.map((g, i) => `<h2 id="${id(i)}" data-a="${esc([g.k, g.n + '装備', g.hn !== g.n ? g.hn : ''].filter(Boolean).join('・'))}">${esc(g.k)} → ${esc(g.n)} <span class="cnt">${g.lt}</span></h2><p>装備できるジョブ：${g.jobs.map(esc).join('・')}</p>${rows(g.l)}`).join('\n')}
 <h2 id="etc">飲み物と食べ物</h2>${rows(etc.flatMap(([, l]) => l))}
 <p class="same"><a href="${BASE}gear/abjuration.html">解呪でもらえる装備の性能</a><a href="${BASE}gear/index.html">装備をまとめて探す</a><a href="${BASE}geas.html">ギアスフェット</a><a href="${BASE}popnm.html">品を渡して出すNM</a></p>
+<p>エスカ-ル・オンのNMが落とす免罪符（深海・火星・武神など、IL119の装備になる物）は、ドメインポイント400との交換でも手に入ります。</p>
 <p class="note">組み合わせは有志が公開しているゲームデータが元で、${L.length}組とも、ゲーム内の免罪符の説明文（「◯◯の解呪に必要」）と一致しました。落とす敵は、有志のデータと FFXIclopedia（<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）が元です。リンバスの免罪装備は、<a href="${BASE}gear/absolved.html">別の一覧</a>にあります。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
