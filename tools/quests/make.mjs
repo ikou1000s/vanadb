@@ -51,7 +51,7 @@ for (let i = 0; i < titles.length; i += 50) {
     const put = f => { for (const t of [...(back.get(p.title) || []), p.title]) if (pick.has(t)) facts.set(t, { ...f }); };
     // 欄の形が違うクエスト：神器（Unlocking a Myth）・かばん拡張（The Gobbiebag）・クポフリートの秘術（Kupofried's ～ Moogle Magic）
     let t = /\{\{UnlockingMyth\|([^|}]*)\|([^|}]*)\|([^|}]*)\|([^|}]*)\}\}/.exec(w);
-    if (t) { put({ npc: 'Zalsuhm', zone: 'Upper Jeuno', loc: '', req: `${t[4]} Lv75`, prereq: '', reward: t[2], rep: false }); continue; }
+    if (t) { put({ npc: 'Zalsuhm', zone: 'Lower Jeuno', loc: '(H-9)', req: `${t[4]} Lv75`, prereq: '', reward: t[2], rep: false }); continue; }
     if (/\{\{Gobbiebag Quest/.test(w)) { const g = f => clean((new RegExp('\\|' + f + '=([^\\n]*)').exec(w) || [])[1]); put({ npc: 'Bluffnix', zone: 'Lower Jeuno', loc: '', req: g('reputation') ? `Jeuno Fame ${g('reputation')}` : '', prereq: g('previous quest'), reward: g('slots') ? `Inventory ${g('slots')}` : '', rep: false }); continue; }
     t = /\{\{MogWS\s*\|\s*WS\s*=\s*([^\n|]*)/.exec(w);
     if (t) { put({ npc: 'Kupofried', zone: 'Mog House', loc: '', req: '', prereq: '', reward: t[1].trim(), rep: false }); continue; }
@@ -113,10 +113,11 @@ const kupo = new Map();
 { const h = (await (await fetch('https://wiki.ffo.jp/html/30062.html', { headers: UA })).text()).replace(/<[^>]+>/g, ' ').replace(/&#0?39;/g, "'").replace(/\s+/g, ' ');
   for (const m of h.matchAll(/クポフリートの秘術 ＜ ([^＞]+?) ＞ \( (Kupofried ?'s [A-Za-z0-9 -]+? Moogle Magic)\)/g)) kupo.set(k(m[2]), `クポフリートの秘術＜${m[1].trim()}＞`); }
 // ワークスコールの13区分の日本語の候補（記事 28108「ワークスコール一覧」の表。数とワークスが英語の区分と合う）。当てるのは記事名読みで英語名を確かめてから
+// 必ず日本語の候補から先に引く。英語から引くと Clear が「クリア」、Survey が「アンケート」の記事（一般の言葉）に当たる（2026-12-26まで17件が誤っていた）
 const VERB = { Procure: '資材調達', Clear: '進路確保', Preserve: '治安維持', Patrol: '巡回警備', Provide: '拠点物資', Deliver: '資材宅配', Support: '戦線物資', Survey: '地脈調査', Analyze: '素材探究', Gather: '素材調達', Recover: '物品捜索', Research: '生態研究', Boost: '開拓応援' };
 const special = async en => {
   let m = /^(Analyze|Boost|Clear|Deliver|Gather|Patrol|Preserve|Procure|Provide|Recover|Research|Support|Survey): (.+)$/.exec(en);
-  if (m) { const v = await ffo(m[1]) || await ffo(m[1], VERB[m[1]]), z = [...zones.values()].find(z => z.en === m[2])?.ja; return v && z ? { ja: `${v.ja.replace(/[（(][^）)]*[）)]$/, '')}：${z}`, ffo: v.ffo } : null; } // 記事名「治安維持（ワークスコール）」の後ろ書きは外す
+  if (m) { const v = await ffo(m[1], VERB[m[1]]) || await ffo(m[1]), z = [...zones.values()].find(z => z.en === m[2])?.ja; return v && z ? { ja: `${v.ja.replace(/[（(][^）)]*[）)]$/, '')}：${z}`, ffo: v.ffo } : null; } // 記事名「治安維持（ワークスコール）」の後ろ書きは外す
   m = /^Dominion Op (\d+) \((\w+)\)$/.exec(en);
   if (m && DOM[m[2]]) return { ja: `ドミニオンオプス No.${+m[1]}～${DOM[m[2]]}編`, ffo: 22607 };
   m = /^The Gobbiebag Part ([IVX]+)$/.exec(en);
@@ -136,6 +137,7 @@ for (const [title, [key, aja]] of pick) {
   let ja = '', id = 0;
   const p = prev.get(en);
   const sp = await special(en);
+  if (en === 'The Kind Cardian') f.zone = 'Lower Jeuno'; // ウィキのクエストのページだけが上層。人物のページと用語辞典は下層
   if (sp) { ja = sp.ja; id = sp.ffo; if (sp.npc) f.npc = sp.npc; }
   else if (p && p.ja) { ja = p.ja; id = p.ffo || 0; }
   else {

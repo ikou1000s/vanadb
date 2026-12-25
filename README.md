@@ -351,3 +351,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - GA4の標準の設定（拡張計測）は、history.replaceState で住所が変わるたびに1PVと数える。検索・一覧の絞り込みを押すたびにPVが増えていた（/search.html は68人で1,146PV）。
 - 絞り込みの住所の書き換えは、必ず `History.prototype.replaceState.call(history, null, '', 住所)` と書く。GA4が差し替えるのは history.replaceState だけなので、この書き方なら数えられない。
 - 12/26より前の30日のPVは多めに出ている。比べる時は /search.html などを除いた数で見る。
+
+## クエストの二重・日本語名・受けるエリアの点検（2026-12-26・Addness fc1958b6）
+
+- 日本語名：ワークスコールの「Clear」「Survey」が、用語辞典の一般の言葉の記事（クリア・アンケート）に当たって17件が誤っていた。正しくは「進路確保」「地脈調査」。tools/quests/make.mjs は日本語の候補（VERB）から先に引く。
+- 受けるエリア：元データは、座標は合っているのにエリア名だけ違う物がある（アヤメがバストゥーク鉱山区 など）。FFXIclopedia と用語辞典の両方が一致した20件を src/quest_fix.mjs の ZONE_FIX で直した。「神器」20件の Zalsuhm はジュノ下層 H-9。
+- 二重：外のウィキの「A Discerning Eye」は国別の4つのまとめなので、fixQuests が一覧から外す。
+- 手順が空だったクエスト29件のうち27件を埋めた。残り2件（世界の理・少女との約束）は続きが実装されていない物。
+- 見つけ方：①同じ英語名・日本語名・綴りの近い名前を並べる ②quest_steps.json の最初の相手のエリアと、一覧のエリアを比べる ③FFXIclopedia の startnpc の欄と比べる（50件ずつ読むので全件で8秒）。
