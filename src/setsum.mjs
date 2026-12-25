@@ -1,6 +1,6 @@
 // 装備一式の合計（set.html・2026-12-26・Addness fc1958b6）：部位ごとに装備を選ぶと、性能の合計と、上限まであといくつかが出る。動きは setsum.js
 //  上限の数字は statpages.mjs（性能ごとの一覧）と同じ物を使う。ここだけで数字を持たない
-import fs from 'node:fs'; import path from 'node:path'; import { STAT_PAGES } from './statpages.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { STAT_PAGES } from './statpages.mjs'; import { STAT_HOW } from './stathow.mjs';
 const GENRES = [
   ['守り', ['防', 'HP', 'MP', '被ダメージ%', '被物理ダメージ%', '被魔法ダメージ%', '被ブレスダメージ%', '回避', '魔回避', '魔防', '敵対心', 'モクシャ', 'リジェネ', 'リフレシュ']],
   ['近接・WS', ['ヘイスト%', '命中', '攻', 'ストアTP', 'ダブルアタック%', 'トリプルアタック%', 'クワッドアタック%', 'クリティカルヒット%', 'クリティカルヒットダメージ%', 'ウェポンスキルのダメージ%', '物理ダメージ上限%', '連携ボーナス', 'TPボーナス', '二刀流']],
@@ -13,6 +13,8 @@ export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SH
   const miss = GENRES.flatMap(g => g[1]).filter(n => !stats.includes(n)); if (miss.length) console.log('装備一式の合計：データに無い性能名', miss.join('・'));
   // 被ダメージの組は、足した行（被物理・被魔法・被ブレスの合計）で上限を出すので、ここからは外す
   const caps = STAT_PAGES.filter(s => s[6] && !/^被/.test(s[1]) && s[1] !== 'ケアル詠唱時間%').map(s => [s[1], s[4] * s[6], s[7]]).concat([['ケアル回復量II%', 30, '「ケアル回復量」の上限50%とは別の枠です。']]);
+  // 合計の表の性能の名前 → 性能ごとの一覧（効き方の説明がある物は、そこへ）。敵対心は上げる方のページ
+  const slink = {}; for (const s of STAT_PAGES) if (!slink[s[1]]) slink[s[1]] = s[0] + '.html' + (STAT_HOW[s[0]] ? '#how' : '');
   const json = (id, v) => `<script type="application/json" id="${id}">${JSON.stringify(v).replace(/</g, '\\u003c')}</script>`, link = s => `<a href="${BASE}stat/${s[0]}.html">${esc(s[2])}</a>`;
   // 姉妹ブログの組（src/blogsets.json・tools/blogsets.mjs で作り直す）。組の住所は無数にあるので、検索のロボットにはたどらせない（nofollow）
   const bs = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'blogsets.json'), 'utf8')), posts = new Map(); for (const x of bs) { if (!posts.has(x[0])) posts.set(x[0], []); posts.get(x[0]).push(x); }
@@ -26,7 +28,7 @@ export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SH
 <div id="sapp" hidden><div class="ctl"><div class="row"><label for="sjob">ジョブ</label><select id="sjob"><option value="">（絞らない）</option></select><span id="scount" class="count"></span></div></div>
 <div id="slots" class="slots"></div>
 <p class="sbtn"><button type="button" class="chip" id="skeep"></button> <button type="button" class="chip" id="sback">控えと入れ替える</button> <button type="button" class="chip" id="scopy">この組のリンクをコピー</button> <button type="button" class="chip" id="sclear">全部外す</button><button type="button" class="chip" id="sundo" hidden>外したのを元に戻す</button></p>
-<h2>性能の合計</h2><div id="sum"></div><div id="rest"></div><div class="fbar"><button type="button" id="sbar" hidden>▼ 合計を見る</button></div></div>
+<h2>性能の合計</h2><p class="note">性能の名前を押すと、その性能の効き方と、付いている装備の一覧が開きます。</p><div id="sum"></div><div id="rest"></div><div class="fbar"><button type="button" id="sbar" hidden>▼ 合計を見る</button></div></div>
 <dialog id="pick" class="pick"><div class="ph"><b id="pt"></b><span id="pn"></span><button type="button" class="chip" id="pc">閉じる</button></div><div class="pf"><input id="pq" type="search" placeholder="名前の一部（日本語・英語）" aria-label="名前で絞る"><select id="ps" aria-label="並べる性能"><option value="">性能で並べる</option></select></div><div id="pl" class="pl"></div></dialog>
 <noscript><p>計算にはJavaScriptが要ります。</p></noscript>
 <h2 id="blog">ブログの組から始める <span class="cnt">${bs.length}組</span></h2><p>姉妹ブログの装備記事で組んでいる装備です。押すと、その組が入った状態で開きます。記事で品が決まっていない部位や、書いていないオーグメントは空のままです。</p>${blog}
@@ -34,7 +36,7 @@ export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SH
 <h2>上限のある性能</h2><p>上限に届いた後は、同じ性能を足しても効きません。残りの部位を、ほかの性能に回せます。くわしくは<a href="${BASE}caps.html">能力の上限</a>へ。</p>
 <div class="tw"><table class="grid"><thead><tr><th>性能</th><th>上限</th><th>補足</th></tr></thead><tbody>${STAT_PAGES.filter(s => s[6]).map(s => `<tr><th>${link(s)}</th><td>${s[4] * s[6] > 0 ? '+' : '−'}${s[6]}${/%$/.test(s[1]) ? '%' : ''}</td><td>${esc(s[7])}</td></tr>`).join('')}</tbody></table></div>
 <p class="same"><a href="${BASE}search.html">性能で探す・装備を比べる</a><a href="${BASE}augstat.html">オーグメントの性能から探す</a><a href="${BASE}setbonus.html">揃えると効果が付く装備</a><a href="${BASE}caps.html">能力の上限</a></p>
-${json('scaps', caps)}${json('sord', GENRES.flatMap(g => g[1]))}${json('sgen', GENRES)}
+${json('scaps', caps)}${json('slink', slink)}${json('sord', GENRES.flatMap(g => g[1]))}${json('sgen', GENRES)}
 </main><script src="${BASE}setsum.js?v=${VER['setsum.js']}"></script>` + foot);
   return { urls: [`${ORIGIN}/set.html`], tile: tile(`${BASE}set.html`, '装備一式の合計を計算する', 16, '計', 'ex hot') };
 }
