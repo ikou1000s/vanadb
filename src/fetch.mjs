@@ -52,15 +52,15 @@ asof.updates = updates.map(u => `${u.label}:${u.ids.length}`).join(' ');
 // 合成のレシピ（LandSandBoat・GPLv3 の synth_recipes。入手方法の参考）
 const SKILL_JA = ['木工', '鍛冶', '彫金', '裁縫', '革細工', '骨細工', '錬金術', '調理'];
 const sql = await fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/sql/synth_recipes.sql').then(r => (r.ok ? r.text() : ''));
-const synth = [];
+const synth = [], desynth = []; // q＝できる数（NQ・HQ1・HQ2・HQ3）、ki＝要るだいじなもの（合成の特殊技法）。分解は別のファイルへ
 for (const m of sql.matchAll(/INSERT INTO `synth_recipes` VALUES \((.*)\);/g)) {
   const v = m[1].split(',');
-  if (Number(v[1])) continue; // 分解は除く
   const sk = {}; SKILL_JA.forEach((ja, i) => { const n = Number(v[3 + i]); if (n) sk[ja] = n; });
   const ings = new Map(); for (let i = 13; i <= 20; i++) { const id = Number(v[i]); if (id) ings.set(id, (ings.get(id) || 0) + 1); }
-  synth.push({ skills: sk, crystal: Number(v[11]), ings: [...ings], result: Number(v[21]), hq: [Number(v[22]), Number(v[23]), Number(v[24])] });
+  (Number(v[1]) ? desynth : synth).push({ skills: sk, crystal: Number(v[11]), ings: [...ings], result: Number(v[21]), hq: [Number(v[22]), Number(v[23]), Number(v[24])], q: [25, 26, 27, 28].map(i => Number(v[i])), ...(Number(v[2]) ? { ki: Number(v[2]) } : {}) });
 }
 if (synth.length > 1000) fs.writeFileSync(path.join(DATA, 'synth.json'), JSON.stringify(synth));
+if (desynth.length > 100) fs.writeFileSync(path.join(DATA, 'desynth.json'), JSON.stringify(desynth));
 asof.synth = synth.length;
 fs.writeFileSync(path.join(DATA, 'asof.json'), JSON.stringify(asof, null, 1));
 console.log('取り込み完了', asof);

@@ -4,6 +4,7 @@ data/asof.json
 node_modules/
 data/updates.json
 data/synth.json
+data/desynth.json
 data/quests.json
 data/zones.lua
 data/lsb.json

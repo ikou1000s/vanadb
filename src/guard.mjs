@@ -18,6 +18,7 @@ const NEED = [
   ['mobs.json', 'ドロップ・ぬすむ（LSB）', true],
   ['quests.json', 'クエスト', true],
   ['synth.json', '合成', true],
+  ['desynth.json', '合成分解', true],
   ['aug.json', 'オーグメント（LSB）', true],
   ['shops.json', 'お店（LSB）', true],
   ['helm.json', '採集（LSB）', true],

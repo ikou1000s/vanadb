@@ -193,7 +193,7 @@ export function writeFind(ctx) {
     ['commands.html', 'コマンド', { en: 'fx', url: 'name' }],
     ['zones.html', 'エリア', { en: r => un((r.seg.match(/<div class="c-fx">([^<]*)/) || [, ''])[1]).trim(), url: 'name', skip: r => /<a href="\/maps\//.test(r.seg.split('</div>')[0]) }],
   ];
-  for (const f of fs.readdirSync(path.join(SITE, 'synth')).filter(f => /^[a-z]+\.html$/.test(f)).sort()) XL.push(['synth/' + f, '合成レシピ', { sub: (r, h1) => h1.replace(/のレシピ$/, '') + ' ' + (r.seg.match(/^<div class="c-lv">([^<]*)/) || [, ''])[1], url: 'id' }]);
+  for (const f of fs.readdirSync(path.join(SITE, 'synth')).filter(f => /^[a-z]+\.html$/.test(f) && !/^(desynth|special)\./.test(f)).sort()) XL.push(['synth/' + f, '合成レシピ', { sub: (r, h1) => h1.replace(/のレシピ$/, '') + ' ' + (r.seg.match(/^<div class="c-lv">([^<]*)/) || [, ''])[1], url: 'id' }]);
   for (const [f, kind, o] of XL) {
     const p = path.join(SITE, f); if (!fs.existsSync(p)) continue;
     const html = fs.readFileSync(p, 'utf8'), h1 = un(pick(html, /<h1>([^<]*)/).trim());

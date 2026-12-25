@@ -7,13 +7,15 @@ import { loadSynth, SYNTH_WIKI_NOTE } from './wikisynth.mjs';
 const CRAFTS = [['木工', 'wood', '木'], ['鍛冶', 'smith', '鍛'], ['彫金', 'gold', '彫'], ['裁縫', 'cloth', '裁'], ['革細工', 'leather', '革'], ['骨細工', 'bone', '骨'], ['錬金術', 'alchemy', '錬'], ['調理', 'cook', '調']];
 
 export function writeSynth(ctx) {
-  const { items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, hasPage } = ctx;
+  const { items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, hasPage, X } = ctx;
   const file = path.join(DATA, 'synth.json');
   if (!fs.existsSync(file)) return { home: '', urls: [], count: 0 };
   const synth = loadSynth(DATA, items).synth;
   const urls = [];
   const iname = id => (items.get(id) || {}).ja || `#${id}`;
   const ilink = id => (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(iname(id))}</a>` : esc(iname(id)));
+  // HQの列：品が変わる物は品と数、同じ品で数だけ増える物は「×2・×3・×4」
+  const hqCell = r => { const q = r.q || [], ids = r.hq.map((h, i) => h || (i ? r.hq[i - 1] : 0) || r.result); if (ids.every(h => h === r.result)) { const s = [...new Set(q.slice(1))].filter(n => n !== q[0]); return s.length ? s.map(n => `×${n}`).join('・') : '<span class="nl">—</span>'; } const out = []; ids.forEach((h, i) => { const t = ilink(h) + (q[i + 1] > 1 ? ` ×${q[i + 1]}` : ''); if (!out.includes(t)) out.push(t); }); return out.join('<br>'); };
   const byCraft = new Map(CRAFTS.map(([ja]) => [ja, []]));
   for (const r of synth) {
     const main = Object.entries(r.skills).sort((a, b) => b[1] - a[1])[0];
@@ -28,12 +30,12 @@ export function writeSynth(ctx) {
     for (const x of list) { const g = band(x.lv); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(x); }
     const rel = `synth/${key}.html`;
     const html = head(`${ja}のレシピ一覧（${list.length}件）｜スキル順・素材つき｜${SITE_SHORT}`,
-      `FF11の${ja}のレシピ${list.length}件を、スキルの低い順に。クリスタル・素材・HQ・ほかに要るスキルつき。作った物にチェックを付けられます。`, `${ORIGIN}/${rel}`)
+      `FF11の${ja}のレシピ${list.length}件を、スキルの低い順に。クリスタル・素材・できる数・HQ・ほかに要るスキルや特殊技法つき。作った物にチェックを付けられます。`, `${ORIGIN}/${rel}`)
       + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 合成 › ${ja}</p><h1>${ja}のレシピ <span class="cnt">${list.length}件</span></h1>
-<p class="lead">主なスキル（いちばん高いスキル）が${ja}のレシピです。ほかのスキルも要る物は「ほか」に出しています。</p>${nav(key)}
+<p class="lead">主なスキル（いちばん高いスキル）が${ja}のレシピです。ほかのスキルや特殊技法（だいじなもの）も要る物は「ほか」に出しています。「×」はできる数です。素材に戻すのは<a href="${BASE}synth/desynth.html">合成分解の一覧</a>。</p>${nav(key)}
 <nav class="bands">${[...groups].map(([g, l]) => `<a href="#${encodeURIComponent(g)}" data-band="${esc(g)}">${esc(g)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl synth" data-ck="sy"><div class="r h"><div class="c-lv">スキル</div><div class="c-n">できる物（NQ）</div><div class="c-hq">HQ</div><div class="c-cr">クリスタル</div><div class="c-fx">素材</div><div class="c-ot">ほか</div></div>
-${[...groups].map(([g, l]) => `<div class="band" id="${esc(g)}" data-band="${esc(g)}">${esc(g)} <span>${l.length}件</span></div>` + l.map(({ r, lv }) => `<div class="r" data-id="${esc(r.result + ':' + r.ings.map(i => i.join('x')).join('-'))}"><div class="c-lv">${lv && lv < 200 ? lv : '?'}</div><div class="c-n">${ilink(r.result)}${r.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}</div><div class="c-hq">${[...new Set(r.hq.filter(Boolean))].filter(h => h !== r.result).map(ilink).join('<br>') || '<span class="nl">—</span>'}</div><div class="c-cr">${esc(iname(r.crystal).replace('のクリスタル', ''))}</div><div class="c-fx">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? `×${n}` : ''}`).join('、')}</div><div class="c-ot">${Object.entries(r.skills).filter(([k]) => k !== ja).map(([k, v]) => `${esc(k)}${v || '?'}`).join(' ') || ''}</div></div>`).join('')).join('')}</div>
+${[...groups].map(([g, l]) => `<div class="band" id="${esc(g)}" data-band="${esc(g)}">${esc(g)} <span>${l.length}件</span></div>` + l.map(({ r, lv }) => `<div class="r" data-id="${esc(r.result + ':' + r.ings.map(i => i.join('x')).join('-'))}"><div class="c-lv">${lv && lv < 200 ? lv : '?'}</div><div class="c-n">${ilink(r.result)}${r.q && r.q[0] > 1 ? ` ×${r.q[0]}` : ''}${r.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}</div><div class="c-hq">${hqCell(r)}</div><div class="c-cr">${esc(iname(r.crystal).replace('のクリスタル', ''))}</div><div class="c-fx">${r.ings.map(([i, n]) => `${ilink(i)}${n > 1 ? `×${n}` : ''}`).join('、')}</div><div class="c-ot">${Object.entries(r.skills).filter(([k]) => k !== ja).map(([k, v]) => `${esc(k)}${v && v < 200 ? v : '?'}`).join(' ') || ''}${r.ki ? ` <a href="${BASE}synth/special.html#k${r.ki}">${esc(X.kin(r.ki))}</a>` : ''}</div></div>`).join('')).join('')}</div>
 <p class="note">レシピの元データ：有志が公開しているデータ。数値は参考です。</p>${list.some(x => x.r.wiki) ? `<p class="note">${SYNTH_WIKI_NOTE}「?」はスキルが分からない物です。</p>` : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
     const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`);
   }

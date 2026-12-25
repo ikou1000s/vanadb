@@ -253,3 +253,10 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 品のページの錬成（src/synergyuse.mjs・2026-12-25〜・Addness fc1958b6）
 
 - 材料の側に「使い道（錬成）」、できる物の側にレシピの中身。元は synergy.html と同じ data/synergy.json。ウィキのつづり間違いは src/synergy.mjs の FIX に足す。
+
+## 合成のできる数・特殊技法・合成分解（synth/desynth.html・synth/special.html・src/synthx.mjs・2026-12-25〜・Addness fc1958b6）
+
+- 取り込み（src/fetch.mjs）で、できる数（q＝NQ・HQ1〜3）と要るだいじなもの（ki）も残す。分解は data/desynth.json。前は両方とも捨てていて、作り方が「NQ：ポーションＤ　HQ：ポーションＤ」になっていた。
+- 外のウィキ（src/wiki_synth.json。`node tools/wikisynth/make.mjs <控え.json>`・約2分半・手で回す）と見比べた結果：できる数 3,907件中 3,891、特殊技法 3,880 が一致。食い違う数はページに「できる数は資料で違います」と出す（src/wikisynth.mjs の alt）。HQの方が少ないなど明らかにおかしい物は、ウィキの数を使う。
+- 分解は元データ600件＋ウィキだけにある品の分（※付き）。同じ品が両方にある時、NQ〜HQ3の品が全部同じなのは 562件中 494件。違う時は元データの方を出している。
+- 特殊技法の説明は src/ki_fx.json（だいじなものの一覧と同じ文）。
