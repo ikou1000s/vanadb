@@ -1,5 +1,5 @@
 // 錬成のレシピ：FFXIclopedia（CC BY-SA 3.0）の Category:Synergy の各ページにある「Synthesis Recipe（craft = Synergy）」→ data/synergy.json
-// 失敗しても毎日の組み立ては止めない（その日は錬成の一覧が少なくなるだけ）
+// 失敗しても毎日の組み立ては止めない（その日は控え src/synergy_base.json を使う。控えの作り直しは data/synergy.json を写すだけ）
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,5 +46,8 @@ for (const [title, src] of pages) {
     });
   }
 }
+// 相手の混雑などで一部しか読めなかった時に、少ない一覧で上書きしない。控えの8割を切ったら失敗にして、fetch.mjs が控え（src/synergy_base.json）を使う（2026-12-25）
+const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'synergy_base.json'), 'utf8')).length;
+if (out.length < base * 0.8) throw new Error(`錬成が ${out.length}件しか読めない（控えは ${base}件）`);
 fs.writeFileSync(path.join(DATA, 'synergy.json'), JSON.stringify(out));
 console.log('錬成', titles.length, 'ページ', out.length, '件');

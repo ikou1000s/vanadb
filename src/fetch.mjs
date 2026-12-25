@@ -1,6 +1,6 @@
 // Windower Resources から最新のデータを取ってくる（週1で実行）
 // 使い方: node src/fetch.mjs
-import './net.mjs'; // 429 の時に待って取り直す
+import { failed, missing } from './net.mjs'; // 429 の時に待って取り直す
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,7 +71,7 @@ await import('./fetch_quests.mjs');
 // 売値・Rare/Ex・釣り（LandSandBoat・GPLv3）
 await import('./fetch_lsb.mjs');
 // 錬成のレシピ（失敗しても止めない）
-try { await import('./fetch_synergy.mjs'); } catch (e) { console.log('錬成の取り込みに失敗', e.message); }
+try { await import('./fetch_synergy.mjs'); } catch (e) { console.log('::warning::錬成の取り込みに失敗＝控えを使う', e.message); fs.copyFileSync(path.join(ROOT, 'src', 'synergy_base.json'), path.join(DATA, 'synergy.json')); }
 await import('./fetch_aug.mjs');
 // お店で買える物（失敗しても止めない）
 try { await import('./fetch_shops.mjs'); } catch (e) { console.log('お店の取り込みに失敗', e.message); }
@@ -98,3 +98,7 @@ try { await import('./fetch_despoil.mjs'); } catch (e) { console.log('ぶんど�
 
 // ドロップ・ぬすむ（LandSandBoat・GPLv3）
 await import('./fetch_mobs.mjs');
+
+// 取得元に最後まで断られたファイルがあれば、ここで止める（公開しない＝前の日のサイトのまま）。取り込みの中で「失敗しても止めない」と流した分も、ここで拾う（2026-12-25）
+if (missing.length) console.log(`置き場に無かったファイル ${missing.length}件（元の置き場が変わった疑いがあれば直す）：${[...new Set(missing)].slice(0, 40).join(' ／ ')}`);
+if (failed.length) { console.log(`::error::取得元に断られて読めなかったファイル ${failed.length}件＝空のまま公開しないように止めた。時間をおいて作り直す：${[...new Set(failed)].slice(0, 20).join(' ／ ')}`); process.exit(1); }
