@@ -14,3 +14,6 @@ data/mobs.json
 tools/ki/raw.json
 tools/titles/raw.json
 tools/missions/raw.json
+
+# 手元の控え（公開しない・2026-12-26）
+*.bak-*
