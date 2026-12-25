@@ -14,11 +14,11 @@ const ZALIAS = {
   'nyzul isle investigation': 'nyzul isle', 'mine shaft': 'mine shaft #2716', 'bibiki bay - purgonorgo isle': 'bibiki bay',
   'cs apollyon': 'apollyon', 'central apollyon': 'apollyon', 'ne apollyon': 'apollyon', 'nw apollyon': 'apollyon', 'se apollyon': 'apollyon', 'sw apollyon': 'apollyon',
 };
-// 形で当てる地名：アインヘリヤルの各部屋（Ortlinde's Chamber・Odin's Chamber など）＝ハザルム試験場、サルベージの「◯◯ Remnants II」＝その遺構、テメナスの各階
+// 形で当てる地名：エインヘリヤルの各部屋（Ortlinde's Chamber・Odin's Chamber など）＝ハザルム試験場、サルベージの「◯◯ Remnants II」＝その遺構、テメナスの各階
 const ZPAT = [[/^[a-z]+'s chamber$/, 'hazhalm testing grounds'], [/^(.+ remnants) ii$/, '$1'], [/temenos/, 'temenos'], [/apollyon/, 'apollyon']];
 // エリア自体がその中身の所（デュナミス・ナイズル島・遺構・ハザルム試験場・リンバス）は札を付けない（どれも同じになるので）
-const KIND_JA = { dyn: 'デュナミス', camp: 'カンパニエ', salv: 'サルベージ', einh: 'アインヘリヤル', meeb: 'ミーブルバローズ', vw: 'ヴォイドウォッチ', unity: 'ユニティ', quest: 'クエスト', mis: 'ミッション', fov: 'フィールド・オブ・ヴァラー', reive: 'レイヴ', legion: 'レギオン', skir: 'スカーム', delve: 'メナスインスペクター' };
-// デュナミス・サルベージ・アインヘリヤルの分類のあるページ（Chigoe・Imp・Leech のような種族のページを含む）は、その中身のエリアだけに足す。
+const KIND_JA = { dyn: 'デュナミス', camp: 'カンパニエ', salv: 'サルベージ', einh: 'エインヘリヤル', meeb: 'ミーブルバローズ', vw: 'ヴォイドウォッチ', unity: 'ユニティ', quest: 'クエスト', mis: 'ミッション', fov: 'フィールド・オブ・ヴァラー', reive: 'レイヴ', legion: 'レギオン', skir: 'スカーム', delve: 'メナスインスペクター' };
+// デュナミス・サルベージ・エインヘリヤルの分類のあるページ（Chigoe・Imp・Leech のような種族のページを含む）は、その中身のエリアだけに足す。
 // ほかのエリアに書かれているのは普通のモンスターとしての生息地なので（12/10 調べ：Chigoe がロランベリー耕地〔Ｓ〕など7エリアにNMとして出てしまった）
 const KIND_ZONE = { dyn: /^dynamis/, salv: /remnants/, einh: /hazhalm/ };
 const KIND_ORDER = ['dyn', 'camp', 'salv', 'einh', 'meeb', 'vw', 'reive', 'legion', 'skir', 'delve', 'mis', 'quest', 'unity', 'fov'];
@@ -80,7 +80,7 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
         const ze = zen(z); let kind = '';
         if (z === 48) kind = 'ビシージ';
         else for (const c of KIND_ORDER) if ((o.k || []).includes(c)) { kind = KIND_JA[c]; break; }
-        if ((kind === 'デュナミス' && /^dynamis/.test(ze)) || (kind === 'サルベージ' && /remnants/.test(ze)) || (kind === 'アインヘリヤル' && /hazhalm/.test(ze))) kind = '';
+        if ((kind === 'デュナミス' && /^dynamis/.test(ze)) || (kind === 'サルベージ' && /remnants/.test(ze)) || (kind === 'エインヘリヤル' && /hazhalm/.test(ze))) kind = '';
         if (kind) mobsData.nmWikiKind[k] = kind;
         // NMの中身（2026-12-15 常駐・fc1958b6）：LSB に無いNMにも、ウィキの表のレベル・ジョブ・系統・称号を地図のページで出す（形は src/fetch_mobs.mjs の nmInfo と同じ）
         const info = {};

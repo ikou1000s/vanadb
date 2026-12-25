@@ -10,8 +10,8 @@ const HEAD = {
   'odyssey': 'オデシー', 'sortie': 'ソーティ', 'ambuscade': 'アンバスケード', 'omen': 'オーメン', 'dynamis': 'デュナミス', 'dynamis - divergence': 'デュナミス-ダイバージェンス', 'dynamis divergence': 'デュナミス-ダイバージェンス',
   'mog bonanza': 'モグボナンザ', 'high-tier mission battlefields': '上位ミッションバトルフィールド', 'high-tier battlefields': '上位バトルフィールド', 'unity concord': 'ユニティ', 'unity': 'ユニティ', 'unity wanted battles': 'ユニティ・ウォンテッド',
   'sparks': 'スパークス', 'sparks of eminence': 'スパークス', 'records of eminence': 'エミネンス・レコード', 'domain invasion': 'ドメインベージョン', 'geas fete': 'ギアスフェット', 'escha': 'エスカ', 'reisenjima': '醴泉島',
-  'vagary': 'ヴァガリー', 'skirmish': 'スカーム', 'voidwatch': 'ヴォイドウォッチ', 'abyssea': 'アビセア', 'assault': 'アサルト', 'salvage': 'サルベージ', 'nyzul isle': 'ナイズル島', 'nyzul isle investigation': 'ナイズル島',
-  'einherjar': 'アインヘリヤル', 'limbus': 'リンバス', 'campaign': 'カンパニエ', 'wildskeeper reives': 'ワイルドキーパー・レイヴ', 'reives': 'レイヴ', 'coalition assignments': '傭兵の依頼',
+  'vagary': 'ベガリー', 'skirmish': 'スカーム', 'voidwatch': 'ヴォイドウォッチ', 'abyssea': 'アビセア', 'assault': 'アサルト', 'salvage': 'サルベージ', 'nyzul isle': 'ナイズル島', 'nyzul isle investigation': 'ナイズル島',
+  'einherjar': 'エインヘリヤル', 'limbus': 'リンバス', 'campaign': 'カンパニエ', 'wildskeeper reives': 'ワイルドキーパー・レイヴ', 'reives': 'レイヴ', 'coalition assignments': '傭兵の依頼',
   'quest': 'クエスト', 'quests': 'クエスト', 'mission': 'ミッション', 'missions': 'ミッション', 'synthesis': '合成', 'crafting': '合成', 'desynthesis': '合成分解', 'synergy': '錬成',
   'purchased from': 'お店', 'vendor': 'お店', 'vendors': 'お店', 'npc': 'NPC', 'dropped from': 'ドロップ', 'drop': 'ドロップ', 'drops': 'ドロップ', 'stolen from': 'ぬすむ', 'treasure casket': '宝箱（トレジャーキャスケット）', 'treasure chests': '宝箱', 'chests': '宝箱',
   'aeonic weapons': 'イオニックウェポン', 'mythic weapons': 'ミシック', 'relic weapons': 'レリック', 'empyrean weapons': 'エンピリアン', 'ergon weapons': 'エルゴン', 'magian trials': 'メイジャンの試練', 'magian': '魔法試練',
@@ -139,7 +139,7 @@ export function makeObtain(ctx) {
     'inside the belly': 'ハラキリ', 'beast from the east': '美女と野獣', 'in the name of science': '古の秘術', 'colonization reive': 'コロナイズ・レイヴ', 'lair reive': 'レイア・レイヴ',
     'requiem of sin': '罪狩りたちの鎮魂歌', 'royal painter escort': '宮廷絵師護衛指令', 'brygid the stylist returns': 'ブリジッドのファッションチェックII', 'smoke over the coast': 'スモークオンザミザレオ',
     'moment of truth': '再会の暁', 'pond dredger': 'モグガーデンの池', 'garden furrow': 'モグガーデンの畑', 'arboreal grove': 'モグガーデンの木立', 'mineral vein': 'モグガーデンの鉱脈', 'coastal fishing net': 'モグガーデンの仕掛け網', "vana'diel adventurer recruitment program": "冒険者紹介システム", "dial key anv": "ダイヤルキー＃ANV", "crimson carpet i (attohwa)": "トラップ強化任務I～アットワ編", "crimson carpet i (misareaux)": "トラップ強化任務I～ミザレオ編", "crimson carpet i (vunkerl)": "トラップ強化任務I～ブンカール編", "crimson carpet ii (attohwa)": "トラップ強化任務II～アットワ編", "crimson carpet ii (misareaux)": "トラップ強化任務II～ミザレオ編", "crimson carpet ii (vunkerl)": "トラップ強化任務II～ブンカール編", "ward warden i (attohwa)": "防壁修復資材運搬任務I～アットワ編", "ward warden i (misareaux)": "防壁修復資材運搬任務I～ミザレオ編", "ward warden i (vunkerl)": "防壁修復資材運搬任務I～ブンカール編", "ward warden ii (attohwa)": "防壁修復資材運搬任務II～アットワ編", "ward warden ii (misareaux)": "防壁修復資材運搬任務II～ミザレオ編", "ward warden ii (vunkerl)": "防壁修復資材運搬任務II～ブンカール編",
-    // 用語辞典 21806〜21811 防壁修復資材運搬任務I/II～◯◯編/Ward Warden I/II（…）、アインヘリヤルの部屋 15255〜15263 ◯◯の間・13163 オーディンの間・27099 オーディンの間-II。12/4 09:1x
+    // 用語辞典 21806〜21811 防壁修復資材運搬任務I/II～◯◯編/Ward Warden I/II（…）、エインヘリヤルの部屋 15255〜15263 ◯◯の間・13163 オーディンの間・27099 オーディンの間-II。12/4 09:1x
     "rossweisse's chamber": "ロスヴァイセの間", "grimgerde's chamber": "グリムゲルデの間", "siegrune's chamber": "ジークルーネの間", "helmwige's chamber": "ヘルムヴィーゲの間", "schwertleite's chamber": "シュヴェルトライテの間", "waltraute's chamber": "ヴァルトラウテの間", "ortlinde's chamber": "オルトリンデの間", "gerhilde's chamber": "ゲルヒルデの間", "brunhilde's chamber": "ブリュンヒルデの間", "odin's chamber": "オーディンの間", "odin's chamber ii": "オーディンの間-II", 'aquatic depopulation team': 'ＭＭＭ水産課',
     // 上位ミッションバトルフィールド（★）の部屋名（12/4）：用語辞典の「★…/★英語名」の記事（37664・37676・37687・40166・37718・39386）か、
     // ★の無い元のミッションの記事の英語名で引き、「★日本語名」が 30383 上位ミッションバトルフィールドの表にある物だけ
