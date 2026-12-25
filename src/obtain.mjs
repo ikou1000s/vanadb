@@ -101,6 +101,8 @@ const statRow = s => {
   const j = STAT_JA[n.replace(/:$/, '').trim().toLowerCase()];
   return j ? (pet ? 'ペット:' : '') + j + ' ' + m[2].trim() : '';
 };
+import { roeRewardIds } from './roelist.mjs';
+const ROE_IDS = roeRewardIds();
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   const f = path.join(ROOT, 'src', 'obtain.json');
@@ -359,6 +361,8 @@ export function makeObtain(ctx) {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
       if (NOT_OBTAIN.test(hd.trim())) return '';
+      // エミネンス・レコードの報酬は、日本語の目標名つきで別に出す（src/roelist.mjs・2026-12-25）。英語の目標名の行は外し、エミネンスとの交換だけ残す
+      if (ROE_IDS.has(+id) && /Records.of.Eminence/i.test(hd)) { ls = ls.filter(l => /^\W*\{\{Sparks of Eminence\|/.test(l)); if (!ls.length) return ''; }
       // ウィキの表：{| |} ! の行は外し、|- で行を区切り、| の行のセルを「・」でつなぐ
       const rows = []; let cur = [];
       const flush = () => { if (cur.length) rows.push(cur.join(' ・ ')); cur = []; };

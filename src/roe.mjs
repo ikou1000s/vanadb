@@ -23,7 +23,7 @@ export function writeRoe({ SITE, items, hasPage, head, foot, esc, BASE, ORIGIN, 
 <h2 id="adv" data-a="エミネンス・レコード 応用編2・チュートリアル 応用編2">応用編2 <span class="cnt">${D.adv.length}件</span></h2>${tb(D.adv)}
 <h2 id="grow" data-a="クエスト(成長要素解放)・ジョブポイント解放・マスターレベル解放">クエスト（成長要素解放） <span class="cnt">${D.grow.length}件</span></h2>${tb(D.grow)}
 <h2 id="slot" data-a="フェイスアセンド枠・フェイスアセンド枠拡張・セレスタイトの枠を増やす">フェイスアセンドの枠 <span class="cnt">${D.slot.length}件</span></h2><p>${a('trust-ascend.html', 'セレスタイト')}を付ける枠と、枠のレベルを増やす目標です。</p>${tb(D.slot)}
-<p class="same">${a('jobsets.html', 'AF・レリック・エンピリアン装束の一覧')}${a('trust-ascend.html', 'フェイスアセンド')}${a('daily.html', '日課・週課のまとめ')}</p>
+<p class="same">${a('roe-list.html', 'エミネンス・レコードの目標の一覧')}${a('jobsets.html', 'AF・レリック・エンピリアン装束の一覧')}${a('trust-ascend.html', 'フェイスアセンド')}${a('daily.html', '日課・週課のまとめ')}</p>
 <p class="note">「FF11用語辞典」の目標の一覧（2026年12月10日まで）が元です。自動で受領される決まりは、公式の「2026.5.11 バージョンアップ情報」です。公式では、報酬の中身までは確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
   if (miss.length) console.log('成長の目標：見つからない品', [...new Set(miss)].join('、'));

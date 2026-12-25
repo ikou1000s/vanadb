@@ -713,3 +713,6 @@ table.grid.wrap td{white-space:normal;text-align:left;font-weight:400;line-heigh
 .tbl.augo .c-fx,.tbl.augp .c-fx{white-space:normal;min-width:0}
 .tbl.augo .c-fx b{color:var(--gold);font-size:12.5px;margin-right:4px}
 @media (max-width:860px){ .tbl.augo .r{display:flex;flex-wrap:wrap;gap:0 8px} .tbl.augo .r>div{flex:1 1 100%;padding:3px 8px;min-width:0;white-space:normal} .tbl.augo .c-fx .aug,.tbl.augp .c-fx .aug{max-width:100%;white-space:normal} }
+
+/* エミネンス・レコードの一覧（2026-12-25）：長い文の欄だけ折り返す */
+.grid.roe th{white-space:normal;min-width:7em}.grid.roe tr:first-child th{white-space:nowrap;min-width:0}.grid.roe td:nth-child(2),.grid.roe td:nth-child(6),.grid.roe td:nth-child(7){white-space:normal;text-align:left;min-width:11em}
