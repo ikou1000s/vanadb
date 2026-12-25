@@ -85,6 +85,9 @@
   }
   for (const id of ['dir', 'lvmin', 'lvmax', 'il', 'alljob', 'q', 'pet']) $(id).addEventListener(id === 'q' ? 'input' : 'change', () => render(true));
 
+  // 絞り込みの語と名前を同じ形にそろえる：ひらがな→カタカナ、全角英数→半角、大文字→小文字、空白・中黒は無視。空白で区切った語は全部を含む物（2026-12-26。名前で探す find.js の norm と同じ考え）
+  const nrm = s => (s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s・'’]/g, '');
+  const wordsOf = q => q.split(/[\s　]+/).map(nrm).filter(Boolean);
   let shown = 0, result = [];
   const jobCells = m => {
     const js = meta.jobs.filter(([id]) => m & (1 << id));
@@ -96,12 +99,12 @@
     state.dir = $('dir').value; state.il = $('il').checked; state.all = $('alljob').checked; state.q = $('q').value.trim();
     state.lvmin = Number($('lvmin').value) || 1; state.lvmax = Number($('lvmax').value) || 99; state.pet = Number($('pet').value) || 0;
     const jm = [...state.jobs].reduce((a, j) => a | (1 << Number(j)), 0);
-    const q = state.q.toLowerCase();
+    const q = wordsOf(state.q);
     const sk = state.stat;
     result = items.filter(it =>
       (!jm || it.jobs & jm) && (!state.cats.size || state.cats.has(it.cat)) &&
       it.lv >= state.lvmin && it.lv <= state.lvmax && (!state.il || it.il) && (!state.all || (it.jobs & ALLJ) === ALLJ) &&
-      (!q || it.name.includes(state.q) || it.en.toLowerCase().includes(q)) && (sk === '' || sk in it.st) && (!state.pet || it.pet & state.pet));
+      (!q.length || (it.nq = it.nq || nrm(it.name) + '|' + nrm(it.en), q.every(w => it.nq.includes(w)))) && (sk === '' || sk in it.st) && (!state.pet || it.pet & state.pet));
     const asc = state.dir === 'asc';
     result.sort(sk === '' ? (a, b) => b.il - a.il || b.lv - a.lv || b.id - a.id
       : (a, b) => (asc ? a.st[sk] - b.st[sk] : b.st[sk] - a.st[sk]) || b.il - a.il || b.lv - a.lv);

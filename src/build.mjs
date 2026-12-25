@@ -465,7 +465,7 @@ ${nav(c[0])}
 <div id="looks">${multi.map(card).join('')}</div>
 ${single.length ? `<h2>この見た目は1件だけ <span class="cnt">${single.length}件</span></h2><div class="looks1">${single.map(card).join('')}</div>` : ''}
 <p class="note">元データ：有志が公開しているデータの、装備ごとのモデル番号。同じ部位で番号が同じ物を「同じ見た目」としています（参考）。</p>
-<script>(function(){var q=document.getElementById('lq'),c=document.getElementById('lc'),cards=[].slice.call(document.querySelectorAll('.look'));function f(){var v=q.value.trim().toLowerCase(),n=0;cards.forEach(function(d){var ok=!v||d.getAttribute('data-q').indexOf(v)>=0;d.hidden=!ok;if(ok)n++;});c.textContent=v?n+'通り':'';}q.addEventListener('input',f);})();</script>
+<script>(function(){var q=document.getElementById('lq'),c=document.getElementById('lc'),cards=[].slice.call(document.querySelectorAll('.look'));function N(s){return(s||'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/[・'’]/g,'')}function f(){var v=N(q.value.trim()),n=0,w=v.split(/[ 　]+/);cards.forEach(function(d){var t=d.Q=d.Q||N(d.getAttribute('data-q')),ok=!v||w.every(function(x){return t.indexOf(x)>=0});d.hidden=!ok;if(ok)n++;});c.textContent=v?n+'通り':'';}q.addEventListener('input',f);})();</script>
 </main>` + foot);
   }
   const total = [...groups.values()].filter(l => l.length >= 2).length;
@@ -538,7 +538,7 @@ ${nav(k)}
 <div class="row"><input id="lq" type="search" placeholder="シリーズや装備の名前で絞る（日本語・英語）"> <span id="lc" class="cnt"></span></div>
 <div id="looks">${cs.map(card).join('')}</div>
 <p class="note">シリーズは英語名の頭の語が同じで、5部位のうち3部位以上ある物です（例：Fighter's Mask → Fighter）。見た目は、有志が公開しているデータの装備ごとのモデル番号が同じ部位で同じ物を「同じ見た目」としています（参考）。種族専用の装備は、それぞれの種族の体での見た目です。</p>
-<script>(function(){var q=document.getElementById('lq'),c=document.getElementById('lc'),cards=[].slice.call(document.querySelectorAll('.look'));function f(){var v=q.value.trim().toLowerCase(),n=0;cards.forEach(function(d){var ok=!v||d.getAttribute('data-q').indexOf(v)>=0;d.hidden=!ok;if(ok)n++;});c.textContent=v?n+'シリーズ':'';}q.addEventListener('input',f);if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.classList.add('me');}})();</script>
+<script>(function(){var q=document.getElementById('lq'),c=document.getElementById('lc'),cards=[].slice.call(document.querySelectorAll('.look'));function N(s){return(s||'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/[・'’]/g,'')}function f(){var v=N(q.value.trim()),n=0,w=v.split(/[ 　]+/);cards.forEach(function(d){var t=d.Q=d.Q||N(d.getAttribute('data-q')),ok=!v||w.every(function(x){return t.indexOf(x)>=0});d.hidden=!ok;if(ok)n++;});c.textContent=v?n+'シリーズ':'';}q.addEventListener('input',f);if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.classList.add('me');}})();</script>
 </main>` + foot);
   }
   return { urls: pages, count: cards.length, home: tile(`${BASE}looks/series-il.html`, '見た目をシリーズで', cards.length, '式', 'ex') };

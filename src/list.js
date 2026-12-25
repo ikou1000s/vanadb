@@ -137,16 +137,18 @@
   window.addEventListener('hashchange', openHash);
 
   // 名前で絞る（input.tfilter の data-for＝表の id）
+  // 絞り込みの語と名前を同じ形にそろえる：ひらがな→カタカナ、全角英数→半角、大文字→小文字、空白・中黒は無視。空白で区切った語は全部を含む物（2026-12-26。名前で探す find.js の norm と同じ考え）
+  var nrm = s => (s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s・'’]/g, '');
   var tf = {};
   [].forEach.call(document.querySelectorAll('.tfilter'), function (inp) {
-    inp.addEventListener('input', function () { tf[inp.getAttribute('data-for')] = inp.value.trim().toLowerCase(); apply(); });
+    inp.addEventListener('input', function () { tf[inp.getAttribute('data-for')] = inp.value.split(/[\s　]+/).map(nrm).filter(Boolean); apply(); });
   });
   function apply() {
     var bit = job ? (1 << Number(job)) : 0, shown = 0, total = 0, done = 0;
     [].forEach.call(document.querySelectorAll('.tbl .r:not(.h)'), function (r) {
       var okJob = !bit || !r.hasAttribute('data-j') || (Number(r.getAttribute('data-j')) & bit);
-      var t = r.parentNode, q = t && t.id ? tf[t.id] : '';
-      var okQ = !q || r.textContent.toLowerCase().indexOf(q) >= 0;
+      var t = r.parentNode, q = t && t.id && tf[t.id] || [];
+      var okQ = !q.length || (r._q = r._q || nrm(r.textContent), q.every(function (w) { return r._q.indexOf(w) >= 0; }));
       var isDone = r.classList.contains(cls());
       if (okJob && r.hasAttribute('data-id')) { total++; if (isDone) done++; }
       var okMode = mode === 'all' || !r.hasAttribute('data-id') || (mode === 'done' ? isDone : !isDone);
@@ -173,7 +175,7 @@
       bar.querySelector('.ckh').textContent = (ms ? '抜けている物に☑を付け、取れたら外します。' : '') + 'チェックはこのブラウザに残ります。キャッシュを消す前や、別の端末・ブラウザに移す時は「記録をファイルに保存」';
     }
     capped.forEach(function (c) {
-      var filtered = !!tf[c.t.id] || !!bit, n = 0, rest = 0, all = 0;
+      var filtered = !!(tf[c.t.id] || []).length || !!bit, n = 0, rest = 0, all = 0;
       [].forEach.call(c.t.querySelectorAll('.r:not(.h)'), function (r) {
         all++; if (r.hidden) return; n++;
         if (!c.open && !filtered && n > CAP && !r.classList.contains('me')) { r.hidden = true; rest++; shown--; }
