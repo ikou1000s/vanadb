@@ -54,6 +54,7 @@ import { writeChest } from './chest.mjs';
 import { bfAcq } from './bfacq.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { questUse } from './questuse.mjs';
+import { jobQuest } from './jobquest.mjs';
 import { nmUse } from './nmuse.mjs';
 import { writeSealbf } from './sealbf.mjs';
 import { writeEnm } from './enm.mjs';
@@ -213,7 +214,7 @@ const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return
 // 外のウィキの入手方法（src/obtain.json）。アイテムのページを作る時に1回だけ用意する
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
-let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
+let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -808,7 +809,7 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
   const petNote = petN ? `<p>${PET_JOB[1]}の性能が付いた装備（${petN}件）は <a href="${BASE}search.html?${qs({ job: j.id, pet: PET_JOB[0] })}">性能で探す（${PET_JOB[1]}で絞った一覧）</a> で見られます。</p>` : '';
   const url = `${ORIGIN}/job/${j.ens.toLowerCase()}.html`;
   jobPages.push(url);
-  fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}｜装備・アビリティ・魔法・WS・ジョブ特性・メリポ｜${SITE_SHORT}`,
+  fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}｜装備・アビリティ・魔法・WS・特性・メリポ・クエスト｜${SITE_SHORT}`,
     `FF11 ${j.ja}のまとめ。装備${mine.length.toLocaleString()}件（IL119は${il119}件）を部位・武器ごとに、覚えるアビリティ・魔法・ウェポンスキル・ジョブ特性をレベル順に、メリットポイント（1群・2群）とジョブポイントも。`, url)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ジョブ別 › ${esc(j.ja)}</p><h1>${esc(j.ja)}</h1>
 ${jobNav(j, more, ex)}
@@ -823,6 +824,7 @@ ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j
 <p class="note">武器は${esc(j.ja)}がスキルを持つ種類だけを出しています（右の A+〜F はスキルの段位）。部位・武器の名前を押すと、${esc(j.ja)}が装備できる物だけの一覧になります（全ジョブ装備できる物も入ります）。性能の列の数字は、その性能が付いている装備の件数で、押すと大きい順に並びます（潜在能力などの条件付きの性能とオーグメントは数えていません）。</p>
 ${jobTop({ j, cats, stats, esc, BASE, qs, LOWER_BETTER })}
 ${jobMore(j, more, ex)}
+${jqs().html(j)}
 <h2>ほかのジョブ</h2><p class="same">${JOB_LIST.map(o => o.id === j.id ? `<b>${esc(o.ja)}</b>` : `<a href="${BASE}job/${o.ens.toLowerCase()}.html">${esc(o.ja)}</a>`).join('　')}</p>
 </main>` + foot);
 } };
