@@ -12,7 +12,8 @@ export function spellMore({ ROOT, desc, items, esc, BASE, spells, abils, avatarO
   const geo = new Map(); for (const s of spells.values()) if (s.type === 'Geomancy' && s.ja) geo.set(s.ja, s.id);
   const itemByJa = new Map(); for (const [id, it] of items) if (it.ja && !itemByJa.has(it.ja)) itemByJa.set(it.ja, id);
   const secT = v => (v % 60 ? (v > 60 ? `${Math.floor(v / 60)}分${v % 60}秒` : `${v}秒`) : `${v / 60}分`);
-  const effect = s => by.get(s.ja) || '';
+  const bf = path.join(ROOT, 'src', 'blue_fx.json'), BLUE = fs.existsSync(bf) ? JSON.parse(fs.readFileSync(bf, 'utf8')) : {}; // 青魔法（ゲーム内に説明の品が無い。元はFF11用語辞典・手で回す：README）
+  const effect = s => (s.type === 'BlueMagic' ? BLUE[s.id] || '' : by.get(s.ja) || '');
   const html = s => {
     const e = effect(s), d = DUR[s.id], li = [];
     if (e) li.push(`<li>${esc(e)}</li>`);

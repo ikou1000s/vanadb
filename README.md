@@ -197,3 +197,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - `node tools/mobskill/make.mjs <有志の公開データの控え>`（data と scripts/actions/mobskills だけの控え。`git clone --depth 1 --filter=blob:none --sparse` → `git sparse-checkout set scripts/actions/mobskills data`）。技1つ＝1ファイルの決まった書き方から、範囲・ダメージの種類・追加効果・分身を日本語にする。敵や運で変わる物は、追加効果を書かない
 - 出る所：モンスターの技の一覧（monster-abilities.html）と、系統のページの「使う技」。手で回す
 - 用語辞典の技の記事43件と照らして、範囲39/42・追加効果19/23・属性7/8・分身29/33が一致（12/25）
+
+## 青魔法の「効果」（src/blue_fx.json・2026-12-25〜）
+- 青魔法196種のページと、魔法の一覧（白・黒・忍術・歌・風水もゲーム内の説明の「効果」）の名前の下に出る。元はFF11用語辞典の各記事の「青魔法」の節で、文は写さず事実だけ。決まりは家PC _work/vanadb-steps/RULE_BL.md。新しい青魔法が増えたら足す
+- 用語辞典の記事が「自動的に遷移」だけの時は `node tools/missions/ffo_redirect.mjs` で行き先を引いて取り直す

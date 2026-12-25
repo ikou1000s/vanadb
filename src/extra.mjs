@@ -4,6 +4,7 @@ import { mergeSkills, namedFam } from './family.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { buffFx } from './buffx.mjs';
+import { mobSkillFx } from './mobskill.mjs';
 
 export function writeExtra(ctx) {
   const { mobName, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq, lsb: lsbIn } = ctx;
@@ -113,7 +114,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   // モンスターの技（検索できる一覧）
   const mab = load('monster_abilities').sort((a, b) => a.id - b.id);
   counts.mab = mab.length;
-  const MFX = JSON.parse(fs.readFileSync(new URL('./mobskill_fx.json', import.meta.url), 'utf8')), mfxN = mab.filter(t => MFX[t.id]).length; // どうなるか（tools/mobskill/make.mjs）
+  const MFX = mobSkillFx(mab, (fs.existsSync(lsbF) && JSON.parse(fs.readFileSync(lsbF, 'utf8')).mabFam) || null), mfxN = mab.filter(t => MFX[t.id]).length; // どうなるか（src/mobskill.mjs）
   // 使うモンスターの系統（fetch_lsb.mjs の mabFam。日本語名は src/mob_families.json、無い物は英語のまま）
   const lsbAll = fs.existsSync(lsbF) ? JSON.parse(fs.readFileSync(lsbF, 'utf8')) : {};
   // 技 → 使うNM（系統から分からない技だけに出す）。[名前, エリア番号]

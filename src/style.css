@@ -452,7 +452,7 @@ p.src{color:var(--sub);font-size:12px;margin-top:18px}
 .rk{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#1b1405;background:var(--gold);border-radius:4px;padding:0 4px;vertical-align:1px}
 .tbl.ab .r{grid-template-columns:52px minmax(320px,480px) 140px 80px 70px 70px}
 .tbl.ab.nolv .r{grid-template-columns:minmax(320px,480px) 140px 80px 70px 70px}
-.tbl.ab .abfx,.tbl.jtr .abfx{display:block;font-weight:400;font-size:12.5px;line-height:1.55;color:var(--sub);white-space:normal}
+.tbl.ab .abfx,.tbl.jtr .abfx,.tbl.spells .abfx{display:block;font-weight:400;font-size:12.5px;line-height:1.55;color:var(--sub);white-space:normal}
 .tbl.ws .r{grid-template-columns:56px 250px 220px 120px 200px 150px 60px}
 /* WSの修正・TP補正 */
 .c-wm,.c-tp{display:flex;flex-direction:column;gap:1px;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -485,9 +485,9 @@ p.src{color:var(--sub);font-size:12px;margin-top:18px}
 @media (min-width:861px){
  .tbl.items .r{grid-template-columns:240px 70px minmax(300px,1fr)}
  .tbl.ki .r{grid-template-columns:260px minmax(200px,1fr) 80px}
- .tbl.spells .r{grid-template-columns:210px 56px 64px 72px 54px 64px minmax(170px,1fr)}
+ .tbl.spells .r{grid-template-columns:280px 56px 64px 72px 54px 64px minmax(170px,1fr)}
  .tbl.spells .c-jl{order:9}
- .tbl.spells.blue .r{grid-template-columns:190px 50px 56px 64px 46px 60px 50px 130px 130px 150px minmax(80px,1fr)}
+ .tbl.spells.blue .r{grid-template-columns:262px 50px 56px 64px 46px 60px 50px 130px 130px 150px minmax(80px,1fr)}
  .tbl.quests .r{grid-template-columns:240px 150px 140px 180px minmax(180px,1fr) 70px}
  .tbl.missions .r{grid-template-columns:60px 640px 80px}
  .tbl.simple .r{grid-template-columns:280px 360px 80px}

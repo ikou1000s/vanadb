@@ -1,6 +1,7 @@
 // モンスターの系統1つずつのページ → mob/◯◯.html と mob/index.html（2026-12-25・Addness fc1958b6）
 // 元は data/lsb.json（famName・famEco・famRes・mobRes・mabFam）と data/mobs.json の nmInfo。日本語名は src/mob_families.json
 import { detectHtml, writeDetect, zoneMark, zonePass } from './detect.mjs';
+import { mobSkillFx } from './mobskill.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -77,8 +78,8 @@ export function writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, es
 
 export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const lua = f => readLua(path.join(DATA, f)), N = lsb.famName, keys = famKeys(lsb, mobsData);
-  const MFX = JSON.parse(fs.readFileSync(new URL('./mobskill_fx.json', import.meta.url), 'utf8')); // 技の「どうなるか」（tools/mobskill/make.mjs）
   const MAB = lua('monster_abilities.lua'), Z = lua('zones.lua'), blue = new Map([...lua('spells.lua').values()].filter(s => s.type === 'BlueMagic' && !s.unlearnable && s.ja).map(s => [s.ja, s.id]));
+  const MFX = mobSkillFx([...MAB.values()], lsb && lsb.mabFam); // 技の「どうなるか」（src/mobskill.mjs）
   const mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]));
   if (keys.size < 150) throw new Error('モンスターの系統が少なすぎる：' + keys.size);
   const dup = [...keys].map(famJa).filter((x, i, a) => a.indexOf(x) !== i); if (dup.length) throw new Error('系統の名前が重なっている：' + dup.join('・'));
