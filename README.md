@@ -62,3 +62,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 全体の点検（2026-12-25）
 
 `node src/build.mjs` のあと `node tools/check/site.mjs`（約20秒・読むだけ）。リンク切れ・ページ内の飛び先・題名と説明の重複・サイトマップとの食い違い・どこからも入れないページを見る。大きく変えた時は公開の前に走らせる。
+
+## NMの出し方（地図のページ・popnm.html・nm-special.html）
+
+- 作りは src/nmuse.mjs の nmHow。上から順に、コンテンツの一覧（ウォンテッドなど）→ src/qmpop.json → src/questnm.json → src/nmhand.json → src/nmcontent.json を使う。後ろの2つは「条件で出る」としか分からないNMだけに出る。
+- src/nmhand.json＝1体ずつ手で書く表。`{"z":エリア番号,"en":"名前","h":"文"}`。文の中の [[品名]] は品のページへのリンクになり、品名が無いと組み立てが止まる。「渡す」と書いた物は popnm.html と品のページの「使い道」に、天候・月・夜・放置・時間の物は nm-special.html にも自動で出る。
+- src/nmcontent.json＝遠征軍・ナイズル島・カンパニエなどをまとめて作る（`node tools/nmlist/content.mjs <有志の公開データのフォルダ>`）。
+- src/mob_apos.json＝元のデータで落ちている「'」を戻す表（`node tools/namecheck/apos.mjs <ffo_index.json>`）。
+- 残りを数える・用語辞典の記事を読む：`node tools/nmlist/ffo_cond.mjs <作業フォルダ> count`。
+- どれも手で回す。バージョンアップで新しいNMが増えたら、残りの数を見て足す。
