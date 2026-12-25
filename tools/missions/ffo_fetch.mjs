@@ -2,7 +2,8 @@
 // 索引は tools/augwiki/fetch_ffo.mjs が作る物。決まり（https://wiki.ffo.jp/crawler.html）：search.cgi・wiki.cgi は使わない／1秒に1回まで／同時に読まない。途中で止めても続きから
 import fs from 'node:fs';
 const [, , idxF, outF] = process.argv, I = JSON.parse(fs.readFileSync(idxF, 'utf8')), key = s => s.normalize('NFKC').trim();
-const Q = JSON.parse(fs.readFileSync('data/quests.json', 'utf8')), out = fs.existsSync(outF) ? JSON.parse(fs.readFileSync(outF, 'utf8')) : {}; let last = 0, n = 0;
+import { fixQuests } from '../../src/quest_fix.mjs';
+const Q = fixQuests(JSON.parse(fs.readFileSync('data/quests.json', 'utf8'))), out = fs.existsSync(outF) ? JSON.parse(fs.readFileSync(outF, 'utf8')) : {}; let last = 0, n = 0;
 const norm = new Map(Object.entries(I).map(([k, v]) => [k.replace(/[\s・！!？?～〜~…．.「」『』＜＞<>()（）]/g, ''), v]));
 for (const g of Q.missions) if (!['assault', 'campaign'].includes(g.key)) for (const m of g.list) {
   const id = g.key + ':' + m.no; if (out[id] || !m.ja) continue;

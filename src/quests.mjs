@@ -301,6 +301,21 @@ export function writeQuests(ctx) {
   const titleTxt = r => (r || '').split(/\s*,\s*/).filter(Boolean).map(x => { const t = titleByEn.get(zkey(x)); return t ? `<a href="${BASE}titles.html#r-${t.id}">${esc(t.ja)}</a>` : `<span class="en">${esc(x)}</span>`; }).join('・');
   const fm = (q, k) => q.fill && q.fill[k] ? '<sup class="nl" title="外のウィキから補った欄">※</sup>' : '';
 
+  // 進め方（src/mission_steps.json＝tools/missions/steps_check.mjs。用語辞典の記事から場所・座標・相手・動作だけを順に取り出し、元の記事と外のウィキに出てくるかを機械で確かめた物。2026-12-25）
+  const stF = path.join(DATA, '..', 'src', 'mission_steps.json'), ST = fs.existsSync(stF) ? JSON.parse(fs.readFileSync(stF, 'utf8')) : {};
+  const zMap = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'maps.json'), 'utf8'))).map(v => +v[1])), zPage = id => zMap.has(+id); const ALIAS = { roz: 'ジラートミッション', cop: 'プロマシアミッション', toau: 'アトルガンミッション', wotg: 'アルタナミッション', adoulin: 'アドゥリンミッション', rov: '星唄ミッション', tvr: 'エンブリオミッション' };
+  const stepLi = ([z, id, g, w, a, it]) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
+    const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : 'へ行く';
+    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v) ? '：' : ''}${v}${I && a !== 'g' ? `（${I}）` : ''}</li>`; };
+  const stepsOf = t => t && t.s.length ? `<ol class="stp">${t.s.map(stepLi).join('')}</ol>${t.c ? `<small class="stc">${esc(t.c)}</small>` : ''}` : '';
+  const steps = (key, x) => stepsOf(ST[key + ':' + x.no]);
+  // クエストの進め方（src/quest_steps.json。同じ作り方。鍵は「区分:英語名」）。一覧が長くなるので、押すと開く形
+  const qsF = path.join(DATA, '..', 'src', 'quest_steps.json'), QST = fs.existsSync(qsF) ? JSON.parse(fs.readFileSync(qsF, 'utf8')) : {};
+  const qSteps = (key, q) => { const t = QST[key + ':' + q.en], h = stepsOf(t); return h ? `<div class="c-st"><details><summary>進め方（${t.s.length}手）</summary>${h}</details></div>` : ''; };
+
+  const stNote = '<p class="note">番号の付いた「進め方」は、FF11用語辞典（<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">wiki.ffo.jp</a>）の各ミッションの記事から、必ず行く場所・座標・相手だけを順に並べた物です。寄り道や細かい注意は「見る」の先の記事にあります。ゲームの中では確かめていないので、違う所があれば教えてください。</p>';
+  const qstNote = stNote.replace('番号の付いた「進め方」', '「進め方」').replace('各ミッションの記事', '各クエストの記事');
+
   // ── クエスト（エリアごと・ゾーンの帯・チェック欄）
   const qTotal = Q.quests.reduce((a, b) => a + b.list.length, 0);
   const qNav = cur => `<nav class="catnav"><div><span class="lbl">クエスト</span>${Q.quests.map(a => a.key === cur ? `<b>${esc(a.ja)}</b>` : `<a href="${BASE}quest/${a.key}.html">${esc(a.ja)}</a>`).join('')}<a href="${BASE}mission/index.html">ミッション</a></div></nav>`;
@@ -312,13 +327,14 @@ export function writeQuests(ctx) {
     const byZone = new Map();
     for (const q of a.list) { const z = zoneTxt(q.zone) || 'そのほか'; if (!byZone.has(z)) byZone.set(z, []); byZone.get(z).push(q); }
     if (byZone.has('そのほか')) { const o = byZone.get('そのほか'); byZone.delete('そのほか'); byZone.set('そのほか', o); } // 場所の分からない物は最後に
-    write(`quest/${a.key}.html`, head(`${a.ja}のクエスト一覧（${a.list.length}件）｜チェックリスト｜${SITE_SHORT}`,
-      `FF11 ${a.ja}のクエスト${a.list.length}件を、場所ごとに一覧。依頼する人・条件・報酬つきで、やった物にチェックを付けて、やり忘れを確認できます。`, `${ORIGIN}/quest/${a.key}.html`)
+    const qN = a.list.filter(q => qSteps(a.key, q)).length;
+    write(`quest/${a.key}.html`, head(`${a.ja}のクエスト一覧（${a.list.length}件）｜${qN ? '進め方・場所・報酬' : 'チェックリスト'}｜${SITE_SHORT}`,
+      `FF11 ${a.ja}のクエスト${a.list.length}件を、場所ごとに一覧。依頼する人・条件・報酬${qN ? 'と、行く場所・話す相手の順番' : ''}つきで、やった物にチェックを付けて、やり忘れを確認できます。`, `${ORIGIN}/quest/${a.key}.html`)
       + `<main class="wide">${crumb(`<a href="${BASE}quest/index.html">クエスト</a>`, esc(a.ja))}<h1>${esc(a.ja)}のクエスト <span class="cnt">${a.list.length}件</span></h1>
 <p class="lead">やったクエストにチェックを付けると、「まだの物だけ」で残りが分かります（チェックはこのブラウザに残ります）。</p>${qNav(a.key)}
 <nav class="bands">${[...byZone].map(([z, l]) => `<a href="#${encodeURIComponent(z)}" data-band="${esc(z)}">${esc(z)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl quests" data-ck="qs"><div class="r h"><div class="c-n">クエスト</div><div class="c-loc">場所</div><div class="c-npc">依頼する人</div><div class="c-req">条件・前提</div><div class="c-rw">報酬</div><div class="c-x">用語辞典</div></div>
-${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) + fm(q, 'req') : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}${fm(q, 'prereq')}</div>` : ''}${q.items && itemsTxt(q.items) ? `<div class="pre">持っていく物：${itemsTxt(q.items)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${nextTxt(q) ? `<div class="pre">次：${nextTxt(q)}</div>` : ''}${!q.req && !prereqTxt(q.prereq) && !(q.items && itemsTxt(q.items)) && !nextTxt(q) ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward && rewardTxt(q.reward) ? rewardTxt(q.reward) + fm(q, 'reward') : ''}${q.title ? `<div class="pre">称号：${titleTxt(q.title)}<sup class="nl" title="外のウィキから">※</sup></div>` : gotTi(q.en) ? `<div class="pre">称号：${gotTi(q.en)}<sup class="nl" title="外のウィキから">◆</sup></div>` : ''}${gotKi(q.en) ? `<div class="pre">だいじなもの：${gotKi(q.en)}</div>` : ''}${!q.reward && !q.title && !gotTi(q.en) && !gotKi(q.en) ? '<span class="nl">—</span>' : ''}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')).join('')}</div>
+${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc(z)}">${esc(z)} <span>${l.length}件</span></div>` + l.map(q => `<div class="r" data-id="${esc(a.key + ':' + q.en)}"><div class="c-n"><b>${esc(q.ja || q.en)}</b>${q.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${q.rep ? ' <span class="tag rep">くり返し可</span>' : ''}${q.locked ? ' <span class="tag nm">受けられない事あり</span>' : ''}${q.ja ? `<small>${esc(q.en)}</small>` : ''}</div><div class="c-loc">${locTxt(q.zone, q.loc)}</div><div class="c-npc">${esc(q.npc)}</div><div class="c-req">${q.req ? reqTxt(q.req) + fm(q, 'req') : ''}${q.prereq ? `<div class="pre">前提：${prereqTxt(q.prereq)}${fm(q, 'prereq')}</div>` : ''}${q.items && itemsTxt(q.items) ? `<div class="pre">持っていく物：${itemsTxt(q.items)}<sup class="nl" title="外のウィキから">※</sup></div>` : ''}${nextTxt(q) ? `<div class="pre">次：${nextTxt(q)}</div>` : ''}${!q.req && !prereqTxt(q.prereq) && !(q.items && itemsTxt(q.items)) && !nextTxt(q) ? '<span class="nl">—</span>' : ''}</div><div class="c-rw">${q.reward && rewardTxt(q.reward) ? rewardTxt(q.reward) + fm(q, 'reward') : ''}${q.title ? `<div class="pre">称号：${titleTxt(q.title)}<sup class="nl" title="外のウィキから">※</sup></div>` : gotTi(q.en) ? `<div class="pre">称号：${gotTi(q.en)}<sup class="nl" title="外のウィキから">◆</sup></div>` : ''}${gotKi(q.en) ? `<div class="pre">だいじなもの：${gotKi(q.en)}</div>` : ''}${!q.reward && !q.title && !gotTi(q.en) && !gotKi(q.en) ? '<span class="nl">—</span>' : ''}</div><div class="c-x"><a href="${ffoQ(q)}" rel="noopener" target="_blank">見る</a></div>${qSteps(a.key, q)}</div>`).join('')).join('')}</div>${qN ? qstNote : ''}
 ${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).length)}${fillNote(a.list.filter(q => q.fill).length)}${a.list.some(q => gotKi(q.en) || (!q.title && gotTi(q.en))) ? gotNote : ''}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
   }
 
@@ -341,14 +357,6 @@ ${a.list.some(q => !q.wiki) ? credit : ''}${wikiNote(a.list.filter(q => q.wiki).
     return p.map(h => `<small class="acq1 mf">${h}</small>`).join(''); };
   const mfNote = '<p class="note">「受ける」「条件」「作戦」「報酬」と、「称号」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Missions" rel="noopener" target="_blank">Category:Missions</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各ミッションの欄を元に、日本語にできた部分だけを出した物です（受ける相手の名前は英語のまま。欄が空のミッションには出ません）。この部分は同じ CC BY-SA 3.0 で使えます。今のゲームと違う所があり得ます。</p>';
   const msGot = (x, noTi) => { const p = []; if (!noTi && gotTi(x.en)) p.push('称号 ' + gotTi(x.en)); if (gotKi(x.en)) p.push('だいじなもの ' + gotKi(x.en)); return p.length ? `<small class="acq1"><b>手に入る</b>${p.join('／')}</small>` : ''; };
-  // 進め方（src/mission_steps.json＝tools/missions/steps_check.mjs。用語辞典の記事から場所・座標・相手・動作だけを順に取り出し、元の記事と外のウィキに出てくるかを機械で確かめた物。2026-12-25）
-  const stF = path.join(DATA, '..', 'src', 'mission_steps.json'), ST = fs.existsSync(stF) ? JSON.parse(fs.readFileSync(stF, 'utf8')) : {};
-  const zMap = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'maps.json'), 'utf8'))).map(v => +v[1])), zPage = id => zMap.has(+id); const ALIAS = { roz: 'ジラートミッション', cop: 'プロマシアミッション', toau: 'アトルガンミッション', wotg: 'アルタナミッション', adoulin: 'アドゥリンミッション', rov: '星唄ミッション', tvr: 'エンブリオミッション' };
-  const stepLi = ([z, id, g, w, a, it]) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
-    const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : 'へ行く';
-    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v) ? '：' : ''}${v}${I && a !== 'g' ? `（${I}）` : ''}</li>`; };
-  const steps = (key, x) => { const t = ST[key + ':' + x.no]; return t && t.s.length ? `<ol class="stp">${t.s.map(stepLi).join('')}</ol>${t.c ? `<small class="stc">${esc(t.c)}</small>` : ''}` : ''; };
-  const stNote = '<p class="note">番号の付いた「進め方」は、FF11用語辞典（<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">wiki.ffo.jp</a>）の各ミッションの記事から、必ず行く場所・座標・相手だけを順に並べた物です。寄り道や細かい注意は「見る」の先の記事にあります。ゲームの中では確かめていないので、違う所があれば教えてください。</p>';
   const AS = assaultParts({ ROOT: path.join(DATA, '..'), DATA, SITE, items, hasPage: () => true, esc, BASE });
   for (const m of Q.missions) {
     const isA = m.key === 'assault', fill = x => (isA ? AS.row(x.no, msFill(m.key, x)) : msFill(m.key, x));

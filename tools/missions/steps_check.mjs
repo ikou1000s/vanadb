@@ -1,10 +1,10 @@
 // ミッションの進め方（記事を読んで作った下書き）を、元の記事と外のウィキで機械で確かめて src/mission_steps.json にする
-// 使い方：node tools/missions/steps_check.mjs <用語辞典の本文.json（{鍵:[番号,名,本文]}）> <ウィキの本文.json（{鍵:文}）> <下書き.json…>
+// 使い方：node tools/missions/steps_check.mjs [--quests] <用語辞典の本文.json（{鍵:[番号,名,本文]}）> <ウィキの本文.json（{鍵:文}）> <下書き.json…>
 // ・エリア・座標・相手・品が元の記事の文に無い手は、その欄を空にする（手ごと意味が無くなれば外す）。エリアは data/zones.lua の日本語名だけ
 // ・ウィキの同じミッションの記事に、エリアの英語名・座標・英字の相手が出てくるかも数える。座標が食い違う所（ウィキに座標があるのに、その座標が無い）は座標だけ外す
 // 形：{ "組のkey:no": { n: 用語辞典の記事番号, s: [[エリア名, エリア番号, 座標, 相手, 動作, 品], …], c: 枝の説明 } }
 import fs from 'node:fs'; import { readLua } from '../../src/lua.mjs';
-const [, , aF, bF, ...dF] = process.argv, J = f => JSON.parse(fs.readFileSync(f, 'utf8')), A = J(aF), B = J(bF), D = Object.assign({}, ...dF.map(J));
+const QU = process.argv.includes('--quests'), [aF, bF, ...dF] = process.argv.slice(2).filter(x => x !== '--quests'), J = f => JSON.parse(fs.readFileSync(f, 'utf8')), A = J(aF), B = J(bF), D = Object.assign({}, ...dF.map(J));
 const nz = s => String(s || '').normalize('NFKC').replace(/[〔\[（(]S[〕\]）)]/g, '〔S〕').replace(/\s+/g, '').replace(/[’`]/g, "'"), k = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 const Z = new Map(); for (const [id, z] of readLua('data/zones.lua')) if (z.ja && z.ja !== 'unknown' && !Z.has(nz(z.ja))) Z.set(nz(z.ja), [id, z.en, z.ja]);
 const out = {}, st = { 手: 0, 外した手: 0, エリア不明: 0, エリア文に無し: 0, 座標文に無し: 0, 相手文に無し: 0, 品文に無し: 0, ウィキとエリア一致: 0, ウィキにエリア無し: 0, ウィキと座標一致: 0, 座標食い違い: 0, ウィキと相手一致: 0, ウィキに相手無し: 0 }, log = [];
@@ -17,10 +17,10 @@ for (const [id, d] of Object.entries(D)) { const a = A[id]; if (!a) { log.push(i
     const parts = String(n || '').split('・'); if (n && !t.includes(nz(n)) && !parts.every(p => t.includes(nz(p)))) { st.相手文に無し++; log.push(`${id} 文に無い相手 ${n}`); n = ''; }
     if (it && !String(it).split('・').every(p => t.includes(nz(p))) && !t.includes(nz(it))) { st.品文に無し++; log.push(`${id} 文に無い品 ${it}`); it = ''; }
     if (w) { if (zi && zi[1]) { if (wk.includes(k(zi[1]))) st.ウィキとエリア一致++; else { st.ウィキにエリア無し++; log.push(`${id} ウィキに無いエリア ${zi[2]}`); } } if (g && wg.size) { if (wg.has(g) || sure.has(z + g + n)) st.ウィキと座標一致++; else { st.座標食い違い++; log.push(`${id} 座標がウィキに無い ${zi ? zi[2] : ''} ${g} ${n}｜ウィキ ${[...wg].join(' ')}`); g = ''; } } if (/^[A-Za-z]/.test(n || '')) { if (wk.includes(k(n))) st.ウィキと相手一致++; else { st.ウィキに相手無し++; log.push(`${id} ウィキに無い相手 ${n}`); } } }
-    if (!zi && !n || !'txgkbem'.includes(v || 'm') || (v === 'e' || v === 'm') && !zi) { st.外した手++; log.push(`${id} 外した手 ${[z, g, n, v, it].join('/')}`); continue; }
+    if (!zi && !n && !(v === 'k' && it) || !'txgkbem'.includes(v || 'm') || (v === 'e' || v === 'm') && !zi) { st.外した手++; log.push(`${id} 外した手 ${[z, g, n, v, it].join('/')}`); continue; }
     if (zi && nz(n) === nz(zi[2])) n = ''; const pv = s[s.length - 1]; if (pv && pv[0] === (zi ? zi[2] : '') && pv[2] === (g || '') && pv[3] === (n || '') && pv[4] === (v || 'm')) { if (it) pv[5] = it; continue; } // 同じ所を続けて調べる手は1つに
     s.push([zi ? zi[2] : '', zi ? zi[0] : 0, g || '', n || '', v || 'm', it || '']); }
   out[id] = { n: a[0], s, ...(d.c ? { c: d.c } : {}) }; }
 for (const [id, a] of Object.entries(A)) if (!out[id]) out[id] = { n: a[0], s: [] };
-fs.writeFileSync('src/mission_steps.json', '{' + Object.entries(out).map(([i, v]) => JSON.stringify(i) + ':' + JSON.stringify(v)).join(',\n') + '}\n');
+fs.writeFileSync(QU ? 'src/quest_steps.json' : 'src/mission_steps.json', '{' + Object.entries(out).map(([i, v]) => JSON.stringify(i) + ':' + JSON.stringify(v)).join(',\n') + '}\n');
 console.log(Object.keys(D).length, '件・手のある物', Object.values(out).filter(x => x.s.length).length, JSON.stringify(st)); fs.writeFileSync(aF.replace(/[^\\/]+$/, 'ms_check.log'), log.join('\n'));
