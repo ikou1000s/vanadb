@@ -32,7 +32,7 @@ export function writeGarrison({ SITE, DATA, ROOT, items, hasPage, mobsData, mobN
 <div class="tbl simple2" id="grl"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">渡す品と相手</div></div>${caps.map(c => { const l = ZONES.filter(z => z[2] === c); return `<div class="band" id="c${c}" data-band="${cap(c)}">${cap(c)} <span>${l.length}件</span></div><div class="r com"><div class="c-n"><b>戦利品</b></div><div class="c-fx">${(LOOT[c] || []).map(il).filter(Boolean).join('・')}・ギル</div></div>${l.map(row).join('')}`; }).join('')}</div>
 <p class="same">${a('gear/garrison.html', 'ガリスンの装備を性能で見比べる')}${a('sealbf.html', '印章BFの一覧')}${a('enm.html', 'ENMの一覧')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">渡す品・ボス・戦利品・落とす敵は有志が公開しているゲームのデータ（GPL-3.0）、流れと決まりは「FF11用語辞典」のガリスンの記事が元です。渡す品とレベル制限は、${ZONES.length}エリアとも2つの元で一致しました。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('ガリスン：見つからない名前', miss.join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: ZONES.length, tile: tile(`${BASE}${rel}`, 'ガリスンの一覧（渡す品・戦利品）', ZONES.length, '守', 'ex') };

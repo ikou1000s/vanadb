@@ -43,7 +43,7 @@ export function writeEnm({ SITE, DATA, ROOT, items, hasPage, head, foot, esc, BA
 <div class="tbl simple2" id="anl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">場所と決まり</div></div>${annm}</div>
 <p class="same">${a('gear/enm.html', 'ENMの装備を性能で見比べる')}${a('sealbf.html', '印章BFの一覧')}${a('contents.html', 'バトルコンテンツの入口')}${a('mission/cop.html', 'プロマシアミッション')}</p>
 <p class="note">題・受け方・制限・人数・経験値は「FF11用語辞典」、敵と戦利品は有志が公開しているゲームのデータ（GPL-3.0）が元です。レベル制限と時間は、両方にある${L.filter(r => r.src === 1).length}種類で全部一致しました。※は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の各アイテムの入手方法から拾った物で、抜けがあるかもしれません。場所によっては、プロマシアミッションを進めていないと入れません。ギルと出やすさは載せていません。連合軍戦績NMは「FF11用語辞典」が元で、15体の場所は別のデータと合う事を確かめました。公式では確かめていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('ENM：見つからない名前', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: L.length, tile: tile(`${BASE}${rel}`, 'ENMの一覧（受け方・敵・戦利品）', L.length, '闇', 'ex') };

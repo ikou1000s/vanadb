@@ -64,7 +64,7 @@ ${many.length ? `<p class="note">${many.map(n => `<a href="${BASE}search.html?st
 <div class="row"><label>名前・効果</label><input type="search" class="tfilter" data-for="abg" placeholder="アビリティ・魔法・装備の名前の一部で絞る（例：ジャンプ・ファランクス）"></div>
 <div class="tbl simple2" id="abg"><div class="r h"><div class="c-n">アビリティ・特性・魔法</div><div class="c-fx">性能の文と、その装備</div></div>${B.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種類</span></div>${l.map(row).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}ability/index.html">アビリティの一覧</a><a href="${BASE}search.html">性能で探す</a><a href="${BASE}setbonus.html">揃えると効果が付く装備</a></p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'abgear.html'), html);
   // 入口：アビリティの一覧・ジョブのページの行の名前と、魔法のページ
   let link = 0; const at = n => `${BASE}abgear.html#a-${key.get(n).ab ? 'j' : 's'}${key.get(n).id}`;

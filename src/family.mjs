@@ -72,7 +72,7 @@ export function writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, es
 <div class="row"><label>エリア・系統</label><input type="search" class="tfilter" data-for="lvt" placeholder="エリアや系統の名前で絞る（例：クフィム・ゴブリン）"></div>
 <div class="tbl simple2" id="lvt"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">そのレベルの敵の系統</div></div>${B.map(([a, b, r]) => `<div class="band" id="lv${a}" data-band="${nm(a, b)}">${nm(a, b)} <span>${r.length}エリア</span></div>${r.map(([z, zj, f]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}</div><div class="c-fx">${f.map(([k, [lo, hi]]) => `${esc(famJa(k))}<small>（${lo === hi ? lo : `${lo}〜${hi}`}）</small>`).join('・')}</div></div>`).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}training.html">自主訓練の一覧</a><a href="${BASE}exp.html">レベル上げと経験値</a><a href="${BASE}mob/index.html">モンスターの系統（弱点・技）</a><a href="${BASE}skill.html">スキル</a><a href="${BASE}maps/index.html">地図</a></p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   return { rows, bands: B.length, urls: [`${ORIGIN}/level.html`], tile: tile(`${BASE}level.html`, 'レベルから敵とエリアを探す（狩り場）', B.length, '狩', 'ex hot') };
 }
 
@@ -148,7 +148,7 @@ ${detectHtml(d.k, { esc, BASE })}${resH}${skH}${blH}${mobH}${nmH}${sib.length ? 
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="fam" placeholder="系統の名前・属性で絞る（例：ゴブリン・ラビット・氷）"></div>
 <div class="tbl simple2" id="fam"><div class="r h"><div class="c-n">系統</div><div class="c-fx">効きやすい属性・載せている中身</div></div>${g.map(([e, l], i) => `<div class="band" id="eco-${i}" data-band="${esc(e)}">${esc(e)} <span>${l.length}系統</span></div>${l.map(d => `<div class="r" data-id="${d.k}"><div class="c-n">${a(d)}<small>${[d.ja === enName(d.k) ? '' : enName(d.k), (FJ.alias || {})[d.k] || ''].filter(Boolean).map(esc).join('・')}</small></div><div class="c-fx">${[weak(d).length ? `<b>${weak(d).join('・')}</b>属性が効きやすい` : '', d.res ? '耐性の表' : '', new Set([...d.sk, ...d.nsk]).size ? `技${names(new Set([...d.sk, ...d.nsk])).length}種類` : '', d.mob.size ? `いるエリア${d.mob.size}` : '', d.n ? `NM${d.n}体` : ''].filter(Boolean).join(' ／ ') || '—'}</div></div>`).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}mob-detect.html">敵の感知と、絡まれるレベル差</a><a href="${BASE}mob-resist.html">耐性を1つの表で見比べる</a><a href="${BASE}monster-abilities.html">モンスターの技の一覧</a><a href="${BASE}nm-lottery.html">抽選で湧くNM</a><a href="${BASE}magic/blue.html">青魔法の一覧</a></p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   // 技の一覧と耐性の一覧の系統の名前から、ここへ入れるようにする
   const byJa = new Map(list.map(d => [esc(d.ja), d.k])); let link = 0;
   for (const [f, re, to] of [['monster-abilities.html', /<span class="fam">([^<]*)<\/span>/g, (k, n) => `<a class="fam" href="${BASE}mob/${k}.html">${n}</a>`], ['mob-resist.html', /(?<=<tr><th>)([^<]+)/g, (k, n) => `<a href="${BASE}mob/${k}.html">${n}</a>`]]) {

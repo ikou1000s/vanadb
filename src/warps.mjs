@@ -46,7 +46,7 @@ ${table('whp', W.hp, x => `<b>#${x[2]}</b> ${spot(x[4], x[5])}${x[3] ? `・${MAR
 <h2 id="survival" data-a="Survival Guide・活動支援本・ワープ">サバイバルガイドの場所</h2><p>2013年11月に追加された、黒い本の形のオブジェクトです。${W.sg.length}エリアに1か所ずつあり、ダンジョンでは入口の近くに多くあります。</p>
 ${table('wsg', W.sg, x => spot(x[2], x[3]))}
 <p class="note">「地図2」などの番号は、ゲームの中のメニュー「マップ」で見る地図の番号です。マス目と料金は「FF11用語辞典」の Home Point・Survival Guide の記事を参考に、有志が公開しているゲームのデータ（GPLv3）にもある場所だけを載せています。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: W.hp.length + W.sg.length };
 }

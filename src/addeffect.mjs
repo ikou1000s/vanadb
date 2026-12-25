@@ -32,7 +32,7 @@ export function writeAddEffect({ items, desc, hasPage, catOf, head, foot, esc, B
 <div class="row"><label>効果・名前</label><input type="search" class="tfilter" data-for="ade" placeholder="効果や武器の名前の一部で絞る（例：吸収・スタン・短剣）"></div>
 <div class="tbl simple2" id="ade"><div class="r h"><div class="c-n">追加効果</div><div class="c-fx">武器の種類と名前</div></div>${L.map(([ja, id, , l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種類</span></div>${l.map(([k, x]) => `<div class="r"><div class="c-n"><b>${esc(k)}</b><small>${x.length}品</small></div><div class="c-fx">${cell(x)}</div></div>`).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}search.html">性能で探す</a><a href="${BASE}enchant.html">使うと効果が出る装備</a><a href="${BASE}rema.html">レリック・ミシックなどの武器</a></p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'addeffect.html'), html);
   return { count: all.size, kinds: by.size, by: L.map(g => g[0] + g[3].length).join('・'), urls: [`${ORIGIN}/addeffect.html`], tile: tile(`${BASE}addeffect.html`, '追加効果の付く武器（HP吸収・睡眠など）', all.size, '追', 'ex hot') };
 }

@@ -44,7 +44,7 @@ ${tbl('いつ', '効果（その合成だけ）', row('付けている間', 'ス
 ${C.map(craft).join('')}
 <p class="same">${a('craftguild.html', '合成ギルドの場所・合成サポート')}${a('guild.html', 'ギルドポイント')}${a('enchant.html', '使うと効果が出る装備')}${a('mb.html', '連携の早見表')}</p>
 <p class="note">「FF11用語辞典」のエスカッション・職人ポイント・合成（目標）・クロモリ板・Synthesis Focuser II の記事と、FFXIclopedia（<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の Escutcheons が元です。2回目の強化までの材料とポイント、担当の人は両方で一致しました。精魂度の上がる量は FFXIclopedia、3回目からの課題とポイントは用語辞典だけが元です。職人ポイントの合計はこのサイトで足した数です。公式では確かめていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('エスカッション：見つからない名前', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: C.length, tile: tile(`${BASE}${rel}`, 'エスカッション（合成職人の盾）の作り方', C.length, '盾', 'ex') };

@@ -25,7 +25,7 @@ export function writeAbyssea({ SITE, DATA, ROOT, items, hasPage, mobName, head, 
 <div class="tbl simple2" id="abl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">出し方と手に入る物</div></div>${zs.map(z => { const l = L.filter(x => x.z === z); return `<div class="band" id="z${z}" data-band="${esc(zj(z))}">${esc(zj(z))} <span>${l.length}件</span></div><div class="r com"><div class="c-n"><b>${a(`maps/${z}.html`, 'このエリアの地図')}</b></div><div class="c-fx">レベル・弱点・落とす物の全部は、地図のページにあります。</div></div>${l.map(row).join('')}`; }).join('')}</div>
 <p class="same">${a('gear/abyssea.html', 'アビセアの装備を性能で見比べる')}${a('ki/abyssea.html', 'アビセアのだいじなもの')}${a('mission/abyssea.html', 'アビセアのミッション')}${a('contents.html#abyssea', 'アビセアとは')}</p>
 <p class="note">名前・出し方・主な戦利品・アートマは「FF11用語辞典」の各エリアの記事、渡す品を落とす敵は有志が公開しているゲームのデータ（GPL-3.0）が元です。品やだいじなもので呼ぶNMのうち、両方の元にある${ok + 1}体を照らし、${ok}体で一致しました。だいじなものをくれるNMの一部は外のウィキ（FFXIclopedia・CC BY-SA 3.0）から足しました。戦利品は主な物だけです。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('アビセアNM：見つからない', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: L.length, tile: tile(`${BASE}${rel}`, 'アビセアNMの一覧（出し方・戦利品）', L.length, '淵', 'ex') };

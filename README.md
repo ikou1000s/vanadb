@@ -211,3 +211,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## モンスターの技の説明の順番（src/mobskill.mjs・2026-12-25〜）
 - 用語辞典の表（src/mobskill_ffo.json・tools/mobskill/ffo.mjs）→ 公開データ（src/mobskill_fx.json・tools/mobskill/make.mjs）→ 手で書いた文（src/mobskill_hand.json）
+
+## 食事の「効果ごとの上位」・読み込み番号（2026-12-25・Addness fc1958b6）
+- food.html：何も選んでいない時は「効果ごとの上位」（src/foodtop.mjs・自動）を出し、効果か名前を選ぶと src/food.js の一覧に替わる。上位の表は最初から本文にあるので、検索からも読める
+- css・js の `?v=` はファイルごと（VER['food.js'] の形）。全部の合算にすると、1つ直すたびに全ページの読み込み先が変わる
+- 魔法：プレイヤーが覚えられず、本文が300字に満たないページは検索に載せない（36ページ。build.mjs。中身が増えれば自動で戻る）

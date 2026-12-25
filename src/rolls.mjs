@@ -17,7 +17,7 @@ export function writeRolls({ SITE, ROOT, lsb, jobOf, head, foot, esc, BASE, ORIG
 ${G.map(([k, n]) => { const L = l.filter(r => r.g === k); return L.length ? `<h3 id="${k}">${n} <span class="cnt">${L.length}種</span></h3>${tbl(L)}` : ''; }).join('')}
 <h2 id="rule">ロールの決まり</h2><ul>${D.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 <p class="same">${a('job/cor.html', 'コルセアのページ')}${a('ability/index.html', 'アビリティの一覧')}${a('abgear.html', 'アビリティを強化する装備')}</p>
-<p class="note">${esc(D.note)}</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+<p class="note">${esc(D.note)}</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: l.length, tile: tile(`${BASE}${rel}`, 'ファントムロールの出目と効果', l.length, '賽', 'ex hot') };
 }

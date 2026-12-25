@@ -48,7 +48,7 @@ export function writeMogGarden({ SITE, DATA, items, hasPage, head, foot, esc, BA
   const row = (n, v, id = '', sm = '') => `<div class="r"${id ? ` id="${id}"` : ''}><div class="c-n"><b>${n}</b>${sm ? `<small>${sm}</small>` : ''}</div><div class="c-fx">${v}</div></div>`;
   const tbl = (h1, h2, b, id = '') => `<div class="tbl simple2"${id ? ` id="${id}"` : ''}><div class="r h"><div class="c-n">${h1}</div><div class="c-fx">${h2}</div></div>${b}</div>`;
   const fbox = id => `<div class="filters"><div class="row"><label>名前</label><input type="search" class="tfilter" data-for="${id}" placeholder="名前の一部で絞る"></div></div>`;
-  const page = (rel, title, desc, body) => fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide">${body}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+  const page = (rel, title, desc, body) => fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide">${body}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   const byRank = l => { const o = new Map(); for (const [, id, r, only] of l) { if (!o.has(r)) o.set(r, []); o.get(r).push(il(id) + (only ? '<span class="nl">△</span>' : '')); } return [...o].sort((x, y) => x[0] - y[0]); };
   const fert = l => tbl('肥料', '効き目と、もらい方', l.map(([n, e, c]) => row(nl(n), `<div>${e}</div><div><small>もらい方</small> ${c}</div>`)).join(''));
   const S = '同盟戦績', star = n => `・星のきらめき${n}個`;

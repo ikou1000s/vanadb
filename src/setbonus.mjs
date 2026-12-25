@@ -38,7 +38,7 @@ export function writeSetBonus({ items, desc, hasPage, head, foot, esc, BASE, ORI
 <div class="row"><label>効果・名前</label><input type="search" class="tfilter" data-for="setb" placeholder="効果や名前の一部で絞る（例：ヘイスト・リフレシュ・フラマ）"></div>
 <div class="tbl simple2" id="setb"><div class="r h"><div class="c-n">付く効果</div><div class="c-fx">その効果が書かれている装備（1行に1シリーズ）</div></div>${L.map(([ja, id, , l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種類</span></div>${l.map(([k, x]) => `<div class="r"><div class="c-n"><b>${show(k)}</b><small>${x.length}品</small></div><div class="c-fx">${cell(x)}</div></div>`).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}gear/index.html">装備をシリーズ・コンテンツから探す</a><a href="${BASE}search.html">性能で探す</a><a href="${BASE}augstat.html">オーグメントから探す</a></p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'setbonus.html'), html);
   return { count: n, kinds: by.size, by: L.map(g => g[0] + g[3].length).join('・'), urls: [`${ORIGIN}/setbonus.html`], tile: tile(`${BASE}setbonus.html`, '揃えると効果が付く装備（コンビネーション）', n, '揃', 'ex hot') };
 }

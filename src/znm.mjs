@@ -57,7 +57,7 @@ export function writeZnm({ SITE, DATA, ROOT, items, hasPage, mobsData, mobName, 
 <div class="tbl simple2" id="znl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">トリガー・場所・もらえる物</div></div>${LINES.map((x, i) => `<div class="band" id="l${i}" data-band="${esc(x[0])}">${esc(x[0])} <span>${x[3].length}件</span></div>${x[3].map(row).join('')}`).join('')}<div class="band" id="l3" data-band="最後">最後 <span>1件</span></div>${row(LAST)}</div>
 <p class="same">${a('gear/znm.html', '花鳥風月の装備を性能で見比べる')}${a('rema.html#mythic', 'ミシックウェポンの一覧')}${a('currency.html', '通貨とポイント')}${a('contents.html#zeni', 'バトルコンテンツの入口')}</p>
 <p class="note">名前・割符・決まりは「FF11用語辞典」の花鳥風月と割符の記事、場所・レベル・装備は有志が公開しているゲームのデータ（GPL-3.0）と外のウィキ（FFXIclopedia・CC BY-SA 3.0）が元です。トリガー・渡す品・割符の対応は、2つの元で全部一致しました。装備の出やすさは載せていません。公式では確かめていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('花鳥風月：見つからない名前', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: N, tile: tile(`${BASE}${rel}`, '花鳥風月（ゼニNM）の進め方', N, '花', 'ex') };

@@ -45,7 +45,7 @@ export function writeRegimes({ SITE, DATA, ROOT, head, foot, esc, BASE, ORIGIN, 
 <div class="tbl simple2" id="tr1"><div class="r h"><div class="c-n">ページ</div><div class="c-fx">倒す相手　／　経験値</div></div>${zlist(1)}</div>
 <p class="same">${a('level.html', 'レベルから敵とエリアを探す')}${a('exp.html', 'レベル上げと経験値')}${a('mob/index.html', 'モンスターの系統（弱点・技）')}${a('trust.html', 'フェイス')}</p>
 <p class="note">有志が公開しているゲームのデータ（GPL-3.0）と「FF11用語辞典」の自主訓練の記事を、全ページで突き合わせました。倒す数は3ページを除いて一致しています。経験値が違う${diff}ページは、両方の値を書いています（後のバージョンアップで変わった可能性があります）。本の場所と決まりは「FF11用語辞典」を参考にしました。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], zones: A.length, count: all.length, tile: tile(`${BASE}${rel}`, '自主訓練の一覧（レベル別の対象と経験値）', all.length, '練', 'ex hot') };
 }

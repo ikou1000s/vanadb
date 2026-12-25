@@ -16,7 +16,7 @@ export function writeExtra(ctx) {
   const jobById = new Map(JOB_LIST.map(j => [j.id, j]));
   const filterBox = id => `<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="${id}" placeholder="名前の一部で絞る（日本語・英語）"></div>`;
   const page = (rel, title, desc, h1, cnt, body, scripts = true) => write(rel, head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`)
-    + `<main class="wide">${crumb(esc(h1))}<h1>${esc(h1)} <span class="cnt">${cnt}</span></h1>${body}</main>${scripts ? `<script src="${BASE}list.js?v=${VER}"></script>` : ''}` + foot);
+    + `<main class="wide">${crumb(esc(h1))}<h1>${esc(h1)} <span class="cnt">${cnt}</span></h1>${body}</main>${scripts ? `<script src="${BASE}list.js?v=${VER['list.js']}"></script>` : ''}` + foot);
   const counts = {};
 
   // 称号（チェックリスト）

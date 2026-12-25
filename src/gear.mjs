@@ -188,7 +188,7 @@ ${ilChips(list)}
 <p class="none" hidden>この条件に合う装備はありません。</p>
 ${src}
 <h2>ほかのコンテンツの装備</h2>${cnav(key)}
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
 
   // ── リンバスの免罪装備：まとめのページの見本。一式を1枚の表で（src/settable.mjs）。段階とジョブはボタンで切り替え
@@ -243,7 +243,7 @@ ${jobChips}
 <div class="tbl" data-ck="eq">${tableHead}${l.map(s => `<div class="band" id="${s.id}" data-band="${s.id}">${esc(s.name)} <span>${s.list.length}件</span><small class="era">${esc(s.w)}・${s.lv}</small></div>${s.list.map(rowHtml).join('')}`).join('')}</div>
 <p class="none" hidden>この条件に合う装備はありません。</p>
 <p class="note">シリーズは、英語名の頭の語が同じで、5部位のうち3部位以上ある防具です。まれに、名前の頭が同じだけの別の装備が混ざります。見た目が同じ装備は「<a href="${BASE}looks/series-il.html">見た目をシリーズで探す</a>」、ジョブごとの専用装束は「<a href="${BASE}jobsets.html">AF・レリック・エンピリアン装束</a>」にもまとめています。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
 
   // ── 入口

@@ -157,7 +157,7 @@ ${GROUPS.map(([k, ja, note, l]) => `<div class="band" id="c-${k}" data-band="${j
 <div class="band" id="c-emote" data-band="感情表現">感情表現 <span>${emotes.length}件</span></div><div class="cnote">キャラが動きで気持ちを表します。後ろに「motion」を付けると文を出さずに動きだけ、相手をターゲットしているとその人に向けて行います。</div>
 ${emotes.map(e => row([`/${e}`, EMO_JA[e] || '', ''])).join('')}</div>
 <p class="note">コマンドの名前と働きは公式のゲームマニュアルを手本にしています（説明文はこのサイトでまとめた物）。外部ツールのコマンドは載せていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'commands.html'), html);
   return { urls: [`${ORIGIN}/commands.html`], count: n };
 }

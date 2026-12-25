@@ -51,7 +51,7 @@ export function writeEnchant({ items, desc, hasPage, acqShort, JOB_LIST, head, f
 <div class="tbl simple2" id="enc"><div class="r h"><div class="c-n">装備</div><div class="c-fx">効果／使える回数と時間／入手</div></div>${L.map(([ja, id, a, , l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}品</span></div>${l.sort((x, y) => wait(x) - wait(y) || (x[1].level || 0) - (y[1].level || 0) || x[0] - y[0]).map(row).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}travel.html">移動の手段</a><a href="${BASE}exp.html">レベル上げと経験値</a><a href="${BASE}latent.html">条件つきで効く装備</a></p>
 <p class="src">効果はゲーム内の性能の文、回数と時間は有志が公開しているデータからです。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'enchant.html'), html);
   return { count: all.length, miss, by: L.map(g => g[0] + g[4].length).join('・'), urls: [`${ORIGIN}/enchant.html`], tile: tile(`${BASE}enchant.html`, '使うと効果が出る装備（テレポ・経験値の指輪など）', all.length, '使', 'ex hot') };
 }

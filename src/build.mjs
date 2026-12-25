@@ -103,7 +103,7 @@ const SITE_SHORT = 'FF11 ヴァナDB';
 const ORIGIN = 'https://vanadb.com';
 const BASE = '/'; // 独自ドメインの直下に置く前提
 // css・js の中身が変わった時だけ変わる印（2026-12-25。前は組み立てのたびに変えていて、Google の読み取りの約2割が同じ css・js の読み直しになっていた）
-const VER = (() => { const h = createHash('md5'); for (const f of fs.readdirSync(new URL('./', import.meta.url)).filter(f => /\.(js|css)$/.test(f)).sort()) h.update(f + '\n' + fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')); return h.digest('hex').slice(0, 8); })();
+const VER = Object.fromEntries(fs.readdirSync(new URL('./', import.meta.url)).filter(f => /\.(js|css)$/.test(f)).map(f => [f, createHash('md5').update(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 8)])); // ファイルごと（12/25。全部の合算だと、1つ直すたびに全ページの読み込み先が変わる）
 const ADSENSE = 'ca-pub-4200741999536694'; // ブログと同じAdSense（ikou1000s）
 const GA4 = 'G-EVZ5W27DWW'; // Google アナリティクス（ikou1000s・アカウント「ヴァナDB」a417697129・プロパティ vanadb.com p566218570）の測定ID。空なら入れない
 const GA4_TAG = GA4 ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4}');</script>` : '';
@@ -407,9 +407,9 @@ const head = (title, description, canonical) => `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
 ${canonical ? `<meta property="og:type" content="website"><meta property="og:site_name" content="FF11 ヴァナDB"><meta property="og:locale" content="ja_JP"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORIGIN}/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta name="twitter:card" content="summary">
-` : ''}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&text=%E3%83%B4%E3%82%A1%E3%83%8ADB&display=swap"><link rel="stylesheet" href="${BASE}style.css?v=${VER}">
+` : ''}<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800&text=%E3%83%B4%E3%82%A1%E3%83%8ADB&display=swap"><link rel="stylesheet" href="${BASE}style.css?v=${VER['style.css']}">
 <link rel="icon" href="${BASE}favicon.ico" sizes="48x48"><link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png"><link rel="manifest" href="${BASE}site.webmanifest"><meta name="theme-color" content="#14254a">
-${GA4_TAG}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script><script src="${BASE}find.js?v=${VER}" defer></script></head><body>
+${GA4_TAG}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script><script src="${BASE}find.js?v=${VER['find.js']}" defer></script></head><body>
 <header class="top"><div class="in"><a class="brand" href="${BASE}"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="13" fill="#132a55"/><rect x="2.5" y="2.5" width="59" height="59" rx="11" fill="none" stroke="#e5c46b" stroke-width="3.5"/><g transform="translate(32 32)"><polygon points="0,-25 -13,-6 0,-1" fill="#bfe8ff"/><polygon points="0,-25 13,-6 0,-1" fill="#7cc6ff"/><polygon points="-13,-6 0,-1 0,25" fill="#4d9fe8"/><polygon points="13,-6 0,-1 0,25" fill="#2a6fc4"/><polygon points="0,-25 -13,-6 0,25 13,-6" fill="none" stroke="#e9f7ff" stroke-width="2" stroke-linejoin="round"/></g></svg><span class="bn">ヴァナ<b>DB</b></span><small>FF11 データベース<i>VANA'DIEL DATABASE</i></small></a><span class="asof">データ ${esc(asof.date)} 時点（${esc(asof.note)}）</span><form class="hfind" action="${BASE}find.html" method="get" role="search"><span class="hf-ic" aria-hidden="true"></span><input name="q" type="search" placeholder="名前で探す（装備・アイテム・魔法・クエスト…）" autocomplete="off" aria-label="名前で探す"><button type="submit">探す</button></form></div>
 <nav class="gnav"><a class="new" href="${BASE}#new">新装備・新アイテム</a><a href="${BASE}#job">ジョブ別</a><a href="${BASE}#weapon">武器</a><a href="${BASE}#armor">防具</a><a href="${BASE}#items">アイテム</a><a href="${BASE}#synth">合成</a><a href="${BASE}#ki">だいじなもの</a><a href="${BASE}#magic">魔法</a><a href="${BASE}#ws">スキル・成長性</a><a href="${BASE}#quest">ミッション・クエスト</a><a href="${BASE}#map">地図</a><a href="${BASE}#more">そのほか</a></nav></header>`;
 const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム内の表記です。直してほしい所や、ほしい機能があれば <a href="${BASE}report.html">要望・修正・改善を送る</a></p>
@@ -721,7 +721,7 @@ ${jobChips}
 <nav class="bands">${groups.map(([label, l]) => `<a href="#${encodeURIComponent(label)}" data-band="${esc(label)}">${esc(label)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl" data-ck="eq">${tableHead}${groups.map(([label, l]) => `<div class="band" id="${esc(label)}" data-band="${esc(label)}">${esc(label)} <span>${l.length}件</span></div>${l.map(rowHtmlAcq).join('')}`).join('')}</div>
 <p class="none" hidden>このジョブが装備できる物はありません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
 }
 function catNav(current) {
   const a = ([key, ja]) => key === current ? `<b>${esc(ja)}</b>` : `<a href="${BASE}list/${key}.html">${esc(ja)}</a>`;
@@ -746,7 +746,7 @@ fs.writeFileSync(path.join(SITE, 'new.html'), head(`FF11の新装備・新アイ
   `FF11のバージョンアップごとに増えた装備とアイテムの一覧（${updates.map(u => u.label).slice(0, 3).join('・')}など）。毎日自動で更新しています。`, `${ORIGIN}/new.html`)
   + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 新装備・新アイテム</p><h1>新装備・新アイテム</h1>
 <p class="lead">バージョンアップごとに、ゲームのデータに増えた物を「装備」と「アイテム（装備以外）」に分けて並べています。データは毎日自動で取り込んでいます（${esc(asof.note)}）。</p>
-${updates.map(u => updateBlock(u, true)).join('')}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+${updates.map(u => updateBlock(u, true)).join('')}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
 
 // ── ジョブ別のページ：部位ごとの一覧（そのジョブで絞った一覧へ）と、部位×性能の件数
 const ROLE = {
@@ -850,7 +850,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
 <div id="list" class="tbl"></div>
 <p class="more"><button id="more" hidden>もっと見る</button></p>
 <noscript><p>絞り込みにはJavaScriptが要ります。</p></noscript>
-</main><script src="${BASE}app.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}app.js?v=${VER['app.js']}"></script>` + foot);
 
 // ── トップ：最新の枠 → 防具 → 武器 → ジョブ別 → 性能で探す
 const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足', neck: '首', waist: '腰', back: '背', ear: '耳', ring: '指', shield: '盾', h2h: '拳', dagger: '短', sword: '剣', gsword: '大', axe: '斧', gaxe: '鉞', scythe: '鎌', polearm: '槍', katana: '刀', gkatana: '太', club: '棍', staff: '杖', archery: '弓', marksmanship: '銃', throwing: '投', wind: '笛', string: '琴', handbell: '鈴', fishing: '竿', ammo: '矢', grip: '握' };
@@ -1016,7 +1016,7 @@ ${homeSec(more.home, 'magic')}
 ${qs2.home}
 ${mp.home}
 ${groupMore(ex.home.replace(/<a class="tile[^"]*" href="[^"]*\/(merits|jobpoints|traits)\.html">.*?<\/a>/g, '').replace('</div></section>', tile(`${BASE}start.html`, 'はじめての人・復帰した人の道しるべ', sg.count, '道', 'ex hot') + tile(`${BASE}daily.html`, '日課・週課のまとめ', dl.count, '課', 'ex') + tile(`${BASE}gobbie.html`, 'ゴブリンの不思議箱とダイヤルキー', gb.count, '箱', 'ex') + tile(`${BASE}worldtransfer.html`, 'ワールド移転のやり方と料金', wt.count, '転', 'ex') + tile(`${BASE}config.html`, 'コンフィグ（設定）の項目まとめ', cf.count, '設', 'ex') + tile(`${BASE}commands.html`, 'テキストコマンド', cm.count, '／', 'ex hot') + (ct.count ? tile(`${BASE}contents.html`, 'バトルコンテンツの入口', ct.count, '戦', 'ex') : '') + (wp.count ? tile(`${BASE}warps.html`, 'ホームポイントとサバイバルガイド', wp.count, '跳', 'ex') : '') + tile(`${BASE}time.html`, '曜日と時間・月齢', tm.count, '時', 'ex') + tile(`${BASE}currency.html`, '旧貨幣・ログインポイント・同盟戦績', cu.count, '貨', 'ex') + (dg.count ? tile(`${BASE}dig.html`, 'チョコボの穴掘り', dg.count, '掘', 'ex') : '') + tile(`${BASE}chocobo.html`, 'チョコボ育成', ra.count, '育', 'ex') + tile(`${BASE}season.html`, '季節のイベント', se.count, '季', 'ex') + tile(`${BASE}fame.html`, '名声の上げ方と名声ランク', fa.count, '名', 'ex') + tile(`${BASE}caps.html`, '能力の上限（キャップ）', cp.count, '限', 'ex') + tile(`${BASE}subjob.html`, 'サポートジョブ・ジョブの取り方', sj.count, '副', 'ex') + tile(`${BASE}travel.html`, '移動手段とワープのまとめ', tv.count, '移', 'ex') + tile(`${BASE}storage.html`, '収納の種類と増やし方', sto.count, '納', 'ex') + tile(`${BASE}trust.html`, 'フェイスの呼べる数と使い方', tg.count, '盟', 'ex') + tile(`${BASE}exp.html`, 'レベル上げと経験値', xp.count, '経', 'ex') + tile(`${BASE}skill.html`, 'スキルの上限とスキル上げ', sk.count, '技', 'ex') + tile(`${BASE}status.html`, '状態異常の効果と治し方', st.count, '治', 'ex') + tile(`${BASE}genkai.html`, '限界突破クエスト（レベル上限）', gk.count, '破', 'ex') + au.home + lk.home + ls.home + (hd.weather ? tile(`${BASE}weather.html`, '天候が出やすいエリア', hd.weather, '天', 'ex') : '') + (hd.helm ? tile(`${BASE}helm.html`, '採集で取れる物（伐採・採掘ほか）', hd.helm, '採', 'ex') : '') + (hd.garden ? tile(`${BASE}garden.html`, '栽培で取れる物', hd.garden, '栽', 'ex') : '') + (hd.steal ? tile(`${BASE}steal.html`, 'ぬすむで取れる物', hd.steal, '盗', 'ex') : '') + (hd.lot ? tile(`${BASE}nm-lottery.html`, '抽選で湧くNM（PH・確率）', hd.lot, 'NM', 'ex') : '') + (hd.special ? tile(`${BASE}nm-special.html`, '天候・月・時間で出るNM', hd.special, '天', 'ex') : '') + (hd.roe ? tile(`${BASE}roe-nm.html`, 'エミネンスで倒すNM', hd.roe, 'エ', 'ex') : '') + '</div></section>'))}
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
 
 
 // このサイトについて（運営者・データ・プライバシーポリシー・お問い合わせ）
@@ -1153,6 +1153,10 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
     const rate = thinSet.size / pages.length;
     if (rate < 0.3 || rate > 0.7) throw new Error(`検索から外すアイテムの割合が想定外（${(rate * 100).toFixed(0)}%）。条件かデータを確かめる`);
   }
+  // 魔法：プレイヤーが覚えられず（敵専用・使われていない段）、中身が300字に満たないページは検索に載せない（12/25）。中身が増えれば自動で戻る
+  { let n = 0; const keepS = u => { const f = path.join(SITE, u.slice(ORIGIN.length + 1)), h = fs.readFileSync(f, 'utf8'), t = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      if (t.length >= 300 || !/覚えるジョブとLv<\/span><span class="lvs"><span class="nl">—/.test(h)) return; fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">')); thinSet.add(u); n++; };
+    for (const u of new Set(more.urls)) if (/\/spell\/\d+\.html$/.test(u)) keepS(u); console.log('検索から外した魔法', n); if (n > 100) throw new Error('検索から外す魔法が多すぎる ' + n); }
   const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {

@@ -505,7 +505,7 @@ ${weapons.map(([id, l]) => maxOf(l).map((t, i) => { const [n, first] = steps(t);
 <p>候補のうちいくつかが付きます（どれが付くか・いくつになるかはランダム）。値は、付く時の最大の値です。</p>
 <div class="tbl aug"><div class="r h"><div class="c-n">装備</div><div class="c-lv">エリア</div><div class="c-fx">候補（最大の値）</div></div>
 ${px.map(p => `<div class="r" data-id="${p.id}"><div class="c-n">${ilink(p.id)}<small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-lv">${esc(zone(p.zone))}</div><div class="c-fx">${MAX}${p.augs.map(x => `<span class="aug" title="${esc(range(x))}">${esc(ja(x[4], x[0]))}</span>`).join(' ')}</div></div>`).join('')}</div>
-<p class="note">メイジャンの試練とアビセアの箱の元データ：有志が公開しているデータ。英語の表記を、ゲーム内の日本語の略し方（攻・飛攻・D・隔など）に置き換えています。字にマウスを乗せると元の英語が出ます。今のゲームと違う所があり得ます（試練の番号・回数は参考）。</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+<p class="note">メイジャンの試練とアビセアの箱の元データ：有志が公開しているデータ。英語の表記を、ゲーム内の日本語の略し方（攻・飛攻・D・隔など）に置き換えています。字にマウスを乗せると元の英語が出ます。今のゲームと違う所があり得ます（試練の番号・回数は参考）。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   const home = tile(`${BASE}augment.html`, 'オーグメント', tr.length + px.length + ody.length + nol.length + NS.length + uni.length + obo.length + obJ.length, '強', 'ex');
   return { home, urls: [`${ORIGIN}/${rel}`], count: tr.length + px.length + ody.length + nol.length + NS.length + uni.length + obo.length + obJ.length, byItem, pageHtml };

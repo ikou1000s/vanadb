@@ -32,7 +32,7 @@ ${g(['もらえる物', 'ポイント', 'メモ'], [[`${il('メタモルバル�
 <h2 id="call" data-a="フェローを呼べるエリア・フェローの制限時間・フェローが帰る・シグナルパール">呼べる場所と時間</h2>
 <ul><li>街・飛空艇・バトルフィールドのあるエリア・トゥー・リア・ルモリア・アビセアでは呼べません。</li><li>過去の世界では、ソロムグ原野〔Ｓ〕の禁断の口から一度現代へ戻ると、呼べるようになります。</li><li>アトルガンでは、ワジャーム樹林・バフラウ段丘・ゼオルム火山・エジワ蘿洞・カダーバの浮沼で呼べます。</li><li>自分とフェローも入れて、パーティは6人までです。</li><li>一緒にいられるのは90分からです。親密度とフェローポイントで延びます。倒した敵の数でも帰ります。</li><li>レベルシンクやレベル制限を受けると帰ります。</li></ul>
 <p class="same">${a('trust.html', 'フェイスの呼べる数と使い方')}${a('quest/jeuno.html', 'ジュノのクエスト')}${a('exp.html', 'レベル上げと経験値')}</p>
-<p class="note">「FF11用語辞典」の記事が元です。レベル上限のクエストの条件と、親密度の上限は、<a href="https://ffxiclopedia.fandom.com/wiki/Adventuring_Fellow" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）とも一致しました。要る親密度・ポイント・戦い方は、用語辞典だけが元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+<p class="note">「FF11用語辞典」の記事が元です。レベル上限のクエストの条件と、親密度の上限は、<a href="https://ffxiclopedia.fandom.com/wiki/Adventuring_Fellow" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）とも一致しました。要る親密度・ポイント・戦い方は、用語辞典だけが元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], tile: tile(`${BASE}${rel}`, 'フェローの始め方とレベル上限', 9, '友', 'ex') };
 }

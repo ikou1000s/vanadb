@@ -34,7 +34,7 @@ ${sec('chest', 'chest', '12月のNM（蜘騎士の箱）', '2026年12月のNM・
 ${sec('box', 'box', '8月のNM（蜘騎士の古箱）', '2026年8月のNM・アドゥリンのフィールドのNM')}
 <p class="same">${a('trust-ascend.html', 'セレスタイトの一覧')}${a('new.html', '新装備・新アイテム')}${a('nm-special.html', '天候・月・時間で出るNM')}</p>
 <p class="note">箱の決まりは、公式の「2026.8.12」「2026.12.10」のバージョンアップ情報が元です。NMの場所・出し方・出す品とカギの値段は「FF11用語辞典」の記事が元で、12月の装備20品を出すNMは FFXIclopedia とも一致しました。出やすさは分かりません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: 24, tile: tile(`${BASE}${rel}`, 'アドゥリンの新しいNMと箱', 24, '蜘', 'ex') };
 }

@@ -37,7 +37,7 @@ export function writeCondGear({ items, desc, hasPage, head, foot, esc, BASE, ORI
 <div class="row"><label>条件・性能・名前</label><input type="search" class="tfilter" data-for="cog" placeholder="条件や性能の一部で絞る（例：レイヴ・夜間・対ドラゴン）"></div>
 <div class="tbl simple2" id="cog"><div class="r h"><div class="c-n">条件</div><div class="c-fx">付く性能と、その装備</div></div>${L.map(([ja, id, , l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種類</span></div>${l.map(([k, m]) => `<div class="r"><div class="c-n"><b>${esc(k)}</b><small>${size(m)}品</small></div><div class="c-fx">${cell(m)}</div></div>`).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}latent.html">条件つきで効く装備（潜在能力など）</a><a href="${BASE}abgear.html">アビリティ・特性・魔法を強化する装備</a><a href="${BASE}search.html">性能で探す</a></p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'condgear.html'), html);
   return { count: all.size, kinds, by: L.map(g => g[0] + g[3].length).join('・'), urls: [`${ORIGIN}/condgear.html`], tile: tile(`${BASE}condgear.html`, '決まった条件で強くなる装備（場所・曜日・相手）', all.size, '条', 'ex hot') };
 }

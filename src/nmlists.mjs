@@ -18,7 +18,7 @@ export function writeNmLists({ SITE, DATA, ROOT, items, hasPage, head, foot, esc
   const band = (id, t, c) => `<div class="band" id="${id}" data-band="${esc(t)}">${esc(t)} <span>${c}件</span></div>`, filt = (id, ex) => `<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="${id}" placeholder="${ex}"></div>`;
   const pos = l => { const g = new Map(); for (const [m, p] of l) { if (!g.has(m)) g.set(m, []); g.get(m).push(p); } return [...g].map(([m, p]) => (m ? `地図${m}枚目の ` : '') + p.join('・')).join('、'); };
   const src = '名前・場所・数値・戦利品は「FF11用語辞典」の記事が元です。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。', out = [], urls = [];
-  const page = (rel, title, desc, h1, cnt, body, label, ic) => { fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide"><p class="crumb">${a('', 'トップ')} › ${h1}</p><h1>${h1} <span class="cnt">${cnt}</span></h1>\n${body}\n</main><script src="${BASE}list.js?v=${VER}"></script>` + foot); urls.push(`${ORIGIN}/${rel}`); out.push(tile(`${BASE}${rel}`, label, parseInt(cnt, 10), ic, 'ex')); };
+  const page = (rel, title, desc, h1, cnt, body, label, ic) => { fs.writeFileSync(path.join(SITE, rel), head(`${title}｜${SITE_SHORT}`, desc, `${ORIGIN}/${rel}`) + `<main class="wide"><p class="crumb">${a('', 'トップ')} › ${h1}</p><h1>${h1} <span class="cnt">${cnt}</span></h1>\n${body}\n</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot); urls.push(`${ORIGIN}/${rel}`); out.push(tile(`${BASE}${rel}`, label, parseInt(cnt, 10), ic, 'ex')); };
 
   // ウォンテッド
   const W = J(ROOT, 'wanted.json'), cls = [...new Set(W.map(r => r.cl))].sort((x, y) => x - y), need = c => (c < 99 ? [3, 1000] : c < 119 ? [30, 5000] : [50, 10000]); // src/nmuse.mjs の need と同じ

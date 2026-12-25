@@ -34,7 +34,7 @@ ${g(['自分のレベル', '襲ってこない敵のレベル'], lv)}
 ${g(['言い方（弱い順）', '経験値', '目安'], say)}
 ${ecos.map((e, i) => `<h2 id="d${i}">${esc(e)}</h2>${g(['系統', '視覚', '聴覚', '魔法', '生命', 'アビリティ', '見破り', 'におい', 'メモ'], rows.filter(([m]) => ecoOf(m) === e).map(tr))}`).join('')}
 <p class="same">${a('mob/index.html', 'モンスターの系統の一覧')}${a('level.html', 'レベル上げの場所')}${a('exp.html', 'レベル上げと経験値')}</p>
-<p class="note">「昼」「夜」は、その時間の方が遠くから見つかる敵です。「FF11用語辞典」の感知の表と、有志が公開しているデータを系統ごとに照らしました。食い違う系統は、メモに別の値を書きました。においの追跡、見破り、昼夜の違い、レベル差は用語辞典だけが元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+<p class="note">「昼」「夜」は、その時間の方が遠くから見つかる敵です。「FF11用語辞典」の感知の表と、有志が公開しているデータを系統ごとに照らしました。食い違う系統は、メモに別の値を書きました。においの追跡、見破り、昼夜の違い、レベル差は用語辞典だけが元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: rows.length, tile: tile(`${BASE}${rel}`, '敵の感知と、絡まれるレベル差', rows.length, '眼', 'ex') };
 }

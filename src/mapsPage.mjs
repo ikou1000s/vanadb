@@ -57,7 +57,7 @@ export function writeMaps(ctx) {
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mz" placeholder="エリアの名前の一部で絞る（日本語・英語）"></div>
 <nav class="catnav mreg">${REGIONS.filter(([e]) => [...groups.values()].some(([x]) => x === e)).map(([e]) => `<div><span class="lbl">${e}</span>${[...groups].filter(([, [x]]) => x === e).map(([k, [, ja, zs]]) => `<a href="#mg-${k}">${ja}<span class="cnt">${zs.length}</span></a>`).join('')}</div>`).join('')}</nav>
 <div class="tbl simple mz" id="mz"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">英語名</div><div class="c-x">地図</div></div>${[...groups].map(([k, [era, ja, l]]) => `<div class="band" id="mg-${k}" data-band="${ja}">${ja}<small class="era">${era}</small> <span>${l.length}件</span></div>${l.map(z => `<div class="r"><div class="c-n"><a href="${BASE}maps/${z}.html">${esc(zname(z))}</a></div><div class="c-fx">${esc(zen(z))}</div><div class="c-x">${byZone.get(z).length}枚</div></div>`).join('')}`).join('')}</div>
-${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   urls.push(`${ORIGIN}/${rel}`);
   // エリアごとの地図ページに足す文：地方・隣のエリア（src/world.json の出入り口）・落とすアイテム（data/mobs.json）・釣れる物（lsb.fish）
   const zoneSet = new Set(zones);

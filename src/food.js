@@ -27,6 +27,8 @@
 
   function render() {
     var q = $('fq').value.trim(), ql = q.toLowerCase(), k = cur.k, pet = cur.pet;
+    // 何も選んでいない時は、下の「効果ごとの上位」を見せる（全品を名前の順に並べても探せないため）
+    var idle = !k && !q; $('ftop').hidden = !idle; $('flist').hidden = idle; if (idle) { $('fcount').textContent = ''; $('flist').innerHTML = ''; history.replaceState(null, '', location.pathname + location.hash); return; }
     var list = F.foods.filter(function (f) {
       var m = pet ? f.p : f.s;
       return (!k || m[k]) && (!q || f.n.indexOf(q) >= 0 || (f.e || '').toLowerCase().indexOf(ql) >= 0);

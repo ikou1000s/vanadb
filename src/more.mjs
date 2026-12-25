@@ -9,6 +9,7 @@ import { likeItems } from './likeitems.mjs';
 import { scrollInfo } from './scrollinfo.mjs';
 import { mapShop } from './mapshop.mjs';
 import { fixQuests } from './quest_fix.mjs';
+import { foodTop } from './foodtop.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -117,7 +118,7 @@ export function writeMore(ctx) {
         `FF11の${ja}${list.length.toLocaleString()}件の一覧。名前・説明（ゲーム内の表記）・スタック数と、合成で作れるか・素材として使えるか。` + (pages > 1 ? `${p + 1}/${pages}ページ：${iname(part[0])}〜${iname(part[part.length - 1])}。` : ''), `${ORIGIN}/items/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('アイテム', esc(ja))}<h1>${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>
 ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モグハンスの効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モグハンスで探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
-<div class="tbl items" data-ck="it">${itemHead}${key === 'other' ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? otherBand(grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+<div class="tbl items" data-ck="it">${itemHead}${key === 'other' ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? otherBand(grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     }
   }
   function otherNav(list, grp, pages) {
@@ -170,8 +171,9 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
 <p class="lead">効果のボタンを押すと、その効果が大きい順に並びます。「攻+12%（最大75）」のような割合の物は、上限（最大）の大きい順に並べ、同じなら割合で並べます。ペットへの効果は下の段で選べます。</p>
 <div class="ctl"><div class="row"><label>効果</label><div class="statpick" id="fpick"></div></div>
 <div class="row"><label>名前</label><input id="fq" type="search" placeholder="食事の名前の一部（日本語・英語）"></div></div>
-<p id="fcount" class="count"></p><div id="flist" class="tbl foods"></div></main>
-<script>window.FOOD=${JSON.stringify({ foods, genres: foodGenres, pet: petList }).replace(/</g, '\\u003c')};</script><script src="${BASE}food.js?v=${VER}"></script>` + foot);
+<p id="fcount" class="count"></p><div id="flist" class="tbl foods" hidden></div>
+<div id="ftop">${foodTop({ foods, genres: foodGenres, esc, BASE })}<p class="note">名前の順で全部を見る時は <a href="${BASE}items/food.html">食事の一覧</a>。</p></div></main>
+<script>window.FOOD=${JSON.stringify({ foods, genres: foodGenres, pet: petList }).replace(/</g, '\\u003c')};</script><script src="${BASE}food.js?v=${VER['food.js']}"></script>` + foot);
 
   const foodById = new Map(foods.map(f => [f.i, f]));
   // アイテム1件のページ（作り方・使い道・スクロールの魔法）
@@ -278,7 +280,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
       write(`ki/${key}${p ? '-' + (p + 1) : ''}.html`, head(`だいじなもの：${ja}（${list.length.toLocaleString()}件${pages > 1 ? `・${p + 1}/${pages}` : ''}）｜${SITE_SHORT}`,
         `FF11のだいじなもの「${ja}」${list.length.toLocaleString()}件の一覧。何に使うか・入手方法も（分かる物だけ）。${isM ? '地図を売る人の場所と、2026年4月に下がった今の値段も。' : ''}` + (pages > 1 ? (sl => `${p + 1}/${pages}ページ：${sl[0].ja}〜${sl[sl.length - 1].ja}。`)(list.slice(p * PAGE, (p + 1) * PAGE)) : ''),`${ORIGIN}/ki/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('だいじなもの', esc(ja))}<h1>だいじなもの：${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>${kiNav(c)}${pager(pages, p, `ki/${key}`)}${isM ? MS.top : ''}
-<div class="tbl ki" data-ck="ki"><div class="r h"><div class="c-n">名前</div><div class="c-fx">英語名・説明・入手</div><div class="c-x">用語辞典</div></div>${list.slice(p * PAGE, (p + 1) * PAGE).map(k => `<div class="r" data-id="${k.id}"><div class="c-n"><b>${esc(k.ja)}</b></div><div class="c-fx">${esc(k.en)}${kiF(k.id)}${acqOf(k.id)}</div><div class="c-x"><a href="${ffo(k.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>${isM ? MS.note : ''}${list.slice(p * PAGE, (p + 1) * PAGE).some(k => kiAcq(k.id)) ? '<p class="note">「入手」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Key_Items" rel="noopener" target="_blank">Category:Key Items</a>）の各だいじなもののページにある、クエスト・ミッション・入手の欄を元に、名前を日本語にした物です（分かる物だけ。元の欄が空の物は出していません）。この欄は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。今のゲームと違う所があり得ます。</p>' : ''}${pager(pages, p, `ki/${key}`)}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+<div class="tbl ki" data-ck="ki"><div class="r h"><div class="c-n">名前</div><div class="c-fx">英語名・説明・入手</div><div class="c-x">用語辞典</div></div>${list.slice(p * PAGE, (p + 1) * PAGE).map(k => `<div class="r" data-id="${k.id}"><div class="c-n"><b>${esc(k.ja)}</b></div><div class="c-fx">${esc(k.en)}${kiF(k.id)}${acqOf(k.id)}</div><div class="c-x"><a href="${ffo(k.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>${isM ? MS.note : ''}${list.slice(p * PAGE, (p + 1) * PAGE).some(k => kiAcq(k.id)) ? '<p class="note">「入手」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Key_Items" rel="noopener" target="_blank">Category:Key Items</a>）の各だいじなもののページにある、クエスト・ミッション・入手の欄を元に、名前を日本語にした物です（分かる物だけ。元の欄が空の物は出していません）。この欄は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。今のゲームと違う所があり得ます。</p>' : ''}${pager(pages, p, `ki/${key}`)}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     }
   }
 
@@ -327,7 +329,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
 <p class="lead">戦闘タイプ（ロール）ごとに並べています。戦闘タイプは公式フォーラムの「習得できるフェイス」の一覧（2021年7月時点）から（今後変わる場合があると公式の注記があります）。ジョブは メイン / サポート。持っているフェイスにチェックを付けると、まだの物が分かります。呼べる数の増やし方や、呼べない時の理由は<a href="${BASE}trust.html">フェイスの呼べる数と使い方</a>にあります。</p>
 <nav class="catnav"><div><span class="lbl">戦闘タイプ</span>${groups.map(([t, l]) => `<a href="#${gid(t)}">${t}<span class="cnt">${l.length}</span></a>`).join('')}</div></nav>
 ${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}体</span></h2>${t === '戦闘タイプ未確認' ? '<p class="note">公式の一覧に載っていないフェイス（ユニティのフェイスや、2021年7月より後に増えた物）です。</p>' : ''}<div class="tbl trust" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-ty">戦闘タイプ</div><div class="c-tj">ジョブ</div></div>${l.sort((a, b) => a.id - b.id).map(s => `<div class="r" data-id="${s.id}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small>${spAcq(s)}</div><div class="c-ty">${esc(trustType(s) || '—')}</div><div class="c-tj">${jobTxt(s)}</div></div>`).join('')}</div>`).join('')}
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   };
   for (const [type, key, ja] of SPELL_TYPES) {
     const list = [...spells.values()].filter(s => s.type === type && s.ja && s.ja !== '.')
@@ -338,7 +340,7 @@ ${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}�
       + `<main class="wide">${crumb('魔法', ja)}<h1>${ja} <span class="cnt">${list.length}件</span></h1>${spNav(key)}${jobChipsFor(list)}
 <div class="tbl spells${key === 'blue' ? ' blue' : ''}" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-jl">覚えるジョブとLv</div><div class="c-m">MP</div><div class="c-m">詠唱</div><div class="c-m">再詠唱</div><div class="c-m">属性</div><div class="c-m">対象</div>${key === 'blue' ? '<div class="c-m">セット</div><div class="c-tr">特性</div><div class="c-bm">セット中の能力</div><div class="c-sc">連携属性</div>' : ''}</div>
 ${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).reduce((a, [j]) => a | (1 << j), 0)}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small>${spAcq(s)}${SPM.effect(s) ? `<span class="abfx">${esc(SPM.effect(s))}</span>` : ''}</div><div class="c-jl">${lvText(s) || '<span class="nl">—</span>'}</div><div class="c-m">${s.mp_cost ?? ''}</div><div class="c-m">${s.cast_time ?? ''}秒</div><div class="c-m">${s.recast ?? ''}秒</div><div class="c-m el el${s.element}">${ELEMENT_JA[s.element] ?? ''}</div><div class="c-m">${tgt(s.targets || 0)}</div>${key === 'blue' ? `<div class="c-m">${blueOf(s) ? blueOf(s).sp : ''}</div><div class="c-tr">${esc(blueTrait(blueOf(s)))}</div><div class="c-bm">${esc(blueMod(s))}</div><div class="c-sc">${blueSc(blueOf(s))}</div>` : ''}</div>`).join('')}</div>
-<p class="none" hidden>このジョブが覚える物はありません。</p></main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+<p class="none" hidden>このジョブが覚える物はありません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     // 同じ系統の魔法：段階違い（Cure / Cure II…）と、最後の語が同じ物（Fire Threnody / Ice Threnody…）。同じ種類の中だけ
     const spBase = s => String(s.en || '').trim().replace(/:\s*(Ichi|Ni|San)$/i, '').replace(/\s+(I{1,3}|IV|VI?|V)$/i, '');
     const spLast = s => { const w = spBase(s).split(/\s+/); return w.length >= 2 ? w[w.length - 1].toLowerCase() : ''; };
@@ -452,7 +454,7 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
 <nav class="catnav"><div><span class="lbl">武器</span>${wsSkills.map(s => `<a href="#${wsKey(s)}">${esc(s)}</a>`).join('')}</div></nav>
 ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkill.get(s).length}件</span></h2><div class="tbl ws" data-ck="ws"><div class="r h"><div class="c-no">スキル</div><div class="c-n">名前</div><div class="c-jb">使えるジョブ</div><div class="c-wm">修正</div><div class="c-tp">TP補正（TP1000 / 2000 / 3000）</div><div class="c-sc">連携属性</div><div class="c-x">用語辞典</div></div>${wsBySkill.get(s).sort(wsSort).map(w => { const h = wsHow(w); return `<div class="r" data-id="${w.id}"><div class="c-no">${h[0] || '—'}</div><div class="c-n"><b><a href="${BASE}ws/${w.id}.html">${esc(w.ja)}</a></b>${wsTag(h)}<small>${esc(w.en)}</small></div><div class="c-jb">${jobGrid(lsb.ws && lsb.ws[w.id] ? lsb.ws[w.id][1] : 0)}</div><div class="c-wm">${wsMod(w)}</div><div class="c-tp">${wsTp(w)}</div><div class="c-sc">${scCell(w) || '<span class="nl">—</span>'}</div><div class="c-x"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">見る</a></div></div>`; }).join('')}</div>`).join('')}
 <p class="src">覚えるスキル値・使えるジョブ・覚え方・修正・TP補正の数字は、有志が公開しているデータから（短勁・ピアシングアロー・スプリットショットの防御無視はBG-Wikiの数字）。何がTPで変わるかは、海外のFF11 wiki（BG-Wiki）の各WSの説明から拾っています。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。修正・TP補正の数字は目安です（資料によって少し違います）。「ダメージ」はダメージの倍率（fTP）、「回復」は回復量の倍率、「防御無視」は敵の防御力を無視する割合です。表に出ていない所でも、TPで変わることがあります。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
 
   const wsp = writeWsPages({ trustUsers: TP.wsUsers, wss, groups: new Map(wsSkills.map(s => [s, wsBySkill.get(s)])), items, desc, hasPage: id => equipById.has(id) || itemCatOf.has(id), ranks: lsb.ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo });
   console.log('MBになる魔法', writeMbPage({ spells: mbList, SC_JA, esc, BASE, ORIGIN, SITE_SHORT, head, foot, write, crumb }));
@@ -532,7 +534,7 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
 ${jobHtml}
 ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}件</span></h2><p class="lead">覚えるジョブ・レベルが元の表に無い物です。</p>${abTbl(rest, false)}` : ''}
 <p class="src">覚えるジョブ・レベル・再使用時間・メリポなどの印は、有志が公開しているデータから。ジョブポイントで変わる再使用時間は入っていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
 
   // ── ジョブ別ページに出す部分（アビリティ・魔法・WS・ジョブ特性）
   const byJob = new Map();
@@ -577,7 +579,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
 <div class="tbl items">${fHead}${byStorage.map(fRow).join('')}</div>
 <h2 id="mog">モグハンスの効果ごと（${effs.size}種）</h2>
 <ul class="acq">${[...effs].sort((a, b) => b[1].length - a[1].length).map(([e, l]) => `<li><b>${esc(e)}</b>（${l.length}品）：${l.sort((a, b) => b.aura - a.aura).slice(0, 12).map(f => `<a href="${BASE}item/${f.id}.html">${esc(iname(f.id))}</a>`).join('、')}${l.length > 12 ? ` ほか${l.length - 12}品` : ''}</li>`).join('')}</ul>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
 
   // ── オートマトンの部品を属性で探す（data/puppet.json）
@@ -598,7 +600,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
 <h2 id="hf">ヘッド・フレームの属性ごとの容量（${hf.length}品）</h2>
 <div class="tbl items"><div class="r h"><div class="c-n">名前</div><div class="c-fx">部位・属性ごとの容量（${PUP_EL.join('・')}）</div></div>${hf.sort((a, b) => a.slot - b.slot || a.id - b.id).map(p => `<div class="r"><div class="c-n"><a href="${BASE}item/${p.id}.html">${esc(iname(p.id))}</a><small>${esc((items.get(p.id) || {}).en || '')}</small></div><div class="c-fx"><b class="tag">${PUP_SLOT[p.slot]}</b> ${p.el.map((n, i) => `${PUP_EL[i]}${n}`).join('　')}</div></div>`).join('')}</div>
 ${autoSk.table(iname)}
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
 
   // ── トップに出す節

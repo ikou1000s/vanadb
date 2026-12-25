@@ -48,7 +48,7 @@ ${tbl('種類', '効果と、受け方', row('ふつうの支援', 'スキル+1�
 <p>スキル70を超えた分は、釣りと錬成を除く全部の合成を合わせて40までです。いっぱいの時にほかの合成を上げると、どれかの合成がその分だけ下がります。釣りを除くギルドマスターに頼むと、1つだけ残して、ほかの合成をまとめて「印可」・スキル70まで下げられます。残した合成が下がる心配が無くなります。</p>
 ${G.map(sect).join('')}
 <p class="note">「FF11用語辞典」の各ギルド・合成サポート・昇級認定試験・合成ランク返上の記事が元です。営業時間・昇級試験の品・合成サポートの人と料金は、有志が公開しているデータとも一致しました。公式では確かめていません。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('合成ギルド：見つからない名前', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: G.length, tile: tile(`${BASE}${rel}`, '合成ギルドの場所・合成サポート・昇級試験', G.length, '職', 'ex') };

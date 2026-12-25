@@ -67,7 +67,7 @@ ${tbl('地図', 'エリア　／　使うカギ', maps)}
 ${tbl('アイテム', '出るエリア', gear)}
 <p class="same">${a('ki/maps.html', '地図のだいじなもの')}${a('jobsets.html', 'AF・レリック・エンピリアン装束の一覧')}${a('steal.html', 'ぬすむで取れる物')}${a('level.html', 'レベルから敵とエリアを探す')}${a('maps/index.html', '地図')}</p>
 <p class="note">カギ・中身・落とす敵は、有志が公開しているゲームのデータ（GPL-3.0）から作っています。敵の名前はゲームの中と同じ英語の表記です。開け方の決まりとAFのジョブは「FF11用語辞典」の Treasure Chest・Treasure Coffer・カギ・シーフツールを参考にしました。公式では確かめていません。出やすさは載せていません。礼拝堂の設計図など、クエストやミッションでだけ出る物は入れていません。アビセアやデュナミス、ソーティなどの箱は別の仕組みです。</p>
-</main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
+</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: list.length, gear: gear.length, maps: maps.length, priced: price.size, tile: tile(`${BASE}${rel}`, '宝箱とカギの一覧（中身・落とす敵）', list.length, '箱', 'ex hot') };
 }
