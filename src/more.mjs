@@ -21,6 +21,7 @@ import { smnAcq, smnTable } from './smnacq.mjs';
 import { medFx, writeMedFx } from './medfx.mjs';
 import { isCell, CELL_LINK } from './cells.mjs';
 import { pupFx, writePupFx } from './pupfx.mjs';
+import { writeAutoWs } from './autows.mjs';
 import { loadPuppet, loadAutoSkills, PUP_EL, PUP_SLOT } from './puppet.mjs';
 
 const ELEMENT_JA = { 0: '火', 1: '氷', 2: '風', 3: '土', 4: '雷', 5: '水', 6: '光', 7: '闇', 15: '—' };
@@ -618,9 +619,10 @@ ${autoSk.table(iname)}
   }
 
   const mfN = writeMedFx({ M: mfx, items, ilink, itemCatOf, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
+  const awN = writeAutoWs({ DATA, A: autoSk, SC_JA, myWs: (wsBySkill.get('格闘') || []).filter(w => lsb.ws && lsb.ws[w.id] && (lsb.ws[w.id][1] & (1 << 18))).sort(wsSort), iname, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
   const pfN = writePupFx({ P: pfx, pup, items, iname, head, foot, esc, BASE, ORIGIN, write, crumb, SITE_SHORT });
   // ── トップに出す節
-  const home =`<section class="box" id="items"><h2>アイテム（装備以外 ${[...itemCount.values()].reduce((a, b) => a + b, 0).toLocaleString()}件）</h2><div class="tiles">${ITEM_CATS.filter(([k]) => itemCount.get(k)).map(([k, ja, ic]) => tile(`${BASE}items/${k}.html`, ja, itemCount.get(k), ic, 'it')).join('')}${tile(`${BASE}food.html`, '食事の効果で探す', foods.length, '探', 'it hot')}${tile(`${BASE}items/medicine-effect.html`, '薬品の回復量・効果の一覧', mfN, '薬', 'it')}${furn.by.size ? tile(`${BASE}items/furnishing-mog.html`, '調度品を属性で探す', [...furn.by.values()].filter(v => v.el >= 1 && v.el <= 8).length, '家', 'it') : ''}${pup.by.size ? tile(`${BASE}items/automaton-effect.html`, 'アタッチメントの効果の一覧', pfN, '効', 'it') + tile(`${BASE}items/automaton-element.html`, 'オートマトンの部品を属性で探す', [...pup.by.values()].filter(v => v.slot === 3).length, '機', 'it') : ''}</div></section>
+  const home =`<section class="box" id="items"><h2>アイテム（装備以外 ${[...itemCount.values()].reduce((a, b) => a + b, 0).toLocaleString()}件）</h2><div class="tiles">${ITEM_CATS.filter(([k]) => itemCount.get(k)).map(([k, ja, ic]) => tile(`${BASE}items/${k}.html`, ja, itemCount.get(k), ic, 'it')).join('')}${tile(`${BASE}food.html`, '食事の効果で探す', foods.length, '探', 'it hot')}${tile(`${BASE}items/medicine-effect.html`, '薬品の回復量・効果の一覧', mfN, '薬', 'it')}${furn.by.size ? tile(`${BASE}items/furnishing-mog.html`, '調度品を属性で探す', [...furn.by.values()].filter(v => v.el >= 1 && v.el <= 8).length, '家', 'it') : ''}${pup.by.size ? tile(`${BASE}items/automaton-effect.html`, 'アタッチメントの効果の一覧', pfN, '効', 'it') + tile(`${BASE}items/automaton-ws.html`, 'オートマトンのウェポンスキル', awN, '技', 'it') + tile(`${BASE}items/automaton-element.html`, 'オートマトンの部品を属性で探す', [...pup.by.values()].filter(v => v.slot === 3).length, '機', 'it') : ''}</div></section>
 <section class="box" id="magic"><h2>魔法（${[...spCount.values()].reduce((a, b) => a + b, 0)}件）</h2><div class="tiles">${SPELL_TYPES.map(([, k, ja]) => tile(`${BASE}magic/${k}.html`, ja, spCount.get(k) || 0, ja[0], 'mg')).join('')}</div></section>
 <section class="box" id="ws"><h2>ウェポンスキル・アビリティ</h2><div class="tiles">${tile(`${BASE}ws/index.html`, 'ウェポンスキル', [...wsBySkill.values()].flat().length, '技', 'w')}${tile(`${BASE}mb.html`, '連携とマジックバーストの早見表', 29, '連', 'w')}${tile(`${BASE}ability/index.html`, 'アビリティ', [...abByType.values()].flat().length, '能', 'w')}</div></section>
 <section class="box" id="ki"><h2>だいじなもの（${[...kiByCat.values()].flat().length.toLocaleString()}件）</h2><div class="tiles">${kiCats.map(c => tile(`${BASE}ki/${KI_KEY[c] || 'other'}.html`, KI_JA[c] || c, kiByCat.get(c).length, (KI_JA[c] || c)[0], 'ki')).join('')}</div></section>`;

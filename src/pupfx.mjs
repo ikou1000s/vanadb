@@ -21,6 +21,6 @@ export function writePupFx({ P, pup, items, iname, head, foot, esc, BASE, ORIGIN
 <nav class="catnav"><div><span class="lbl">属性</span>${g.map(([e, x], i) => `<a href="#e${i}">${e}<span>${x.length}</span></a>`).join('')}</div></nav>
 ${g.map(([e, x], i) => `<h2 id="e${i}">${e}の属性 <span class="cnt">${x.length}品</span></h2><div class="tw"><table class="grid fitn"><tr><th>アタッチメント（容量）</th><th>0個</th><th>1個</th><th>2個</th><th>3個</th></tr>${x.map(p => p.o.r.map(([t, ...v], k) => `<tr><th>${k ? '' : `<a href="${BASE}item/${p.id}.html">${esc(iname(p.id))}</a>${w(p)}（${p.n}）<br>`}<small class="nl">${esc(t)}</small></th>${v.map(y => `<td>${esc(y)}</td>`).join('')}</tr>`).join('')).join('')}</table></div>`).join('')}
 <p class="note">数値は参考です。元は有志が公開しているデータで、外のウィキ（${WK}）の表と照らしました。※は2つの資料で値が違う物（品のページに両方を書いています）、＊は外のウィキだけにある値です。オプティックファイバーを付けると、多くの効果がさらに強まります。</p>
-<p class="same"><a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a><a href="${BASE}job/pup.html">からくり士</a></p></main>` + foot);
+<p class="same"><a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a><a href="${BASE}items/automaton-ws.html">オートマトンのウェポンスキル</a><a href="${BASE}job/pup.html">からくり士</a></p></main>` + foot);
   return l.length;
 }

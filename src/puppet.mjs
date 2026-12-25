@@ -28,7 +28,7 @@ export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
   const skillOf = fid => fid === 8226 ? '射撃' : '格闘';
   const sorted = fid => [...frames.get(fid)].sort((a, b) => d.skills[a][0] - d.skills[b][0] || a - b);
   const row = (fid, id) => { const [lv, dist] = d.skills[id]; return `<li><b>${esc(nm(id))}</b>　${skillOf(fid)}スキル ${lv ? `${lv}以上` : '最初から'}・連携属性 ${sc(id)}・届く距離 ${dist}</li>`; };
-  const frameHtml = (fid, link = '') => frames.has(fid) ? `<h2>このフレームのオートマトンが使う技</h2><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul><p class="note">オートマトンはTPが1000以上たまると、${skillOf(fid)}スキルが届いている技から選んで使います（数値は元データの値・参考）。${link}</p>` : '';
+  const frameHtml = (fid, link = '') => frames.has(fid) ? `<h2>このフレームのオートマトンが使う技</h2><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul><p class="note">オートマトンはTPが1000以上たまると、${skillOf(fid)}スキルが届いている技から選んで使います（数値は元データの値・参考）。<a href="${BASE}items/automaton-ws.html">どのマニューバで出るか・連携の一覧</a>。${link}</p>` : '';
   const attHtml = id => att.has(id) ? `<p class="note">このアタッチメントを付けると、オートマトンが技「${att.get(id).map(a => esc(nm(a))).join('・')}」を使うようになります。</p>` : '';
   // ヘッドごとの魔法（d.spells＝[魔法, 必要なオートマトン魔法スキル, ヘッドのビット]。ヘッドの品番 8193〜8198 → ビット 0〜5）
   let spl = new Map(); try { spl = readLua(path.join(DATA, 'spells.lua')); } catch { }
@@ -46,7 +46,7 @@ export function loadAutoSkills(DATA, items, esc, BASE, partIds) {
   };
   const spTable = iname => heads.length ? `<h2 id="sp">ヘッドごとのオートマトンの魔法</h2><p class="lead">${NOTE}</p>`
     + heads.map(h => `<h3><a href="${BASE}item/${h}.html">${esc(iname(h))}</a> <span class="cnt">${spOf(h).length}件</span></h3><ul class="acq">${spOf(h).map(spRow).join('')}</ul>`).join('') : '';
-  const table = iname => spTable(iname) + `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値は元データの値・参考）。</p>`
+  const table = iname => spTable(iname) + `<h2 id="ws">フレームごとのオートマトンの技</h2><p class="lead">オートマトンはTPが1000以上たまると、フレームごとに決まった技から、スキルが届いている物を選んで使います（射撃戦フレームは射撃スキル、ほかは格闘スキル）。汎用フレームと魔法戦フレームは同じ技です（数値は元データの値・参考）。<a href="${BASE}items/automaton-ws.html">どのマニューバで出るか・連携の一覧</a>。</p>`
     + [...frames.keys()].map(fid => `<h3><a href="${BASE}item/${fid}.html">${esc(iname(fid))}</a></h3><ul class="acq">${sorted(fid).map(id => row(fid, id)).join('')}</ul>`).join('');
   return { frames, att, heads, spCount: new Set((d.spells || []).map(x => x[0])).size, frameHtml, attHtml, headHtml, spellHtml, table };
 }
