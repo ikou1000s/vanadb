@@ -113,6 +113,7 @@ export function writeFind(ctx) {
         rows.push([2, `maps/${f}`, x.ja, [x.en || '', za].filter(Boolean).join('・'), kindOf('地図'), '']);
       }
     } }
+  rows.push([2, 'item/26120.html#knowledge-rank', 'ナレッジランク', 'Mastery Rank・マスタリーランク・ホクスニピアスの上がり方・BP', kindOf('ページ'), '']); // 装備のページの中の節（src/krank.mjs・2026-12-25）
   // サイトの中のページ（一覧・ジョブ・解説）。「ジョブポイント」「称号」「メリポ」などページの名前や呼び名で打っても0件にならないように（2026-12-07）
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
   { const ALIAS = { 'travel.html': 'デム石・ホラ石・メア石・ゲートクリスタル・ワープ', 'storage.html': 'モグ預かり・預かりモーグリ・荷物', 'genkai.html': 'レベル75・レベル上限・限界クエ・限界クエスト', 'sell.html': 'ギル稼ぎ・金策・金稼ぎ・店売り', 'items/automaton-effect.html': 'アタッチメント・マニューバ', 'items/automaton-ws.html': 'マトンWS・マトンの技・オートマトンの技・オートマトンWS・マニューバ', 'items/medicine-effect.html': '飲み薬・秘薬・一時的に強くなる薬・無敵薬・物理無効・魔法無効・スニーク オイル・スニ薬・インビジ薬・ポーション・エーテル・回復薬・矢筒・胴乱', 'monstrosity-instincts.html': 'インスティンクト・Instinct・知識・モンストロス',
