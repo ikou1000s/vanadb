@@ -113,6 +113,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   // モンスターの技（検索できる一覧）
   const mab = load('monster_abilities').sort((a, b) => a.id - b.id);
   counts.mab = mab.length;
+  const MFX = JSON.parse(fs.readFileSync(new URL('./mobskill_fx.json', import.meta.url), 'utf8')), mfxN = mab.filter(t => MFX[t.id]).length; // どうなるか（tools/mobskill/make.mjs）
   // 使うモンスターの系統（fetch_lsb.mjs の mabFam。日本語名は src/mob_families.json、無い物は英語のまま）
   const lsbAll = fs.existsSync(lsbF) ? JSON.parse(fs.readFileSync(lsbF, 'utf8')) : {};
   // 技 → 使うNM（系統から分からない技だけに出す）。[名前, エリア番号]
@@ -130,8 +131,8 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   const ecoGroups = new Map(); for (const f of famCount.keys()) { const e = ecoJa(f); if (!ecoGroups.has(e)) ecoGroups.set(e, []); ecoGroups.get(e).push(f); }
   const famPick = mabFam ? `<div class="row"><label>種族</label><select class="fampick" onchange="var i=document.querySelector('.tfilter[data-for=ma]');i.value=this.value;i.dispatchEvent(new Event('input'))"><option value="">すべて</option>${[...ecoGroups].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([e, fs2]) => `<optgroup label="${esc(e)}">${fs2.sort((a, b) => famJa(a).localeCompare(famJa(b), 'ja')).map(f => `<option value="${esc(famJa(f))}">${esc(famJa(f))}（${famCount.get(f)}）</option>`).join('')}</optgroup>`).join('')}</select></div>` : '';
   const withFam = mab.filter(t => famsOf(t).length).length;
-  page('monster-abilities.html', `モンスターの技の一覧（${mab.length}件）`, `FF11のモンスターの技${mab.length}件（日本語名・英語名${mabFam ? '・使うモンスターの種族' : ''}）。名前${mabFam ? 'と種族' : ''}で絞り込めます。`, 'モンスターの技', `${mab.length}件`,
-    `${mabFam ? `<p class="lead">「使う種族」は、その技を使うモンスターの系統です（2種類以上なら全部）。${withFam}件に付いています。系統から分からない技は、使うNMの名前を出しています。フェイス・ペット・イベントの技などは、たどれない物があり「—」です。</p>` : ''}${famPick}${filterBox('ma')}<div class="tbl simple${mabFam ? ' mab' : ''}" id="ma"><div class="r h"><div class="c-n">技</div><div class="c-fx">英語名</div>${mabFam ? '<div class="c-fam">使う種族</div>' : ''}<div class="c-x">用語辞典</div></div>${mab.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b></div><div class="c-fx">${esc(t.en)}</div>${mabFam ? `<div class="c-fam">${famsOf(t).map(f => `<span class="fam">${esc(famJa(f))}</span>`).join('') || nmCell(t.id) || '<span class="nl">—</span>'}</div>` : ''}<div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
+  page('monster-abilities.html', `モンスターの技の一覧（${mab.length}件）`, `FF11のモンスターの技${mab.length}件。どうなるか（ダメージの種類・範囲・追加効果）${mabFam ? 'と、使うモンスターの種族' : ''}。名前${mabFam ? 'と種族' : ''}で絞り込めます。`, 'モンスターの技', `${mab.length}件`,
+    `<p class="lead">「どうなるか」は${mfxN}件に付けました。有志が公開しているデータから読み取った目安で、同じ名前の技でも、NMや場所によって効果が違うことがあります。「分身」は、空蝉の術などの幻影のことです。</p>${mabFam ? `<p>「使う種族」は、その技を使うモンスターの系統です（2種類以上なら全部）。${withFam}件に付いています。系統から分からない技は、使うNMの名前を出しています。フェイス・ペット・イベントの技などは、たどれない物があり「—」です。</p>` : ''}${famPick}${filterBox('ma')}<div class="tbl simple${mabFam ? ' mab' : ''}" id="ma"><div class="r h"><div class="c-n">技</div><div class="c-fx">どうなるか</div>${mabFam ? '<div class="c-fam">使う種族</div>' : ''}<div class="c-x">用語辞典</div></div>${mab.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b><small>${esc(t.en)}</small></div><div class="c-fx">${esc(MFX[t.id] || '') || '—'}</div>${mabFam ? `<div class="c-fam">${famsOf(t).map(f => `<span class="fam">${esc(famJa(f))}</span>`).join('') || nmCell(t.id) || '<span class="nl">—</span>'}</div>` : ''}<div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
 
   // 系統ごとの耐性（fetch_lsb.mjs の famRes・mobRes＝LSB sql/mob_resistances.sql）
   const famRes = lsbAll.famRes || null, mobRes = lsbAll.mobRes || {};

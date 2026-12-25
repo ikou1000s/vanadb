@@ -192,3 +192,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 上から順に、src/buff_fx.json（手で書いた文。番号 → 文）→ 状態異常のページの文 → 同じ名前のアビリティの効果 → 同じ名前の魔法のゲーム内の説明。新しい状態が増えて「—」になったら buff_fx.json に足す
 - 契約の履行の「効果」は src/abfx.json に入れた（アビリティの一覧・召喚士のページ・召喚獣の魔法のページに出る）。ファイアIIなど属性の名前の履行は、同じ名前の魔法の記事しか無いので「◯属性の魔法ダメージ」とだけ書いた
 - 作り方と決まりは家PC _work/vanadb-steps の RULE_P.md
+
+## モンスターの技の「どうなるか」（src/mobskill_fx.json・2026-12-25〜）
+- `node tools/mobskill/make.mjs <有志の公開データの控え>`（data と scripts/actions/mobskills だけの控え。`git clone --depth 1 --filter=blob:none --sparse` → `git sparse-checkout set scripts/actions/mobskills data`）。技1つ＝1ファイルの決まった書き方から、範囲・ダメージの種類・追加効果・分身を日本語にする。敵や運で変わる物は、追加効果を書かない
+- 出る所：モンスターの技の一覧（monster-abilities.html）と、系統のページの「使う技」。手で回す
+- 用語辞典の技の記事43件と照らして、範囲39/42・追加効果19/23・属性7/8・分身29/33が一致（12/25）
