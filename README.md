@@ -81,6 +81,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - 作りは src/escutcheon.mjs、元は src/escutcheon.json（`node tools/escutcheon/make.mjs <作業フォルダ>`。用語辞典の記事を置いて手で回す）。材料は data/synth.json の32レシピと一致。
 
+## 称号を変える所・合成ギルド・過去の世界のワープ（2026-12-25〜）
+
+- titles.html の「変える所」と、入手が空の称号の「入手」：src/title_change.json（`node tools/titles/change.mjs <作業フォルダ> write`。用語辞典の称号の一覧4記事＋公開データ12人分＋FFXIclopedia の3つを突き合わせ、料金は多数決）。公開データのジュノ下層の料金は全部200ギル低くずれている。
+- craftguild.html：src/craftguild.mjs に直に書いた表（用語辞典の各ギルドの記事）。昇級試験の90品と営業時間は公開データと一致。
+- travel.html#campaign：src/travel.mjs の CAM。
+
 ## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
 
 - 作りは src/moggarden.mjs。元は src/moggarden.json（畑の種45種・木立・鉱脈・網・漂着物）と src/mogmon.json（モンスター飼育84種）。どちらも番号だけ持ち、名前はゲームのデータから出す。

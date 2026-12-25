@@ -64,6 +64,7 @@ import { writeZnm } from './znm.mjs';
 import { writeGarrison } from './garrison.mjs';
 import { writeMogGarden, mogUse } from './moggarden.mjs';
 import { writeEscutcheon } from './escutcheon.mjs';
+import { writeCraftGuild } from './craftguild.mjs';
 import { writeSkill } from './skill.mjs';
 import { writeStatus } from './status.mjs';
 import { writeTravel } from './travel.mjs';
@@ -844,7 +845,7 @@ const MORE_GROUPS = [
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'hightier', 'sealbf', 'enm', 'garrison', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist']],
   ['NM・モンスターから取る', ['nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
-  ['装備の強化・見た目', ['augment', 'escutcheon', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
+  ['装備の強化・見た目', ['augment', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
   ['宝箱・採集・栽培・チョコボ', ['chest', 'helm', 'garden', 'dig', 'chocobo']],
   ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
@@ -882,6 +883,8 @@ const mgP = writeMogGarden({ SITE, DATA, items, hasPage: id => equipById.has(id)
 ex.home = ex.home.replace('</div></section>', () => mgP.tile + '</div></section>'); ex.urls.push(...mgP.urls); console.log('モグガーデン・飼育', mgP.count);
 const esP = writeEscutcheon({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => esP.tile + '</div></section>'); ex.urls.push(...esP.urls); console.log('エスカッション', esP.count);
+const cgP = writeCraftGuild({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+ex.home = ex.home.replace('</div></section>', () => cgP.tile + '</div></section>'); ex.urls.push(...cgP.urls); console.log('合成ギルド', cgP.count);
 const garP = writeGarrison({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mobsData, mobName, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => garP.tile + '</div></section>'); ex.urls.push(...garP.urls); console.log('ガリスン', garP.count);
 const nmP = writeNmLists({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });

@@ -42,7 +42,7 @@ ${tbl('知りたい事', '答え', row('やり方', '盾を付けて、その合
 <h2 id="stat" data-a="エスカッションの性能・芸術家肌">完成した盾の性能</h2>
 ${tbl('いつ', '効果（その合成だけ）', row('付けている間', 'スキル+2・合成速度+240・素材を失う確率−5%・HQ成功率+2') + row('エンチャントを使うと', 'さらに、素材を失う確率−15%・HQ成功率+3・サブスキル+10（70まで）。そのかわり、NQができなくなります。30分続き、エリアを移るか盾を外すと消えます。1時間に1回使えます。'))}
 ${C.map(craft).join('')}
-<p class="same">${a('guild.html', 'ギルドポイント')}${a('enchant.html', '使うと効果が出る装備')}${a('mb.html', '連携の早見表')}</p>
+<p class="same">${a('craftguild.html', '合成ギルドの場所・合成サポート')}${a('guild.html', 'ギルドポイント')}${a('enchant.html', '使うと効果が出る装備')}${a('mb.html', '連携の早見表')}</p>
 <p class="note">「FF11用語辞典」のエスカッション・職人ポイント・合成（目標）・クロモリ板・Synthesis Focuser II の記事と、FFXIclopedia（<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の Escutcheons が元です。2回目の強化までの材料とポイント、担当の人は両方で一致しました。精魂度の上がる量は FFXIclopedia、3回目からの課題とポイントは用語辞典だけが元です。職人ポイントの合計はこのサイトで足した数です。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER}"></script>` + foot;
   if (miss.length) console.log('エスカッション：見つからない名前', [...new Set(miss)].join('、'));

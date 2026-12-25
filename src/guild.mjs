@@ -22,7 +22,7 @@ export function writeGuild(ctx) {
   const html = head(`ギルドの納品（ギルドポイント）一覧｜ギルド・ランクごと｜${SITE_SHORT}`,
     'FF11のギルドポイントの納品アイテムを、ギルド（釣り・木工・鍛冶・彫金・裁縫・革細工・骨細工・錬金術・調理）とランクごとに、ポイントと上限つきで。', `${ORIGIN}/guild.html`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ギルドの納品</p><h1>ギルドの納品（ギルドポイント） <span class="cnt">${rows.length}件</span></h1>
-<p class="lead">ギルドとランクごとに、納品できるアイテムと、1個あたりのポイント・1日の上限を並べています。納品できる品は日替わりで、「型」はその入れ替わりの番号です（参考）。</p>
+<p class="lead">ギルドとランクごとに、納品できるアイテムと、1個あたりのポイント・1日の上限を並べています。納品できる品は日替わりで、「型」はその入れ替わりの番号です（参考）。ギルドの場所・営業時間と昇級試験は <a href="${BASE}craftguild.html">合成ギルド</a> へ。</p>
 <nav class="catnav"><div><span class="lbl">ギルド</span>${GUILDS.map((ja, g) => `<a href="#g${g}">${ja}</a>`).join('')}</div></nav>
 ${GUILDS.map((ja, g) => {
   const mine = rows.filter(r => r.g === g).sort((a, b) => a.rank - b.rank || iname(a.item).localeCompare(iname(b.item), 'ja'));
