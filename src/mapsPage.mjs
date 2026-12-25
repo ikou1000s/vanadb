@@ -163,7 +163,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER}"></script>` + foot);
     const dur = s => s >= 86400 && s % 3600 === 0 ? `${+(s / 86400).toFixed(1)}日` : s >= 3600 ? `${+(s / 3600).toFixed(1)}時間` : `${Math.round(s / 60)}分`;
     const list = (ids, f, max) => { const l = [...new Set(ids.map(f).filter(Boolean))]; return l.slice(0, max).join('・') + (l.length > max ? ` ほか${l.length - max}` : ''); };
     return k => {
-      const v = nmInfoZN.get(k), P = POP.get(k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))) || (v && (v.how === 'scr' || v.wsp === 'force') && POP.get('*|' + pk(k.slice(k.indexOf('|') + 1)))) || ''; if (!v) return P ? `<div class="nmi"><span>出し方：${P}</span></div>` : '';
+      const v = nmInfoZN.get(k), P = POP.get(k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))) || (v && (v.how === 'scr' || v.wsp === 'force') && (POP.get('*|' + pk(k.slice(k.indexOf('|') + 1))) || POP.get('c|' + k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))))) || ''; if (!v) return P ? `<div class="nmi"><span>出し方：${P}</span></div>` : '';
       const a = [];
       if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}${v.lvw ? `（別の資料ではLv${v.lvw[0]}${v.lvw[1] !== v.lvw[0] ? `〜${v.lvw[1]}` : ''}）` : ''}`);
       if (v.fam) a.push(famPage.has(v.fam) ? `<a href="${BASE}mob/${v.fam}.html">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));

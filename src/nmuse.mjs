@@ -43,5 +43,15 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   for (const x of J('qmpop.json')) if (!M.has(x.z + '|' + key(x.en)) && !M.has('*|' + key(x.en))) put(x.z, x.en, `${x.it.map(([id, q]) => il(id) + (q > 1 ? `${q}個` : '')).join(x.or ? 'か' : '・')}を“???”に渡す${x.note ? `（${esc(x.note)}）` : ''}`);
   // クエスト・ミッションの途中で出るNM（tools/nmlist/questnm.mjs）。ほかの出し方が分かっている物には足さない
   for (const x of J('questnm.json')) if (!M.has(x.z + '|' + key(x.en))) put(x.z, x.en, `${x.q[0] === 'quest' ? 'クエスト' : 'ミッション'}「${a(`${x.q[0]}/${x.q[1]}.html#n-${encodeURIComponent(x.q[2])}`, esc(x.q[2]))}」の途中で出る${x.it.length ? `（${x.it.map(il).join('・')}を“???”に渡す）` : ''}`);
+  // コンテンツの敵（tools/nmlist/content.mjs）。鍵の頭に 'c|' を付け、地図のページでは「条件で出る」としか分からないNMにだけ使う
+  const NY = a('mission/assault.html', 'アサルト') + 'の「ナイズル島踏査指令」';
+  const CT = {
+    ef: x => `遠征軍（コンクェストの任務）で、“Beastmen's Banner”（獣人旗）に触ると出る（${x.lv ? `レベル制限${x.lv}` : 'レベル制限なし'}）`,
+    ny: x => x.k === 'boss' ? `${NY}で、${x.f.join('・')}層のどれかのボスになる` : x.k === 'nm' ? `${NY}で、${x.f.filter((_, i) => i % 2 === 0).map(f => `${f}〜${f + 18}層`).join('・')}にいることがある` : x.k === 'head' ? `${NY}で、目標が「敵のヘッドの駆逐」の層に1体だけ出る` : x.k === 'gear' ? `${NY}の途中の層に出る` : a('mission/assault.html', 'アサルト') + 'の「ナイズル島未開領域踏査指令」に出る',
+    mi: () => `“Treasure Coffer”をカギを使わずに開けようとして、失敗すると出ることがある（${a('chest.html', '宝箱とカギ')}）`,
+    bf: x => `${x.q[0] === 'quest' ? 'クエスト' : 'ミッション'}「${a(`${x.q[0]}/${x.q[1]}.html#n-${encodeURIComponent(x.q[2])}`, esc(x.q[2]))}」${x.more ? 'など' : ''}の戦闘に出る`,
+    pet: x => `${esc(x.by)}の手下`, camp: () => 'カンパニエバトルに出る', salv: () => 'サルベージの途中で出る', reive: () => 'レイヴに出る', delve: () => 'メナスインスペクターに出る',
+  };
+  for (const x of J('nmcontent.json')) { const k = x.z + '|' + key(x.en); if (!M.has('c|' + k)) M.set('c|' + k, CT[x.t](x)); }
   return M;
 }
