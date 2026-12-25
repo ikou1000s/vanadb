@@ -145,16 +145,32 @@
   });
   // 絞る欄（.tfilter）の無い長い一覧（60行以上）には、ここで欄を足す。ページの中の表を全部まとめて絞る（2026-12-26）
   var af = [], afN = null, afT = [].slice.call(document.querySelectorAll('.tbl'));
-  function headOf(t) { var h = t.previousElementSibling; return h && /^H[2-4]$/.test(h.tagName) ? h : null; }
-  (function () {
-    if (document.querySelector('.tfilter') || document.querySelectorAll('.tbl .r:not(.h)').length < 60) return;
+  // 横に送る枠など、表1つだけを包む入れ物がある時は、その枠ごと扱う
+  function boxOf(t) { while (t.parentNode && t.parentNode.tagName === 'DIV' && t.parentNode.children.length === 1) t = t.parentNode; return t; }
+  function headOf(t) { var h = boxOf(t).previousElementSibling; return h && /^H[2-4]$/.test(h.tagName) ? h : null; }
+  function addFilter(at, fn) {
     var row = document.createElement('div'), inp = document.createElement('input'), lab = document.createElement('label');
     row.className = 'row afrow'; lab.textContent = '名前で絞る'; lab.htmlFor = 'afq'; inp.type = 'search'; inp.id = 'afq'; inp.autocomplete = 'off';
     inp.placeholder = 'このページの一覧から、名前や中身の一部で（ひらがな可・空白で区切ると両方を含む物）';
     afN = document.createElement('span'); afN.className = 'afn'; row.appendChild(lab); row.appendChild(inp); row.appendChild(afN);
-    var at = document.querySelector('.bands') || document.querySelector('.ckbar') || headOf(afT[0]) || afT[0]; at.parentNode.insertBefore(row, at);
-    inp.addEventListener('input', function () { af = inp.value.split(/[\s　]+/).map(nrm).filter(Boolean); apply(); });
-  })();
+    at.parentNode.insertBefore(row, at);
+    inp.addEventListener('input', function () { fn(inp.value.split(/[\s　]+/).map(nrm).filter(Boolean)); });
+  }
+  if (!document.querySelector('.tfilter')) {
+    if (document.querySelectorAll('.tbl .r:not(.h)').length >= 60) addFilter(document.querySelector('.bands') || document.querySelector('.ckbar') || headOf(afT[0]) || afT[0], function (w) { af = w; apply(); });
+    else (function () { // 表（table.grid）の長い一覧（150行以上・行をまたぐ欄の無い物）。ページの中の表を全部絞る
+      var ts = [].slice.call(document.querySelectorAll('main table.grid')), n = document.querySelectorAll('main table.grid tr').length;
+      if (n < 150 || document.querySelector('main table.grid [rowspan]')) return;
+      addFilter(headOf(ts[0]) || boxOf(ts[0]), function (w) {
+        var c = 0;
+        ts.forEach(function (t) {
+          var on = 0; [].forEach.call(t.rows, function (r) { if (!r.querySelector('td')) return; r._q = r._q || nrm(r.textContent); var ok = w.every(function (x) { return r._q.indexOf(x) >= 0; }); r.hidden = !ok; if (ok) on++; });
+          var h = headOf(t), off = w.length && !on; boxOf(t).style.display = off ? 'none' : ''; if (h) h.style.display = off ? 'none' : ''; c += on;
+        });
+        afN.textContent = w.length ? c.toLocaleString() + '件' : '';
+      });
+    })();
+  }
   function apply() {
     var bit = job ? (1 << Number(job)) : 0, shown = 0, total = 0, done = 0;
     [].forEach.call(document.querySelectorAll('.tbl .r:not(.h)'), function (r) {
@@ -195,7 +211,7 @@
       c.btn.hidden = !rest;
       if (rest) c.btn.innerHTML = '残り ' + rest.toLocaleString() + ' 件を表示（全 ' + all.toLocaleString() + ' 件）<small>上の窓で名前を入れると、全件から探します</small>';
     });
-    if (afN) {
+    if (afN && afT.length) {
       afN.textContent = af.length ? shown.toLocaleString() + '件' : '';
       // 当たる行の無い表は、すぐ上の見出しごと隠す
       afT.forEach(function (t) { var off = !!af.length && !t.querySelector('.r:not(.h):not([hidden])'), h = headOf(t); t.style.display = off ? 'none' : ''; if (h) h.style.display = off ? 'none' : ''; });

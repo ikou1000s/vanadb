@@ -1243,8 +1243,8 @@ fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitema
 }
 // 長い一覧なのに list.js を読んでいないページに足す（名前で絞る欄は list.js が自動で付ける・2026-12-26）。更新日の判定（上）に響かないよう、その後で入れる
 {
-  const l = ['guild.html', 'sell.html', ...['synth', 'stat'].flatMap(d => fs.readdirSync(path.join(SITE, d)).filter(x => /\.html$/.test(x)).map(x => d + '/' + x))]; let n = 0;
-  for (const rel of l) { const p = path.join(SITE, rel), h = fs.readFileSync(p, 'utf8'); if (h.includes('list.js?v=') || (h.match(/<div class="r"/g) || []).length < 60) continue; fs.writeFileSync(p, h.replace('</main>', `</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>`)); n++; }
+  const l = ['guild.html', 'sell.html', 'garden.html', 'weather.html', 'nm-lottery.html', 'nm-special.html', 'roe-nm.html', ...['synth', 'stat'].flatMap(d => fs.readdirSync(path.join(SITE, d)).filter(x => /\.html$/.test(x)).map(x => d + '/' + x))]; let n = 0;
+  for (const rel of l) { const p = path.join(SITE, rel), h = fs.readFileSync(p, 'utf8'); if (h.includes('list.js?v=') || (h.match(/<div class="r"/g) || []).length < 60 && (h.match(/<tr/g) || []).length < 150) continue; fs.writeFileSync(p, h.replace('</main>', `</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>`)); n++; }
   console.log('絞る欄のために list.js を足したページ', n);
 }
 // パンくずの構造化データ（BreadcrumbList）：画面の <p class="crumb"> から作り、</head> の前に入れる（検索結果にサイト内の階層を出すため・12/1）

@@ -1,6 +1,7 @@
 // ミッションの「持っていく物」の欄のうち、そのままでは訳せない物・言い方を直す物（鍵は「区分:番号」。{英語名} は日本語名とリンクに変わる。空の字は出さない）。元は src/missions_fill.json の items（FFXIclopedia）。2026-12-26・Addness fc1958b6
 export const MITEMS = {
   "toau:3": "{Imperial Bronze Piece}（1,000ギルでもよい）",
+  "toau:8": "{Imperial Silver Piece}（バフラウ段丘から行く時だけ。ナイズル島から行くなら要らない）",
   "cop:728": "{Snow Lily}（任意）",
   "bastok:3": "クリスタル（ふつうの物をどれか1つ）",
   "bastok:12": "{Delkfutt Key}",
