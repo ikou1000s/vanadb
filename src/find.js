@@ -147,6 +147,17 @@
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('a[href*="#"]'); if (t && t.href === location.href) setTimeout(jump, 0); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', jump); else jump();
 
+  // ── オーグメントの検索・食事の検索：結果がまだ画面の下にある間だけ、件数と「結果を見る」を出す（性能で探すは app.js・2026-12-26）
+  const rc = document.getElementById('apick') ? document.getElementById('acount') : document.getElementById('fpick') ? document.getElementById('fcount') : null;
+  if (rc && 'IntersectionObserver' in window) {
+    const w = document.createElement('div'), b = document.createElement('button'); let below = false;
+    w.className = 'fbar'; b.type = 'button'; b.hidden = true; w.append(b); document.body.append(w);
+    const paint = () => { const n = rc.querySelector('b'); b.hidden = !below || !n; if (n) b.textContent = n.textContent + '品 ▼ 結果を見る'; };
+    new IntersectionObserver(es => { const e = es[es.length - 1]; below = !e.isIntersecting && e.boundingClientRect.top > 0; paint(); }).observe(rc);
+    new MutationObserver(paint).observe(rc, { childList: true });
+    b.addEventListener('click', () => rc.scrollIntoView({ block: 'start' }));
+  }
+
   // ── find.html（結果をすべて）
   const res = document.getElementById('fres');
   if (res) {
