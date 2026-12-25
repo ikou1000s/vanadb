@@ -37,6 +37,9 @@ export function writeQuests(ctx) {
   for (const a of Q.quests) for (const q of a.list) { const x = F[q.en]; if (!x) continue; q.fill = {};
     for (const k of ['req', 'prereq', 'reward']) if (!q[k] && x[k]) { q[k] = x[k]; q.fill[k] = 1; }
     for (const k of ['items', 'title', 'next']) if (x[k]) q[k] = x[k]; }
+  // 一覧に座標が無い時は、進め方（src/quest_steps.json）の最初に話す所の座標で補う（依頼する人とエリアが同じ物だけ。2026-12-26）
+  { const sF = path.join(path.dirname(DATA), 'src', 'quest_steps.json'), zF = path.join(DATA, 'zones.lua'); if (fs.existsSync(sF) && fs.existsSync(zF)) { const ST0 = JSON.parse(fs.readFileSync(sF, 'utf8')), zk = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), zE = new Map([...readLua(zF).values()].map(z => [z.id, zk(z.en)]));
+    for (const a of Q.quests) for (const q of a.list) { if (/[A-P]-\d/.test(q.loc || '') || !q.npc || !q.zone) continue; const t = ST0[a.key + ':' + q.en], h = t && t.s.find(x => x[2] && x[3] === q.npc && zE.get(+x[1]) === zk(q.zone)); if (h) q.loc = ((q.loc || '') + ` (${h[2]})`).trim(); } } }
   // 名声の条件が今の値と違う・抜けているクエストを直す（元データと外のウィキには緩和の前の値などが残っている）。数は FF11用語辞典の地域ごとの一覧（ジュノ 25170・サンドリア 23789・バストゥーク 25131・ウィンダス 25169 ほか）と
   // 個別の記事の両方を見て、個別の記事に名声ランクがはっきり書いてある物だけ（12/19）。元の文の「Fame 4」の数だけを替え、ほかの条件は残す。無い物は後ろに足す
   const REQ_FIX = { 'ゴブリンのかばん5': 3, 'ヨバクリのかばん1': 3, 'ヨバクリのかばん2': 3, 'ヨバクリのかばん3': 3, 'ヨバクリのかばん4': 4, 'ゴウツバクリのかばん': 4,

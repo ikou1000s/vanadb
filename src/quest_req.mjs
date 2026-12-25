@@ -280,6 +280,11 @@ export const PART = {
 
 // 前提・持っていく物・次・報酬・称号の欄を、欄ごと書き直した訳（始まりで比べる・2026-12-26）
 export const CELLS = [
+  ["None (confirmed)","特になし"],
+  ["Varies; see Abyssea Main Quests","同時に進むクエストのうち、何番目にクリアしたかで変わる"],
+  ["Random (See below)","特になし（採れた物・とれた魚がもらえるだけ）"],
+  ["2,000 gil and 2,000 EXP","2,000ギル・経験値2,000・{map of the Toraimarai Canal}（持っていない時だけ）"],
+  ["Fishing record (Fisherman)","これまでの釣りの記録を見られる"],
   ["??? Item. Goldsmithing","？？？アイテム・宝石・{Koga Shuriken}"],
   ["Fake-Mustached Investigator","{T:Fake-moustached Investigator}"],
   ["Ken's Escort Reward","{Ken's escort award}"],
