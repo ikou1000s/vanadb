@@ -995,7 +995,7 @@ console.log('オーグメント', au.count);
 const as2 = writeAugStat({ ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, pageHtml: au.pageHtml, catOf, baseOf: id => ((equipById.get(id) || {}).st || {}).main || {}, cats: ALL_CATS.map(([k, ja]) => [k, ja]), jobs: JOB_LIST.map(j => [j.id, j.jas, j.ja]) });
 const en2 = writeEnchant({ items, desc, hasPage: id => equipById.has(id), acqShort, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => en2.tile + '</div></section>'); ex.urls.push(...en2.urls); console.log('使うと効果が出る装備', en2.count, en2.by, '効果なし', en2.miss);
-const sb2 = writeSetBonus({ short: sfxOf().short, items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
+const sb2 = writeSetBonus({ short: sfxOf().short, groupOf: sfxOf().groupOf, items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => sb2.tile + '</div></section>'); ex.urls.push(...sb2.urls); console.log('コンビネーション', sb2.count, sb2.kinds, sb2.by);
 const ag2 = writeAbGear({ items, desc, DATA, lsb, hasPage: id => equipById.has(id), JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => ag2.tile + '</div></section>'); ex.urls.push(...ag2.urls); console.log('アビリティを強化する装備', ag2.count, ag2.gear, '入口', ag2.link, ag2.by);

@@ -80,5 +80,6 @@ export function setFx({ items, desc, hasPage, esc, BASE, SLOT }) {
   // 一覧（setbonus.html）用の短い書き方：「2つ 命中+15 〜 5つ 命中+60」
   const short = id => { const g = (of.get(id) || [])[0]; if (!g || !g.v[0]) return ''; const v = g.v[0], c = g.v[1] ? '※' : '', a = v[0], z = v[v.length - 1]; return v.length === 1 ? `${a[0]}つで ${a[1]}${c}` : `${a[0]}つで ${a[1]} 〜 ${z[0]}つで ${z[1]}${c}`; };
   console.log('揃える効果', JSON.stringify({ 品: txt.size, 組: G.size, 値あり: [...G.values()].filter(g => g.v[0]).length, 組なし: rest }));
-  return { html, short, G, of };
+  const groupOf = id => { const g = (of.get(id) || [])[0]; return g ? g.k : ''; };
+  return { html, short, groupOf, G, of };
 }

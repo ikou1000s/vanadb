@@ -12,7 +12,7 @@ const G = [
 ];
 // 上から順に見る前に、能力値だけの物とジョブの能力を先に分ける
 const pick = e => (/^(?:(?:STR|DEX|VIT|AGI|INT|MND|CHR)\+\d*\s*)+$/.test(e) ? 'stat' : /性能アップ|風水魔法|契約の履行|^\(召喚獣/.test(e) ? 'job' : G.find(g => g[3].test(e))[1]);
-export function writeSetBonus({ short, items, desc, hasPage, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile }) {
+export function writeSetBonus({ short, groupOf, items, desc, hasPage, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile }) {
   const by = new Map(); let n = 0;
   for (const [id, it] of items) {
     if (!['Weapon', 'Armor'].includes(it.category) || !it.ja || !hasPage(id)) continue;
@@ -24,8 +24,12 @@ export function writeSetBonus({ short, items, desc, hasPage, head, foot, esc, BA
   const cell = l => { // 同じシリーズを1行にまとめる：日本語名が「ＡＮ…」のように略した形ならその2文字、ほかは英語名の頭の4文字。＋「+◯」・Lv・装備できるジョブ（英語名は同じ揃いでも略し方が違う）
     const g = new Map(); for (const x of l) { const e = x[1].en || '', k = ((/^[Ａ-Ｚ]{2}/.exec(x[1].ja) || [''])[0] || e.replace(/[^A-Za-z]/g, '').slice(0, 4)) + '|' + ((/\+\d$/.exec(e) || [''])[0]) + '|' + lv(x[1]) + '|' + x[1].jobs; if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
     const s = [...g.values()].sort((x, y) => (y[0][1].item_level || y[0][1].level) - (x[0][1].item_level || x[0][1].level) || x[0][0] - y[0][0]);
-    const big = s.filter(x => x.length >= 3), one = s.filter(x => x.length < 3).flat();
-    const lines = [...big.map(x => `<small>${lv(x[0][1])}</small> ${x.map(a).join('・')}${short(x[0][0]) ? `<br><small>${esc(short(x[0][0]))}</small>` : ''}`), ...(one.length ? [(big.length ? '<small>ほか</small> ' : '') + one.map(x => `${a(x)}<small>（${lv(x[1])}）</small>`).join('・')] : [])];
+    const big = s.filter(x => x.length >= 3), few = new Map(), one = [];
+    // 部位ごとに英語名やLvが違ってまとまらなかった物は、揃える組（src/setfx.mjs）でまとめ直して値を出す（メガナダ・アヤモ・薄金改・アトスなど）
+    for (const x of s.filter(x => x.length < 3).flat()) { const k = groupOf(x[0]) || ''; if (!few.has(k)) few.set(k, []); few.get(k).push(x); }
+    for (const [k, x] of few) if (k && x.length >= 3 && short(x[0][0])) { big.push(x); } else one.push(...x);
+    big.sort((x, y) => (y[0][1].item_level || y[0][1].level) - (x[0][1].item_level || x[0][1].level) || x[0][0] - y[0][0]);
+    const lines = [...big.map(x => `<small>${[...new Set(x.map(z => lv(z[1])))].slice(0, 1).concat(new Set(x.map(z => lv(z[1]))).size > 1 ? ['ほか'] : []).join('')}</small> ${x.map(a).join('・')}${short(x[0][0]) ? `<br><small>${esc(short(x[0][0]))}</small>` : ''}`), ...(one.length ? [(big.length ? '<small>ほか</small> ' : '') + one.map(x => `${a(x)}<small>（${lv(x[1])}）</small>`).join('・')] : [])];
     return lines.length > 6 ? lines.slice(0, 4).join('<br>') + `<details class="abmore"><summary>残りの${lines.length - 4}組を見る</summary>${lines.slice(4).join('<br>')}</details>` : lines.join('<br>');
   };
   const L = G.map(([ja, id, al]) => [ja, id, al, [...by].filter(([k]) => pick(k) === id).sort((x, y) => Math.max(...y[1].map(z => z[1].item_level || z[1].level)) - Math.max(...x[1].map(z => z[1].item_level || z[1].level)) || y[1].length - x[1].length)]).filter(g => g[3].length);
