@@ -23,7 +23,7 @@ ${g(['した事', '増え方'], [['最初に手を出す', '累積200・揮発90
 <h2 id="magic" data-a="フラッシュのヘイト・魔法の敵対心・ヘイトを稼ぐ魔法">魔法 <span class="cnt">合計320以上の${oth.length}種</span></h2>${g(H('魔法'), oth.map(row(x => spl(x[0]))))}
 <h2 id="blue" data-a="青魔法のヘイト・青魔法の敵対心">青魔法 <span class="cnt">合計320以上の${blue.length}種</span></h2>${g(H('青魔法'), blue.map(row(x => spl(x[0]))))}
 <p class="same">${a('merits.html', 'メリットポイント')}${a('caps.html', '能力の上限')}${a('trust.html', 'フェイス')}</p>
-<p class="note">数字は、敵対心の装備が何も無い時の値です。ダメージや回復量で増える分は入っていません。アビリティと魔法の数字は、有志が公開しているデータが元です。「FF11用語辞典」に数字がある13種と比べると、10種が一致し、フラッシュ・スタン・暗黒の3種は20だけ違いました。仕組みと計算式は用語辞典が元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
+<p class="note">数字は、敵対心の装備が何も無い時の値です。ダメージや回復量で増える分は入っていません。アビリティと魔法の数字は、有志が公開しているデータが元です。「FF11用語辞典」に数字がある13種と比べると、10種が一致し、フラッシュ・スタン・暗黒の3種は20だけ違いました。累積が「1」の物は、資料によっては0です。仕組みと計算式は用語辞典が元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], tile: tile(`${BASE}${rel}`, '敵対心（ヘイト）の仕組みと数字', ab.length + sp.length, '怒', 'ex') };
 }

@@ -10,7 +10,16 @@ export function synthX({ DATA, esc, BASE, iname, ilink }) {
   const f = path.join(DATA, 'desynth.json'), D = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [], KI = readLua(path.join(DATA, 'key_items.lua'));
   const FX = JSON.parse(fs.readFileSync(new URL('./ki_fx.json', import.meta.url), 'utf8')), kin = i => (KI.get(i) || {}).ja || '';
   // 元データに無い品の分解は、外のウィキ（src/wiki_synth.json の desynth）から※付きで足す
-  { const has = new Set(D.map(r => r.ings[0][0])); for (const r of JSON.parse(fs.readFileSync(new URL('./wiki_synth.json', import.meta.url), 'utf8')).desynth || []) if (!has.has(r.ings[0][0])) D.push({ ...r, wiki: true }); }
+  // 両方にある品は、NQ〜HQ3の品と数を比べ、違う時はウィキの方も altR としてページに並べる（どちらが正しいかは決められないため・2026-12-26）
+  const full = r => r.hq.reduce((a, h, i) => [...a, h || a[i]], [r.result]);
+  { const has = new Set(D.map(r => r.ings[0][0])), by = new Map();
+    for (const r of JSON.parse(fs.readFileSync(new URL('./wiki_synth.json', import.meta.url), 'utf8')).desynth || []) {
+      // 同じ品なのに HQ で数が1に減るのは、ウィキの数の欄が空なだけ。前の段と同じ数にする
+      const ids = full(r), q = [...(r.q || [])]; q.forEach((n, i) => { if (i && n === 1 && ids[i] === ids[i - 1] && q[i - 1] > 1) q[i] = q[i - 1]; });
+      const w = { ...r, q }, k = r.ings[0][0]; if (!has.has(k)) D.push({ ...w, wiki: true }); else { if (!by.has(k)) by.set(k, []); by.get(k).push(w); }
+    }
+    const sig = r => full(r).join() + '|' + (r.q || []).join(), near = (a, b) => full(a).filter((x, i) => x === full(b)[i]).length;
+    for (const r of D) { const l = by.get(r.ings[0][0]); if (r.wiki || !l || l.some(w => sig(w) === sig(r))) continue; r.altR = l.slice().sort((a, b) => near(b, r) - near(a, r))[0]; } }
   const W = r => (r.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''), WN = '※は外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。';
   const from = new Map(), to = new Map(), put = (m, k, r) => { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(r)) m.get(k).push(r); };
   for (const r of D) { put(from, r.ings[0][0], r); for (const x of [r.result, ...r.hq]) if (x) put(to, x, r); }
@@ -18,7 +27,7 @@ export function synthX({ DATA, esc, BASE, iname, ilink }) {
   const steps = r => { const ids = [r.result, ...r.hq.map((h, i) => h || (i ? r.hq[i - 1] : 0) || r.result)], out = []; ids.forEach((id, i) => { const q = n4(r) ? r.q[i] : i ? 0 : (r.q || [0])[0], p = out[out.length - 1]; if (p && p.id === id && (p.q === q || !q)) p.t.push(i); else out.push({ id, q, t: [i] }); }); return out; };
   const T = ['NQ', 'HQ1', 'HQ2', 'HQ3'], x = (id, q, link) => link(id) + (q > 1 ? ` ×${q}` : '');
   const alt = r => (r.alt ? `<br><span class="nl">できる数は資料で違います（外のウィキ：${[...new Set(r.alt)].join('・')}）</span>` : '');
-  const out = (r, link = ilink) => out0(r, link) + alt(r);
+  const out = (r, link = ilink) => out0(r, link) + alt(r) + (r.altR ? `<br><span class="nl">資料で違います。外のウィキでは ${out0(r.altR, link).replace(/^→ /, '')}</span>` : '');
   const out0 = (r, link) => { const s = steps(r); if (s.length === 1) return `→ ${x(s[0].id, s[0].q, link)}${n4(r) ? '（HQでも同じ）' : ''}`; return '→ ' + s.map(o => `${o.t.map(i => T[i]).join('・')}：${x(o.id, o.q, link)}`).join('　'); };
   const ki = r => (r.ki ? `<span class="bd il">要る技法：<a href="${BASE}synth/special.html#k${r.ki}">${esc(kin(r.ki))}</a></span>` : '');
   const sk = r => Object.entries(r.skills).sort((a, b) => lv(b[1]) - lv(a[1])).map(([k, v]) => `${esc(k)}${lv(v)}`).join('・') || 'スキルなし';
@@ -45,7 +54,7 @@ export function writeSynthX({ X, synth, items, head, foot, esc, BASE, ORIGIN, SI
       + `<main class="wide">${crumb('合成分解')}<h1>合成分解の一覧 <span class="cnt">${n}件</span></h1><p class="lead">合成分解は、装備などの品1つとクリスタルで合成し、素材に戻す事です。多くは${ilink(4100)}を使います。取れる素材と数は、HQになると変わる物があります。</p>
 <nav class="catnav"><div><span class="lbl">スキル</span>${nz.map(([c, l]) => `<a href="#d-${KEY[c]}">${c}<span>${l.length}</span></a>`).join('')}</div></nav>
 ${nz.map(([c, l]) => `<h2 id="d-${KEY[c]}">${c} <span class="cnt">${l.length}件</span></h2><div class="tbl simple2"><div class="r h"><div class="c-n">分解する品（要るスキル）</div><div class="c-fx">取れる物</div></div>${l.map(r => `<div class="r"><div class="c-n">${ilink(r.ings[0][0])}${X.W(r)}<small>${X.sk(r)}・${X.cry(r)}</small></div><div class="c-fx">${X.out(r).replace(/^→ /, '')}</div></div>`).join('')}</div>`).join('')}
-<p class="note">失敗すると、品を失う事があります。「?」は、要るスキルが分かっていない物です。元は有志が公開しているデータで、数値は参考です。${X.WN}</p>${links}</main>` + foot);
+<p class="note">失敗すると、品を失う事があります。「?」は、要るスキルが分かっていない物です。元は有志が公開しているデータで、数値は参考です。2つの資料で取れる物や数が違う品は、両方を書いています。${X.WN}</p>${links}</main>` + foot);
   }
   const by = new Map(); for (const r of synth) if (r.ki && items.get(r.result)) { if (!by.has(r.ki)) by.set(r.ki, []); by.get(r.ki).push(r); }
   if (by.size) {
