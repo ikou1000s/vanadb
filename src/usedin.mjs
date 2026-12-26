@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 const D = JSON.parse(fs.readFileSync(new URL('./usedin.json', import.meta.url), 'utf8'));
 // 記事に名前が出るだけで、渡しても進まない物（用語辞典 9453・33862 と照らした・12/26）。usedin.json を作り直しても外れるように、ここで外す
-const NOT = { 'other:Cargo': [4365], 'outlands:Fish Favors the Bold': [5537, 5538, 5539, 5540, 9099, 9100, 9101, 9102] };
+const { _説明, ...NOT } = JSON.parse(fs.readFileSync(new URL('./usedin_not.json', import.meta.url), 'utf8'));
 for (const [q, l] of Object.entries(NOT)) for (const i of l) for (const T of [D, ...Object.values(D)]) { const x = T && T[i]; if (x && Array.isArray(x.q)) { x.q = x.q.filter(v => v[2] !== q); if (!x.q.length) delete x.q; if (!Object.keys(x).length) delete T[i]; } }
 const G = { 木工: 'wood', 鍛冶: 'smith', 彫金: 'gold', 裁縫: 'cloth', 革細工: 'leather', 骨細工: 'bone', 錬金術: 'alchemy', 調理: 'cook', 釣り: 'fish' }, EL = '炎氷風土雷水光闇', CARD = ['ファイア', 'アイス', 'ウィンド', 'アース', 'サンダー', 'ウォータ', 'ライト', 'ダーク'].map(x => x + 'カード');
 const src = '<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。いくつかの品から1つを選んで渡すクエストも入っています。これで全部とは限りません。</p>';
