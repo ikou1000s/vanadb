@@ -75,7 +75,9 @@ export function writeMore(ctx) {
     for (const [ing] of r.ings) { if (!usedIn.has(ing)) usedIn.set(ing, new Set()); usedIn.get(ing).add(r.result); }
   }
 
-  for (const [a, g] of attachTwin(items)) if (madeBy.has(g) && !madeBy.has(a)) madeBy.set(a, madeBy.get(g)); // 付けた後の番号のページにも、同じ品の作り方を出す
+  // 重ねられる数。オートマトンに付けた後の番号は、元データの stack が 0（書いていない）で「スタックなし」と出ていた。持ち歩く品の番号の数を使い、対の無いヘッドとフレームは出さない（2026-12-27）
+  const twinOf = attachTwin(items), stackB = (id, it) => { const n = it.stack || (items.get(twinOf.get(id)) || {}).stack || 0; return n > 1 ? `<span class="bd">スタック ${n}</span>` : n ? '<span class="bd">スタックなし</span>' : ''; };
+  for (const [a, g] of twinOf) if (madeBy.has(g) && !madeBy.has(a)) madeBy.set(a, madeBy.get(g)); // 付けた後の番号のページにも、同じ品の作り方を出す
 
   // ── アイテム（装備以外）の分け方
   const scrollSpell = new Map(); // スクロールの英名 → 魔法
@@ -240,7 +242,7 @@ ${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(l
       META[id] || [...(`${it.ja}${tTag}（${cj[1]}）の説明${acqText(id) ? '・入手方法' : ''}${made.length ? '・作り方' : ''}${uses.length ? '・使い道（作れる物）' : ''}。` + acqText(id) + d.replace(/\n/g, ' ').slice(0, 80) + infoText(id, made, uses))].slice(0, 160).join(''), `${ORIGIN}/item/${id}.html`)
       + `<main class="item">${crumb(`<a href="${BASE}items/${c}.html">${esc(cj[1])}</a>`, esc(it.ja))}
 <section class="ihead"><div class="nm"><h1>${esc(it.ja)}</h1><small>${esc(it.en)}</small></div>
-<div class="badges"><a class="bd cat" href="${BASE}items/${c}.html">${esc(cj[1])}</a>${it.stack > 1 ? `<span class="bd">スタック ${it.stack}</span>` : '<span class="bd">スタックなし</span>'}${rxBadges(id)}</div></section>
+<div class="badges"><a class="bd cat" href="${BASE}items/${c}.html">${esc(cj[1])}</a>${stackB(id, it)}${rxBadges(id)}</div></section>
 <div class="ingame">${esc(d).replace(/\n/g, '<br>') || '（説明なし）'}</div>
 <div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法など）</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((it.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${foodById.has(id) ? `<h2>食事の効果</h2>${FDUR[id] ? `<p>効果時間：<b>${durTx(FDUR[id])}</b></p>` : ''}<ul class="stats">${Object.entries(foodById.get(id).s).map(([k, a]) => `<li><a href="${BASE}food.html?stat=${encodeURIComponent(k)}">${esc(k.replace(/%$/, ''))}</a> <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>${Object.keys(foodById.get(id).p).length ? `<h2>ペットへの効果</h2><ul class="stats">${Object.entries(foodById.get(id).p).map(([k, a]) => `<li>${esc(k.replace(/%$/, ''))} <b>${a[0] > 0 ? '+' : ''}${a[0]}${/%$/.test(k) ? '%' : ''}${a[1] != null ? `（最大${a[1]}）` : ''}</b></li>`).join('')}</ul>` : ''}<p class="note">効果の名前を押すと、その効果の大きい順に食事が並びます（<a href="${BASE}food.html">食事の効果で探す</a>）。${FDUR[id] ? '効果時間はゲーム内の説明に出ないため、有志が公開しているデータと外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）が同じ値の物だけを載せています。' : ''}</p>` : ''}
