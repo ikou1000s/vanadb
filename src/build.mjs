@@ -899,6 +899,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイ�
 <p id="count" class="count"></p>
 <div id="list" class="tbl"></div><div class="fbar"><button type="button" id="resbar" hidden></button><button type="button" id="cmpbar" hidden></button></div>
 <p class="more"><button id="more" hidden>もっと見る</button></p>
+<p class="note">「ファストキャスト効果アップ」のように、説明に数字の無い装備は、この並びに入っていません。<a href="${BASE}vague.html">数字の書いていない効果の値</a>で見られます。</p>
 <noscript><p>絞り込みにはJavaScriptが要ります。</p></noscript>
 </main><script src="${BASE}app.js?v=${VER['app.js']}"></script>` + foot);
 
