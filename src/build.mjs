@@ -849,8 +849,8 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
   const petNote = petN ? `<p>${PET_JOB[1]}の性能が付いた装備（${petN}件）は <a href="${BASE}search.html?${qs({ job: j.id, pet: PET_JOB[0] })}">性能で探す（${PET_JOB[1]}で絞った一覧）</a> で見られます。性能ごとの上位は <a href="${BASE}stat/${{ BST: "pet-jug", SMN: "pet-avatar", PUP: "pet-automaton", DRG: "pet-wyvern", GEO: "pet-luopan" }[j.ens]}.html">${PET_JOB[1].replace("（種類なし）", "")}を強くする装備</a> へ。</p>` : '';
   const url = `${ORIGIN}/job/${j.ens.toLowerCase()}.html`;
   jobPages.push(url);
-  fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}｜装備・アビリティ・魔法・WS・特性・メリポ・クエスト｜${SITE_SHORT}`,
-    `FF11 ${j.ja}のまとめ。装備${mine.length.toLocaleString()}件（IL119は${il119}件）を部位・武器ごとに、覚えるアビリティ・魔法・ウェポンスキル・ジョブ特性をレベル順に、メリットポイント（1群・2群）とジョブポイントも。`, url)
+  fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}の装備${bsets.size ? '（セット・部位ごとの上位）' : '（部位ごとの上位）'}・アビリティ・魔法・WS・特性・メリポ｜${SITE_SHORT}`,
+    `FF11 ${j.ja}の${bsets.size ? `装備セット${bsets.size}件（姉妹ブログ）と、` : ''}装備${mine.length.toLocaleString()}件（IL119は${il119}件）を部位・武器ごとに。覚えるアビリティ・魔法・ウェポンスキル・ジョブ特性をレベル順に、メリットポイント（1群・2群）とジョブポイントも。`, url)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ジョブ別 › ${esc(j.ja)}</p><h1>${esc(j.ja)}</h1>
 ${jobNav(j, more, ex)}
 ${blog}
@@ -1045,8 +1045,8 @@ const lk = writeLooks();
 console.log('見た目で探す', lk.count, '通り', lk.urls.length, 'ページ');
 const ls = writeLookSeries();
 console.log('見た目をシリーズで', ls.count, 'シリーズ', ls.urls.length, 'ページ');
-fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜部位・武器・ジョブごとの一覧と性能で探す（最新のバージョンアップまで）`,
-  `FF11の装備${equip.length.toLocaleString()}件を、部位・武器の種類・ジョブごとの一覧で見比べ、ヘイストやファストキャストなどの性能でも探せるデータベース。バージョンアップごとの新装備も毎日自動で更新（${asof.note}）。`, `${ORIGIN}/`)
+fs.writeFileSync(path.join(SITE, 'index.html'), head(`${SITE_NAME}｜装備の検索と一覧・アイテム・魔法・ミッション`,
+  `FF11の日本語データベース（FF11 database）。装備${equip.length.toLocaleString()}件を部位・武器・ジョブごとの一覧で見比べ、ヘイストやファストキャストなどの性能でも検索。バージョンアップごとの新装備も毎日自動で更新（${asof.note}）。`, `${ORIGIN}/`)
   + `<main class="wide home">
 <section class="hero"><h1>FF11の装備・アイテム・魔法を、一覧でざっと見比べる</h1>
 <form class="hfind big" action="${BASE}find.html" method="get" role="search"><span class="hf-ic" aria-hidden="true"></span><input name="q" type="search" placeholder="名前で探す　例：ニャメ、モグスーツ、ケアル、プロマシア" autocomplete="off" aria-label="名前で探す"><button type="submit">探す</button>

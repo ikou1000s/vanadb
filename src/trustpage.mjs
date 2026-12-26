@@ -28,5 +28,7 @@ export function trustPage({ ROOT, lsb, spells, wss, items, esc, BASE, SC_JA, has
     return h + `<p class="note">フェイスの動きや使う技は、バージョンアップで変わることがあります。キャンペーンやイベントでもらう物は、時期によって手に入りません。呼べる数の増やし方は <a href="${BASE}trust.html">フェイスの呼べる数と使い方</a>。</p>\n`; };
   const spellUsers = s => { const l = bySpell.get(s.id); return l ? `<h2 id="tru">${esc(s.ja)}を使うフェイス <span class="cnt">${l.length}体</span></h2><p class="same">${l.sort((a, b) => (a[1] || 999) - (b[1] || 999) || a[0] - b[0]).map(([id, lv]) => `<a href="${BASE}spell/${id}.html">${esc(name(id))}${lvT(lv)}</a>`).join('')}</p><p class="note">Lvは、そのフェイスが使い始めるレベルです。書いていない物は、レベルが確かめられていません。</p>\n` : ''; };
   const wsUsers = w => { const l = byWs.get(w.id); return l ? `<h2 id="tru">${esc(w.ja)}を使うフェイス <span class="cnt">${l.length}体</span></h2><p class="same">${l.map(ln).join('')}</p>\n` : ''; };
-  return { html, jobs, spellUsers, wsUsers, n: Object.keys(T).length };
+  // 説明文（検索結果に出る文）に入れる習得のしかた。長い時は手順の区切りで止めて「ほか」（2026-12-26）
+  const getText = s => { const x = T[s.id]; if (!x) return ''; const c = cipherOf.get(s.ja), g = [...(x.get || [])]; if (!g.length && c && hasPage(c)) g.push(`「${items.get(c).ja}」を三国のフェイス担当の人に渡す`); const l = []; for (const t of g) { if (l.length && (l.join(' → ') + t).length > 90) { l.push('ほか'); break; } l.push(t); } return l.join('／'); };
+  return { html, jobs, spellUsers, wsUsers, getText, n: Object.keys(T).length };
 }
