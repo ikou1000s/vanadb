@@ -2,6 +2,7 @@
 // 2026-12-20 ボス「装備調べるのに シリーズや コンテンツ 単位で 調べれたら楽」（Addness 9f3a5fc5）。それまで「ソーティ」で検索しても紹介ページと指輪の2件だけだった
 // コンテンツ別の元：入手方法（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の見出しと文 ＋ data/contents.json・odyssey.json（用語辞典の記事の名前をゲームのデータと合わせた物）
 // シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
+import { splitSeries, seriesId } from './seriessplit.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTable, weaponText } from './settable.mjs';
@@ -84,14 +85,14 @@ export function writeGear(ctx) {
   if (JS) for (const l of Object.values(JS)) for (const r of l) for (let i = 1; i + 1 < r.length; i += 2) for (const [, vs] of r[i + 1] || []) for (const v of vs) fullName.set(v[1], r[i]);
   const by = new Map();
   for (const e of equip) { if (!slotOf(e)) continue; const w = word(e); if (w.length < 3) continue; const k = w.toLowerCase(); if (!by.has(k)) by.set(k, { w, list: [] }); by.get(k).list.push(e); }
-  const series = [...by.values()].filter(s => new Set(s.list.map(slotOf)).size >= 3).map(s => {
+  const series = [...by.values()].flatMap(s => splitSeries(s, slotOf)).map(s => {
     s.list.sort((a, b) => BODY5.indexOf(slotOf(a)) - BODY5.indexOf(slotOf(b)) || cmp(a, b));
     const top = Math.min(...s.list.map(e => bandOf(e.it))), p = prefix(s.list);
     const fn = [...new Set(s.list.map(e => fullName.get(e.id)).filter(Boolean))];
     const name = fn.length ? fn.join('・') : (p.length >= 2 ? p : base(s.list[0].it.ja)) + '一式';
     const it = s.list.reduce((a, e) => (bandOf(e.it) < bandOf(a.it) ? e : a)).it;
     const page = SP.find(([, , t]) => t(top, fn.length > 0)) || SP[SP.length - 1];
-    return { id: 's-' + s.w.toLowerCase(), w: s.w, name, list: s.list, top, lv: it.item_level ? 'IL' + it.item_level : 'Lv' + it.level, page: page[0], url: `gear/series-${page[0]}.html#s-${s.w.toLowerCase()}`, jas: [...new Set(s.list.map(e => base(e.it.ja)))] };
+    return { id: seriesId(s), w: s.w, name, list: s.list, top, lv: it.item_level ? 'IL' + it.item_level : 'Lv' + it.level, page: page[0], url: `gear/series-${page[0]}.html#${seriesId(s)}`, jas: [...new Set(s.list.map(e => base(e.it.ja)))] };
   }).sort((a, b) => a.top - b.top || a.name.localeCompare(b.name, 'ja'));
   const serOf = new Map(); for (const s of series) for (const e of s.list) serOf.set(e.id, s);
 

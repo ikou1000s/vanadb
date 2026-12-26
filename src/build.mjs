@@ -1,6 +1,7 @@
 // FF11 装備データベース（試作）を作る
 // 使い方: node src/build.mjs   … data/*.lua（Windower Resources）から site/ を作り直す
 // データの取り込み: node src/fetch.mjs
+import { splitSeries, seriesId } from './seriessplit.mjs';
 import { joinWrap } from './gametext.mjs';
 import { MAP_IMG, mi, AREA } from './mapimg.mjs';
 import { createHash } from 'node:crypto';
@@ -549,12 +550,12 @@ function lookSeries() {
   const base = j => j.replace(/[+＋][0-9０-９]+$/, '').replace(/[（(].*$/, '');
   // 名前：半分以上の装備に共通する、いちばん長い頭の文字（2文字以上）
   const prefix = l => { const ns = [...new Set(l.map(e => base(e.it.ja)))]; const need = Math.ceil(ns.length / 2); let best = ''; for (const n of ns) for (let L = n.length; L >= 2; L--) { if (L <= best.length) break; const p = n.slice(0, L); if (ns.filter(x => x.startsWith(p)).length >= need) { best = p; break; } } return best.replace(/[・\s]+$/, ''); };
-  let ser = [...by.values()].filter(s => new Set(s.list.map(slotOf)).size >= 3).map(s => {
+  let ser = [...by.values()].flatMap(s => splitSeries(s, slotOf)).map(s => {
     const looks = new Set(s.list.map(e => lookKey(e.id)));
     const p = prefix(s.list);
     const top = s.list.reduce((a, e) => Math.min(a, bandOf(e.it)), 99);
     const maxLv = Math.max(...s.list.map(e => e.it.level)), maxIl = Math.max(...s.list.map(e => e.it.item_level || 0));
-    return { w: s.w, id: 's-' + s.w.toLowerCase(), name: p.length >= 2 ? p : base(s.list[0].it.ja) + 'など', list: s.list, sig: [...looks].sort().join(','), looks, top, maxLv, maxIl };
+    return { w: s.w, id: seriesId(s), name: p.length >= 2 ? p : base(s.list[0].it.ja) + 'など', list: s.list, sig: [...looks].sort().join(','), looks, top, maxLv, maxIl };
   });
   // 見た目が全部同じシリーズ（部位と見た目の組が同じ）は1枚にまとめる
   const bySig = new Map(); for (const s of ser) { if (!bySig.has(s.sig)) bySig.set(s.sig, []); bySig.get(s.sig).push(s); }

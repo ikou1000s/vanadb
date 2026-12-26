@@ -3,6 +3,7 @@
 // 文を消した所に、字数だけ残す。検索に載せるかの判定（build.mjs）が、注記の長さで変わらないように足し戻す（12/26）
 export const cutNote = (cut, html) => cut ? `<!--n${html.replace(/<[^>]+>/g, '').replace(/\s+/g, '').length}-->` : html;
 export const NOTE_CUT = 42; // 出典の注記を短くした字数
+import { acqLeft } from './acqleft.mjs';
 import { pieces, isRfSec } from './reforge.mjs';
 import { fixQuests, JA_FIX } from './quest_fix.mjs';
 import fs from 'node:fs';
@@ -544,7 +545,7 @@ export function makeObtain(ctx) {
   };
   // 仕上げに残る決まった形（2026-12-27）：試練の番号・TPボーナス・住所の記号のままの「'」・パンクラティオンの通貨（用語辞典 13115）
   const tidy = h => typeof h === 'string' ? h.replace(/\b[Tt]rial (\d+)(?=:| =)/g, 'メイジャンの試練$1').replace(/(?:"|&quot;)TP Bonus(?:"|&quot;) ?\+/g, 'TPボーナス+').replace(/TP Bonus: \+ ?/g, 'TPボーナス+').replace(/%27(?=s )/g, '&#39;').replace(/\bjetton(?=×)/g, 'ジェトン').replace('（Lv135〜125）', '（Lv125・135）') : h;
-  const html = (id, hasOwn) => { qLinkOn = true; try { return tidy(html0(id, hasOwn)); } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
+  const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? acqLeft(id, h) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
   const html0 = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id);
     const body = secs.map(([hd, ls]) => {
