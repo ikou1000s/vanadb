@@ -18,6 +18,13 @@ export const dropCampNpc = M => {
   for (const z of [105, 110, 120]) { const v = (M.nmInfo || {})[z + '|Macro Test']; if (v && !v.how) v.how = 'scr'; }
   // ブンカール浦〔Ｓ〕（83）の Lv74〜78 のモルボルが「Dire Bat」（コウモリの名前）になっている。外のウィキのエリアのページでは、モルボルは Demonic Rose（Lv74〜76・10体）で、Dire Bat は Lv61〜63 のコウモリ（FFXIclopedia「Vunkerl Inlet (S)」・2026-12-27）
   for (const v of ((M.fams || {}).morbol || {})[83] || []) if (v[0] === 'Dire Bat') v[0] = 'Demonic Rose';
+  // 3. 番号のつなぎ先が別の物になっている NM（2026-12-27。見た目の番号・系統・落とす品を機械で比べて見つけた）。元データが直ったら何もしない
+  //    系統：Do'Bho Venomtail＝オークになっているがクゥダフ（見た目の番号はグスタベルグ〔Ｓ〕の同じ名前の敵と同じ。技もオークの組なので出さない）／Hazhalm Bats＝3匹組のコウモリ／Balrahn（エインヘリヤル）＝ソウルフレア（FFXIclopedia の各記事）
+  for (const [k, was, fam, sk] of [["172|Do'Bho Venomtail", 'orc', 'quadav', 1], ['78|Hazhalm Bats', 'bat', 'flock_bat'], ['78|Balrahn', 'fomor', 'soulflayer']]) { const v = (M.nmInfo || {})[k]; if (v && v.fam === was) { v.fam = fam; if (sk) delete v.sk; } }
+  //    落とす品：ナイズル島の Tumbling Truffle（キノコ）と Peallaidh（ヒツジ）にボムの品の組／Hedetet（サソリ）に、合成でしか手に入らないリザードヘルム+1（12480）
+  const cut = (o, id, n, z) => { if (!o || !o[id]) return; o[id] = o[id].filter(x => !(x[0] === n && +x[1] === z)); if (!o[id].length) delete o[id]; };
+  for (const n of ['Tumbling Truffle', 'Peallaidh NI']) { for (const id of [928, 17316, 18139]) cut(M.drops, id, n, 77); cut(M.steal, 17316, n, 77); }
+  cut(M.drops, 12480, 'Hedetet', 45);
   if (M.nmInfo) for (const [s, l] of Object.entries(BORROW)) for (const k of l) { const v = M.nmInfo[k]; if (v && v.sk && v.sk[0] === +s) delete v.sk; }
   return M;
 };

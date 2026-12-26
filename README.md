@@ -442,6 +442,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - src/wikiNms.mjs の SPELL：外のウィキと元データで名前が1〜2字違う同じ NM（同じエリアに2行並んでいた）
 - src/family.mjs の mergeSkills：どの系統が使うか分からない技に、ゲームのモンストロスの覚える技（data/monstrosity.lua）から系統を足す（40件・色違いと変種は除く）
 - src/family.mjs の FAM_DEL・FAM_ADD：元データで別の敵の技の組が入っている系統（9つ）から技を外し、外の資料で確かめた技を足す（2026-12-27）。NM の分は src/campnpc.mjs の BORROW
+- src/campnpc.mjs の 3.：つなぎ先の番号が別の物になっている NM を直す（2026-12-27）。系統＝Do'Bho Venomtail（172）・Hazhalm Bats（78）・Balrahn（78）、落とす品＝ナイズル島の Tumbling Truffle と Peallaidh（ボムの品）・Hedetet（リザードヘルム+1）。元データが直ったら何もしない。調べ方と残りは _work/vanadb-tsunagi-20261227/list.md
 - だいじなものの入手の一言（src/ki_obtain_ja.json）の「=」で始まる鍵：元の文がまるごと同じ時だけ使う訳。名前1つだけの行など、型にすると別の物にも当たる文に使う（2026-12-27）
 - リージョンの名前は data/regions.lua の公式名に合わせた（バルドニア・低地エルシモ・高地エルシモ）。data/shops.json の中の「ヴァルドニア」は、次に src/fetch_shops.mjs が動いた時に直る
 - 同じ店に同じ名前の別の品が並ぶ時（チョコボの卵の3種）は、説明文の最後の1文を添える（src/mapsPage.mjs の sameJa）
