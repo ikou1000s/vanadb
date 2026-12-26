@@ -147,8 +147,10 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
   // NMの中身（data/mobs.json の nmInfo＝LandSandBoat の data/zones/*/mobs.yaml。src/fetch_mobs.mjs・12/15）：レベル・系統・ジョブ・湧き方・感知・効かない弱体・技・魔法・称号
   const nmInfoZN = new Map();
   // 元データの湧き直しの時間が、バージョンアップの前の値（か、中身が違う）NMの直し（用語辞典 2550・2549・18179・30977・19659 の各記事で確かめた・12/26）
-  const NM_SP = { '65|Gulool Ja Ja': '倒されて60〜90分ほどで湧き直す（2014年3月に短くなった）', '62|Gurfurlur the Menacing': '倒されて60〜90分で湧き直す（2014年3月に短くなった）', '54|Medusa': '倒されると時間で湧き直す（2014年3月に、約3日から大きく短くなった）', '197|Aqrabuamelu': '倒されて約30分で湧き直す' };
-  const NM_FIX = (k, v) => { const s = NM_SP[k] || (/\|Yilbegan$/.test(k) ? '黒色のジェイドを持って、アビセアンに話しかけると出る（ジェイドは無くなる）' : ''); return s ? { ...v, re: 0, spj: s } : v; };
+  const NM_SP = { '65|Gulool Ja Ja': '倒されて60〜90分ほどで湧き直す（2014年3月に短くなった）', '62|Gurfurlur the Menacing': '倒されて60〜90分で湧き直す（2014年3月に短くなった）', '54|Medusa': '倒されて約1時間で湧き直す（2014年3月に、約3日から短くなった）', '197|Aqrabuamelu': '倒されて約30分で湧き直す',
+    // 12/26 260体を BG-Wiki と照らし、用語辞典とも見比べた物（元データの値と違った物だけ）
+    '151|Saa Doyi the Fervid': '倒されて20〜30分で湧き直す', '151|Yagudo Templar': '倒されて約20分で湧き直す', '198|Lesath': '倒されて1〜2時間で湧き直す', '24|Flockbock': '倒されて約2時間で湧き直す', '204|Sluagh': '倒されて約1時間で湧き直す', '2|Tempest Tigon': '倒されて90分〜2時間で湧き直す', '7|Sekhmet': '倒されて90分〜2時間で湧き直す', '104|Fraelissa': '倒されて30分〜1時間で湧き直す', '159|Bonze Marberry': '倒されて約5分で湧き直す', '143|NoMho Crimsonarmor': '倒されて1〜2時間で湧き直す（2013年11月に短くなった。古い資料では21〜24時間）', '62|Farlarder the Shrewd': '倒されると時間で湧き直す', '62|Dorgerwor the Astute': '倒されて1〜3日で湧き直す', '65|Darting Kachaal Ja': '倒されて1〜3日で湧き直す', '65|Dragonscaled Bugaal Ja': '倒されて1〜3日で湧き直す', '65|Hundredfaced Hapool Ja': '倒されて1〜3日で湧き直す', '54|Merrow No5': '倒されて約2日で湧き直す', '51|Hydra': '倒されて2〜3日で湧き直す', '61|Cerberus': '倒されて2〜3日で湧き直す' };
+  const NM_FIX = (k, v) => { const s = NM_SP[k] || (/\|Sandworm$/.test(k) ? '過去の世界の7つのエリアのどれか1つに湧く。間隔は資料によって20〜72時間と分かれる' : /\|Yilbegan$/.test(k) ? '黒色のジェイドを持って、アビセアンに話しかけると出る（ジェイドは無くなる）' : ''); return s ? { ...v, re: 0, spj: s, ...(/\|Sandworm$/.test(k) ? { how: undefined } : {}) } : v; };
   { const { mobsData, mobName } = ctx; const mn = n => (mobName ? mobName(n) : n);
     if (mobsData && mobsData.nmInfo) for (const [k, v] of Object.entries(mobsData.nmInfo)) { const i = k.indexOf('|'), kk = +k.slice(0, i) + '|' + mn(k.slice(i + 1)); if (!nmInfoZN.has(kk)) nmInfoZN.set(kk, NM_FIX(k, v)); } }
   const zoneMob = zoneMobs(ctx.mobsData, ctx.mobName), famKey = famKeys(lsb, ctx.mobsData);
