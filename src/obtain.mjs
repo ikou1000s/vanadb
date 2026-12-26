@@ -92,6 +92,9 @@ const STAT_JA = { accuracy: '命中', acc: '命中', evasion: '回避', enmity: 
   'cure potency': 'ケアル回復量', 'cure spellcasting time': 'ケアル詠唱時間', 'spell interruption rate': '詠唱中断率', 'skillchain damage': '連携ダメージ', 'weapon skill damage': 'ウェポンスキルのダメージ', 'weapon skill accuracy': 'ウェポンスキルの命中',
   'magic damage taken': '被魔法ダメージ', 'magic dmg. taken': '被魔法ダメージ', 'phys. dmg. taken': '被物理ダメージ', 'breath dmg. taken': '被ブレスダメージ', 'enemy crit. hit rate': '被クリティカルヒット',
   'waltz potency': 'ワルツ回復量', 'blood pact ability delay': '契約の履行使用間隔', 'blood pact damage': '契約の履行ダメージ', 'blood pact recast time ii': '契約の履行使用間隔II', 'shield mastery': 'シールドマスタリー', 'lightning resist': '耐雷', 'light resistance': '耐光' };
+// {{stat|名前|数字}} の名前（魔法試練の行など）。言い方はゲーム内の装備の説明文（data/item_descriptions.lua）と同じ（2026-12-26）
+const STAT_MORE = { mab: '魔攻', mdb: '魔防', hmp: 'ヒーリングMP', 'magic evasion': '魔回避', 'physical damage taken': '被物理ダメージ', 'critical hit chance': 'クリティカルヒット', 'additional effect': '追加効果', 'occasionally deals double damage': '時々2倍撃', 'spell interruption rate down': '詠唱中断率ダウン' };
+const ADD_EFF = { 'lowers magic defense': '魔法防御力ダウン', 'lowers magic accuracy': '魔法命中率ダウン', 'lowers magic evasion': '魔法回避率ダウン', 'lowers magic attack': '魔法攻撃力ダウン', 'weakens defense': '防御力ダウン', 'weakens attack': '攻撃力ダウン', 'lowers accuracy': '命中率ダウン', 'impairs evasion': '回避率ダウン' };
 const statRow = s => {
   const m = /^\s*[*#:]*\s*(.+?)\s*:?\s*(~?\s*[+\-]\s*\d[\d~%+\- ]*)$/.exec(s.replace(/'''?/g, '')); if (!m) return '';
   // 名前の部分：リンクは見せる文字（無ければ行き先。行き先で引くと「recast time II」が II 無しの名前になる）、かぎかっこ（"Counter"）は外す。名前に英字・空白・点・コロン以外が残る行（文）は能力の行としない
@@ -266,7 +269,7 @@ export function makeObtain(ctx) {
   const qA = (en, ja) => { const q = qLinkOn && QLINK.get(low(en)); return q && q.href && q.ja === ja ? `<a href="${BASE}${q.href}">${esc(ja)}</a>` : esc(ja); };
   // 見せる文字に国や番号が付いたミッション名、★の付いた名前、ウィキだけの呼び名（2026-12-26）
   const MIS_JA = { "san d'oria": 'サンドリア', bastok: 'バストゥーク', windurst: 'ウィンダス', zilart: 'ジラート', promathia: 'プロマシア', 'aht urhgan': 'アトルガン' };
-  const KIND = { 'tenshodo merchant': '天晶堂の店', 'standard merchant': 'ふつうの店', 'regional merchant': '地域の特産品の店', 'outpost vendor': 'アウトポストの店', 'guild merchant': 'ギルドの店', 'einherjar merchant': 'エインヘリヤルの店',
+  const KIND = { 'go on a walk': '散歩', 'chocobo raising/go on a walk': '散歩', 'rugged tree bark': '「硬い樹皮」', 'imperial standing accolades': '皇国軍戦績', 'tenshodo merchant': '天晶堂の店', 'standard merchant': 'ふつうの店', 'regional merchant': '地域の特産品の店', 'outpost vendor': 'アウトポストの店', 'guild merchant': 'ギルドの店', 'einherjar merchant': 'エインヘリヤルの店',
     'unity concord npc': 'ユニティ・コンコードの受付', 'guild. union rep.': 'ギルドポイントの交換係', 'mercenary rank': '傭兵階級', 'gms only': 'GM専用（プレイヤーは手に入らない）', "rhapsodies of vana'diel missions": '「ヴァナ・ディールの星唄」のミッション', 'intermediate tutorial': 'エミネンス・レコードの中級の課題', 'unity concord wanted battle': 'ユニティ・ウォンテッド',
     'hot spells': '熱波', 'heat waves': '灼熱波', 'spell interruption rate down': '詠唱中断率ダウン' };
   const qText = (t, text) => {
@@ -283,7 +286,7 @@ export function makeObtain(ctx) {
     if (tl === 'slip sliding away') return linkHtml("Slip Slidin' Away"); // 用語辞典 22891。報酬の型紙が同じ
     if ((m = /^:([^:]+)$/.exec(t)) && low(m[1]) === low(x) && TERM.has(low(x))) return qA(x, TERM.get(low(x))); // [[:The Art of War|…]]
     // 店やNPCの種類、説明だけの呼び名（ゲームの中の名前ではないので、役目が分かる日本語にする。2026-12-26）
-    if (KIND[low(x)] && (tl === low(x) || /^(guildworker's union|:?category:|tutorial#|weather$|spell interruption rate)/.test(tl))) return esc(KIND[low(x)]);
+    if (KIND[low(x)] && (tl === low(x) || /^(guildworker's union|:?category:|tutorial#|weather$|spell interruption rate|chocobo raising\/go on a walk$)/.test(tl))) return esc(KIND[low(x)]);
     if (/^nokkhi jinjahl's quivering mini-quest$/i.test(x)) return esc('Nokkhi Jinjahl に矢弾をまとめてもらう');
     if (tl === 'medal of altana') return esc('暁女神勲章'); // 用語辞典（Medal of Altana）
     if (tl === 'over capacity') return esc('もっと絆パワーですわ！'); // 用語辞典 37157
@@ -363,6 +366,7 @@ export function makeObtain(ctx) {
   const DIG = { burrow: '（掬い掘りを覚えたチョコボだけ）', bore: '（突っつき掘りを覚えたチョコボだけ）', 'egg helm': '（エッグヘルムをかぶっている時だけ）', night: '（夜だけ）' };
   const SHOPNOTE = [[/^\[\[Mog Gardens Campaign\]\] only$/i, 'モグガーデンのキャンペーンの間だけ'], [/^Requires the \[\[Astral Candescence\]\]$/i, '皇国が魔笛を持っている時だけ'], [/^\[\[Sheltering Doubt\]\] complete$/i, 'ミッション「[[Sheltering Doubt]]」のクリア後'], [/^Requires Recruit rank/i, 'ギルドの位が「見習」以上'], [/^Only available when players sell the scroll/i, 'プレイヤーが売った分がある時だけ'], [/^Refuses to sell items if \[\[Zafif\]\]/i, 'Zafifが捕まっている間は売ってくれない']];
   const marks = s => s
+    .replace(/\{\{\s*stat\s*\|\s*Additional Effect\s*\}\}\s*:?\s*(?:\{\{\s*Resist\s*\|\s*([a-z]+)\s*\}\}\s*)?'''([^']+)'''/gi, (m, e, x) => e && EL[low(e)] && low(x) === 'damage' ? '追加効果:' + EL[low(e)] + 'ダメージ' : !e && ADD_EFF[low(x)] ? '追加効果:' + ADD_EFF[low(x)] : m)
     .replace(/\{\{\s*Merchant\s*([^{}]*)\}\}/gi, (m, a) => {
       const v = {}; for (const x of a.replace(/\[\[[^\]]*\]\]/g, y => y.replace(/\|/g, '\u0003')).split(/\s*[|・]\s*/)) { const e = /^\s*([a-z ]+?)\s*=\s*(.*?)\s*$/i.exec(x); if (e) v[low(e[1])] = e[2].replace(/\u0003/g, '|'); }
       const out = [], n = NATION(v.nation || ''), q = low(v.conquest);
@@ -444,7 +448,7 @@ export function makeObtain(ctx) {
     // 落とす割合（{{Drop Rate|2|56}}）は表の欄が空になっていた → 「3.6%（2/56）」
     h = h.replace(/\{\{Drop Rate\|\s*(\d+)\s*\|\s*(\d+)\s*\}\}/gi, (m, a, b) => Number(b) ? `${(a / b * 100).toFixed(1)}%（${a}/${b}）` : `${a}/${b}`);
     // 能力の記法（{{stat|hp|+3}}）は消えていた → 「HP+3」
-    h = h.replace(/\{\{stat\|([^|}]+)(?:\|([^|}]*))?\}\}/gi, (m, a, b) => { a = a.trim(); b = (b || '').trim(); return (/^(hp|mp|str|dex|vit|agi|int|mnd|chr|tp)$/i.test(a) ? a.toUpperCase() : a) + (!b || /^[+\-~]/.test(b) ? b : ' ' + b) + ' '; });
+    h = h.replace(/\{\{stat\|([^|}]+)(?:\|([^|}]*))?\}\}/gi, (m, a, b) => { a = a.trim(); b = (b || '').trim(); const k = low(a.replace(/&quot;|"/g, '')), oa = k === 'occasionally attacks' && /^(twice|\d[-~]\d times)$/i.exec(b); if (oa) return '時々' + (/^t/i.test(b) ? '2' : b.replace(/ times/i, '')) + '回攻撃 '; return (/^(hp|mp|str|dex|vit|agi|int|mnd|chr|tp)$/i.test(a) ? a.toUpperCase() : STAT_JA[k] || STAT_MORE[k] || a) + (!b || /^[+\-~]/.test(b) ? b : ' ' + b) + ' '; });
     // NPC の名前（{{NPCLoc|Chayaya}}）は消えていた → 名前で出す
     h = h.replace(/\{\{NPCLoc\|([^|}]+)[^}]*\}\}/gi, (m, a) => '\u0000' + esc(a.replace(/&amp;/g, '&').replace(/&#39;/g, "'").trim()) + '\u0001');
     h = h.replace(/\{\{Element\|([A-Za-z]+)[^}]*\}\}/gi, (m, e) => EL[low(e)] || e);
