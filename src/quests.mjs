@@ -316,14 +316,19 @@ export function writeQuests(ctx) {
   // 進め方（src/mission_steps.json＝tools/missions/steps_check.mjs。用語辞典の記事から場所・座標・相手・動作だけを順に取り出し、元の記事と外のウィキに出てくるかを機械で確かめた物。2026-12-25）
   const stF = path.join(DATA, '..', 'src', 'mission_steps.json'), ST = fs.existsSync(stF) ? JSON.parse(fs.readFileSync(stF, 'utf8')) : {};
   const zMap = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'maps.json'), 'utf8'))).map(v => +v[1])), zPage = id => zMap.has(+id); const ALIAS = { roz: 'ジラートミッション', cop: 'プロマシアミッション', toau: 'アトルガンミッション', wotg: 'アルタナミッション', adoulin: 'アドゥリンミッション', rov: '星唄ミッション', tvr: 'エンブリオミッション' };
-  const stepLi = ([z, id, g, w, a, it]) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
+  // （）の品は「この手でもらう」の意味。前の手で手に入れた品を渡す・見せる・持って行く手は、src/quest_step_fix.json の直し方で書く（2026-12-26・1件ずつ用語辞典で確かめた）
+  const SFIX = JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'quest_step_fix.json'), 'utf8'));
+  const fixHow = (kind, key, st) => { const f = (SFIX[kind] || {})[key], m = new Map(); if (f) for (const [i, a, it, how] of f.steps) { const y = st && st.s[i - 1]; if (y && y[4] === a && y[5] === it) m.set(i - 1, how); else console.log('進め方の直し：元の手が変わったので当てない', key, i, it); } return m; };
+  const stepLi = ([z, id, g, w, a, it], how) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
     const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'p' ? I + 'を置く' : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : 'へ行く';
-    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v) ? '：' : ''}${v}${I && a !== 'g' && a !== 'p' ? `（${I}）` : ''}</li>`; };
-  const stepsOf = t => t && t.s.length ? `<ol class="stp">${t.s.map(stepLi).join('')}</ol>${t.c ? `<small class="stc">${esc(t.c)}</small>` : ''}` : '';
-  const steps = (key, x) => stepsOf(ST[key + ':' + x.no]);
+    const pre = { 持: 'を持って、', 装: 'を装備して、', 使: 'を使って、' }[how], v2 = pre ? I + pre + v : how === '渡' ? W + 'に' + I + 'を渡す' : v;
+    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v2) ? '：' : ''}${v2}${I && !how && a !== 'g' && a !== 'p' ? `（${I}）` : ''}</li>`; };
+  const stepsOf = (t, kind, key) => t && t.s.length ? `<ol class="stp">${(h => t.s.map((y, i) => stepLi(y, h.get(i))).join(''))(fixHow(kind, key, t))}</ol>${t.c ? `<small class="stc">${esc(t.c)}</small>` : ''}` : '';
+  const steps = (key, x) => stepsOf(ST[key + ':' + x.no], 'mission', key + ':' + x.no);
   // クエストの進め方（src/quest_steps.json。同じ作り方。鍵は「区分:英語名」）。一覧が長くなるので、押すと開く形
   const qsF = path.join(DATA, '..', 'src', 'quest_steps.json'), QST = fs.existsSync(qsF) ? JSON.parse(fs.readFileSync(qsF, 'utf8')) : {};
-  const qSteps = (key, q) => { const t = QST[key + ':' + q.en], h = stepsOf(t); return h ? `<div class="c-st"><details><summary>進め方（${t.s.length}手）</summary>${h}</details></div>` : ''; };
+  for (const [kind, T] of [['quest', QST], ['mission', ST]]) for (const k of Object.keys(SFIX[kind] || {})) if (!T[k]) console.log('進め方の直し：その進め方が無い', kind, k);
+  const qSteps = (key, q) => { const t = QST[key + ':' + q.en], h = stepsOf(t, 'quest', key + ':' + q.en); return h ? `<div class="c-st"><details><summary>進め方（${t.s.length}手）</summary>${h}</details></div>` : ''; };
 
   const jaItem = new Map(); for (const [id, it] of items) if (it.ja && it.ja !== '.' && it.category !== 'Gil' && !jaItem.has(it.ja)) jaItem.set(it.ja, id);
   { const kF = path.join(DATA, 'key_items.lua'); if (fs.existsSync(kF)) for (const k of readLua(kF).values()) if (k.ja && !jaItem.has(k.ja.replace(/^★/, ''))) jaItem.set(k.ja.replace(/^★/, ''), 0); }
