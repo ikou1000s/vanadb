@@ -337,6 +337,7 @@ export function writeQuests(ctx) {
     'bastok:Wish Upon a Star': true, 'windurst:Rock Racketeer': true, "other:Fisherman's Heart": true, 'outlands:Fish Favors the Bold': '自分で釣った伝説魚5種（{マツヤ}・{シンリュウノツカイ}・{ゴライアスホーン}・{コウリュウ}・{ナミニャミ}）・{恵比寿釣竿}', 'outlands:Thanks for All the Fish': true, 'adoulin:No Laughing Matter': '{炎のクリスタル}×3・{オリーブオイル}・{シナモン}',
     'bastok:Synergistic Support': '{スライムオイル}（「錬成指南」をクリア済みなら不要）', 'jeuno:The Road to Aht Urhgan': '下級の場合は{ガガンボの腹虫}・{陸ガニのふんどし}・{呪われたサレコウベ}・{野兎の尻尾}・{ダルメルの唾液}・{血染めの衣}（代わりに中級か上級の品、またはギルでもよい）',
     'other:In the Name of Science': '属性チップと、' + oneOf('銀の帯', 'ゴルゲット', 'シルバーピアス') + 'のどれか1つ', 'other:Monstrosity': oneOf('野兎の毛皮', 'トカゲの尻尾', 'マンドラゴラの双葉') + 'のどれか1つ',
+    'other:Glittering Gals': '',
     "whitegate:Totoroon's Treasure Hunt": '', // 条件の欄に、果物と道具の決まりが書いてある
     'other:A Generous General?': '{野牛の毛皮}・{大羊のなめし革}・10,000ギル・{ゴブリンコイフ}（途中でもらうゴブリン頭巾シートで作る）', 'other:An Understanding Overlord?': '{野牛の毛皮}・{雄羊のなめし革}・10,000ギル・{オークヘルム}（途中でもらうオーク冑シートで作る）', 'other:An Affable Adamantking?': '{ブガードのなめし革}・{海亀の甲羅}・10,000ギル・{クゥダフバルバト}（途中でもらうクゥダフ冑パーツで作る）' };
   const giveOf = (k, st, t0) => { const add = giveMore(st, t0); if (!add.length) return []; let g = GIVE[k];
