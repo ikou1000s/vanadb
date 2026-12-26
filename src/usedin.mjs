@@ -4,9 +4,10 @@ import fs from 'node:fs';
 const D = JSON.parse(fs.readFileSync(new URL('./usedin.json', import.meta.url), 'utf8'));
 const G = { 木工: 'wood', 鍛冶: 'smith', 彫金: 'gold', 裁縫: 'cloth', 革細工: 'leather', 骨細工: 'bone', 錬金術: 'alchemy', 調理: 'cook', 釣り: 'fish' }, EL = '炎氷風土雷水光闇', CARD = ['ファイア', 'アイス', 'ウィンド', 'アース', 'サンダー', 'ウォータ', 'ライト', 'ダーク'].map(x => x + 'カード');
 const src = '<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。いくつかの品から1つを選んで渡すクエストも入っています。これで全部とは限りません。</p>';
-export function usedIn(id, { items, esc, BASE, has }) { // has(クエストの行id)：進め方から出した「渡す品」に、もうあるか
+export function usedIn(id, { items, esc, BASE, has, gear = () => '' }) { // gear(装備の番号)：部位・Lv・ジョブと性能の文の1行（装備以外の品のページだけ・2026-12-26）
+  // has(クエストの行id)：進め方から出した「渡す品」に、もうあるか
   const x = D[id] || {}, it = items.get(id) || {}, li = l => { const f = l.slice(0, 12), r = l.slice(12); return `<ul class="acq">${f.join('')}</ul>${r.length ? `<details><summary>残りの${r.length}件も見る</summary><ul class="acq">${r.join('')}</ul></details>` : ''}`; };
-  const il = i => { const e = items.get(i); return e ? `<li><b><a href="${BASE}item/${i}.html">${esc(e.ja)}</a></b></li>` : ''; }, cnt = n => ` <span class="cnt">${n}件</span>`; let h = '';
+  const il = i => { const e = items.get(i); return e ? `<li><b><a href="${BASE}item/${i}.html">${esc(e.ja)}</a></b>${wear ? '' : gear(i)}</li>` : ''; }, wear = ['Weapon', 'Armor'].includes(it.category), cnt = n => ` <span class="cnt">${n}件</span>`; let h = '';
   if (CARD.includes(it.ja)) h += `<p><a href="${BASE}job/cor.html">コルセア</a>のアビリティ「クイックドロー」で使います。</p>`;
   else if (/^[炎氷風土雷水光闇]のフュエル$/.test(it.ja || '')) h += `<p><a href="${BASE}synergy.html">錬成</a>で使う錬成窯に渡すと、${it.ja[0]}のフュエルが50増えます。</p>`;
   const q = (x.q || []).filter(v => !has(v[2])); if (q.length) h += `<h3>使うクエスト・ミッション${cnt(q.length)}</h3>${li(q.map(v => `<li><b><a href="${BASE}${v[0]}/${v[1]}.html#r-${encodeURIComponent(v[2])}">${esc(v[3])}</a></b></li>`))}`;
