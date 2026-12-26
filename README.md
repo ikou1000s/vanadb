@@ -274,6 +274,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 品のページの錬成（src/synergyuse.mjs・2026-12-25〜・Addness fc1958b6）
 
 - 材料の側に「使い道（錬成）」、できる物の側にレシピの中身。元は synergy.html と同じ data/synergy.json。ウィキのつづり間違いは src/synergy.mjs の FIX に足す。
+- できる数・スキルが資料に「?」や空の物は、1個・素人にせず「できる数は不明」「スキル不明」と出す（数が書いていないだけの物は1個＝ウィキのひな形の決まり。2026-12-27）。
 
 ## 合成のできる数・特殊技法・合成分解（synth/desynth.html・synth/special.html・src/synthx.mjs・2026-12-25〜・Addness fc1958b6）
 

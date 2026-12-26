@@ -40,7 +40,7 @@ for (const [title, src] of pages) {
     out.push({
       result, cap: clean(kv.cap), subs, ings,
       fe: EL.map(ks => ks.reduce((s, k) => s + num(kv[k]), 0)),
-      yield: num(kv.yield) || 1,
+      yield: num(kv.yield) || (/\?/.test(kv.yield || '') ? 0 : 1), // 書いていなければ1個（ウィキのひな形の決まり）。「?」と書いてある物は 0＝不明（2026-12-27。前は1個にしていた）
       hq: [clean(kv['hq result']), clean(kv['hq 2 result']), clean(kv['hq 3 result'])].filter(Boolean),
       hqy: [num(kv['hq yield']), num(kv['hq 2 yield'] || kv['hq 2yield']), num(kv['hq 3 yield'])],
     });

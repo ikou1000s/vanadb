@@ -1,5 +1,5 @@
 // 品のページの「使い道（錬成）」と、錬成でできる物のレシピの中身（2026-12-25・Addness fc1958b6）。元は synergy.html と同じ data/synergy.json（FFXIclopedia・CC BY-SA 3.0）
-import fs from 'node:fs'; import path from 'node:path'; import { enIndex } from './itemkey.mjs'; import { capJa, capNum, CRAFT, FE, fixRows } from './synergy.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { enIndex } from './itemkey.mjs'; import { capJa, capNum, CRAFT, FE, fixRows, yieldTxt } from './synergy.mjs';
 export function synergyUse({ items, DATA, esc, BASE, gear = () => '' }) {
   const f = path.join(DATA, 'synergy.json'), W = fs.existsSync(f) ? fixRows(JSON.parse(fs.readFileSync(f, 'utf8'))) : [], idx = enIndex(items, s => String(s).toLowerCase()), idOf = n => idx.get(String(n || '').toLowerCase()), USE = new Map(), MADE = new Map(), HQ = new Map(), seen = new Set(), add = (m, k, v) => { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(v)) m.get(k).push(v); };
   for (const r of W) { const k = JSON.stringify(r); if (seen.has(k)) continue; seen.add(k); const id = idOf(r.result); if (!id) continue; r.id = id; add(MADE, id, r); for (const [n] of r.ings) { const i = idOf(n); if (i && i !== id) add(USE, i, r); } for (const n of r.hq) { const i = /^this$/i.test(n) ? 0 : idOf(n); if (i && i !== id && r.ings.length) add(HQ, i, r); } }
@@ -9,6 +9,6 @@ export function synergyUse({ items, DATA, esc, BASE, gear = () => '' }) {
   return {
     // 錬成のHQだけでできる物（2026-12-26。synergy.html の HQ の列にはあるのに、品のページに錬成と出ていなかった約160品）
     hasHq: id => HQ.has(id), hq: id => { const l = HQ.get(id); return l ? more(l.map(r => `<li><b>${link(r.result)}</b>の錬成のHQ<br>${body(r)}</li>`), 4) + note : ''; },
-    use: id => { const l = USE.get(id); if (!l) return ''; const wear = ['Weapon', 'Armor'].includes((items.get(id) || {}).category), li = [...l].sort((a, b) => capNum(a.cap) - capNum(b.cap) || a.id - b.id).map(r => `<li><b>${link(r.result)}</b>${r.yield > 1 ? ` ×${r.yield}` : ''} <span class="nl">（${cap(r)}）</span><br>素材：${ing(r)}${l.length <= 6 && !wear ? gear(r.id) : ''}</li>`); return `<h2 id="syuse">使い道（<a href="${BASE}synergy.html">錬成</a>） <span class="cnt">${l.length}件</span></h2>${more(li, 8)}${note}`; },
+    use: id => { const l = USE.get(id); if (!l) return ''; const wear = ['Weapon', 'Armor'].includes((items.get(id) || {}).category), li = [...l].sort((a, b) => capNum(a.cap) - capNum(b.cap) || a.id - b.id).map(r => `<li><b>${link(r.result)}</b>${yieldTxt(r)} <span class="nl">（${cap(r)}）</span><br>素材：${ing(r)}${l.length <= 6 && !wear ? gear(r.id) : ''}</li>`); return `<h2 id="syuse">使い道（<a href="${BASE}synergy.html">錬成</a>） <span class="cnt">${l.length}件</span></h2>${more(li, 8)}${note}`; },
     made: id => { const l = MADE.get(id); if (!l) return ''; return more(l.map(r => `<li>${body(r)}</li>`), 4) + note; }, size: [USE.size, MADE.size, HQ.size] };
 }

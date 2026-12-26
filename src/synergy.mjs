@@ -22,13 +22,15 @@ const WFIX = r => { const fe = r.fe.join();
 export const fixRows = l => { const by = new Map(), low = s => String(s ?? '').trim().toLowerCase();
   for (const r of fixRow(l).map(WFIX)) { if (!r) continue; const k = low(JSON.stringify([r.result, r.cap, r.yield, r.subs, r.ings.map(x => x.join('x')).sort(), r.fe])), o = by.get(k), named = x => x.hq.filter(h => !/^this$/i.test(h)).length; if (!o || named(r) > named(o)) by.set(k, r); }
   return [...by.values()]; };
+// できる数。0＝資料に「?」とあって分からない物（2026-12-27）
+export const yieldTxt = r => (r.yield > 1 ? ` ×${r.yield}` : r.yield === 0 ? ' <span class="nl">（できる数は不明）</span>' : '');
 export const FE = ['火', '氷', '風', '土', '雷', '水', '光', '闇'];
 export const CRAFT = { woodworking: '木工', smithing: '鍛冶', goldsmithing: '彫金', clothcraft: '裁縫', leathercraft: '革細工', bonecraft: '骨細工', alchemy: '錬金術', cooking: '調理', fishing: '釣り' };
 // 英語のランク名 → [その段の始めのスキル値, 日本語]
 const RANK = { amateur: [0, '素人'], recruit: [11, '見習'], initiate: [21, '徒弟'], novice: [31, '下級職人'], apprentice: [41, '名取'], journeyman: [51, '目録'], craftsman: [61, '印可'], artisan: [71, '高弟'], adept: [81, '皆伝'], veteran: [91, '師範'], expert: [101, '高級職人'] };
 export const capNum = t => { const r = RANK[String(t).trim().toLowerCase()]; if (r) return r[0]; const m = /\d+/.exec(t); return m ? Number(m[0]) : 0; };
 export const capJa = t => { const r = RANK[String(t).trim().toLowerCase()]; return r ? r[1] : String(t || ''); };
-const BANDS = [[10, '素人（〜10）'], [20, '見習（11〜20）'], [30, '徒弟（21〜30）'], [40, '下級職人（31〜40）'], [50, '名取（41〜50）'], [60, '目録（51〜60）'], [70, '印可（61〜70）'], [80, '高弟（71〜80）'], [90, '皆伝（81〜90）'], [100, '師範（91〜100）'], [999, '高級（101〜）']];
+const BANDS = [[10, '素人（〜10）'], [20, '見習（11〜20）'], [30, '徒弟（21〜30）'], [40, '下級職人（31〜40）'], [50, '名取（41〜50）'], [60, '目録（51〜60）'], [70, '印可（61〜70）'], [80, '高弟（71〜80）'], [90, '皆伝（81〜90）'], [100, '師範（91〜100）'], [999, '高級（101〜）'], [9999, 'スキル不明']]; // スキルの書いていないレシピは最後に分ける（2026-12-27。前は0として「素人」に入れていた）
 
 export function writeSynergy(ctx) {
   const { items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, hasPage } = ctx;
@@ -43,7 +45,7 @@ export function writeSynergy(ctx) {
   let rows;
   if (wiki.length) {
     const seen = new Set();
-    rows = wiki.filter(r => { const k = JSON.stringify(r); if (seen.has(k)) return false; seen.add(k); return true; }).map(r => ({ cap: capNum(r.cap), capTxt: capJa(r.cap), res: link(r.result) + (r.yield > 1 ? ` ×${r.yield}` : ''), ings: r.ings.map(([n, q]) => link(n) + (q > 1 ? ` ×${q}` : '')).join('、'), fe: fewell(r.fe) || '<span class="nl">不明</span>', subs: r.subs.map(([c, v]) => `${esc(CRAFT[c.toLowerCase()] || c)}${v ? ` ${esc(capJa(v))}` : ''}`).join('、'), hq: r.hq.map((h, i) => (/^this$/i.test(h) ? '' : link(h) + (r.hqy[i] > 1 ? ` ×${r.hqy[i]}` : ''))).filter(Boolean).join('、') }));
+    rows = wiki.filter(r => { const k = JSON.stringify(r); if (seen.has(k)) return false; seen.add(k); return true; }).map(r => ({ cap: String(r.cap || '').trim() ? capNum(r.cap) : 1000, capTxt: capJa(r.cap), res: link(r.result) + yieldTxt(r), ings: r.ings.map(([n, q]) => link(n) + (q > 1 ? ` ×${q}` : '')).join('、'), fe: fewell(r.fe) || '<span class="nl">不明</span>', subs: r.subs.map(([c, v]) => `${esc(CRAFT[c.toLowerCase()] || c)}${v ? ` ${esc(capJa(v))}` : ''}`).join('、'), hq: r.hq.map((h, i) => (/^this$/i.test(h) ? '' : link(h) + (r.hqy[i] > 1 ? ` ×${r.hqy[i]}` : ''))).filter(Boolean).join('、') }));
   } else {
     rows = ((lsb && lsb.synergy) || []).map(r => ({ cap: 0, capTxt: '', res: link('', r.result), ings: r.ings.map(i => link('', i)).join('、'), fe: fewell(r.fe), subs: '', hq: '' }));
   }
@@ -57,7 +59,7 @@ export function writeSynergy(ctx) {
 <p class="lead">錬成窯に素材を入れ、属性のフュエルを使って作る合成です。錬成スキルの順に並べています。できる物・素材の名前を押すと、アイテムのページへ。手順や窯の使い方は <a href="${ffo}" rel="noopener" target="_blank">FF11用語辞典</a> で。</p>${wiki.length ? '<p class="note">フュエルの「不明」は、量が資料に載っていないレシピです。</p>' : ''}
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="syn" placeholder="できる物・素材の名前で絞る"></div>
 <nav class="bands">${groups.map(([b, l]) => `<a href="#sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b.replace(/（.*/, '')}<span>${l.length}</span></a>`).join('')}</nav>
-<div class="tbl syn" id="syn" data-ck="sy"><div class="r h"><div class="c-lv">錬成</div><div class="c-n">できる物</div><div class="c-fx">素材</div><div class="c-ex">フュエル</div><div class="c-sb">ほかに要るスキル</div><div class="c-hq">HQ</div></div>${groups.map(([b, l]) => `<div class="band" id="sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b} <span>${l.length}件</span></div>${l.map((r, k) => `<div class="r" data-id="syn-${esc(String(r.capTxt))}-${k}-${esc(r.res.replace(/<[^>]+>/g, '').slice(0, 20))}"><div class="c-lv">${esc(String(r.capTxt || ''))}</div><div class="c-n">${r.res}</div><div class="c-fx">${r.ings}</div><div class="c-ex">${r.fe}</div><div class="c-sb">${r.subs}</div><div class="c-hq">${r.hq || '<span class="nl">—</span>'}</div></div>`).join('')}`).join('')}</div>
+<div class="tbl syn" id="syn" data-ck="sy"><div class="r h"><div class="c-lv">錬成</div><div class="c-n">できる物</div><div class="c-fx">素材</div><div class="c-ex">フュエル</div><div class="c-sb">ほかに要るスキル</div><div class="c-hq">HQ</div></div>${groups.map(([b, l]) => `<div class="band" id="sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b} <span>${l.length}件</span></div>${l.map((r, k) => `<div class="r" data-id="syn-${esc(String(r.capTxt))}-${k}-${esc(r.res.replace(/ <span class="nl">.*$/, '').replace(/<[^>]+>/g, '').slice(0, 20))}"><div class="c-lv">${esc(String(r.capTxt || ''))}</div><div class="c-n">${r.res}</div><div class="c-fx">${r.ings}</div><div class="c-ex">${r.fe}</div><div class="c-sb">${r.subs}</div><div class="c-hq">${r.hq || '<span class="nl">—</span>'}</div></div>`).join('')}`).join('')}</div>
 <p class="note">${wiki.length ? 'レシピは FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Synergy" rel="noopener" target="_blank">Category:Synergy</a>）の各アイテムのページから集め、名前を日本語にした物です。この一覧は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。数値は参考です。' : '元データ：有志が公開しているデータ。数値は参考です。'}</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   return { home: tile(`${BASE}${rel}`, '錬成', rows.length, '炉', 'ex'), urls: [`${ORIGIN}/${rel}`], count: rows.length };
 }
