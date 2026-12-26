@@ -25,6 +25,7 @@ export const WHOLE = [
   ["Must have the following frontier stations","ケイザック古戦場・ヤッセの狩り場・エヌティエル水林・モリマー台地・マリアミ渓谷・ヨルシア森林・カミール山麓の7か所すべてで、フロンティア・ステーションのワープを使えること・アドゥリン 名声 4"],
 ];
 export const PART = {
+  "kuftal tour party of 2 or more": "クリアには、全員がLv40以下の2人以上のパーティが必要（フェイスとフェローは数えない。Lv10〜40の人がいれば、レベルシンクでもよい）",
   "lv71 wsnm polearm": "戦士・侍・竜騎士のどれかLv71以上",
   "lv71 wsnm sword": "戦士・赤魔道士・ナイト・暗黒騎士・青魔道士・コルセア・魔導剣士のどれかLv71以上",
   "lv71 wsnm scythe": "戦士・暗黒騎士・獣使いのどれかLv71以上",

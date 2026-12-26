@@ -146,8 +146,11 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
       for (const id of ids) { const it = ctx.items && ctx.items.get(id); if (!it || !it.ja || it.ja === '.' || (ctx.hasPage && !ctx.hasPage(id))) continue; if (!nmDrop.has(kk)) nmDrop.set(kk, new Map()); nmDrop.get(kk).set(id, it.ja); } } }
   // NMの中身（data/mobs.json の nmInfo＝LandSandBoat の data/zones/*/mobs.yaml。src/fetch_mobs.mjs・12/15）：レベル・系統・ジョブ・湧き方・感知・効かない弱体・技・魔法・称号
   const nmInfoZN = new Map();
+  // 元データの湧き直しの時間が、バージョンアップの前の値（か、中身が違う）NMの直し（用語辞典 2550・2549・18179・30977・19659 の各記事で確かめた・12/26）
+  const NM_SP = { '65|Gulool Ja Ja': '倒されて60〜90分ほどで湧き直す（2014年3月に短くなった）', '62|Gurfurlur the Menacing': '倒されて60〜90分で湧き直す（2014年3月に短くなった）', '54|Medusa': '倒されると時間で湧き直す（2014年3月に、約3日から大きく短くなった）', '197|Aqrabuamelu': '倒されて約30分で湧き直す' };
+  const NM_FIX = (k, v) => { const s = NM_SP[k] || (/\|Yilbegan$/.test(k) ? '黒色のジェイドを持って、アビセアンに話しかけると出る（ジェイドは無くなる）' : ''); return s ? { ...v, re: 0, spj: s } : v; };
   { const { mobsData, mobName } = ctx; const mn = n => (mobName ? mobName(n) : n);
-    if (mobsData && mobsData.nmInfo) for (const [k, v] of Object.entries(mobsData.nmInfo)) { const i = k.indexOf('|'), kk = +k.slice(0, i) + '|' + mn(k.slice(i + 1)); if (!nmInfoZN.has(kk)) nmInfoZN.set(kk, v); } }
+    if (mobsData && mobsData.nmInfo) for (const [k, v] of Object.entries(mobsData.nmInfo)) { const i = k.indexOf('|'), kk = +k.slice(0, i) + '|' + mn(k.slice(i + 1)); if (!nmInfoZN.has(kk)) nmInfoZN.set(kk, NM_FIX(k, v)); } }
   const zoneMob = zoneMobs(ctx.mobsData, ctx.mobName), famKey = famKeys(lsb, ctx.mobsData);
   const nmInfoHtml = (() => {
     if (!nmInfoZN.size) return () => '';
@@ -175,6 +178,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
       else if (v.how === 'scr') P || a.push('条件で出る（トリガー・時間・クエストなど）');
       else if (v.how === 'wea') a.push('天候で出る');
       else if (v.how === 'night') a.push('夜に出る');
+      else if (v.spj) a.push(esc(v.spj));
       else if (v.re) a.push(esc(`倒されて約${dur(v.re)}で湧き直す`));
       // 外のウィキのNM（※）の湧き方（tools/nms/spawn.mjs・12/15）
       else if (v.wsp === 'lot') a.push('PH（置き換わる元の敵）が湧く時に抽選で出る');

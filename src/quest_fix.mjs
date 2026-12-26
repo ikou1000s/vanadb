@@ -60,6 +60,7 @@ const REWARD_FIX = new Map([
 const NPC_FIX = { 'crystal|The Flipside of Things': 'Rarcasmeault', 'outlands|A Question of Taste': 'Etteh Sulaej' };
 // 条件の抜け（2026-12-26）：用語辞典と FFXIclopedia の両方に書いてあり、元データに無い物だけを足す。「Lv71 WSNM ◯◯」などの日本語は src/quest_req.mjs の PART
 const REQ_ADD = {
+  "outlands|The Kuftal Tour": "Kuftal Tour party of 2 or more", // 用語辞典 4763（2015年6月25日に6人から緩和・12/26）
   "sandoria|Methods Create Madness": "Lv71 WSNM Polearm",
   "sandoria|Old Wounds": "Lv71 WSNM Sword",
   "sandoria|Souls in Shadow": "Lv71 WSNM Scythe",
