@@ -33,6 +33,11 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   const zoneBy = new Map(); for (const z of zones.values()) if (z.en && z.ja && z.ja !== 'unknown' && !zoneBy.has(znorm(z.en))) zoneBy.set(znorm(z.en), z.id);
   const zen = id => low((zones.get(id) || {}).en);
   const itemBy = new Map(); for (const it of items.values()) if (it.ja && it.ja !== '.' && it.category !== 'Gil') for (const k of [it.en, it.enl]) if (k && !itemBy.has(low(k))) itemBy.set(low(k), it.id);
+  // 記号の違い（Rem's Tale Chapter 5 ⇔ Rem's Tale, Chapter 5）・後ろの (Item) (Card)・ウィキのつづり間違いで引けず、戦利品が黙って落ちていた約50件（2026-12-27）
+  const DFIX = { 'aqreaqa bomblet': 'aqreqaq bomblet', 'pelucid stone': 'pellucid stone', "artemis' medal": "artemis's medal", "titan's baselard": "titan's baselarde", 'dobson bandanna': 'dobson bandana', 'gazu bracelet': 'gazu bracelets', 'gazu bracelet +1': 'gazu bracelets +1', 'kholomodumo hide': "kholomodumo's hide", "velionis' bone": "velionis's bone", "zareehkl's neckpiece": "zareekhl's neckpiece", romphaia: 'rhomphaia', 'lamia armlet': 'lamian armlet', 'heavy metal plate': 'plate of heavy metal', 'linen purse (alexandrite)': 'linen coin purse', 'cotton purse (alexandrite)': 'cotton coin purse' };
+  const sym = s => low(s).replace(/ \((?:item|weapon)\)$/, '').replace(/ \(card\)$/, ' card').replace(/[^a-z0-9+]/g, ''), symBy = new Map();
+  for (const it of items.values()) if (it.ja && it.ja !== '.' && it.category !== 'Gil') for (const k of [it.en, it.enl]) { const q = k && sym(k); if (q) symBy.set(q, symBy.has(q) && symBy.get(q) !== it.id ? 0 : it.id); } // 2品に当たる名前は使わない
+  let fixed = 0; const dropId = d => { const id = itemBy.get(low(d)); if (id) return id; const x = itemBy.get(DFIX[low(d)]) || symBy.get(sym(d)); if (x) fixed++; return x; };
   // 名前の突き合わせ：大文字・記号・後ろの括弧書き（(NM)・(Dark Knight)・(S) など）の違いは同じNMとみなす
   const nk = s => low(mobName(String(s).replace(/\s*\([^)]*\)\s*$/, ''))).replace(/[^a-z0-9]/g, '');
   const have = new Map(); const add = (z, n) => { if (!have.has(+z)) have.set(+z, new Set()); have.get(+z).add(nk(n)); };
@@ -92,11 +97,12 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
         if (Object.keys(info).length) { mobsData.nmInfo = mobsData.nmInfo || {}; if (!mobsData.nmInfo[k]) { mobsData.nmInfo[k] = info; infoAdded++; } }
       }
       for (const d of drops) {
-        const id = itemBy.get(low(d)); if (!id) continue;
+        const id = dropId(d); if (!id) continue;
         if (!known && !mobsData.nmWiki[k].includes(id)) mobsData.nmWiki[k].push(id);
         addDrop(id, name, z);
       }
     }
   }
+  console.log('NMの戦利品：名前の書き方が違う物をつないだ', fixed);
   return added;
 }

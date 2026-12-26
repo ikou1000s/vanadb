@@ -102,6 +102,7 @@ import { writeSynergy, fixRows } from './synergy.mjs'; import { synergyUse } fro
 import { giftSection } from './jpgifts.mjs';
 import { latentText, latentGroup, LATENT_GROUPS } from './latent.mjs';
 import { enIndex } from './itemkey.mjs';
+import { tierGroups, tierOf, seriesMore } from './tiers.mjs';
 import { writeChanges } from './changes.mjs';
 import { INDEXNOW_KEY } from './indexnow.mjs';
 
@@ -611,7 +612,10 @@ function writeItemPages() {
     + `<div class="ro">${SX().out(r, eqLink)}</div></div>`;
 
   // 段階違い（＋1・＋2…）と、同じシリーズ（英語名の頭の語が同じで、部位をまたぐ一式）
-  const baseOf = e => e.it.ja.replace(/[+＋][0-9０-９]+$/, '');
+  // 名前の略し方が違う強化版（ＥＭコロネット+1 など）も元の品とつなぐ（src/tiers.mjs・2026-12-27）
+  const { baseOf, pairs: tierPairs } = tiersOf(), moreOf = seriesMore(equip, catOf);
+  console.log('段階違い：略した名前をつないだ組', tierPairs.length, '品', new Set(tierPairs.flat()).size);
+  if (process.env.TIERS_LOG) fs.writeFileSync(process.env.TIERS_LOG, JSON.stringify(tierPairs));
   const byBase = new Map();
   for (const e of equip) { const b = baseOf(e); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(e); }
   const seriesKey = e => { const w = (e.it.en || '').split(/[ ']/)[0]; return w.length >= 3 && catOf.get(e.id) ? `${w}|${e.it.item_level || 0}|${catOf.get(e.id)[3]}` : ''; };
@@ -665,8 +669,9 @@ function writeItemPages() {
     const fmtStat = (k, v) => `<li>${esc(k.replace(/%$/, ''))} <b>${v > 0 && k !== '防' ? '+' : ''}${v}${/%$/.test(k) ? '%' : ''}</b></li>`;
     const statRows = Object.entries(st.main).map(([k, v]) => fmtStat(k, v)).join('');
     const uses = blogUses.get(it.ja) || [];
-    const variants = (byBase.get(baseOf(e)) || []).filter(o => catOf.get(o.id) === cat).sort((a, b) => a.it.ja.length - b.it.ja.length || a.it.ja.localeCompare(b.it.ja, 'ja'));
-    const series = (bySeries.get(seriesKey(e)) || []).filter(o => baseOf(o) !== baseOf(e) || o.id === id);
+    const variants = (byBase.get(baseOf(e)) || []).filter(o => catOf.get(o.id) === cat).sort((a, b) => tierOf(a.it) - tierOf(b.it) || a.it.ja.length - b.it.ja.length || a.it.ja.localeCompare(b.it.ja, 'ja'));
+    const ser0 = bySeries.get(seriesKey(e)) || [], ser1 = moreOf(e).filter(o => !ser0.includes(o)), ser2 = [...ser0, ...ser1];
+    const series = (ser1.length && ser2.length > 16 ? moreOf(e) : ser2).filter(o => baseOf(o) !== baseOf(e) || o.id === id);
     const seriesOk = series.length >= 2 && series.length <= 16 && new Set(series.map(o => catOf.get(o.id))).size >= 2;
     const sim = similar(e);
     const sameLook = (byLook.get(lookKey(id)) || []).slice().sort((a, b) => (a.it.level - b.it.level) || ((a.it.item_level || 0) - (b.it.item_level || 0)) || a.it.ja.localeCompare(b.it.ja, 'ja'));
@@ -741,6 +746,7 @@ const rowHtml = e => {
 };
 // 一覧のページ用：性能の文の下に、入手方法の一言を足した行（装備のページの「性能が近い装備」の表には足さない）
 let _craft = null; // 合成で作れる品（NQ・HQ）
+let _tiers = null; const tiersOf = () => _tiers || (_tiers = tierGroups(equip, loadSynth(DATA, items).synth)); // 段階違いの組（src/tiers.mjs）
 const craftSet = () => _craft || (_craft = new Set(loadSynth(DATA, items).synth.flatMap(r => [r.result, ...r.hq]).filter(Boolean)));
 const rowHtmlAcq = e => rowHtml(e).replace(/<\/div><\/div>$/, acqShort(e.id, craftSet().has(e.id)) + '</div></div>');
 const tableHead = '<div class="r h"><div class="c-n">名前</div><div class="c-lv">Lv</div><div class="c-il">IL</div><div class="c-df">防／D</div><div class="c-jb">装備できるジョブ</div><div class="c-fx">性能（ゲーム内の表記）</div></div>';
@@ -763,7 +769,7 @@ for (const [key, ja, , kind] of ALL_CATS) {
   listPages.push(url);
   const searchLink = `${BASE}search.html?${qs({ cat: key })}`;
   const skillId = kind !== 'armor' && RANK_SKILL[key] ? (list.find(e => e.skill === ja) || { it: {} }).it.skill : 0;
-  const lt = listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BETTER, ranks: RANK_SKILL[key] && lsb.ranks ? lsb.ranks[RANK_SKILL[key]] : null, skillId, wsList: skillId ? wsAll.filter(w => w.skill === skillId) : [], hasStat: k => statIdx.has(k) });
+  const lt = listTop({ baseOf: tiersOf().baseOf, key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BETTER, ranks: RANK_SKILL[key] && lsb.ranks ? lsb.ranks[RANK_SKILL[key]] : null, skillId, wsList: skillId ? wsAll.filter(w => w.skill === skillId) : [], hasStat: k => statIdx.has(k) });
   fs.writeFileSync(path.join(SITE, 'list', `${key}.html`), head(`${ja}の${kindJa}一覧（${list.length.toLocaleString()}件）｜${SITE_SHORT}`,
     `FF11の${ja}の${kindJa}${list.length.toLocaleString()}件を、IL119からLv1まで帯ごとに一覧。装備できるジョブと性能を1行で見比べられ、ジョブで絞り込めます（${asof.note}）。`, url)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ${kindJa} › ${esc(ja)}</p>
@@ -881,7 +887,7 @@ ${petNote}
 <div class="tw"><table class="grid"><tr><th>一覧</th><th>件数</th>${stats.map(k => `<th>${esc(k.replace(/%$/, ''))}</th>`).join('')}</tr>
 ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a>${rk(key) ? `<span class="rk" title="${esc(j.ja)}の${esc(ja)}スキルの段位">${rk(key)}</span>` : ''}</th><td>${l.length}</td>${stats.map(k => `<td>${cell(key, l, k)}</td>`).join('')}</tr>`).join('\n')}</table></div>
 <p class="note">武器は${esc(j.ja)}がスキルを持つ種類だけを出しています（右の A+〜F はスキルの段位）。部位・武器の名前を押すと、${esc(j.ja)}が装備できる物だけの一覧になります（全ジョブ装備できる物も入ります）。性能の列の数字は、その性能が付いている装備の件数で、押すと大きい順に並びます（潜在能力などの条件付きの性能とオーグメントは数えていません）。</p>
-${jobTop({ j, cats, stats, esc, BASE, qs, LOWER_BETTER })}
+${jobTop({ baseOf: tiersOf().baseOf, j, cats, stats, esc, BASE, qs, LOWER_BETTER })}
 ${jobMore(j, more, ex)}
 ${jqs().html(j)}
 <h2>ほかのジョブ</h2><p class="same">${JOB_LIST.map(o => o.id === j.id ? `<b>${esc(o.ja)}</b>` : `<a href="${BASE}job/${o.ens.toLowerCase()}.html">${esc(o.ja)}</a>`).join('　')}</p>
@@ -997,7 +1003,7 @@ const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE
 const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const rm = writeRema({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
-const ge = writeGear({ absol, GRADE, JOB_LIST, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml: rowHtmlAcq, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
+const ge = writeGear({ baseOf: tiersOf().baseOf, absol, GRADE, JOB_LIST, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml: rowHtmlAcq, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
 const ct = writeContents({ gearPage: ge.pageOf, items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const wp = writeWarps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER });
 console.log('ワープの場所', wp.count);

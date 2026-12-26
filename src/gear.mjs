@@ -66,7 +66,7 @@ const SP = [['il119', 'IL119', (b, j) => b === 0 && !j], ['job119', 'IL119・ジ
 const BODY5 = ['head', 'body', 'hands', 'legs', 'feet'];
 
 export function writeGear(ctx) {
-  const { absol, GRADE, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof } = ctx;
+  const { baseOf, absol, GRADE, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof } = ctx;
   const dir = path.join(SITE, 'gear'); fs.mkdirSync(dir, { recursive: true });
   const read = f => { const p = path.join(DATA, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null; };
   const O = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'obtain.json'), 'utf8'));
@@ -152,7 +152,7 @@ export function writeGear(ctx) {
   function serTable(ss, list) {
     const ids = new Set(list.map(e => e.id)), a = (e, t) => `<a href="${BASE}item/${e.id}.html">${esc(t)}</a>`;
     const cell = l => {
-      const m = new Map(); for (const e of l) { const b = base(e.it.ja); if (!m.has(b)) m.set(b, []); m.get(b).push(e); }
+      const m = new Map(); for (const e of l) { const b = baseOf(e); if (!m.has(b)) m.set(b, []); m.get(b).push(e); }
       const out = [...m.values()].sort((x, y) => cmp(y[0], x[0]) || x[0].it.ja.length - y[0].it.ja.length).map(v => { v.sort((x, y) => tierNo(x) - tierNo(y)); return `<div>${a(v[0], v[0].it.ja)}${v.length > 1 ? `<small>${v.slice(1).map(e => a(e, tierNo(e) ? '+' + tierNo(e) : e.it.ja)).join(' ')}</small>` : ''}</div>`; });
       return out.length > 4 ? out.slice(0, 3).join('') + `<small>ほか${out.length - 3}種</small>` : out.join('');
     };

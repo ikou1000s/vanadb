@@ -6,10 +6,9 @@ const ARMOR = ['防', 'HP', 'MP', '命中', '攻', '飛命', '飛攻', '魔命',
 const WEAPON = ['命中', '攻', '飛命', '飛攻', '魔命', '魔攻', '魔法ダメージ', 'ダブルアタック%', 'トリプルアタック%', 'クリティカルヒット%', 'ストアTP', 'ウェポンスキルのダメージ%', 'ファストキャスト%', 'ケアル回復量%', '被ダメージ%', 'リフレシュ'];
 const LABEL = { 攻: '攻撃', 防: '防御力', 敵対心: '敵対心（下がる物）' };
 const MIN = 5, TOP = 5, MAX_TIE = 8;
-const baseName = s => s.replace(/[+＋]\d+$/, '');
 const RANKS = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'E', 'F', 'F-', 'G'];
 
-export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BETTER, ranks, wsList, skillId, hasStat }) {
+export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BETTER, ranks, wsList, skillId, hasStat, baseOf }) {
   const jobsOf = mask => {
     const l = JOB_LIST.filter(j => mask & (1 << j.id));
     return l.length >= 22 ? '全ジョブ' : l.length > 6 ? `${l.length}ジョブ` : l.map(j => j.jas).join('');
@@ -20,7 +19,7 @@ export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BE
     if (all.length < MIN) return null;
     all.sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1]) || (b[0].it.item_level || 0) - (a[0].it.item_level || 0) || b[0].it.level - a[0].it.level || b[0].id - a[0].id);
     const seen = new Set(), uniq = [];
-    for (const r of all) { const n = baseName(r[0].it.ja); if (!seen.has(n)) { seen.add(n); uniq.push(r); } }
+    for (const r of all) { const n = baseOf(r[0]); if (!seen.has(n)) { seen.add(n); uniq.push(r); } }
     const line = uniq.length > TOP ? uniq[TOP - 1][1] : null;
     const shown = line == null ? uniq : uniq.filter(([, v]) => (low ? v <= line : v >= line));
     return { n: all.length, rows: shown.slice(0, MAX_TIE), rest: Math.max(0, shown.length - MAX_TIE), line };
@@ -58,14 +57,14 @@ export function listTop({ key, ja, kind, list, JOB_LIST, esc, BASE, qs, LOWER_BE
 
 // ジョブのページに出す「部位ごとの上位」（2026-12-18・Addness a4923878）
 // そのジョブが装備できる防具を、役割の性能（ROLE の先頭3つ）ごとに良い順で3つ。表の件数だけでは「どれを付ければいいか」が分からないため。
-export function jobTop({ j, cats, stats, esc, BASE, qs, LOWER_BETTER }) {
+export function jobTop({ baseOf, j, cats, stats, esc, BASE, qs, LOWER_BETTER }) {
   const N = 3;
   const pick = (list, k) => {
     const low = LOWER_BETTER.test(k);
     const all = list.map(e => [e, e.st.main[k]]).filter(([, v]) => v != null && (low ? v < 0 : v > 0));
     all.sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1]) || (b[0].it.item_level || 0) - (a[0].it.item_level || 0) || b[0].it.level - a[0].it.level || b[0].id - a[0].id);
     const seen = new Set(), out = [];
-    for (const r of all) { const n = baseName(r[0].it.ja); if (!seen.has(n)) { seen.add(n); out.push(r); } if (out.length >= N) break; }
+    for (const r of all) { const n = baseOf(r[0]); if (!seen.has(n)) { seen.add(n); out.push(r); } if (out.length >= N) break; }
     return out;
   };
   const use = stats.slice(0, 3);

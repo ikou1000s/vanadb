@@ -4,9 +4,9 @@ const UA = { 'User-Agent': 'Mozilla/5.0' };
 const J = ['戦','モ','白','黒','赤','シ','ナ','暗','獣','吟','狩','侍','忍','竜','召','青','コ','か','踊','学','風','剣'];
 const lua = fs.readFileSync('data/items.lua', 'utf8');
 const SL = [16, 32, 64, 128, 256];
-const arm = [];
+const arm = [], NOTAF = new Set([14958, 14960, 15325]); // 名前の頭が同じだけの別の装備（ビーストバズバンド・エボカーゲージ・エボカーブーツ。Lv70〜71・敵やBFの戦利品）
 for (const m of lua.matchAll(/\[(\d+)\] = \{id=\d+,en="([^"]*)",ja="([^"]*)"([^}]*)\}/g)) {
-  if (!/category="Armor"/.test(m[4])) continue; const s = +(/slots=(\d+)/.exec(m[4]) || [0, 0])[1]; if (!SL.includes(s)) continue;
+  if (!/category="Armor"/.test(m[4])) continue; const s = +(/slots=(\d+)/.exec(m[4]) || [0, 0])[1]; if (!SL.includes(s) || NOTAF.has(+m[1])) continue;
   const j = +(/jobs=(\d+)/.exec(m[4]) || [0, 0])[1]; arm.push({ r: +(/races=(\d+)/.exec(m[4]) || [0, 0])[1], id: +m[1], en: m[2], ja: m[3], s, j, il: +(/item_level=(\d+)/.exec(m[4]) || [0, 0])[1], lv: +(/level=(\d+)/.exec(m[4]) || [0, 0])[1] });
 }
 const SUF = /(アーマー|アタイア|具足|装束)$/;
