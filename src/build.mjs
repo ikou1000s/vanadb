@@ -161,8 +161,12 @@ const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '�
 // 敵の名前の後ろに付く、データの中だけの印（ジョブ・past＝過去のエリア・エリアの略号・番号）を外す。アークエンジェルの2文字（EV・GK など）は区別に要るので残す（2026-12-25 に past・略号・番号も外すようにした）
 // 最後に、元のデータで落ちている「'」を戻す（Zadha → Za'Dha。src/mob_apos.json・2026-12-25）
 const APOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_apos.json'), 'utf8'));
-const mobName = n => { n = mobBase(n); return APOS[n] || n; };
+const mobName = n => { n = mobBase(n); return APOS[n] || n.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); }; // 海（アル・タユなど）の敵は決まった形（Om'hpemde など・BG-Wikiで確認・12/26）
 const mobBase = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
+// 元データの「Indoor aern」は、フ・ゾイの王宮（34）＝Eo'aern、ル・メトの園（35）＝Aw'aern（BG-Wikiの各エリアのページ・12/26）
+{ const AE = { 34: 'Eoaern', 35: 'Awaern' }, fx = (v, z) => { if (AE[z] && /^Indoor aern\b/.test(v[0])) v[0] = v[0].replace('Indoor aern', AE[z]); };
+  for (const t of ['drops', 'steal']) for (const l of Object.values(mobsData[t] || {})) for (const v of l) fx(v, v[1]);
+  for (const zs of Object.values(mobsData.fams || {})) for (const [z, l] of Object.entries(zs)) for (const v of l) fx(v, z); }
 console.log('技を使う系統を足した', mergeSkills(lsb, mobsData));
 // LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
 // 抽選で出るNMの、出た後の待ち（秒）。用語辞典と BG-Wiki の両方が元データと違った物だけ（12/26・236体を照らした）。地図のページと抽選NMの一覧の両方に効く

@@ -234,10 +234,11 @@ export function writeFind(ctx) {
   { const mF = path.join(ctx.ROOT, 'data', 'mobs.json'), zF = path.join(ctx.ROOT, 'data', 'zones.lua');
     if (fs.existsSync(mF)) {
       const M = ctx.mobsData || JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
-      const nm = new Set(); for (const [z, l] of Object.entries(M.nms || {})) for (const n of l) nm.add(z + '|' + n);
-      for (const [, n, zs] of M.roe || []) for (const z of zs) nm.add(z + '|' + n);
+      const mn = ctx.mobName; // 元データの印（past・M など）が検索の候補に出ていたので、ここも整えた名前にする（12/26）
+      const nm = new Set(); for (const [z, l] of Object.entries(M.nms || {})) for (const n of l) nm.add(z + '|' + mn(n));
+      for (const [, n, zs] of M.roe || []) for (const z of zs) nm.add(z + '|' + mn(n));
       const all = new Map();
-      for (const l of Object.values(M.drops || {})) for (const [n, z] of l) { const k = z + '|' + n; if (!nm.has(k) && !all.has(k)) all.set(k, [z, n]); }
+      for (const l of Object.values(M.drops || {})) for (const [n0, z] of l) { const n = mn(n0), k = z + '|' + n; if (!nm.has(k) && !all.has(k)) all.set(k, [z, n]); }
       for (const [, [z, n]] of [...all].sort()) {
         const zj = ((Z.get(+z) || {}).ja || '').replace(/^unknown$/, ''); if (!zj) continue;
         xrows.push([2, fs.existsSync(path.join(SITE, 'maps', z + '.html')) ? `maps/${z}.html` : 'zones.html', n, '', kindOf('モンスター'), zj]);
@@ -254,7 +255,7 @@ export function writeFind(ctx) {
   { const W = JSON.parse(fs.readFileSync(path.join(ctx.ROOT, 'src', 'mob_words.json'), 'utf8')), kM = new Set(['NM', 'NM（エミネンス）', 'モンスター'].map(kindOf));
     const mobYomi = n => {
       let hit = 0; const alt = [];
-      const out = n.toLowerCase().split(/\s+/).map(w => { const v = Object.hasOwn(W, w) && W[w]; if (!v) return w; hit++; const [a, ...b] = v.split('/'); alt.push(...b); return a; }).join('');
+      const out = n.toLowerCase().split(/\s+/).map(w => { const w1 = Object.hasOwn(W, w) ? w : w.replace(/'/g, ''), v = Object.hasOwn(W, w1) && W[w1]; if (!v) return w; hit++; const [a, ...b] = v.split('/'); alt.push(...b); return a; }).join('');
       return hit ? [out, ...alt].join('/') : '';
     };
     for (const r of [...rows, ...xrows]) if (r[0] === 2 && kM.has(r[4]) && !r[3] && !r[6] && /^[\x20-\x7e]+$/.test(r[2])) { const y = mobYomi(r[2]); if (y) { r[6] = y; counts['モンスターの読み'] = (counts['モンスターの読み'] || 0) + 1; } } }

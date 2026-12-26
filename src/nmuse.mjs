@@ -23,9 +23,9 @@ export function nmUse({ ROOT, zoneJa, items: IT, drops = {}, zones = new Map(), 
   const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')), pop = new Map(), mat = new Map(), made = new Map(), add = (m, id, x) => { if (typeof id !== 'number') return; if (!m.has(id)) m.set(id, []); m.get(id).push(x); };
   for (const r of J('wanted.json')) r.gear.forEach((g, i) => { if (!r.up[i]) return; for (const m of r.mat) { add(mat, m, [g, r.up[i], r.cl]); add(made, r.up[i], [g, m, r.cl, r.en]); } });
   const G = J('geas.json'); for (const r of G.l) for (const [id, q] of r.need) add(pop, id, { n: r.en, z: G.GR[r.g][0], h: 'geas.html#n-' + slug(r.en), q, any: r.any });
-  for (const x of J('abyssea_nm.json')) for (const id of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), zi: x.z, h: `abyssea-nm.html#z${x.z}-${slug(x.en)}`, q: 1, more: x.it.length > 1 });
-  const zn = new Set(LINES.flatMap(l => l[3].map(x => slug(x[2])))); for (const x of J('qmpop.json')) for (const [id, q] of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), zi: x.z, h: zn.has(slug(x.en)) || x.en === 'Pandemonium Warden' ? 'znm.html' : 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 && !x.or });
-  for (const x of handTrig({ ROOT, items: IT })) for (const [id, q] of x.it) add(pop, id, { n: x.en, z: zoneJa(x.z), zi: x.z, h: 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 });
+  for (const x of J('abyssea_nm.json')) for (const id of x.it) add(pop, id, { n: x.show || x.en, z: zoneJa(x.z), zi: x.z, h: `abyssea-nm.html#z${x.z}-${slug(x.en)}`, q: 1, more: x.it.length > 1 });
+  const zn = new Set(LINES.flatMap(l => l[3].map(x => slug(x[2])))); for (const x of J('qmpop.json')) for (const [id, q] of x.it) add(pop, id, { n: x.show || x.en, z: zoneJa(x.z), zi: x.z, h: zn.has(slug(x.en)) || x.en === 'Pandemonium Warden' ? 'znm.html' : 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 && !x.or });
+  for (const x of handTrig({ ROOT, items: IT })) for (const [id, q] of x.it) add(pop, id, { n: x.show || x.en, z: zoneJa(x.z), zi: x.z, h: 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 });
   const nm = (id, items) => (items.get(id) || {}).ja || '';
   return {
     use: (id, { items, esc, BASE }) => { const p = pop.get(id) || [], m = mat.get(id) || []; if (!p.length && !m.length) return ''; let h = '<h2 id="use">使い道</h2>';

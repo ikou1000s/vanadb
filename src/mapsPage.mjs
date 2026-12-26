@@ -26,7 +26,7 @@ const REGIONS = [
 ];
 // NMの行の印（地図ページの #r-nm-… と、名前で探すの索引で同じ物を使う）
 // NMの読み（カタカナ）。tools/nms/yomi.mjs で作る。無くても組み立ては止めない（2026-12-17）
-export const readNmYomi = root => { try { const y = JSON.parse(fs.readFileSync(path.join(root, 'src', 'nm_yomi.json'), 'utf8')); for (const [a, b] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'src', 'mob_apos.json'), 'utf8')))) if (y[a] && !y[b]) y[b] = y[a]; return y; } catch { return {}; } };
+export const readNmYomi = root => { try { const y = JSON.parse(fs.readFileSync(path.join(root, 'src', 'nm_yomi.json'), 'utf8')); for (const [a, b] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'src', 'mob_apos.json'), 'utf8')))) if (y[a] && !y[b]) y[b] = y[a]; for (const a of Object.keys(y)) { const b = a.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); if (!y[b]) y[b] = y[a]; } return y; } catch { return {}; } };
 export const nmSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // 地方の対応表に無いエリア（船・アドゥリンの一部・エスカなど）
 const EXTRA = { 29: 'Riverne', 30: 'Riverne', 46: 'Ships', 47: 'Ships', 58: 'Ships', 59: 'Ships', 220: 'Ships', 221: 'Ships', 223: 'Ships', 224: 'Ships', 225: 'Ships', 226: 'Ships', 263: 'Ulbuka', 264: 'Ulbuka', 266: 'Ulbuka', 267: 'Ulbuka', 272: 'Ulbuka', 273: 'Ulbuka', 274: 'Ulbuka', 275: 'Ulbuka', 276: 'Ulbuka', 288: 'Escha', 289: 'Escha', 291: 'Escha' };
@@ -182,8 +182,9 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
       if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}${v.lvw ? `（別の資料ではLv${v.lvw[0]}${v.lvw[1] !== v.lvw[0] ? `〜${v.lvw[1]}` : ''}）` : ''}`);
       if (v.fam) a.push(famPage.has(v.fam) ? `<a href="${BASE}mob/${v.fam}.html">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
       if (v.job) { const j = v.job.map(x => JOB[x]).filter(Boolean); if (j.length) a.push(esc(j[0] + (j[1] && j[1] !== j[0] ? `／${j[1]}` : ''))); }
-      if (v.how === 'lot' && !v.ch) { if (v.ph && v.ph.length) a.push(esc(`${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に抽選で出る`)); }   // 確率の無い物（133体・2026-12-23）は、数字を出さない
-       else if (v.how === 'lot') a.push(esc(`${v.ph && v.ph.length ? `${v.ph.slice(0, 3).join('・')}${v.ph.length > 3 ? ` ほか${v.ph.length - 3}` : ''}（PH）が湧く時に` : '湧く時に'}${v.ch}%で出る${v.cd ? `・出たら${dur(v.cd)}は出ない` : ''}`));
+      const ph = [...new Set((v.ph || []).map(n => (ctx.mobName ? ctx.mobName(n) : n)))];   // 元データの印（past・ジョブ・略号）を外した名前で出す（12/26）
+      if (v.how === 'lot' && !v.ch) { if (ph && ph.length) a.push(esc(`${ph.slice(0, 3).join('・')}${ph.length > 3 ? ` ほか${ph.length - 3}` : ''}（PH）が湧く時に抽選で出る`)); }   // 確率の無い物（133体・2026-12-23）は、数字を出さない
+       else if (v.how === 'lot') a.push(esc(`${ph && ph.length ? `${ph.slice(0, 3).join('・')}${ph.length > 3 ? ` ほか${ph.length - 3}` : ''}（PH）が湧く時に` : '湧く時に'}${v.ch}%で出る${v.cd ? `・出たら${dur(v.cd)}は出ない` : ''}`));
       else if (v.how === 'scr') P || a.push('条件で出る（トリガー・時間・クエストなど）');
       else if (v.how === 'wea') a.push('天候で出る');
       else if (v.how === 'night') a.push('夜に出る');
