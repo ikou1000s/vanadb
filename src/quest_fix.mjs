@@ -94,6 +94,7 @@ export function fixQuests(Q) {
   { let n = 0; for (const a of Q.quests || []) for (const x of a.list || []) if (REP_FIX.has(a.key + '|' + x.en)) { x.rep = true; n++; } if (n && n !== REP_FIX.size) console.log('くり返しの直し：見つからないクエスト', n, '/', REP_FIX.size); }
   for (const a of Q.quests || []) for (const x of a.list || []) { const p = PRE_FIX[a.key + '|' + x.en]; if (p) x.prereq = p; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_ADD[a.key + '|' + x.en]; if (r && !String(x.req || '').includes(r)) x.req = [x.req, r].filter(Boolean).join(', '); }
+  for (const a of Q.quests || []) for (const x of a.list || []) for (const k in x) if (typeof x[k] === 'string') x[k] = x[k].replaceAll("Healer's Briault", "Healer's Bliaut"); // 元のつづり違い（ヒーラーブリオー）
   for (const a of Q.quests || []) for (const x of a.list || []) { const n = NPC_FIX[a.key + '|' + x.en]; if (n) x.npc = n; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REWARD_FIX.get(a.key + '|' + x.en); if (r) x.reward = r; }
   for (const a of Q.quests || []) for (const x of a.list || []) if (x.en === 'A Discerning Eye (Kazham)') x.rep = true; // 国別の4つとも中身は同じで、くり返せる（用語辞典 10709）

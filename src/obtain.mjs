@@ -183,7 +183,7 @@ export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   // 店の名前の下の「Closed on …day」は読む時に落とす（休みは2014年6月に無くなった・12/26）
   const f = path.join(ROOT, 'src', 'obtain.json');
-  const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/<br\s*\/?>\s*Closed on \w+day/gi, '')) : {};
+  const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replaceAll('Mirage Jubbay', 'Mirage Jubbah').replaceAll('Kota Tekko', 'Koga Tekko').replace(/<br\s*\/?>\s*Closed on \w+day/gi, '')) : {};
   // アンバスケードの必要ポイント：外のウィキが2025年3月より前の数のままの物を、公式（フォーラム 62527・2025/3/10）の数に直す。[前, 後]、後が空なら行を出さない（マターの累計は公式に数が無い）
   const AMB = { 9270: [['1000, limit', '300, limit']], 9271: [['1000, limit', '300, limit']], 9785: [['*800 [[Hallmarks]]', '*1,200 [[Hallmarks]]'], ['*1,200 [[Total Hallmarks]]', '']], 9937: [['1,200', '750']], 9939: [['*400 [[Hallmarks]]', '*600 [[Hallmarks]]'], ['*600 [[Total', '*640 [[Total']], 9942: [['130 [[Total', '120 [[Total']] }, ambFixed = new Set();
   for (const [id, fx] of Object.entries(AMB)) for (const sec of data[id] || []) sec[1] = sec[1].map(l => { for (const [x, y] of fx) if (l.includes(x)) { ambFixed.add(+id); return y && l.replace(x, y); } return l; }).filter(Boolean);
