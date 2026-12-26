@@ -1,5 +1,6 @@
 // 装備以外：アイテム（全部）・だいじなもの・魔法・ウェポンスキル・アビリティ
 // build.mjs から writeMore(ctx) で呼ぶ。返り値：トップに出す節（home）・サイトマップのURL（urls）
+import { attachTwin } from './wikisynth.mjs';
 import { enmityBadge, enmityAb } from './enmity.mjs';
 import { spellMore } from './spellmore.mjs';
 import { kiFx } from './kifx.mjs';
@@ -73,6 +74,8 @@ export function writeMore(ctx) {
     for (const res of [r.result, ...r.hq]) if (res) { if (!madeBy.has(res)) madeBy.set(res, []); if (!madeBy.get(res).includes(r)) madeBy.get(res).push(r); }
     for (const [ing] of r.ings) { if (!usedIn.has(ing)) usedIn.set(ing, new Set()); usedIn.get(ing).add(r.result); }
   }
+
+  for (const [a, g] of attachTwin(items)) if (madeBy.has(g) && !madeBy.has(a)) madeBy.set(a, madeBy.get(g)); // 付けた後の番号のページにも、同じ品の作り方を出す
 
   // ── アイテム（装備以外）の分け方
   const scrollSpell = new Map(); // スクロールの英名 → 魔法

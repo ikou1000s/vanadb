@@ -202,6 +202,9 @@ export function makeObtain(ctx) {
   const zoneBy = new Map(); for (const z of Z.values()) if (z.en && z.ja && z.ja !== 'unknown') zoneBy.set(low(z.en), z);
   const KI = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();
   const kiBy = new Map(); for (const k of KI.values()) if (k.en && k.ja) kiBy.set(low(k.en), k.ja);
+  // だいじなものの名前の後ろの「∮」（勲章の段）は、ウィキには無い。外した名前でも引く。書き方の違う2つも（2026-12-27）
+  for (const [k, ja] of [...kiBy]) { const b = k.replace(/\s*∮+$/, ''); if (b !== k && !kiBy.has(b)) kiBy.set(b, ja); }
+  for (const [a, b] of [["angler's almanac", "anglers' almanac"], ['purplish-grey seal', 'purplish grey seal']]) if (kiBy.has(b)) kiBy.set(a, kiBy.get(b));
   // ウィキの「Yorcia Weald (U)」は地名の表では「Yorcia Weald [U]」
   // 〔S〕〔D〕も同じ（「Jugner Forest (S)」「Dynamis - Windurst (D)」。12/4）
   // ウィキの綴りの揺れ「Crawler's Nest」「Eldieme Necropolis」（地名の表は Crawlers' Nest・The Eldieme Necropolis）は、先頭の The とアポストロフィを除いて引く（12/4 08:3x）

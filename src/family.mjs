@@ -97,9 +97,9 @@ export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, 
   for (const [id, k] of Object.entries(N)) if (D.has(k)) { D.get(k).eco = lsb.famEco[id]; if (lsb.famRes[id]) { const [r, n, all] = lsb.famRes[id]; D.get(k).res = { v: lsb.mobRes[r], n, all }; } }
   for (const [t, fs2] of Object.entries(lsb.mabFam)) for (const f of fs2) if (D.has(N[f])) D.get(N[f]).sk.add(+t);
   for (const [kk, v] of Object.entries(mobsData.nmInfo)) {
-    const d = v.fam && D.get(v.fam); if (!d) continue; const i = kk.indexOf('|'), z = +kk.slice(0, i), n = mobName(kk.slice(i + 1));
+    const d = v.fam && D.get(v.fam); if (!d) continue; const i = kk.indexOf('|'), z0 = +kk.slice(0, i), z = { 227: 220, 228: 221 }[z0] || z0 /* 海賊の出る船は同じ名前の別エリア。同じNMを2体と数えない（2026-12-27） */, n = mobName(kk.slice(i + 1));
     for (const s of v.sk || []) d.nsk.add(s);
-    if (!d.nm.has(z)) d.nm.set(z, new Map()); if (!d.nm.get(z).has(n)) { d.nm.get(z).set(n, v); d.n++; }
+    if (!d.nm.has(z)) d.nm.set(z, new Map()); const h = d.nm.get(z).get(n); if (!h) { d.nm.get(z).set(n, v); d.n++; } else if ((z === 220 || z === 221) && h.lv && v.lv) d.nm.get(z).set(n, { ...h, lv: [Math.min(h.lv[0], v.lv[0]), Math.max(h.lv[1], v.lv[1])] });
   }
   // ふつうの敵（data/mobs.json の fams）：系統 → エリア → 名前 → [最低Lv, 最高Lv, 技の番号, レベルの群]
   const fams = mobsData.fams || {}, famSk = mobsData.famSk || {}; if (Object.keys(fams).length < 120) throw new Error('ふつうの敵の系統が少なすぎる：' + Object.keys(fams).length);

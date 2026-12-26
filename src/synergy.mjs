@@ -12,7 +12,16 @@ const FIX = { 'kholomodumo hide': 'kholomo. hide', 'turbid broth': 'turpid broth
 // フュエルの量が外のウィキに無く、用語辞典にだけある物［火,氷,風,土,雷,水,光,闇］。鍵は素材を並べた物（2026-12-26）
 const FE_FFO = { 'Ebon Coat+Furia Pigment': [0, 0, 20, 31, 0, 0, 0, 24] /* 18987 */, 'Ebon Cuffs+Furia Pigment': [0, 0, 21, 25, 0, 0, 0, 0] /* 19007 */, 'Furia Pigment+Shikkoku Kote': [0, 0, 21, 0, 0, 0, 0, 26] /* 19004 */, 'Colossal Skull+Corvine Abjuration: Head+Hrafn Coronet': [0, 0, 0, 0, 0, 0, 0, 49] /* 26759 */, 'Corvine Abjuration: Head+Huginn Coronet+Umbral Marrow': [0, 0, 0, 0, 0, 0, 0, 49] /* 26759 */ };
 const feOf = r => (r.fe.some(x => x) ? r.fe : FE_FFO[r.ings.map(x => x[0]).sort().join('+')] || r.fe);
-export const fixRows = l => l.map(r => ({ ...r, fe: feOf(r), cap: /^expert$/i.test(String(r.cap || '').trim()) ? 'Veteran' : r.cap, result: FIX[String(r.result).toLowerCase()] || r.result, ings: r.ings.map(([n, q]) => [FIX[String(n).toLowerCase()] || n, q]), hq: r.hq.map(h => (/^\+\d$/.test(h) ? `${r.result} ${h}` : FIX[String(h).toLowerCase()] || h)) }));
+const fixRow = l => l.map(r => ({ ...r, fe: feOf(r), cap: /^expert$/i.test(String(r.cap || '').trim()) ? 'Veteran' : r.cap, result: FIX[String(r.result).toLowerCase()] || r.result, ings: r.ings.map(([n, q]) => [FIX[String(n).toLowerCase()] || n, q]), hq: r.hq.map(h => (/^\+\d$/.test(h) ? `${r.result} ${h}` : FIX[String(h).toLowerCase()] || h)) }));
+// 外のウィキの書き間違い（2026-12-27。用語辞典 11018・10866・650 で確かめた）：サンダーパールの燃料の少ない方は「フリギアピアス+1」を使うレシピ、迷企羅凰羽兜の炎は64、ブラスインゴットは2個できる
+const WFIX = r => { const fe = r.fe.join();
+  if (r.result === 'Thunder Pearl' && fe === '0,0,0,34,52,11,0,0') return { ...r, ings: r.ings.map(([n, q]) => [n === 'Phrygian Earring' ? 'Phrygian Earring +1' : n, q]) };
+  if (r.result === 'Mekira-oto' && fe === '65,0,0,0,0,0,0,28') return { ...r, fe: [64, 0, 0, 0, 0, 0, 0, 28] };
+  return r.result === 'Brass Ingot' && r.cap === 'Apprentice' && r.ings.length === 1 && r.ings[0][0] === 'Decayed Ingot' ? null : r; };
+// 同じレシピの重なりを1つにする。NQ・HQ・素材の各ページから読むので同じ物が何度も来る。前は書いた字がそのまま同じ物だけを外していて、大文字小文字や、HQを「this」と書いた物が2件に数えられていた（2026-12-27）
+export const fixRows = l => { const by = new Map(), low = s => String(s ?? '').trim().toLowerCase();
+  for (const r of fixRow(l).map(WFIX)) { if (!r) continue; const k = low(JSON.stringify([r.result, r.cap, r.yield, r.subs, r.ings.map(x => x.join('x')).sort(), r.fe])), o = by.get(k), named = x => x.hq.filter(h => !/^this$/i.test(h)).length; if (!o || named(r) > named(o)) by.set(k, r); }
+  return [...by.values()]; };
 export const FE = ['火', '氷', '風', '土', '雷', '水', '光', '闇'];
 export const CRAFT = { woodworking: '木工', smithing: '鍛冶', goldsmithing: '彫金', clothcraft: '裁縫', leathercraft: '革細工', bonecraft: '骨細工', alchemy: '錬金術', cooking: '調理', fishing: '釣り' };
 // 英語のランク名 → [その段の始めのスキル値, 日本語]

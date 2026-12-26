@@ -39,7 +39,7 @@ import { makeYomi } from './yomi.mjs';
 import { addWikiNms } from './wikiNms.mjs';
 import { makeObtain, cutNote, NOTE_CUT } from './obtain.mjs';
 import { mergedShops, mergedHelm, WIKI_SRC } from './wikiacq.mjs';
-import { loadSynth } from './wikisynth.mjs';
+import { attachTwin, loadSynth } from './wikisynth.mjs';
 import { writeMaps } from './mapsPage.mjs';
 import { writeCommands } from './commands.mjs';
 import { writeAscend } from './ascend.mjs';
@@ -230,7 +230,7 @@ console.log('お店', shopsM.stats, 'HELM', helmM.stats);
 // よろず屋モーグリ（Curio Vendor Moogle）は、品ごとに要る「星唄の煌めき【◯奏】」を書く（src/curio_need.json）。無い品は「品が増える」のまま
 const CURIO_NEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'curio_need.json'), 'utf8'));
 const curioNote = id => `よろず屋モーグリ（${CURIO_NEED[id] ? `だいじなもの「星唄の煌めき【${CURIO_NEED[id]}奏】」が要る` : 'だいじなもの「星唄の煌めき」で品が増える'}）`;
-for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (/^Curio Vendor/.test(s.npc) ? curioNote(id) : s.note || '').replace(/（([^（）]*)）$/, '：$1') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
+for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); const row = [s.npc, s.z, p, s.nation ? r : 0, (/^Curio Vendor/.test(s.npc) ? curioNote(id) : s.note || '').replace(/（([^（）]*)）$/, '：$1') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']; if (!shopOf.get(id).some(x => x[0] === row[0] && zoneJaById(x[1]) && zoneJaById(x[1]) === zoneJaById(row[1]) && x.slice(2).join('|') === row.slice(2).join('|'))) shopOf.get(id).push(row); } // 海賊の出る船は同じ名前の別エリア（220・227 と 221・228）。同じ店を2店と数えない（2026-12-27）
 // HELM で取れる物（data/helm.json・src/fetch_helm.mjs）：アイテム番号 → [[種類, エリア番号], ...]
 const HELM_JA = { HARVESTING: '収穫', EXCAVATION: '発掘', LOGGING: '伐採', MINING: '採掘', CLAMMING: '潮干狩り' };
 const HELM_TOOL = { HARVESTING: [1020, '草刈鎌'], EXCAVATION: [605, 'つるはし'], LOGGING: [1021, 'まさかり'], MINING: [605, 'つるはし'], CLAMMING: [0, '潮干狩りセット（だいじなもの）'] };
@@ -263,7 +263,7 @@ let _ab = null; const guildHtml = id => { if (!_ab) { _ab = ambUse({ items, esc,
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
-  const seen = new Set(); const dl = drops.filter(([m, z]) => { const k = m + '|' + z; if (seen.has(k)) return false; seen.add(k); return true; });
+  const seen = new Set(); const dl = drops.filter(([m, z]) => { const k = m + '|' + (zoneJaById(z) || z); /* 海賊の出る船は同じ名前の別エリア。1件にまとめる */ if (seen.has(k)) return false; seen.add(k); return true; });
   const steal = mobsData.steal[id] || [];
   const qs = rewardOf.get(id) || [];
   let h = rfg().acq(id) + sou().acq(id);
@@ -758,7 +758,7 @@ const rowHtml = e => {
 // 一覧のページ用：性能の文の下に、入手方法の一言を足した行（装備のページの「性能が近い装備」の表には足さない）
 let _craft = null; // 合成で作れる品（NQ・HQ）
 let _tiers = null; const tiersOf = () => _tiers || (_tiers = tierGroups(equip, loadSynth(DATA, items).synth)); // 段階違いの組（src/tiers.mjs）
-const craftSet = () => _craft || (_craft = new Set(loadSynth(DATA, items).synth.flatMap(r => [r.result, ...r.hq]).filter(Boolean)));
+const craftSet = () => _craft || (_craft = new Set(loadSynth(DATA, items).synth.flatMap(r => [r.result, ...r.hq]).filter(Boolean)), [...attachTwin(items)].forEach(([a, g]) => _craft.has(g) && _craft.add(a)), _craft);
 const rowHtmlAcq = e => rowHtml(e).replace(/<\/div><\/div>$/, acqShort(e.id, craftSet().has(e.id)) + '</div></div>');
 const tableHead = '<div class="r h"><div class="c-n">名前</div><div class="c-lv">Lv</div><div class="c-il">IL</div><div class="c-df">防／D</div><div class="c-jb">装備できるジョブ</div><div class="c-fx">性能（ゲーム内の表記）</div></div>';
 const jobChips = `<div class="jfilter"><span class="lbl">ジョブで絞る：</span><button type="button" data-job="" class="on">すべて</button>${JOB_LIST.map(j => `<button type="button" data-job="${j.id}" title="${esc(j.ja)}">${esc(j.jas)}</button>`).join('')}</div>`;

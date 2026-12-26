@@ -24,7 +24,9 @@ const KIND_ZONE = { dyn: /^dynamis/, salv: /remnants/, einh: /hazhalm/ };
 const KIND_ORDER = ['dyn', 'camp', 'salv', 'einh', 'meeb', 'vw', 'reive', 'legion', 'skir', 'delve', 'mis', 'quest', 'unity', 'fov'];
 
 // ウィキの記事名と元データでつづりが1〜2字違うだけの、同じエリアの同じNM（2行に割れていた・2026-12-27）。上の2体は FF11用語辞典（20775 と「あの頃のことは……」の記事）も元データと同じつづり
-const SPELL = { 'Ashtaerth the Gallvexed': 'Ashtaerh the Gallvexed', 'Rainbringer Vjatvot': 'Rainbringer Yjatvot' };
+const SPELL = { 'Ashtaerth the Gallvexed': 'Ashtaerh the Gallvexed', 'Rainbringer Vjatvot': 'Rainbringer Yjatvot',
+  // 単数・複数の違い（満月の泉のミッションの分身・リリスが呼ぶ足かせ）と、麒麟が呼ぶ玄武のつづり違い（2026-12-27）
+  'Clone of Flame': 'Clone of Flames', 'Clone of Torrent': 'Clone of Torrents', 'Clone of Light': 'Clone of Lights', 'Elemental Gyve': 'Elemental Gyves', 'Xuan Wa': 'Xuan Wu' };
 
 export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   const f = path.join(ROOT, 'src', 'wiki_nms.json');
@@ -80,7 +82,7 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
       if (Object.entries(KIND_ZONE).some(([c, re]) => (o.k || []).includes(c) && !re.test(zen(z)))) continue;
       const k = z + '|' + name;
       // LSB（か先に足した別の書き方）にもういるNM：表には足さず、ドロップだけアイテムのページへ
-      const known = !(k in mobsData.nmWiki) && (have.get(z) || new Set()).has(nk(name));
+      const hv = have.get(z) || new Set(), known = !(k in mobsData.nmWiki) && (hv.has(nk(name)) || (name.includes(', ') && name.split(', ').every(n => hv.has(nk(n))))); // 「Bucca, Puca, Alpluachra」のように3体を1つの記事にした物は、3体とも居れば足さない（2026-12-27）
       if (!(k in mobsData.nmWiki) && !known) {
         (mobsData.nms[z] = mobsData.nms[z] || []).push(name); add(z, name); added++;
         mobsData.nmWiki[k] = [];
@@ -102,7 +104,7 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
       for (const d of drops) {
         const id = dropId(d); if (!id) continue;
         if (!known && !mobsData.nmWiki[k].includes(id)) mobsData.nmWiki[k].push(id);
-        addDrop(id, name, z);
+        for (const n of known && name.includes(', ') ? name.split(', ') : [name]) addDrop(id, n, z);
       }
     }
   }
