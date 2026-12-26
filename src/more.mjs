@@ -213,6 +213,8 @@ ${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(l
   // 元データのどれにも入手方法が無い品だけ、用語辞典で確かめて手で書いた物（src/hand_acq.json）
   const HAND = JSON.parse(fs.readFileSync(new URL('./hand_acq.json', import.meta.url), 'utf8'));
   const SCI = scrollInfo({ ROOT: path.join(DATA, '..'), spells, scrollOf: x => scrollIdOf.get((x.en || '').toLowerCase()), JOB_LIST, ELEMENT_JA, esc, BASE });
+  // 自動で作ると説明文が30字未満になる品だけ、ページに載っている中身から手で書いた説明文（2026-12-26）
+  const META = {"3951":"黒霊石は、Divainy-Gamainyで装備にオーグメントを付ける素材です。スカームの報酬などで手に入ります。強化できる装備の一覧と、使うクエストを載せています。","3952":"黒霊石+1は、Divainy-Gamainyで装備にオーグメントを付ける素材です。スカームの報酬、O.フラッグメント400との交換などで手に入ります。強化できる装備の一覧も載せています。","3953":"黒霊石+2は、Divainy-Gamainyで装備にオーグメントを付ける素材です。スカームの報酬、O.フラッグメント4,000との交換などで手に入ります。強化できる装備の一覧も載せています。","3954":"白霊石は、Divainy-Gamainyで装備にオーグメントを付ける素材です。スカームの報酬や、西アドゥリンのOrnery Dholeとの交換で手に入ります。強化できる装備の一覧も載せています。","4033":"緑霊石は、Divainy-Gamainyで装備にオーグメントを付ける素材です。スカームの報酬などで手に入ります。強化できる装備の一覧と、使うクエストを載せています。","4034":"緑霊石+1は、Divainy-Gamainyで装備にオーグメントを付ける素材です。スカームの報酬、O.フラッグメント200との交換などで手に入ります。強化できる装備の一覧も載せています。","4035":"緑霊石+2は、Divainy-Gamainyで装備にオーグメントを付ける素材です。スカームの報酬、O.フラッグメント1,000との交換などで手に入ります。強化できる装備の一覧も載せています。","9536":"光の幻珠は、エスカッション作りの「努力の極致」の4回目の強化で、努力の結晶に精神力をためる時に使います。連携Lv3で、合わせるクリスタルは炎・風・雷・光です。","9537":"闇の幻珠は、エスカッション作りの「努力の極致」の4回目の強化で、努力の結晶に精神力をためる時に使います。連携Lv3で、合わせるクリスタルは氷・土・水・闇です。","9877":"英雄の結晶は、ジュノ港のOboroで首装備などを強化する素材です。デュナミス-ダイバージェンスの敵が落とします。強化できる装備の一覧を載せています。"};
   const infoText = (id, made, uses) => {
     const p = [];
     if (made.length) { const m = Object.entries(made[0].skills).sort((a, b) => b[1] - a[1])[0]; if (m) p.push(`合成：${m[0]}${m[1] && m[1] < 200 ? m[1] : ''}${made.length > 1 ? `ほか${made.length - 1}通り` : ''}。`); }
@@ -230,7 +232,7 @@ ${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(l
     const uses = [...(usedIn.get(id) || [])].filter(x => items.get(x));
     const sp = c === 'scroll' ? scrollSpell.get((it.en || '').replace(/^scroll of /i, '').toLowerCase()) : null;
     write(`item/${id}.html`, head(`${it.ja}${tTag}${(l => l.length ? `の${l.join('・')}` : '')([acqText(id) && '入手方法', made.length && '作り方', uses.length && '使い道'].filter(Boolean))}｜${cj[1]}｜${SITE_SHORT}`,
-      [...(`${it.ja}${tTag}（${cj[1]}）の説明${acqText(id) ? '・入手方法' : ''}${made.length ? '・作り方' : ''}${uses.length ? '・使い道（作れる物）' : ''}。` + acqText(id) + d.replace(/\n/g, ' ').slice(0, 80) + infoText(id, made, uses))].slice(0, 160).join(''), `${ORIGIN}/item/${id}.html`)
+      META[id] || [...(`${it.ja}${tTag}（${cj[1]}）の説明${acqText(id) ? '・入手方法' : ''}${made.length ? '・作り方' : ''}${uses.length ? '・使い道（作れる物）' : ''}。` + acqText(id) + d.replace(/\n/g, ' ').slice(0, 80) + infoText(id, made, uses))].slice(0, 160).join(''), `${ORIGIN}/item/${id}.html`)
       + `<main class="item">${crumb(`<a href="${BASE}items/${c}.html">${esc(cj[1])}</a>`, esc(it.ja))}
 <section class="ihead"><div class="nm"><h1>${esc(it.ja)}</h1><small>${esc(it.en)}</small></div>
 <div class="badges"><a class="bd cat" href="${BASE}items/${c}.html">${esc(cj[1])}</a>${it.stack > 1 ? `<span class="bd">スタック ${it.stack}</span>` : '<span class="bd">スタックなし</span>'}${rxBadges(id)}</div></section>
