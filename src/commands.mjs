@@ -139,6 +139,10 @@ const GROUPS = [
 // 感情表現：ゲームのデータにあるコマンド名に、意味を添える（分からない物は意味なし）
 const EMO_JA = { bow: 'おじぎ', point: '指さす', salute: '敬礼', kneel: 'ひざまずく', laugh: '笑う', cry: '泣く', no: 'いいえ', yes: 'はい（/nod）', wave: '手を振る', goodbye: 'さようなら（/farewell）', welcome: 'いらっしゃい', joy: '喜ぶ', cheer: '応援する', clap: '拍手', praise: 'ほめる', smile: 'ほほえむ', poke: 'つつく', slap: 'ひっぱたく', stagger: 'よろめく', sigh: 'ため息', comfort: 'なぐさめる', surprised: '驚く', amazed: '感心する', stare: 'じっと見る', blush: '照れる', angry: '怒る', disgusted: 'うんざり（/upset）', muted: 'だまる', doze: '居眠り', panic: 'あわてる', grin: 'にやり', dance: '踊る', think: '考える', fume: 'ぷんぷん', doubt: '疑う', sulk: 'すねる', psych: '気合い', huh: 'はあ？', shocked: 'がーん', hurray: '勝ちどき', toss: '投げる', sit: '座る', sitchair: '椅子に座る', jump: 'ジャンプ', aim: '遠隔攻撃の構え', bell: 'ベルを鳴らす' };
 
+// ジョブエモーション（/jobemote WAR など）と踊り1〜4。使える条件は用語辞典「ジョブエモーション」と FFXIclopedia の Emote（2026-12-27）
+const JOB_EMO = Object.fromEntries('WAR 戦士 MNK モンク WHM 白魔道士 BLM 黒魔道士 RDM 赤魔道士 THF シーフ PLD ナイト DRK 暗黒騎士 BST 獣使い BRD 吟遊詩人 RNG 狩人 SAM 侍 NIN 忍者 DRG 竜騎士 SMN 召喚士 BLU 青魔道士 COR コルセア PUP からくり士 DNC 踊り子 SCH 学者 GEO 風水士 RUN 魔導剣士'.split(' ').reduce((l, x, i, a) => (i % 2 ? l : [...l, [x, a[i + 1]]]), []));
+const STD = ['WAR', 'MNK', 'WHM', 'BLM', 'RDM', 'THF'];
+const emoJob = e => { const j = /^jobemote (\w+)$/.exec(e), d = /^dance(\d)$/.exec(e); return j && JOB_EMO[j[1]] ? `${JOB_EMO[j[1]]}の動き${STD.includes(j[1]) ? '' : '（そのジョブになれるようになってから）'}` : d ? ['', 'サンバを踊る', 'ワルツを踊る', 'ジグを踊る（華麗）', 'ジグを踊る（軽やか）'][d[1]] || '' : ''; };
 export function writeCommands(ctx) {
   const { SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, readLua, fs, path } = ctx;
   let emotes = [];
@@ -155,7 +159,7 @@ export function writeCommands(ctx) {
 <div class="tbl cmd" id="cmd"><div class="r h"><div class="c-n">コマンド</div><div class="c-fx">何をするか</div><div class="c-ex">例</div></div>
 ${GROUPS.map(([k, ja, note, l]) => `<div class="band" id="c-${k}" data-band="${ja}">${ja} <span>${l.length}件</span></div>${note ? `<div class="cnote">${esc(note)}</div>` : ''}${l.map(row).join('')}`).join('')}
 <div class="band" id="c-emote" data-band="感情表現">感情表現 <span>${emotes.length}件</span></div><div class="cnote">キャラが動きで気持ちを表します。後ろに「motion」を付けると文を出さずに動きだけ、相手をターゲットしているとその人に向けて行います。</div>
-${emotes.map(e => row([`/${e}`, EMO_JA[e] || '', ''])).join('')}</div>
+${emotes.map(e => row([`/${e}`, EMO_JA[e] || emoJob(e), ''])).join('')}</div>
 <p class="note">コマンドの名前と働きは公式のゲームマニュアルを手本にしています（説明文はこのサイトでまとめた物）。外部ツールのコマンドは載せていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'commands.html'), html);

@@ -48,7 +48,7 @@ const work = async () => {
     // ギルドの店：3つ目はその品を買えるギルドの位（0＝素人〜。分からない位は付けない）
     const gk = /guildSkillId\s*=\s*xi\.skill\.([A-Z]+)/.exec(src) || /generalGuildStock\[\s*xi\.skill\.([A-Z]+)\s*\]/.exec(src);
     if (gk && guildStock.get(gk[1])) { const l = uniq(tuples(guildStock.get(gk[1]))).map(x => { const i = RANKS.indexOf(x[2]); return i >= 0 ? [x[0], x[1], i] : [x[0], x[1]]; }); if (l.length) shops.push({ z, npc, nation: false, guild: gk[1], items: l }); continue; }
-    // よろず屋モーグリ：全部の分類を1つの店にまとめる（品は大事な物「ラプソディ」で増える）
+    // よろず屋モーグリ：全部の分類を1つの店にまとめる（品はだいじなもの「星唄の煌めき」で増える）
     if (/curioVendorMoogleStock/.test(src)) { const l = uniq([...curioStock.values()].flatMap(tuples)).map(x => [x[0], x[1]]); if (l.length) shops.push({ z, npc, nation: false, curio: true, items: l }); continue; }
     // Valeriano 一座：その国が国の順位1位の時だけ来る旅の一座（品は shop.lua の handleValerianoShop の中）
     if (/handleValerianoShop/.test(src)) { const l = fnStock('xi.shop.handleValerianoShop'); if (l.length) shops.push({ z, npc, nation: false, valeriano: true, items: l }); continue; }
@@ -98,7 +98,7 @@ for (const s of shops) {
   if (s.stock) continue;
   if (s.region) s.note = (REGION_JA[s.region] || s.region) + '地方の店（その地方を自国が支配している時だけ）';
   else if (s.guild) s.note = (GUILD_JA[s.guild] || s.guild) + 'ギルドの店';
-  else if (s.curio) s.note = 'よろず屋モーグリ（大事な物「ラプソディ」で品が増える）';
+  else if (s.curio) s.note = 'よろず屋モーグリ（だいじなもの「星唄の煌めき」で品が増える）';
   else if (s.valeriano) s.note = 'ヴァレリアーノ一座（その国が国の順位1位の時だけ来る）';
   else if (s.celebratory) s.note = 'お祝いの品（花火など）の箱';
   else if (s.job) { const jn = JOB_JA[s.job.job] || s.job.job; s.note = [s.job.open ? `${jn}Lv${s.job.open}以上で開く店` : '', s.job.min ? `品は${jn}Lv${s.job.min}${s.job.max > s.job.min ? '〜' + s.job.max : ''}から` : ''].filter(Boolean).join('・'); }

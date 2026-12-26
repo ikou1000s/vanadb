@@ -35,9 +35,9 @@ export function writeChest({ SITE, DATA, items, hasPage, head, foot, esc, BASE, 
   const ilink = id => { const it = items.get(id); return it && it.ja && it.ja !== '.' ? (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(it.ja)}</a>` : esc(it.ja)) : ''; };
   const zja = z => (Z.get(z) || {}).ja || '', zlink = z => (mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zja(z))}</a>` : `<b>${esc(zja(z))}</b>`), kja = id => (KI.get(id) || {}).ja || '';
   const price = new Map(); for (const s of mergedShops(DATA, items).shops) if (/Curio Vendor/i.test(s.npc)) for (const [id, p] of s.items) if (p && !price.has(id)) price.set(id, p);
-  // 店で買うのに要るだいじなもの（星唄の煌めき【◯奏】）。外のウィキの入手方法の {{Curio Vendor Moogle|値段|色}} から
-  const OB = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'obtain.json'), 'utf8')), kiEn = new Map([...KI.values()].map(k => [String(k.en).replace(/[\\"]/g, ''), k.ja]));
-  const needOf = id => { const m = /Curio Vendor Moogle\|[\d,]+\|(\w+)/.exec(JSON.stringify(OB[id] || '')); return (m && kiEn.get('Rhapsody in ' + m[1])) || ''; };
+  // 店で買うのに要るだいじなもの（星唄の煌めき【◯奏】）。src/curio_need.json（用語辞典と FFXIclopedia の Curio Vendor Moogle の表で一致した品だけ・2026-12-27）。品のページの色（{{Curio Vendor Moogle|値段|色}}）は古いので使わない
+  const NEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'curio_need.json'), 'utf8'));
+  const needOf = id => (NEED[id] ? `星唄の煌めき【${NEED[id]}奏】` : '');
   const n = x => x.toLocaleString('en-US'), row = (l, b) => `<div class="r"><div class="c-n">${l}</div><div class="c-fx">${b}</div></div>`;
   const tbl = (a, b, rows, id = '') => `<div class="tbl simple2"${id ? ` id="${id}"` : ''}><div class="r h"><div class="c-n">${a}</div><div class="c-fx">${b}</div></div>${rows.join('')}</div>`;
   const line = (k, v) => (v ? `<div><small>${k}</small> ${v}</div>` : '');

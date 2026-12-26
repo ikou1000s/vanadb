@@ -1,6 +1,7 @@
 // FF11 装備データベース（試作）を作る
 // 使い方: node src/build.mjs   … data/*.lua（Windower Resources）から site/ を作り直す
 // データの取り込み: node src/fetch.mjs
+import { joinWrap } from './gametext.mjs';
 import { MAP_IMG, mi, AREA } from './mapimg.mjs';
 import { createHash } from 'node:crypto';
 import './fscache.mjs';
@@ -218,7 +219,10 @@ const CRAFT_RANK_JA = ['素人', '見習', '徒弟', '下級職人', '名取', '
 const mapZs = new Set(fs.existsSync(path.join(ROOT, 'src', 'maps.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]) : []);
 const shopsM = mergedShops(DATA, items), helmM = mergedHelm(DATA, items);
 console.log('お店', shopsM.stats, 'HELM', helmM.stats);
-for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (s.note || '').replace(/（([^（）]*)）$/, '：$1') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
+// よろず屋モーグリ（Curio Vendor Moogle）は、品ごとに要る「星唄の煌めき【◯奏】」を書く（src/curio_need.json）。無い品は「品が増える」のまま
+const CURIO_NEED = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'curio_need.json'), 'utf8'));
+const curioNote = id => `よろず屋モーグリ（${CURIO_NEED[id] ? `だいじなもの「星唄の煌めき【${CURIO_NEED[id]}奏】」が要る` : 'だいじなもの「星唄の煌めき」で品が増える'}）`;
+for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (/^Curio Vendor/.test(s.npc) ? curioNote(id) : s.note || '').replace(/（([^（）]*)）$/, '：$1') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
 // HELM で取れる物（data/helm.json・src/fetch_helm.mjs）：アイテム番号 → [[種類, エリア番号], ...]
 const HELM_JA = { HARVESTING: '収穫', EXCAVATION: '発掘', LOGGING: '伐採', MINING: '採掘', CLAMMING: '潮干狩り' };
 const HELM_TOOL = { HARVESTING: [1020, '草刈鎌'], EXCAVATION: [605, 'つるはし'], LOGGING: [1021, 'まさかり'], MINING: [605, 'つるはし'], CLAMMING: [0, '潮干狩りセット（だいじなもの）'] };
@@ -816,9 +820,9 @@ const jobParts = (j, more, ex) => {
   const b = (more.byJob && more.byJob.get(j.id)) || {};
   const ml = (ex.meritByJob && ex.meritByJob.get(j.id)) || [];
   const jp = (ex.jpByJob && ex.jpByJob.get(j.id)) || [];
-  const mRows = g => ml.filter(([x]) => x === g).sort((a, b2) => a[1].id - b2[1].id).map(([, m]) => `<div class="r"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(m.jadesc || '').replace(/\n/g, '<br>')}</div></div>`).join('');
+  const mRows = g => ml.filter(([x]) => x === g).sort((a, b2) => a[1].id - b2[1].id).map(([, m]) => `<div class="r"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(joinWrap(m.jadesc)).replace(/\n/g, '<br>')}</div></div>`).join('');
   const mHtml = ml.length ? [1, 2].map(g => { const r = mRows(g); return r ? `<h4>${g}群</h4><div class="tbl simple2">${r}</div>` : ''; }).join('') : '';
-  const jpHtml = jp.length ? `<div class="tbl simple2">${[...jp].sort((a, b2) => a.id - b2.id).map(p => `<div class="r"><div class="c-n"><b>${esc(p.ja)}</b><small>${esc(p.en)}</small></div><div class="c-fx">${esc(p.jadesc || '').replace(/\n/g, '<br>')}</div></div>`).join('')}</div>` : '';
+  const jpHtml = jp.length ? `<div class="tbl simple2">${[...jp].sort((a, b2) => a.id - b2.id).map(p => `<div class="r"><div class="c-n"><b>${esc(p.ja)}</b><small>${esc(p.en)}</small></div><div class="c-fx">${esc(joinWrap(p.jadesc)).replace(/\n/g, '<br>')}</div></div>`).join('')}</div>` : '';
   return [
     ['jb-ab', 'アビリティ', b.ab, '覚えるレベルの順。印の意味は <a href="' + BASE + 'ability/index.html">アビリティの一覧</a> と同じです。'],
     ['jb-sp', '魔法', b.sp, '覚えるレベルの順（JPの数字はジョブポイントで覚える物）。名前を押すと魔法のページへ。'],

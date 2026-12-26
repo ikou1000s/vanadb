@@ -35,7 +35,7 @@ ${tbl('知りたい事', '答え', qa('始め方', 'ユニティに入り、エ�
 ${filt('wtl', '名前・エリア・装備で絞る（例：ボヤーダ樹・ゼラチナスリング）')}
 ${tbl('NM', '場所と手に入る物', cls.map(c => { const l = W.filter(r => r.cl === c); return band('c' + c, `CL${c}`, l.length) + l.map(wrow).join(''); }).join(''), 'wtl')}
 <p class="same">${a('gear/wanted.html', 'ウォンテッドの装備を性能で見比べる')}${a('geas.html', 'ギアスフェットNMの一覧')}${a('roe-nm.html', 'エミネンスで倒すNM')}${a('contents.html#wanted', 'ウォンテッドとは')}</p>
-<p class="note">${src}コンテンツレベルは、外のウィキ（FFXIclopedia）と照らせた55体のうち54体で一致しました。強化に要る数は、同じウィキで「+1」のある112品のうち109品が表の数で、残り3品は数の書かれた記事がありませんでした。</p>`, 'ウォンテッドNMの一覧（場所・装備）', '賞');
+<p class="note">${src}コンテンツレベルは、外のウィキ（FFXIclopedia）と照らせた55体のうち54体で一致しました。強化に要る数は、同じウィキで「+1」のある113品のうち110品が表の数で、残り3品は数の書かれた記事がありませんでした。</p>`, 'ウォンテッドNMの一覧（場所・装備）', '賞');
 
   // ギアスフェット
   const G = J(ROOT, 'geas.json'), wm = new Map(); for (const r of W) for (const m of r.mat) wm.set(m, r);
