@@ -84,7 +84,7 @@ ${g(['部位', '1回目：カード', '1回目：小札', '2回目の素材'], S
 <h3 id="afjob">ジョブごとの素材と小札</h3>
 ${g(['ジョブ', '「+2」の素材（1部位に1個）', '「+3」の小札（1部位に1枚）', 'ジョブカード'], Object.entries(JOB).map(([k, [c, m, z]]) => [full(k), il(m), il(z), il(c)]))}
 <p>「+2」の素材は、合成ギルドの店で1,126,125ギルです。売っている店は、それぞれの品のページにあります。</p>
-<p class="same">${a('jobsets.html#af', 'AFの一覧')}${a('gear/omen.html', 'オーメンの装備一覧')}${a('wanted.html', 'ウォンテッドNM')}${a('setbonus.html', '揃えると効果が付く装備')}${a('contents.html', 'バトルコンテンツの入口')}${a('daily.html', '日課・週課')}</p>
+<p class="same">${a('jobsets.html#af', 'AFの一覧')}${a('relic-reforge.html', 'レリック装束の打ち直し')}${a('gear/omen.html', 'オーメンの装備一覧')}${a('wanted.html', 'ウォンテッドNM')}${a('setbonus.html', '揃えると効果が付く装備')}${a('contents.html', 'バトルコンテンツの入口')}${a('daily.html', '日課・週課')}</p>
 <p class="note">入る条件・人数・Ouの条件・カードの枚数と交換・打ち直しの素材が手に入る所は、公式のバージョンアップ情報と、公式の「アーティファクトの入手と強化素材一覧」が元です。だれが何を落とすかと、ジョブごとの素材は、「FF11用語辞典」と <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）を突き合わせました。片方だけが元の所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: MID.length * 3 + BOSS.length * 3 + OU.length, tile: tile(`${BASE}${rel}`, 'オーメンの入り方と戦利品', MID.length * 3 + BOSS.length * 3 + OU.length, '兆', 'ex') };

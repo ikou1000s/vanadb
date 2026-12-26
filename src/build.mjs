@@ -79,7 +79,7 @@ import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
 import { writeRoeList, roeUse } from './roelist.mjs';
 import { writeSignet } from './signet.mjs';
-import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs';
+import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs'; import { writeRelicReforge } from './relicreforge.mjs';
 import { writeRolls } from './rolls.mjs';
 import { writeFellow } from './fellow.mjs';
 import { writeEnmity } from './enmity.mjs';
@@ -914,7 +914,7 @@ const MORE_GROUPS = [
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'omen', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
   ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
-  ['装備の強化・見た目', ['augment', 'abjuration', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'vague', 'latent', 'head', 'series-il']],
+  ['装備の強化・見た目', ['augment', 'relic-reforge', 'abjuration', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'vague', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
   ['宝箱・採集・栽培・チョコボ', ['chest', 'helm', 'garden', 'dig', 'chocobo']],
   ['設定・操作・手続き', ['config', 'commands', 'worldtransfer']],
@@ -966,6 +966,7 @@ const rlP = writeRoeList({ SITE, items, hasPage: id => equipById.has(id) || more
 ex.home = ex.home.replace('</div></section>', () => rlP.tile + '</div></section>'); ex.urls.push(...rlP.urls); console.log('エミネンスの目標の一覧', rlP.count);
 const sgP = writeSignet({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => sgP.tile + '</div></section>'); ex.urls.push(...sgP.urls);
 const omP = writeOmen({ SITE, DATA, items, gear: gearLine, rf: rfg(), equip: equipById.keys(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => omP.tile + '</div></section>'); ex.urls.push(...omP.urls); console.log('オーメン', omP.count, 'AFの打ち直し', rfg().n, '使い道', rfg().size);
+const rrP = writeRelicReforge({ SITE, items, rf: rfg(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => rrP.tile + '</div></section>'); ex.urls.push(...rrP.urls); console.log('レリックの打ち直し', rfg().nR, '使い道', rfg().sizeR);
 const flP = writeFellow({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => flP.tile + '</div></section>'); ex.urls.push(...flP.urls);
 const enP = writeEnmity({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => enP.tile + '</div></section>'); ex.urls.push(...enP.urls);
 const crP = writeRolls({ SITE, ROOT, lsb, jobOf: id => (JOB_LIST.find(j => j.id === id) || {}).ja || '', head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => crP.tile + '</div></section>'); ex.urls.push(...crP.urls);
@@ -1220,6 +1221,7 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
     for (const p of pages) {
       const w = keep.has(p.id) ? ''
         : best.get(p.name + '|' + p.cat) !== p ? '同名の重複'
+        : /^(?:闇の[面胴手脚足]具|[面胴手脚足]具の破片)：/.test(p.name) ? 'ジョブ違いの破片' // 220品がジョブの字以外ほぼ同じ（12/26）
         : p.set ? '' // ブログの装備セットで実際に使っている装備は、性能の文が短くても探されるので残す（耳・指・背など・12/25）
         : p.gear ? (p.base !== p.name && best.has(p.base + '|' + p.cat) ? '＋N違い' : p.len < 1500 ? '短い装備' : '')
         : p.len >= 700 || p.use ? '' : '短いその他';
