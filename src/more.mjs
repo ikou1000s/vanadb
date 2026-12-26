@@ -276,7 +276,7 @@ ${near.length ? `<h2>同じ分類の近いアイテム（${esc(cj[1])}・品番�
       const skip = n => !qm(n) && /^(chocobo|chocobo raising\/.*|artifact armor|outlands|skirmish armor \+1|tactics pearl quest)$/i.test(String(n).trim());
       for (const n of q) if (!skip(n)) p.push(lab(n, 'クエスト'));
       for (const n of m) if (!skip(n)) p.push(lab(n, 'ミッション'));
-      for (const l of ob.slice(0, nLines)) { const t = obt().kiLine(l, qm); if (t && !(p.length && /^関連：/.test(t))) p.push(t); }
+      for (const l of ob.slice(0, nLines)) { const mob = /Defeat \[\[([^\]|]+)/.exec(l), t = (obt().kiLine(l, qm) || '').replace(/<a [^>]*item\/\d+\.html"[^>]*>[^<]*<\/a>(?=を倒す)/, x => (mob ? esc(mob[1]) : x)); /* 敵の名前が同じ綴りの品（印章など）に化けるのを戻す（2026-12-26） */ if (t && !(p.length && /^関連：/.test(t))) p.push(t); }
       if (p.length) h = `<small class="acq1"><b>入手</b>${[...new Set(p)].join('・')}</small>`;
     }
     memo.set(id, h); return h;
