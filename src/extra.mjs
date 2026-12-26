@@ -2,7 +2,7 @@
 import { joinWrap } from './gametext.mjs';
 import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
-import { mergeSkills, namedFam } from './family.mjs';
+import { enName, mergeSkills, namedFam } from './family.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { buffFx } from './buffx.mjs';
@@ -147,7 +147,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   const nmCell = id => { const l = [...(nmBySk.get(id) || [])].sort((a, b) => (a[0] < b[0] ? -1 : 1)); return l.length ? `<small>NM：${l.slice(0, 3).map(([n]) => esc(n)).join('・')}${l.length > 3 ? ` ほか${l.length - 3}` : ''}</small>` : ''; };
   const mabFam = lsbAll.mabFam || null;
   const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8'));
-  const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+  
   const famJa = f => { const k = (lsbAll.famName || {})[f] || ''; return FJ.fam[k] || enName(k); };
   const ecoJa = f => { const k = (lsbAll.famEco || {})[f] || ''; return FJ.eco[k] || 'その他'; }; // 建造物・人造物など、日本語の大分類名が確かめられない物
   const famsOf = t => (mabFam && mabFam[t.id] ? mabFam[t.id].slice().sort((a, b) => famJa(a).localeCompare(famJa(b), 'ja')) : []);

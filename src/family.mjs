@@ -9,7 +9,7 @@ import { readLua } from './lua.mjs';
 import { nmSlug } from './mapsPage.mjs';
 
 const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8'));
-const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+export const enName = s => ({ corpselight: 'Cyhiraeth', opo_opo: 'Opo-opo' })[s] || s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' '); // カヒライスの英語名は Cyhiraeth（用語辞典 20766・2026-12-27）
 // 表とページに出す系統：日本語名のある物と、英語名のままでもよく出てくる物。物語のボス1体だけの系統・設置物は出さない
 const KEEP_EN = new Set(['greater_bird', 'animated_weapons', 'tubes', 'siege_turret', 'corpselight', 'statue']);
 export const namedFam = k => !!FJ.fam[k] || KEEP_EN.has(k);

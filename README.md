@@ -443,3 +443,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - src/family.mjs の mergeSkills：どの系統が使うか分からない技に、ゲームのモンストロスの覚える技（data/monstrosity.lua）から系統を足す（40件・色違いと変種は除く）
 - リージョンの名前は data/regions.lua の公式名に合わせた（バルドニア・低地エルシモ・高地エルシモ）。data/shops.json の中の「ヴァルドニア」は、次に src/fetch_shops.mjs が動いた時に直る
 - 同じ店に同じ名前の別の品が並ぶ時（チョコボの卵の3種）は、説明文の最後の1文を添える（src/mapsPage.mjs の sameJa）
+
+## 敵の名前のつづりをそろえる（2026-12-27）
+
+- data/mobs.json の名前は build.mjs の mobName が直す。src/*.json に書いた敵の名前（印章BF・自主訓練・渡すと呼べるNM・手下）は、出す時に src/mobfix.mjs の mobFix を通す。直す表は同じ src/mob_apos.json。
+- 新しい一覧に敵の名前を出す時も mobFix か mobName を通す。通さないと、同じ敵がページごとに違うつづりで出る。

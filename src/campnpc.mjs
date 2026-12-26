@@ -14,6 +14,10 @@ const BORROW = { 1390: ['165|Crimson Grimoire', '116|Rw Nw Prt M Hrw', '25|Alsha
   2099: ['65|Firedance Magmaal Ja'], 804: ['13|Hume Automaton', '13|Elvaan Automaton', '13|Tarutaru Automaton', '13|Mithran Automaton', '13|Galkan Automaton'], 2193: ['291|Ascended Porxie'], 334: ['291|Ascended Mosquito'], 478: ['291|Ascended Naraka'], 2178: ['291|Ascended Lucani'] };
 export const dropCampNpc = M => {
   for (const z of Z) { if (M.nms && M.nms[z]) M.nms[z] = M.nms[z].filter(n => !ALLY.has(n)); if (M.nmInfo) for (const n of ALLY) delete M.nmInfo[z + '|' + n]; }
+  // Macro Test：装備やマクロを試すための、倒せないカーディアン（用語辞典 39398・FFXIclopedia「Macro Test」）。何者かを src/nmhand.json の文で出すため、印を付ける（2026-12-27）
+  for (const z of [105, 110, 120]) { const v = (M.nmInfo || {})[z + '|Macro Test']; if (v && !v.how) v.how = 'scr'; }
+  // ブンカール浦〔Ｓ〕（83）の Lv74〜78 のモルボルが「Dire Bat」（コウモリの名前）になっている。外のウィキのエリアのページでは、モルボルは Demonic Rose（Lv74〜76・10体）で、Dire Bat は Lv61〜63 のコウモリ（FFXIclopedia「Vunkerl Inlet (S)」・2026-12-27）
+  for (const v of ((M.fams || {}).morbol || {})[83] || []) if (v[0] === 'Dire Bat') v[0] = 'Demonic Rose';
   if (M.nmInfo) for (const [s, l] of Object.entries(BORROW)) for (const k of l) { const v = M.nmInfo[k]; if (v && v.sk && v.sk[0] === +s) delete v.sk; }
   return M;
 };

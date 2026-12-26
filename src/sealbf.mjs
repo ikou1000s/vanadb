@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
+import { mobFix } from './mobfix.mjs';
 export function writeSealbf({ SITE, DATA, ROOT, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const L = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'sealbf.json'), 'utf8')), rel = 'sealbf.html', miss = [];
   const Zs = [...readLua(path.join(DATA, 'zones.lua')).values()], mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]));
@@ -12,7 +13,7 @@ export function writeSealbf({ SITE, DATA, ROOT, items, hasPage, head, foot, esc,
   const G = []; for (const r of L) { let g = G.find(g => g.orb === r.orb); if (!g) G.push(g = { orb: r.orb, seal: r.seal, n: r.n, cap: r.cap, l: [] }); g.l.push(r); }
   const line = (k, v) => (v ? `<div><small>${k}</small> ${v}</div>` : ''), a = (h, t) => `<a href="${BASE}${h}">${t}</a>`;
   const row = r => { const eq = r.loot.filter(wear), ot = r.loot.filter(id => !wear(id)), J = l => l.map(ilink).filter(Boolean).join('・'), w = r.src === 2 ? '<sup class="nl" title="外のウィキから">※</sup>' : '';
-    return `<div class="r"><div class="c-n"><b>${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone))}${line('決まり', `${r.max}人まで・${r.min}分`)}${line('敵', r.mobs.length ? r.mobs.map(esc).join('・') + (r.part ? ' など' : '') : '')}${line('装備' + w, J(eq))}${line('そのほか' + w, J(ot))}${r.loot.length ? '' : '<div class="nl">戦利品は未確認</div>'}</div></div>`; };
+    return `<div class="r"><div class="c-n"><b>${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone))}${line('決まり', `${r.max}人まで・${r.min}分`)}${line('敵', r.mobs.length ? r.mobs.map(m => esc(mobFix(m))).join('・') + (r.part ? ' など' : '') : '')}${line('装備' + w, J(eq))}${line('そのほか' + w, J(ot))}${r.loot.length ? '' : '<div class="nl">戦利品は未確認</div>'}</div></div>`; };
   const name = g => (items.get(g.orb) || {}).ja || '', capT = g => (g.cap ? `レベル${g.cap}制限` : 'レベル制限なし');
   const bandT = g => `${name(g)}（${g.seal}${g.n}個・${capT(g)}）`;
   const sum = G.map(g => `<div class="r"><div class="c-n"><a href="#o${g.orb}">${esc(name(g))}</a></div><div class="c-fx">${esc(g.seal)}${g.n}個　／　${capT(g)}　／　${g.l.length}種類</div></div>`).join('');

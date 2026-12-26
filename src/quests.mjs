@@ -129,6 +129,7 @@ export function writeQuests(ctx) {
     if ((m = /^(?:level (\d+) fame|fame (?:level )?(\d+)\+?)$/i.exec(x))) return `名声 ${m[1] || m[2]}`;
     if ((m = /^fame (\d+) \((.+)\)$/i.exec(x)) && city(m[2])) return `${esc(city(m[2]))} 名声 ${m[1]}`;
     if ((m = /^(.+?) fame(?: rank)?:? (\d+)$/i.exec(x)) && city(m[1])) return `${esc(city(m[1]))} 名声 ${m[2]}`;
+    if ((m = /^(.+?) fame:? \? \(>(\d)\)$/i.exec(x)) && city(m[1])) return `${esc(city(m[1]))} 名声 ${+m[2] + 1}以上（正確な値は不明）`;
     if ((m = /^(.+?) fame:?(?: \?)?$/i.exec(x)) && city(m[1])) return `${esc(city(m[1]))}の名声（要る値は不明）`;
     if ((m = /^(.+?) rank:? (\d+)$/i.exec(x)) && city(m[1])) return `${esc(city(m[1]))}のランク${m[2]}`;
     if ((m = /^rank (\d+) in home nation$/i.exec(x))) return `所属国のランク${m[1]}`;
@@ -319,7 +320,7 @@ export function writeQuests(ctx) {
   // （）の品は「この手でもらう」の意味。前の手で手に入れた品を渡す・見せる・持って行く手は、src/quest_step_fix.json の直し方で書く（2026-12-26・1件ずつ用語辞典で確かめた）
   const SFIX = JSON.parse(fs.readFileSync(path.join(DATA, '..', 'src', 'quest_step_fix.json'), 'utf8'));
   const fixHow = (kind, key, st) => { const f = (SFIX[kind] || {})[key], m = new Map(); if (f) for (const [i, a, it, how] of f.steps) { const y = st && st.s[i - 1]; if (y && y[4] === a && y[5] === it) m.set(i - 1, how); else console.log('進め方の直し：元の手が変わったので当てない', key, i, it); } return m; };
-  const stepLi = ([z, id, g, w, a, it], how) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
+  const stepLi = ([z, id, g, w, a, it], how) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it).replace(/^(\d+)G$/, (m, n) => (+n).toLocaleString('en-US') + 'ギル') : '';
     const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'p' ? I + 'を置く' : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : W && !how ? 'へ行く（' + W + 'の所）' : 'へ行く';
     const pre = { 持: 'を持って、', 装: 'を装備して、', 使: 'を使って、' }[how], go = pre && a === 'm', v2 = go ? I + pre + (pl ? pl + v : '先へ進む') : pre ? I + pre + v : how === '渡' ? W + 'に' + I + 'を渡す' : v;
     return `<li>${go ? '' : pl}${pl && !go && !/^(に入る|へ行く)/.test(v2) ? '：' : ''}${v2}${I && !how && a !== 'g' && a !== 'p' ? `（${I}）` : ''}</li>`; };

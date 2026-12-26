@@ -55,7 +55,7 @@ export function writeFind(ctx) {
       if (cn == null) continue;
       const nm = cn.match(/<(b|a|code)\b[^>]*>([\s\S]*?)<\/\1>/);
       const ja = nm ? txt(nm[2]) : txt(cn.replace(/<(sup|small|span)\b[\s\S]*?<\/\1>/g, ''));
-      const fx = (seg.match(/<div class="c-fx[^"]*">([\s\S]*?)<\/div>/) || [])[1];
+      const fx = ((seg.match(/<div class="c-fx[^"]*">([\s\S]*?)<\/div>/) || [])[1] || '').replace(/<small class="acq1"[^>]*>\s*<b>([^<]*)<\/b>/g, (m, t, i) => (i ? ' ／ ' : '') + t + '：'); // 英語の名前と「説明」などの見出しがくっついて「poster説明10周年…」と出ていた（2026-12-27）
       out.push({ id: m[2] == null ? null : un(m[2]), ja, small: txt((cn.match(/<small>([\s\S]*?)<\/small>/) || [])[1]), fx: txt(fx), seg, band });
     }
     return out;

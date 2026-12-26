@@ -216,7 +216,7 @@
 {"z":138,"en":"Shadowguard Demon","h":"時間で湧く（2枚目の地図の G-8）"},
 {"z":141,"en":"Chariotbuster Byakzak","h":"Orcish Panzer を倒した時に、まれに出る（H-8）"},
 {"z":143,"en":"Awoken Ariri Samariri","h":"エミネンスの目標「珍妙なモンスターを討伐せよ！5(M)」をセットして、“Peculiar Footprints”（G-10）を調べる。目標は、蝕世のエンブリオを進めてジュノ上層の Elijah から受ける"},
-{"z":148,"en":"Diamond Quadav","h":"時間で湧く（21〜24時間ごと。Za Dha Adamantking と入れ替わりで出る）"},
+{"z":148,"en":"Diamond Quadav","h":"時間で湧く（21〜24時間ごと。Za'Dha Adamantking と入れ替わりで出る）"},
 {"z":148,"en":"ZaDha Adamantking","h":"時間で湧く（21〜24時間。Diamond Quadav の代わりに出ることがある）"},
 {"z":149,"en":"One-eyed Gwajboj","q":["quest","sandoria","誓いの剣"],"h":"“Village Well”を調べると出る"},
 {"z":149,"en":"Three-eyed Prozpuz","q":["quest","sandoria","誓いの剣"],"h":"“Village Well”を調べると出る"},
@@ -357,5 +357,8 @@
 {"z":289,"en":"Warder of Prudence","h":"Eschan Hpemde を倒した時に、抽選で出る"},
 {"z":289,"en":"Warder of Temperance","h":"Eschan Zdei を倒した時に、抽選で出る"},
 {"z":291,"en":"Awoken Stoorworm","h":"エミネンスの目標「珍妙なモンスターを討伐せよ！8(M)」をセットして、“Peculiar Footprints”を調べる。目標は、蝕世のエンブリオを進めてジュノ上層の Elijah から受ける"},
-{"z":291,"en":"Quetzalcoatl","h":"ドメインベージョンで、エスカ-ル・オンの Naga Raja が倒された後に出る"}
+{"z":291,"en":"Quetzalcoatl","h":"ドメインベージョンで、エスカ-ル・オンの Naga Raja が倒された後に出る"},
+{"z":105,"en":"Macro Test","h":"倒す敵ではなく、いつもいる練習用のカーディアン（K-8）。攻撃や魔法を当てても、ダメージは入らない"},
+{"z":110,"en":"Macro Test","h":"倒す敵ではなく、いつもいる練習用のカーディアン（J-5）。攻撃や魔法を当てても、ダメージは入らない"},
+{"z":120,"en":"Macro Test","h":"倒す敵ではなく、いつもいる練習用のカーディアン（E-6）。攻撃や魔法を当てても、ダメージは入らない"}
 ]

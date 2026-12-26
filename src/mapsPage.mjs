@@ -3,9 +3,10 @@
 import { MAP_IMG, mi, AREA } from './mapimg.mjs';
 import { CELL_LINK } from './cells.mjs';
 import { fixQuests } from './quest_fix.mjs';
+import { attachTwin } from './wikisynth.mjs';
 import { nmHow } from './nmuse.mjs';
 import fs from 'node:fs';
-import { famKeys, zoneMobs, zoneMobsHtml } from './family.mjs';
+import { enName, famKeys, zoneMobs, zoneMobsHtml } from './family.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { loadChest, chestOfZone } from './chest.mjs';
@@ -141,7 +142,10 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
         if (!d.has(+id)) d.set(+id, { ja: it.ja, mobs: new Set(), nm: true }); const e = d.get(+id); e.mobs.add(mn); if (!nm) e.nm = false;
         if (nm) { const k = z + '|' + mn; if (!nmDrop.has(k)) nmDrop.set(k, new Map()); nmDrop.get(k).set(+id, it.ja); }
       }
-    } }
+    }
+    // アタッチメントは品と付けた後で番号が2つあり、同じ名前が2行ずつ並んでいた（Ob の8品・2026-12-27）。1つにする
+    if (items) for (const [x, y] of attachTwin(items)) { for (const d of dropZ.values()) if (d.has(x) && d.has(y)) { for (const m of d.get(y).mobs) d.get(x).mobs.add(m); d.delete(y); } for (const d of nmDrop.values()) if (d.has(x)) d.delete(y); }
+  }
   // このエリアのNM（data/mobs.json の nms）と、エミネンス・レコードの「Subjugation: ◯◯」（roe）。名前は英語（2026-11-29 FF11の中を調べた＝名前の表はエリアごとに英語の1種類だけで、日本語版のゲームでも英語の表記）
   const NY = readNmYomi(ctx.ROOT);
   const nmZ = new Map(), roeZN = new Map(), wikiNm = new Set(), wikiKind = new Map();
@@ -166,7 +170,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     if (!nmInfoZN.size) return () => '';
     const pk = n => String(ctx.mobName ? ctx.mobName(n) : n).toLowerCase().replace(/[^a-z0-9]/g, ''), POP = nmHow({ ROOT: ctx.ROOT, zones: [...readLua(path.join(DATA, 'zones.lua')).values()], items: ctx.items, keyItems: readLua(path.join(DATA, 'key_items.lua')), key: pk, esc, BASE });
     const FJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_families.json'), 'utf8'));
-    const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+    
     const FEW = { grimoire: 'トーム', shadow_lord: '闇の王' }; // 系統のページは作らないが、日本語の名前がある物
     const famJa = k => FJ.fam[k] || FEW[k] || enName(k);
     const famPage = famKeys(lsb, ctx.mobsData); // ページのある系統だけリンク（src/family.mjs の mob/◯◯.html）

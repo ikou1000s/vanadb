@@ -170,7 +170,7 @@ const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '�
 // 最後に、元のデータで落ちている「'」を戻す（Zadha → Za'Dha。src/mob_apos.json・2026-12-25）
 const APOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_apos.json'), 'utf8'));
 const mobName = n => { n = mobBase(n); return APOS[n] || n.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); }; // 海（アル・タユなど）の敵は決まった形（Om'hpemde・Eo'aern・Aw'aern など・FFXIclopedia の記事名・12/26）
-const mobBase = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
+const mobBase = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|Prom|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
 // 元データの「Indoor aern」は、フ・ゾイの王宮（34）＝Eo'aern、ル・メトの園（35）＝Aw'aern（FFXIclopedia の Eo'aern・Aw'aern・12/26）
 { const AE = { 34: 'Eoaern', 35: 'Awaern' }, fx = (v, z) => { if (AE[z] && /^Indoor aern\b/.test(v[0])) v[0] = v[0].replace('Indoor aern', AE[z]); };
   for (const t of ['drops', 'steal']) for (const l of Object.values(mobsData[t] || {})) for (const v of l) fx(v, v[1]);
@@ -323,9 +323,20 @@ const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落と�
 // 一覧の行に出す、入手方法の一言（2026-12-23 ボス「簡単にでも入手方法がわかるといいな。結局、用語辞典開いて調べてる」）。
 // 中身は検索用の要約（acqText）と同じ。無ければ外のウィキの見出し（コンテンツ名など）を3つまで。合成で作れる物は「合成」も
 const questOf = questNames(ROOT);
+// 外のウィキの見出しだけでは何の事か分からない物を、中身から書く（2026-12-27）：「出てくる所」「中から出る」「アイテム」は出す品の名前、「強化」はアンバスケードの防具
+let _enIx = null; const kindWord = (id, x) => {
+  if (/^(出てくる所|中から出る|アイテム)$/.test(x)) {
+    _enIx = _enIx || enIndex(items, s => String(s).trim().toLowerCase()); const self = (items.get(id) || {}).ja, out = [];
+    for (const [h, l] of obt().secs(id) || []) if (/dispense|contained in|^\W*items?\b/i.test(h)) for (const r of l) for (const m of r.matchAll(/\[\[([^\]|#]+)|\{\{IIn\|([^}|]+)/g)) { const it = items.get(_enIx.get(String(m[1] || m[2]).replace(/ \(\d+-\d\)$/, '').trim().toLowerCase())); if (it && it.ja && it.ja !== self && !out.includes(it.ja)) out.push(it.ja); }
+    return out.length ? `${out[0]}${out.length > 1 ? `ほか${out.length - 1}品` : ''}から出る` : x;
+  }
+  if (x === '強化' && (obt().secs(id) || []).some(([, l]) => l.some(r => /Gorpa-Masorpa|Abdhaljs/.test(r)))) return 'アンバスケード装備の強化';
+  if (x === '釣り・メモ') return '釣り'; if (x === 'NPC') return '人から受け取る'; if (x === 'データ解析') return 'データにあるだけ（入手方法は未確認）';
+  return x;
+};
 const acqShort = (id, craft) => {
   const t = acqText(id, true).replace(/^入手：|。$/g, '');
-  const k = t ? [] : obKinds(id).slice(0, 3);
+  const k = t ? [] : obKinds(id).slice(0, 3).map(x => kindWord(id, x));
   if (k.length === 1 && k[0] === 'クエスト') k[0] = QUEST_HAND[id] || questOf(obt().secs(id)) || k[0]; // 「クエスト」だけでは何のクエストか分からない（src/questname.mjs・2026-12-27）
   const p = [t, ...k, craft ? '合成' : ''].filter(Boolean);
   return p.length ? `<small class="acq1"><b>入手</b>${esc(p.join('・'))}</small>` : '';

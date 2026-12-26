@@ -4,10 +4,14 @@ import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
+import { mobFix } from './mobfix.mjs';
 const BOOK = ['Field Manual', 'Grounds Tome'], KIND = ['フィールド・オブ・ヴァラー', 'グラウンド・オブ・ヴァラー'], n = x => x.toLocaleString('en-US');
-export const loadRegimes = ROOT => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'regimes.json'), 'utf8')).map(a => ({ ...a, pos: a.pos.replace(/\s*MAP\s*\[?(\d+)\]?\s*/gi, (m, d, i) => (i ? '　' : '') + '地図' + d + ' ').replace(/[、,/]\s*　/g, '　').trim() }));
+export const loadRegimes = ROOT => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'regimes.json'), 'utf8')).map(a => ({ ...a, pos: a.pos.replace(/\s*MAP\s*\[?(\d+)\]?\s*/gi, (m, d, i) => (i ? '　' : '') + '地図' + d + ' ').replace(/[、,/]\s*　/g, '　').trim(), p: a.p.map(p => fixPage(p)) }));
 // 対象：辞典の書き方（◯◯族×6）。族でまとめた物は、当てはまる敵の名前も出す
 const target = (p, esc) => { const t = p.t.split(/[,、，]/).map(s => s.trim()).filter(Boolean), same = t.length === p.n.length; return p.n.map((c, i) => { const nm = same ? t[i].replace(/\s*×\d+.*$/, '') : p.mobs[i].join('・'); const l = p.mobs[i].filter(m => m !== nm); return `${esc(nm)}<b>×${c}</b>${same && /族$/.test(nm) && l.length ? `<small>（${l.map(esc).join('・')}）</small>` : ''}`; }).join('　'); };
+// 敵の名前：「'」の抜けを直し、辞典の書き方の「LesserManticore」「Cranefly」「IronShell」は、公開データの同じ敵のつづりにそろえる（2026-12-27）
+const nk = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const fixPage = p => { const mobs = p.mobs.map(l => l.map(mobFix)), by = new Map(mobs.flat().map(m => [nk(m), m])); return { ...p, mobs, t: p.t.replace(/[A-Za-z][A-Za-z' -]*[A-Za-z]/g, w => by.get(nk(w)) || mobFix(w)) }; };
 const lv = p => `レベル${p.lo}${p.hi !== p.lo ? `〜${p.hi}` : ''}${p.lv2 ? `<small>（別の資料では${p.lv2[0]}〜${p.lv2[1]}）</small>` : ''}`, xp = p => `<b>${n(p.xp)}</b>${p.xp2 ? `<small>（別の資料では${n(p.xp2)}）</small>` : ''}`;
 const rows = (a, esc) => a.p.map((p, i) => `<div class="r"><div class="c-n"><b>${i + 1}ページ</b><small>${lv(p)}</small></div><div class="c-fx"><div>${target(p, esc)}</div><div><small>経験値</small> ${xp(p)}</div></div></div>`).join('');
 export function regimesOfZone(list, z, { esc, BASE }) {

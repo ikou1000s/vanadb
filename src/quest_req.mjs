@@ -25,6 +25,8 @@ export const WHOLE = [
   ["Must have the following frontier stations","ケイザック古戦場・ヤッセの狩り場・エヌティエル水林・モリマー台地・マリアミ渓谷・ヨルシア森林・カミール山麓の7か所すべてで、フロンティア・ステーションのワープを使えること・アドゥリン 名声 4"],
 ];
 export const PART = {
+  // エミネンス・レコードクエストの目標と、アトルガンミッションの1つ目（2026-12-27）
+  "land of sacred serpents": "アトルガンミッション「聖蛇の国」", "petals of recollection": "エミネンスの目標「思い出の地に花びらを」", "golden rule": "エミネンスの目標「忘己利他」", "impermanence": "エミネンスの目標「夢幻泡影」", "panta rhei": "エミネンスの目標「万物流転」", "leonine excruciation": "エミネンスの目標「獅子雷閃」", "shiver me timbers": "エミネンスの目標「兎死狗烹」", "go with the flow": "エミネンスの目標「行雲流水」",
   "kuftal tour party of 2 or more": "クリアには、全員がLv40以下の2人以上のパーティが必要（フェイスとフェローは数えない。Lv10〜40の人がいれば、レベルシンクでもよい）",
   "lv71 wsnm polearm": "戦士・侍・竜騎士のどれかLv71以上",
   "lv71 wsnm sword": "戦士・赤魔道士・ナイト・暗黒騎士・青魔道士・コルセア・魔導剣士のどれかLv71以上",

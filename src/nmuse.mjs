@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { slug } from './nmlists.mjs';
 import { ZONES } from './garrison.mjs';
+import { mobFix } from './mobfix.mjs';
 import { LINES } from './znm.mjs';
 export const need = cl => (cl < 99 ? [3, 1000] : cl < 119 ? [30, 5000] : [50, 10000]); // 「+1」に要る素材の数とユニティポイント
 // 1体ずつ書いた出し方（src/nmhand.json）のうち、品を渡す物を「品とNM」の形にする（popnm.html と、品のページの「使い道」で使う・2026-12-25）
@@ -23,9 +24,9 @@ export function nmUse({ ROOT, zoneJa, items: IT, drops = {}, zones = new Map(), 
   const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8')), pop = new Map(), mat = new Map(), made = new Map(), add = (m, id, x) => { if (typeof id !== 'number') return; if (!m.has(id)) m.set(id, []); m.get(id).push(x); };
   for (const r of J('wanted.json')) r.gear.forEach((g, i) => { if (!r.up[i]) return; for (const m of r.mat) { add(mat, m, [g, r.up[i], r.cl]); add(made, r.up[i], [g, m, r.cl, r.en]); } });
   const G = J('geas.json'); for (const r of G.l) for (const [id, q] of r.need) add(pop, id, { n: r.en, z: G.GR[r.g][0], h: 'geas.html#n-' + slug(r.en), q, any: r.any });
-  for (const x of J('abyssea_nm.json')) for (const id of x.it) add(pop, id, { n: x.show || x.en, z: zoneJa(x.z), zi: x.z, h: `abyssea-nm.html#z${x.z}-${slug(x.en)}`, q: 1, more: x.it.length > 1 });
-  const zn = new Set(LINES.flatMap(l => l[3].map(x => slug(x[2])))); for (const x of J('qmpop.json')) for (const [id, q] of x.it) add(pop, id, { n: x.show || x.en, z: zoneJa(x.z), zi: x.z, h: zn.has(slug(x.en)) || x.en === 'Pandemonium Warden' ? 'znm.html' : 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 && !x.or });
-  for (const x of handTrig({ ROOT, items: IT })) for (const [id, q] of x.it) add(pop, id, { n: x.show || x.en, z: zoneJa(x.z), zi: x.z, h: 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 });
+  for (const x of J('abyssea_nm.json')) for (const id of x.it) add(pop, id, { n: mobFix(x.show || x.en), z: zoneJa(x.z), zi: x.z, h: `abyssea-nm.html#z${x.z}-${slug(x.en)}`, q: 1, more: x.it.length > 1 });
+  const zn = new Set(LINES.flatMap(l => l[3].map(x => slug(x[2])))); for (const x of J('qmpop.json')) for (const [id, q] of x.it) add(pop, id, { n: mobFix(x.show || x.en), z: zoneJa(x.z), zi: x.z, h: zn.has(slug(x.en)) || x.en === 'Pandemonium Warden' ? 'znm.html' : 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 && !x.or });
+  for (const x of handTrig({ ROOT, items: IT })) for (const [id, q] of x.it) add(pop, id, { n: mobFix(x.show || x.en), z: zoneJa(x.z), zi: x.z, h: 'popnm.html#p-' + slug(x.en), q, more: x.it.length > 1 });
   const nm = (id, items) => (items.get(id) || {}).ja || '';
   return {
     use: (id, { items, esc, BASE }) => { const p = pop.get(id) || [], m = mat.get(id) || []; if (!p.length && !m.length) return ''; let h = '<h2 id="use">使い道</h2>';
@@ -66,7 +67,7 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
     ny: x => x.k === 'boss' ? `${NY}で、${x.f.join('・')}層のどれかのボスになる` : x.k === 'nm' ? `${NY}で、${x.f.filter((_, i) => i % 2 === 0).map(f => `${f}〜${f + 18}層`).join('・')}にいることがある` : x.k === 'head' ? `${NY}で、目標が「敵のヘッドの駆逐」の層に1体だけ出る` : x.k === 'gear' ? `${NY}の途中の層に出る` : a('mission/assault.html', 'アサルト') + 'の「ナイズル島未開領域踏査指令」に出る',
     mi: () => `“Treasure Coffer”をカギを使わずに開けようとして、失敗すると出ることがある（${a('chest.html', '宝箱とカギ')}）`,
     bf: x => `${x.q[0] === 'quest' ? 'クエスト' : 'ミッション'}「${a(`${x.q[0]}/${x.q[1]}.html#n-${encodeURIComponent(x.q[2])}`, esc(x.q[2]))}」${x.more ? 'など' : ''}の戦闘に出る`,
-    pet: x => `${esc(x.by)}の手下`, camp: () => 'カンパニエバトルに出る', salv: () => 'サルベージの途中で出る', reive: () => 'レイヴに出る', delve: () => 'メナスインスペクターに出る',
+    pet: x => `${esc(mobFix(x.by))}の手下`, camp: () => 'カンパニエバトルに出る', salv: () => 'サルベージの途中で出る', reive: () => 'レイヴに出る', delve: () => 'メナスインスペクターに出る',
   };
   // 1体ずつ書いた物（src/nmhand.json・2026-12-25。公開データの処理と用語辞典の記事の両方で条件を見た）。[[品名]] は品のページへのリンクにする
   const ql = q => `クエスト「${a(`${q[0]}/${q[1]}.html#n-${encodeURIComponent(q[2])}`, esc(q[2]))}」で、`;
