@@ -1350,7 +1350,9 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
     const h = fs.readFileSync(f, 'utf8');
     const map = /<(?:img|image)\b[^>]*maps\/img\//.test(h), thin = /<meta name="robots" content="noindex/.test(h) || NOAD.has(path.relative(SITE, f));
     if (!map && !thin) { if (/pagead2/.test(h)) ads++; continue; }
-    const o = h.replace(/<script async src="https:\/\/pagead2[^>]*><\/script>/g, '');
+    let o = h.replace(/<script async src="https:\/\/pagead2[^>]*><\/script>/g, '');
+    // 地図の画像があるページは、お金を受け取る応援のリンクも外す（同じ条件のため・2026-12-27）
+    if (map) { o = o.replace(/<p>役に立ったら <a href="https:\/\/ofuse\.me\/[^"]*"[^>]*>[^<]*<\/a><\/p>\n?/, ''); if (/ofuse\.me/.test(o)) throw new Error('地図のページに応援のリンクが残る ' + f); }
     if (/pagead2|adsbygoogle/.test(o)) throw new Error('地図のページに広告が残る ' + f);
     if (o !== h) { fs.writeFileSync(f, o); if (map) n++; else thinN++; }
   }

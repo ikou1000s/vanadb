@@ -321,8 +321,8 @@ export function writeQuests(ctx) {
   const fixHow = (kind, key, st) => { const f = (SFIX[kind] || {})[key], m = new Map(); if (f) for (const [i, a, it, how] of f.steps) { const y = st && st.s[i - 1]; if (y && y[4] === a && y[5] === it) m.set(i - 1, how); else console.log('進め方の直し：元の手が変わったので当てない', key, i, it); } return m; };
   const stepLi = ([z, id, g, w, a, it], how) => { const pl = z ? (id && zPage(id) ? `<a href="${BASE}maps/${id}.html">${esc(z)}</a>` : esc(z)) + (g ? ` <span class="grid">${g}</span>` : '') : (g ? `<span class="grid">${g}</span>` : ''), W = w ? `<b>${esc(w)}</b>` : '', I = it ? esc(it) : '';
     const v = a === 't' ? (W ? W + 'と話す' : '話す') : a === 'x' ? (W ? W + 'を調べる' : '調べる') : a === 'g' ? (W ? W + 'に' : '') + (I ? I + 'を渡す' : '渡す') : a === 'p' ? I + 'を置く' : a === 'k' ? (W ? W + 'を倒す' : '敵を倒す') : a === 'b' ? (W ? W + '（ここで戦う）' : '戦う') : a === 'e' ? (W ? W + 'の所でイベント' : pl ? 'に入るとイベント' : 'イベント') : 'へ行く';
-    const pre = { 持: 'を持って、', 装: 'を装備して、', 使: 'を使って、' }[how], v2 = pre ? I + pre + v : how === '渡' ? W + 'に' + I + 'を渡す' : v;
-    return `<li>${pl}${pl && !/^(に入る|へ行く)/.test(v2) ? '：' : ''}${v2}${I && !how && a !== 'g' && a !== 'p' ? `（${I}）` : ''}</li>`; };
+    const pre = { 持: 'を持って、', 装: 'を装備して、', 使: 'を使って、' }[how], go = pre && a === 'm', v2 = go ? I + pre + (pl ? pl + v : '先へ進む') : pre ? I + pre + v : how === '渡' ? W + 'に' + I + 'を渡す' : v;
+    return `<li>${go ? '' : pl}${pl && !go && !/^(に入る|へ行く)/.test(v2) ? '：' : ''}${v2}${I && !how && a !== 'g' && a !== 'p' ? `（${I}）` : ''}</li>`; };
   const stepsOf = (t, kind, key) => t && t.s.length ? `<ol class="stp">${(h => t.s.map((y, i) => stepLi(y, h.get(i))).join(''))(fixHow(kind, key, t))}</ol>${t.c ? `<small class="stc">${esc(t.c)}</small>` : ''}` : '';
   const steps = (key, x) => stepsOf(ST[key + ':' + x.no], 'mission', key + ':' + x.no);
   // クエストの進め方（src/quest_steps.json。同じ作り方。鍵は「区分:英語名」）。一覧が長くなるので、押すと開く形
