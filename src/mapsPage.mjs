@@ -29,7 +29,7 @@ const REGIONS = [
 export const readNmYomi = root => { try { const y = JSON.parse(fs.readFileSync(path.join(root, 'src', 'nm_yomi.json'), 'utf8')); for (const [a, b] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'src', 'mob_apos.json'), 'utf8')))) if (y[a] && !y[b]) y[b] = y[a]; for (const a of Object.keys(y)) { const b = a.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); if (!y[b]) y[b] = y[a]; } return y; } catch { return {}; } };
 export const nmSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // 地方の対応表に無いエリア（船・アドゥリンの一部・エスカなど）
-const EXTRA = { 29: 'Riverne', 30: 'Riverne', 46: 'Ships', 47: 'Ships', 58: 'Ships', 59: 'Ships', 220: 'Ships', 221: 'Ships', 223: 'Ships', 224: 'Ships', 225: 'Ships', 226: 'Ships', 263: 'Ulbuka', 264: 'Ulbuka', 266: 'Ulbuka', 267: 'Ulbuka', 272: 'Ulbuka', 273: 'Ulbuka', 274: 'Ulbuka', 275: 'Ulbuka', 276: 'Ulbuka', 288: 'Escha', 289: 'Escha', 291: 'Escha' };
+const EXTRA = { 29: 'Riverne', 30: 'Riverne', 46: 'Ships', 47: 'Ships', 58: 'Ships', 59: 'Ships', 220: 'Ships', 221: 'Ships', 223: 'Ships', 224: 'Ships', 225: 'Ships', 226: 'Ships', 263: 'Ulbuka', 264: 'Ulbuka', 266: 'Ulbuka', 267: 'Ulbuka', 272: 'Ulbuka', 273: 'Ulbuka', 274: 'Ulbuka', 275: 'Ulbuka', 276: 'Ulbuka', 281: 'Ulbuka', 288: 'Escha', 289: 'Escha', 291: 'Escha' };
 
 export function writeMaps(ctx) {
   const { ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb } = ctx;
@@ -282,7 +282,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     const k = regOf(z), g = groups.get(k); let h = '';
     // 隣：出入り口のある隣を全部（ダンジョン・地図の無いエリアも）。地図のある所はリンク、無い所は名前だけ
     const nb = [...(nbOf.get(z) || [])].filter(x => zoneSet.has(x) || ((Z.get(x) || {}).ja && (Z.get(x) || {}).ja !== 'unknown')).sort((a, b) => zname(a).localeCompare(zname(b), 'ja'));
-    h += `<h2>このエリアについて</h2><p>${esc(zname(z))}${zen(z) ? `（${esc(zen(z))}）` : ''}は、${g ? `<a href="${BASE}maps/index.html#mg-${k}">${g[1]}</a>（${g[0]}）` : 'そのほか'}のエリアです。`
+    h += `<h2>このエリアについて</h2><p>${esc(zname(z))}${zen(z) ? `（${esc(zen(z))}）` : ''}は、${g && g[1] === 'そのほか' ? 'どの地方にも入らない' : g ? `<a href="${BASE}maps/index.html#mg-${k}">${g[1]}</a>（${g[0]}）` : 'そのほか'}${g && g[1] === 'そのほか' ? '' : 'の'}エリアです。`
       + `${nb.length ? `出入り口でつながる隣のエリアは${nb.length}か所です。` : ''}${(mobZ.get(z) || new Set()).size ? `アイテムを落とすモンスターが${mobZ.get(z).size}種類います。` : ''}${(questZ.get(zkey(zen(z))) || []).length ? `このエリアで受けるクエストは${questZ.get(zkey(zen(z))).length}件です。` : ''}${(shopZ.get(z) || []).length ? `買い物ができるお店は${shopZ.get(z).length}店です。` : ''}${(helmZ.get(z) || []).length ? `${helmZ.get(z).map(x => HELM_JA[x.type]).join('・')}ができます。` : ''}${(() => { const e = (weatherZ.get(z) || []).filter(([w, p]) => WEATHER_EL[w] && p >= 5); return e.length ? `属性の天候は${e.slice(0, 3).map(([w]) => wName(w)).join('・')}がよく出ます。` : ''; })()}</p>`;
     if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li>${zoneSet.has(x) ? `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>` : `<span>${esc(zname(x))}</span>`}</li>`).join('')}</ul>${k && worldRegs.has(k) ? `<p class="note"><a href="${BASE}maps/world.html#w-${k}">${esc((groups.get(k) || [, k])[1])}の${WORLD}</a>で、まわりのエリアとのつながりを見られます。</p>` : ''}`;
     // 禁断の口・条件つきで行ける所（src/zoneway.json）

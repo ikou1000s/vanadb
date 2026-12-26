@@ -550,6 +550,7 @@ export function makeObtain(ctx) {
       // ウィキの表：{| |} ! の行は外し、|- で行を区切り、| の行のセルを「・」でつなぐ
       const rows = []; let cur = [];
       const flush = () => { if (cur.length) rows.push(cur.join(' ・ ')); cur = []; };
+      let hs = []; // 表の見出し。「Max#」の欄の数字は、そのままだと何の数か分からないので言葉を付ける（2026-12-27）
       let depth = 0; // 何行にもまたがる {{ … }} は読み飛ばす
       let com = false; // ウィキのコメント（<!-- … -->）は出さない。何行にもまたがる物も（12/24・8197）
       for (let l of sevJoin(ls)) {
@@ -562,12 +563,12 @@ export function makeObtain(ctx) {
         if (depth > 0) { depth += open - close; continue; }
         if (open > close) { depth = open - close; continue; }
         l = l.replace(/^[*#:]+\s*(?=\{\||\||!)/, '');
-        if (/^\{\||^\|\}|^!/.test(l)) { if (/^\|\}/.test(l)) flush(); continue; }
+        if (/^\{\||^\|\}|^!/.test(l)) { if (/^\|\}/.test(l)) flush(); if (/^!/.test(l)) hs.push(...l.slice(1).split('!!').map(x => x.split('|').pop().trim())); else hs = []; continue; }
         if (/^\|-/.test(l)) { flush(); continue; }
         if (/^<\/?(includeonly|noinclude|onlyinclude)>\s*$|<section (begin|end)=/i.test(l)) continue; // ウィキの部品が文字のまま出ていた（12/3まで）
         if (/^\s*\[\[[a-z]{2}(-[a-z]+)?:[^\]]*\]\]\s*$/i.test(l)) continue; // ほかの言語のウィキへのリンク（[[de:Spannfeder]]）が「de:Spannfeder」と出ていた（12/3まで）
         if (/^\|/.test(l)) {
-          for (const c of l.slice(1).split('||')) { const parts = c.split('|'); const v = parts.length > 1 && /=/.test(parts[0]) && !/\[\[|\{\{/.test(parts[0]) ? parts.slice(1).join('|') : c; if (v.trim()) cur.push(v.trim()); }
+          for (const c of l.slice(1).split('||')) { const parts = c.split('|'); const v = parts.length > 1 && /=/.test(parts[0]) && !/\[\[|\{\{/.test(parts[0]) ? parts.slice(1).join('|') : c; if (v.trim()) cur.push(/^max\s*#?$/i.test(hs[cur.length] || '') && /^\d+$/.test(v.trim()) ? '一度に最大' + v.trim() + '個' : v.trim()); }
           continue;
         }
         if (NOT_LINE.test(l.replace(/^[*#:]+\s*/, ''))) continue;
