@@ -27,7 +27,7 @@ import { writeCells } from './cells.mjs';
 import { writeInstincts } from './instincts.mjs';
 import { writeSkillUp } from './skillup.mjs';
 import { synthX, writeSynthX } from './synthx.mjs';
-import { writeFishing } from './fishing.mjs';
+import { writeFishing, wikiFish, spotJa } from './fishing.mjs';
 import { writeAugment } from './augment.mjs';
 import { writeAugStat, addAugMats, writeAugSet } from './augstat.mjs'; import { writeSetSum } from './setsum.mjs';
 import { writeGuild } from './guild.mjs';
@@ -61,7 +61,7 @@ import { bfAcq } from './bfacq.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { questUse } from './questuse.mjs'; import { usedIn } from './usedin.mjs';
 import { jobQuest } from './jobquest.mjs';
-import { nmUse } from './nmuse.mjs'; import { fillQuestInfo } from './questinfo.mjs';
+import { nmUse } from './nmuse.mjs'; import { fillQuestInfo } from './questinfo.mjs'; import { retitle } from './retitle.mjs';
 import { writeSealbf } from './sealbf.mjs';
 import { writeEnm } from './enm.mjs';
 import { writeNmLists } from './nmlists.mjs';
@@ -190,7 +190,10 @@ const rewardOf = new Map();
 }
 // 釣りで取れる物：品番 → {skill, where:[エリア]}（lsb.fish。acqHtml が読んでいなかった・2026-12-12 常駐・Addness 62ef583c。ワカメ・モンケオンケの入手方法が空だった）
 const fishOf = new Map();
-for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, { skill: f.skill, where: [...new Set((f.where || []).map(w => w[0]))] });
+const fishRow = f => { const by = new Map(); for (const [z, a] of f.where || []) { if (!by.has(z)) by.set(z, new Set()); if (a && a !== 'Whole Zone') by.get(z).add(spotJa(a)); } const seen = new Map(); for (const z of by.keys()) { const n = zoneJaById(z) || z; if (!seen.has(n)) seen.set(n, z); else for (const a of by.get(z)) by.get(seen.get(n)).add(a); } /* 海賊の出る船は同じ名前の別エリア。1つにまとめる */ return { skill: f.skill, where: [...seen.values()], spot: by, baits: (f.baits || []).map(b => b[0]).filter(b => items.get(b)).slice(0, 5) }; };
+for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, fishRow(f));
+// アドゥリン以後・アビセア・醴泉島などの魚は lsb.fish に無い。釣りの一覧（fishing.html）と同じく外のウィキの欄から足す（2026-12-26・Addness 62ef583c。約50品が「釣り」とだけ出て場所が消えていた）
+for (const f of wikiFish({ DATA, items, zones: zonesW, have: new Set((lsb.fish || []).map(f => f.id)) })) if (!fishOf.has(f.id)) fishOf.set(f.id, { ...fishRow(f), skill: f.skillTxt, wiki: true });
 let _sy = null; const syUse = () => { if (!_sy) { _sy = synergyUse({ items, DATA, esc, BASE, gear: i => gearLine(i) }); console.log('錬成の逆引き（材料・できる物）', _sy.size.join('・')); } return _sy; }; // 品のページの「使い道（錬成）」とレシピの中身（2026-12-25）
 // 錬成（シナジー）で作れる物：品番 → いちばん低い錬成スキル（数字が無ければ ''）。synergy.html からの片道だけで、アイテムのページに出ていなかった（2026-12-11 常駐・Addness 62ef583c。調度品のマリナーベッド・ギルドのカウンターなど約50ページの入手方法が空だった）
 const synOf = new Map();
@@ -244,7 +247,7 @@ const acqHtml = id => {
   if (gd) h += '<h3>栽培で取れる <span class="cnt">' + gd.size + '種</span></h3><ul class="acq">' + [...gd].map(([s, fs_]) => '<li><b><a href="' + BASE + 'item/' + s + '.html">' + esc((items.get(s) || {}).ja || ('#' + s)) + '</a></b> <span class="nl">（与えるクリスタル：' + (fs_.length >= gardenCombos.get(s) ? 'どれでも' : fs_.slice(0, 6).join('／') + (fs_.length > 6 ? ' ほか' + (fs_.length - 6) + '通り' : '')) + '）</span></li>').join('') + '</ul>';
   if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>' + syUse().made(id); }
   const fw = fishOf.get(id);
-  if (fw) h += '<h3>釣りで取れる' + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') : '<li class="nl">釣れる場所は元データに無し</li>') + '</ul><p class="note">釣りスキルの目安 ' + fw.skill + '。エサ・竿と、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
+  if (fw) h += '<h3>釣りで取れる' + (fw.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => { const sp = [...(fw.spot.get(z) || [])]; return '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span>' + (sp.length ? ' <span class="nl">（' + sp.slice(0, 4).map(esc).join('・') + (sp.length > 4 ? ' ほか' : '') + '）</span>' : '') + '</li>'; }).join('') : '<li class="nl">釣れる場所は元データに無し</li>') + (fw.baits.length ? '<li>掛かるエサ：' + fw.baits.map(b => '<a href="' + BASE + 'item/' + b + '.html">' + esc(items.get(b).ja) + '</a>').join('・') + '</li>' : '') + '</ul><p class="note">' + (fw.skill || fw.skill === 0 ? '釣りスキルの目安 ' + fw.skill + '。' : '') + '竿の大きさと、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
   h += orvailHtml(id, items.get(id), { zoneJa: zoneJaById, esc, BASE }) + officialHtml(id, { ROOT, esc, BASE, ja: (items.get(id) || {}).ja }) + nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id) + reu().html(id);
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
@@ -1164,6 +1167,7 @@ console.log('名前で探す', fd.count, Object.entries(fd.counts).map(([k, n]) 
 // 検索エンジン向け
 fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 fillQuestInfo({ SITE });
+retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身に合わせる（2026-12-26）
 // サイトマップは種類ごとに分け、sitemap.xml はその索引（Search Console で種類ごとの登録率を見るため・12/1）
 {
   const gearUrls = equip.map(e => `${ORIGIN}/item/${e.id}.html`);

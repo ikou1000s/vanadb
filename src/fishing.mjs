@@ -6,7 +6,7 @@ import { readLua } from './lua.mjs';
 // LandSandBoat の釣りの表はアドゥリン以後（ウルブカ・醴泉島・エスカ）やアビセアの魚を持っていない（12/10 ボス「センローサーディン・センローフロッグが無い」）。
 // その分を、入手方法の取り込み（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の {{Fishing}} の欄から足す。
 // 同じ日本語名の魚が LSB 側にある物（品番違いの堀ブナ 5789 など）・武器・金魚すくい（Super Scoop だけ）の観賞魚は足さない。
-function wikiFish({ DATA, items, zones, have }) {
+export function wikiFish({ DATA, items, zones, have }) {
   const f = path.join(path.dirname(DATA), 'src', 'obtain.json');
   if (!fs.existsSync(f)) return [];
   const data = JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -19,7 +19,7 @@ function wikiFish({ DATA, items, zones, have }) {
   for (const [sid, secs] of Object.entries(data)) {
     const id = Number(sid); if (have.has(id)) continue;
     const it = items.get(id); if (!it || it.category === 'Weapon' || haveJa.has(it.ja)) continue;
-    const sec = secs.find(s => s[0] === 'Fishing' && s[1].some(x => x.startsWith('{{Fishing'))); if (!sec) continue;
+    const sec = secs.find(s => (s[0] === 'Fishing' || s[0] === '') && s[1].some(x => x.startsWith('{{Fishing'))); if (!sec) continue;
     // 「| 欄名 = 値」の後に「*…」の行が続く形
     const field = k => { const L = sec[1]; const i = L.findIndex(x => new RegExp('^\\|\\s*' + k + '\\s*=', 'i').test(x)); if (i < 0) return []; const v = [L[i].replace(/^[^=]*=\s*/, '')]; for (let j = i + 1; j < L.length && !L[j].startsWith('|') && L[j] !== '}}'; j++) v.push(L[j]); return v.filter(s => s.trim()); };
     const cap = field('skill cap').join(' ').replace(/\{\{[^}]*\}\}/g, '').replace(/'''.*$/, '').trim();
@@ -73,7 +73,7 @@ const SPOT = {
   'Pool E-8': '池 E-8', 'Pool F-11': '池 F-11', 'Pool Lower East': '下の階の東の池', 'Pool Upper East': '上の階の東の池', 'Pool Upper West': '上の階の西の池', 'Small Fountain 1': '小さな噴水1', 'Small Fountain 2': '小さな噴水2', 'Underground Pool 1': '地下の池1', 'Underground Pool 2': '地下の池2', 'Underground Pool 3': '地下の池3',
   'all locations except Underground Pool 3': '地下の池3のほか全部', Underground: '地下', 'Central Spring': '中央の泉', 'pond at G-6 near Ergon Locus': 'G-6の池・エルゴン・ローカスの近く', 'Pond near Ingress #2': 'Ingress #2の近くの池', 'Map 2 accessed from Ceizak Battlegrounds teleport at (G-10)': '地図2・ケイザック古戦場 G-10 のテレポートから', 'on Bridge at Flux #02': 'Flux #02の橋の上', '(Conflux #6) The Oasis of Hubol': 'Conflux #6・オアシス「Oasis of Hubol」', 'Near the waterfalls by Waypoint #2': 'ウェイポイント2の近くの滝', 'H-7 Large body of water near Conflux #04': 'H-7・Conflux #04の近くの大きな水辺', 'L-10 Pond': '池 L-10', '(D-11), Secret Beach (J-11)': 'D-11・J-11 の「Secret Beach」', 'J-11 (Secret beach)': 'J-11 の「Secret Beach」', '(J-11) (Secret Beach - Dark Water)': 'J-11 の「Secret Beach」・暗い水の所',
 };
-const spotJa = a => SPOT[a] || (/^[\w' ]+ Spring$/.test(a) ? `泉「${a}」` : /^[\w' ]+ Falls$/.test(a) ? `滝「${a}」` : /^[\w' ]+ Pond$/.test(a) ? `池「${a}」` : /^Fountain of /.test(a) ? `泉「${a}」` : /^Oasis of /.test(a) ? `オアシス「${a}」` : a);
+export const spotJa = a => SPOT[a] || (/^[\w' ]+ Spring$/.test(a) ? `泉「${a}」` : /^[\w' ]+ Falls$/.test(a) ? `滝「${a}」` : /^[\w' ]+ Pond$/.test(a) ? `池「${a}」` : /^Fountain of /.test(a) ? `泉「${a}」` : /^Oasis of /.test(a) ? `オアシス「${a}」` : a);
 
 export function writeFishing(ctx) {
   const { items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage } = ctx;

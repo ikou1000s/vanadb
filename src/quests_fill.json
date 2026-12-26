@@ -341,7 +341,7 @@
 "Like Shining Leggings":{"items":"Rusty Leggings x 10","title":"Looks Good in Leggings","reward":"Scroll of Dokumori: Ichi"},
 "Stop Your Whining":{"items":"Empty Barrel","title":"Apprentice Sommelier","reward":"Scroll of Hojo: Ichi"},
 "Secret of the Damp Scroll":{"items":"Damp Scroll","title":"Cracker of the Secret Code","reward":"Scroll of Jubaku: Ichi"},
-"Black Market":{"items":"Eastern Pottery x4, Northern Fur x4, Southern Mummy x4","title":"Black Marketeer","reward":"2000 gil for Eastern Pottery x4, 1500 gil for Northern Fur x4, 3000 gil for Southern Mummy x4"},
+"Black Market":{"items":"Eastern Pottery x4 or , Northern Fur x4 or , Southern Mummy x4","title":"Black Marketeer","reward":"2000 gil for Eastern Pottery x4, 1500 gil for Northern Fur x4, 3000 gil for Southern Mummy x4"},
 "Missionary Man":{"items":"Elshimo Marble, Rauteinot's Parcel, Sublime Statue of the Goddess","req":"Kazham Fame 3","reward":"Scroll of Teleport-Yhoat"},
 "Mama Mia":{"items":"Bubbly Water, Egil's Torch, Eye of Nept, Desert Light, Elder Branch, Rust 'B' Gone, Ancients' Key","req":"Tenshodo Fame 4","prereq":"Trial by Earth, Trial by Fire, Trial by Ice, Trial by Lightning, Trial by Water, Trial by Wind, The Moonlit Path","reward":"Evoker's Ring"},
 "A Question of Taste":{"items":"First time:, Angelica's letter, Letter to Angelica, \"Final Fantasy\", Ripped \"Final Fantasy\" painting, Repeats:, \"Final Fantasy Part II\", Ripped \"Final Fantasy\" painting","next":"Everyone's Grudging","prereq":"A Pose by Any Other Name","reward":"3000 gil"},

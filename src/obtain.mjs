@@ -490,7 +490,7 @@ export function makeObtain(ctx) {
     'resistance ops': 'アビセアの任務（工作任務・ドミニオンオプス）', 'linkshell distributors': 'リンクシェルのお店', 'linkshell distributor': 'リンクシェルのお店', 'treasure coffer': '宝箱', 'treasure coffers': '宝箱' };
   // 入手方法ではない節（名前の由来・神話や歴史の豆知識・動画・ほかのページへの案内）と文は出さない（12/23まで英語の読み物のまま出ていた）
   const NOT_OBTAIN = /^(?:Background(?: Info)?|(?:Historical|Historic|Factual) Background|Derivations?|History|Video|See Also|Name|What is Manji\?)$/i;
-  const NOT_LINE = /^(?:=+[^=]+=+$|Tabi \(足袋\) are|Ochimusha and Ochiudo|Ochi- more to|The Heishi Shorinken \(|What fascinates me|The sections that follow need|A working link: |A habit is a distinctive|Each of the Item-slot items dropped)/;
+  const NOT_LINE = /^(?:=+[^=]+=+$|Tabi \(足袋\) are|Ochimusha and Ochiudo|Ochi- more to|The Heishi Shorinken \(|What fascinates me|The sections that follow need|A working link: |A habit is a distinctive|Shield Design Contest \[http|This letter was written by the - still|I would like to see a list|"Moogle : |"I have something to tell|"Think of it as a holiday|"Some years ago there existed|Though many oceanic species dwelled|I myself traveled to Derfland|But the claws of war plunged|Were I to recite my failures|Moogle Pie was at one time|"Ah, many a traveler has|An otherwise nondescript weaver|A blade of the purest silver|The young lad fainted from|The more superstitious of the common|Fie, I say\.|But for such a piscine|Serpents are said to guard|These keepers of the gates|Those selfsame keepers claim|"Even the most budding of|The twinkling light in their|Yet even such mystical legends|Errant troubadours spin tales|Perhaps they are naught more|Deep within lightless ruins|<!-- Old how to obtain|Note:\*\* With a scroll of Cure V|This new body piece adds|It appears that not just any VCS|Information Gathered from Testimonials|.*TO FLAG (?:ARK|DIVINE)|Each of the Item-slot items dropped)/;
   // 催しの枠（{{Special Event|名前|year = 2005|year 2 = 2006…}}）は何行にもまたがり、丸ごと読み飛ばされて見出しだけが残っていた（12/24まで・61か所）→ 1行にまとめて「エッグハント（2005〜2018年）」
   // 名前：冒険者さんありがとうキャンペーンは src/ki_quest_ja.json と同じ。モグボナンザ・サンシャインシーカーは LINK_JA と同じ
   const SEVT = { 'adventurer appreciation campaign': '冒険者さんありがとうキャンペーン', 'adventurer gratitude campaign': '冒険者さん大感謝キャンペーン', 'mog bonanza': 'モグボナンザ', 'sunshine seeker': 'サンシャインシーカー', 'sunshine seekers': 'サンシャインシーカー' };
@@ -583,6 +583,7 @@ export function makeObtain(ctx) {
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
       const items_ = rows.map(l => ja(l.replace(/^[*#:;]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
       if (!items_.length && !hd) return '';
+      if (hd === 'Fishing' && !items_.length) return '';
       return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(wkClean(x))}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
