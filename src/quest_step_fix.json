@@ -44,7 +44,13 @@
   "jeuno:The Goblin Tailor": {"ref":4355,"steps":[[3,"t","魔法の型紙","持"]]},
   "adoulin:Geomancerrific": {"ref":31523,"steps":[[2,"k","トライアルワンド","装"]]},
   "adoulin:Rune Fencing the Night Away": {"ref":31524,"steps":[[2,"k","トライアルブレード","装"]]},
-  "abyssea:Brugaire's Ambition": {"ref":22861,"steps":[[3,"k","レイエリクサー","使"]]}
+  "abyssea:Brugaire's Ambition": {"ref":22861,"steps":[[3,"k","レイエリクサー","使"]]},
+  "sandoria:A Squire's Test": {"ref":5435,"steps":[[1,"t","反魂樹の根","持"]]},
+  "sandoria:The Crimson Trial": {"ref":8576,"steps":[[4,"t","オーキシュ・ドライフード","持"]]},
+  "sandoria:Grave Concerns": {"ref":9377,"steps":[[3,"t","墓守の革袋","持"]]},
+  "bastok:Mom, the Adventurer?": {"ref":15793,"steps":[[3,"t","ロー・ラッテからの手紙","持"]]},
+  "bastok:Welcome to Bastok": {"ref":5170,"steps":[[2,"t","甲羅の盾","装"]]},
+  "bastok:Brygid the Stylist": {"ref":2080,"steps":[[1,"t","ローブ・ブロンズサブリガ","装"]]}
  },
  "mission": {
   "sandy:21": {"ref":8254,"steps":[[6,"x","高僧のカギ","使"]]},
@@ -63,6 +69,11 @@
   "tvr:468": {"ref":38539,"steps":[[7,"t","マートの枕","持"]]},
   "tvr:508": {"ref":38582,"steps":[[5,"t","リーベア・デイモニウム","持"]]},
   "tvr:592": {"ref":38994,"steps":[[4,"x","絶望のプシュケー","持"]]},
-  "tvr:602": {"ref":38995,"steps":[[8,"t","ラエブリームの形見","持"]]}
+  "tvr:602": {"ref":38995,"steps":[[8,"t","ラエブリームの形見","持"]]},
+  "toau:41": {"ref":12932,"steps":[[2,"b","ナイズル島ルートメモ","持"]]},
+  "adoulin:274": {"ref":26400,"steps":[[1,"b","金色の髭","持"]]},
+  "adoulin:294": {"ref":31350,"steps":[[1,"t","ナラワシネックレス","持"]]},
+  "rov:186": {"ref":34174,"steps":[[1,"x","露光蟲","持"]]},
+  "rov:224": {"ref":34190,"steps":[[1,"x","セイレーンの風切り羽根","持"]]}
  }
 }
