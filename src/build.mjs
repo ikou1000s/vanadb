@@ -73,7 +73,7 @@ import { writeRegimes } from './regimes.mjs';
 import { writeZnm } from './znm.mjs';
 import { writeGarrison } from './garrison.mjs';
 import { writeMogGarden, mogUse } from './moggarden.mjs';
-import { writeEscutcheon, escUse } from './escutcheon.mjs'; import { trigUse } from './triguse.mjs'; import { writeAbjuration, abjUse } from './abjuration.mjs';
+import { writeEscutcheon, escUse } from './escutcheon.mjs'; import { trigUse } from './triguse.mjs'; import { miscUse } from './miscuse.mjs'; import { writeAbjuration, abjUse } from './abjuration.mjs';
 import { writeCraftGuild } from './craftguild.mjs';
 import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
@@ -237,7 +237,7 @@ let _sf = null; const sfxOf = () => _sf || (_sf = setFx({ items, desc, hasPage: 
 // チョコボ掘り・エスカッションの課題（2026-12-26・Addness 62ef583c。一覧のページにだけ出ていた物）。外のウィキの「チョコボ掘り」の欄がある品は、同じ場所が二重になるので出さない
 let _dg = null; const dgu = () => { if (!_dg) { _dg = digUse({ ROOT, items, esc, BASE, zn: (z, n) => mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('チョコボ掘りの逆引き', _dg.size); } return _dg; };
 const digOnly = id => dgu().has(id) && !obt().kinds(id).some(k => /チョコボ掘り/.test(k));
-let _eu = null, _tu = null; const guildHtml = id => { if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } return guildPt(id) + _tu.html(id) + _eu.html(id); };
+let _eu = null, _tu = null, _mu = null; const guildHtml = id => { if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } if (!_mu) { _mu = miscUse({ items, desc, hasPage: i => equipById.has(i) || (!['Weapon', 'Armor'].includes((items.get(i) || {}).category) && !!(items.get(i) || {}).ja), esc, BASE }); console.log('モグガーデン・作戦書・知識の逆引き', _mu.size, JSON.stringify(_mu.cnt)); } return guildPt(id) + _tu.html(id) + _mu.html(id) + _eu.html(id); };
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);

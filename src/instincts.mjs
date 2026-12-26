@@ -1,10 +1,15 @@
 // モンストロスの「◯◯の知識」（インスティンクト）の一覧（monstrosity-instincts.html・2026-12-25・Addness fc1958b6）。効果とコストは、ゲーム内の説明文を組み立ての時に読む
 import fs from 'node:fs'; import path from 'node:path';
-const WANT = [['ヘイスト', /(?:^|\s)ヘイスト\+(\d+)%/], ['攻', /(?:^|\s)攻\+(\d+)(?!\d*%)/], ['命中', /(?:^|\s)命中\+(\d+)(?!\d*%)/], ['STR', /(?:^|\s)STR\+(\d+)/], ['DEX', /(?:^|\s)DEX\+(\d+)/], ['VIT', /(?:^|\s)VIT\+(\d+)/], ['INT', /(?:^|\s)INT\+(\d+)/], ['HP（%）', /(?:^|\s)HP\+(\d+)%/], ['防', /(?:^|\s)防\+(\d+)(?!\d*%)/], ['回避', /(?:^|\s)回避\+(\d+)(?!\d*%)/], ['ダブルアタック', /(?:^|\s)ダブルアタック\+(\d+)%/], ['トリプルアタック', /(?:^|\s)トリプルアタック\+(\d+)%/], ['ストアTP', /(?:^|\s)ストアTP\+(\d+)/], ['リジェネ', /(?:^|\s)リジェネ\+(\d+)/], ['リフレシュ', /(?:^|\s)リフレシュ\+(\d+)/], ['リゲイン', /(?:^|\s)リゲイン\+(\d+)/], ['被ダメージを減らす', /(?:^|\s)被ダメージ-(\d+)%/], ['被物理ダメージを減らす', /(?:^|\s)被物理ダメージ-(\d+)%/]];
-export function writeInstincts({ items, desc, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT }) {
+export const WANT = [['ヘイスト', /(?:^|\s)ヘイスト\+(\d+)%/], ['攻', /(?:^|\s)攻\+(\d+)(?!\d*%)/], ['命中', /(?:^|\s)命中\+(\d+)(?!\d*%)/], ['STR', /(?:^|\s)STR\+(\d+)/], ['DEX', /(?:^|\s)DEX\+(\d+)/], ['VIT', /(?:^|\s)VIT\+(\d+)/], ['INT', /(?:^|\s)INT\+(\d+)/], ['HP（%）', /(?:^|\s)HP\+(\d+)%/], ['防', /(?:^|\s)防\+(\d+)(?!\d*%)/], ['回避', /(?:^|\s)回避\+(\d+)(?!\d*%)/], ['ダブルアタック', /(?:^|\s)ダブルアタック\+(\d+)%/], ['トリプルアタック', /(?:^|\s)トリプルアタック\+(\d+)%/], ['ストアTP', /(?:^|\s)ストアTP\+(\d+)/], ['リジェネ', /(?:^|\s)リジェネ\+(\d+)/], ['リフレシュ', /(?:^|\s)リフレシュ\+(\d+)/], ['リゲイン', /(?:^|\s)リゲイン\+(\d+)/], ['被ダメージを減らす', /(?:^|\s)被ダメージ-(\d+)%/], ['被物理ダメージを減らす', /(?:^|\s)被物理ダメージ-(\d+)%/]];
+export function instinctList({ items, desc }) {
   const G = new Map(), all = [];
   for (const [id, it] of items) { const m = /^(.+の知識)(I{1,3}|IV|V)?$/.exec(it.ja || ''); if (!m) continue; const d = String((desc.get(id) || {}).ja || '').replace(/\s+/g, ' ').trim(), c = /Cost:(\d+)/.exec(d); if (!c) continue;
     const o = { id, base: m[1], step: m[2] || '', cost: +c[1], fx: d.replace(/\s*Cost:\d+/, '').trim() }; all.push(o); if (!G.has(o.base)) G.set(o.base, []); G.get(o.base).push(o); }
+  for (const l of G.values()) l.sort((x, y) => x.cost - y.cost || x.id - y.id);
+  return { G, all };
+}
+export function writeInstincts({ items, desc, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT }) {
+  const { G, all } = instinctList({ items, desc });
   const lk = (o, t) => `<a href="${BASE}item/${o.id}.html">${esc(t)}</a>`, cost = o => (o.cost >= 255 ? '<span class="nl">コスト255（説明に効果の記載なし）</span>' : `<span class="nl">コスト${o.cost}</span>`);
   const single = [], multi = []; for (const [b, l] of G) { l.sort((x, y) => x.cost - y.cost || x.id - y.id); (l.length > 1 ? multi : single).push([b, l]); }
   multi.sort((a, b) => a[0].localeCompare(b[0], 'ja')); single.sort((a, b) => a[1][0].id - b[1][0].id);
