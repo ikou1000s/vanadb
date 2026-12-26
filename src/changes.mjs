@@ -7,7 +7,9 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const INNER = /（[^（）]*?(?:Addness|ボス|AdSense|ノウハウ帳|常駐|クロド|チャピ|帳\d|当て|run \d|entry\.\d|fetch_|ECONN)[^（）]*）/g;
-const SKIP = /(?:tools\/|README|workflow|deploy\.yml|の道具を|道具に|\.mjs|\.json|\.yaml|\.sql|^rema:|^fetch_|^取り込み：|DATA=|^Revert|^Merge)/;
+const SKIP = /(?:tools\/|README|workflow|deploy\.yml|の道具を|道具に|\.mjs|\.json|\.yaml|\.sql|^rema:|^fetch_|^取り込み：|DATA=|^Revert|^Merge|広告のコード|検索に載せない|検索に載せる|noindex|lastmod)/;
+// 広告や検索の都合が混ざった題は、見る人に関係のある所だけにする（12/26）
+const PLAIN = [[/^地図の画像650枚を戻し、.*$/, 'エリアのページの地図の画像を戻した'], [/^(フェイス14体のもらい方を品とつな)ぎ、.*$/, '$1いだ'], [/^(モンスターの耐性の「格」を5系統で補)い、.*$/, '$1った']];
 
 export function cleanSubject(s) {
   let t = String(s || '').trim();
@@ -30,6 +32,7 @@ export function cleanSubject(s) {
     if (cut < 0) break; t = t.slice(0, cut);
   }
   t = t.replace(/[。・、：\s]+$/, '');
+  for (const [a, b] of PLAIN) if (a.test(t)) { t = t.replace(a, b); cutLong = false; }
   if (cutLong) t += '…';
   return t.replace('星唄89件', '星唄84件'); // 12/25 の題の数の書き間違い
 }
