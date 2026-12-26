@@ -9,6 +9,7 @@
   function chip(box, label, title, on, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (on ? ' on' : ''); b.textContent = label; b.title = title; b.onclick = function () { fn(b); lim = 60; render(); }; box.appendChild(b); return b; }
   function mark() { btns.forEach(function (x) { x[1].classList.toggle('on', x[0] === st.stat); }); sel.value = sel.querySelector('option[value="' + CSS.escape(st.stat) + '"]') ? st.stat : ''; }
   function build() {
+    st.il = $('ail').checked; st.sort = $('asort').value; // 読み込みを待つ間に選んだ物も使う（2026-12-27）
     D.stats.forEach(function (s) { by[s[0]] = s; }); if (!by[st.stat]) st.stat = '';
     var used = {}, add = function (g, l) { l = l.filter(function (n) { return by[n]; }); if (!l.length) return; var row = document.createElement('div'); row.className = 'sg'; row.innerHTML = '<span class="sgl">' + esc(g) + '</span>'; l.forEach(function (n) { used[n] = 1; btns.push([n, chip(row, n.replace(/^ペット:/, ''), by[n][1] + '品', false, function () { st.stat = st.stat === n ? '' : n; mark(); })]); }); $('apick').appendChild(row); };
     D.genres.forEach(function (g) { add(g[0], g[1]); });

@@ -92,6 +92,9 @@
   if (!statBtns.has(state.stat)) sel.value = state.stat;
   $('dir').value = state.dir || (state.stat && STATS[state.stat][2] ? 'asc' : 'desc');
   if (!state.q && $('q').value.trim()) state.q = $('q').value.trim(); // items.json を読む前に打った字は捨てずに使う
+  // Lv・IL・全ジョブ・ペットも、読み込みを待つ間に変えた物は捨てずに使う（2026-12-27）
+  for (const id of ['lvmin', 'lvmax']) if ($(id).value !== $(id).defaultValue) state[id] = Number($(id).value) || state[id];
+  if ($('il').checked) state.il = true; if ($('alljob').checked) state.all = true; if ($('pet').value) state.pet = Number($('pet').value);
   $('lvmin').value = state.lvmin; $('lvmax').value = state.lvmax; $('il').checked = state.il; $('alljob').checked = state.all; $('q').value = state.q; $('pet').value = state.pet ? String(state.pet) : '';
 
   function chip(box, label, title, set, val) {
@@ -222,9 +225,12 @@
       return diff || !state.diff ? `<tr><th>${esc(pretty(STATS[k][0]))}</th>${vs.map((v, i) => `<td>${diff && v !== undefined && v === best && !/敵対心$/.test(STATS[k][0]) ? `<b class="hit">${cell(k, v)}</b>` : cell(k, v)}${agSt[i].has(k) ? `<small class="ag">うち${cell(k, agSt[i].get(k)).replace(/^(?=\d)/, '+')}</small>` : ''}</td>`).join('')}</tr>` : '';
     };
     const info = (ja, f) => { const vs = its.map((it, i) => f(it, i)); return vs.some(Boolean) ? `<tr><th>${ja}</th>${vs.map(v => `<td>${v || '—'}</td>`).join('')}</tr>` : ''; };
+    const tw0 = box.querySelector('.tw'), left = tw0 ? tw0.scrollLeft : 0, onDiff = (document.activeElement || {}).id === 'cmpd'; // 作り直しても、横に送った位置と「違う所だけ」のカーソルを保つ（2026-12-27）
     box.innerHTML = `<h2>装備を比べる（${n}品）</h2>${n < 2 ? '<p class="note">下の一覧で、もう1つ「比べる」を押すと、性能が横に並びます（6品まで）。</p>' : ''}
 <div class="tw"><table class="grid cmpt"><thead><tr><th>性能</th>${its.map(it => `<th><a href="item/${it.id}.html">${esc(it.name)}</a><button type="button" class="chip" data-off="${it.id}" aria-label="${esc(it.name)}を外す">外す</button></th>`).join('')}</tr></thead><tbody>${info('オーグメント', it => { const l = (augs && augs[it.id]) || []; return l.length ? `<select class="agsel" data-id="${it.id}" aria-label="${esc(it.name)}に足すオーグメント"><option value="">足さない</option>${l.map((a, i) => `<option value="${i + 1}"${state.aug.get(it.id) === i + 1 ? ' selected' : ''}>${esc(a[0] + '（' + a[1] + '）')}</option>`).join('')}</select>` : ''; })}${info('種類', it => esc(catJa.get(it.cat) || ''))}${info('Lv／IL', it => it.lv + (it.il ? '／' + it.il : ''))}${info('D／隔', (it, i) => it.dmg ? it.dmg + (ag[i] ? ag[i][3] : 0) + '／' + it.delay + (ag[i] && ag[i][3] ? `<small class="ag">うち${fmt(ag[i][3])}</small>` : '') : '')}${info('ジョブ', it => { const js = meta.jobs.filter(([id]) => it.jobs & (1 << id)); return js.length >= 22 ? '全ジョブ' : js.map(j => esc(j[1])).join(' '); })}${keys.map(line).join('')}${info('オーグメントのほかの性能', (it, i) => ag[i] ? [ag[i][4], ag[i][5] && '（' + ag[i][5] + '）'].filter(Boolean).map(esc).join('<br>') : '')}${info('ほか', it => [it.pet ? petTag(it.pet) + 'の性能あり' : '', it.cond ? '条件付きの性能あり' : ''].filter(Boolean).join('<br>'))}</tbody></table></div>
 <p class="cmpo"><label class="ck"><input type="checkbox" id="cmpd"${state.diff ? ' checked' : ''}>違う所だけ</label> <button type="button" class="chip" data-off="all">全部外す</button> <small>色の付いた数字が一番よい値。装備そのものの値です。上の「オーグメント」で型を選ぶと、最大まで強化した時の値を足します（ランダムに付く物は選べません。装備のページで見られます）。セット効果・条件付きは入りません。</small></p>`;
+    if (left && box.querySelector('.tw')) box.querySelector('.tw').scrollLeft = left;
+    if (onDiff) $('cmpd').focus({ preventScroll: true });
   }
   // 使われたかを数える印（GA4のイベント。PVには入らない・1回開くごとに1度だけ・中身は送らない）
   const usedEv = {}, used1 = n => { if (!usedEv[n] && typeof window.gtag === 'function') { usedEv[n] = 1; window.gtag('event', n); } };

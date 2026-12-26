@@ -103,7 +103,7 @@
     input.addEventListener('focus', () => { load(); if (input.value.trim()) show(); });
     input.addEventListener('input', show);
     input.addEventListener('keydown', e => {
-      if (box.hidden || !list.length) return;
+      if (box.hidden || !list.length || e.isComposing || e.keyCode === 229) return; // 日本語の変換中の ↓・Enter は、変換のための物（2026-12-27）
       if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, list.length - 1); mark(); e.preventDefault(); }
       else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, -1); mark(); e.preventDefault(); }
       else if (e.key === 'Enter' && sel >= 0) { location.href = url(list[sel]); e.preventDefault(); }

@@ -143,6 +143,13 @@
   [].forEach.call(document.querySelectorAll('.tfilter'), function (inp) {
     inp.addEventListener('input', function () { tf[inp.getAttribute('data-for')] = inp.value.split(/[\s　]+/).map(nrm).filter(Boolean); apply(); });
   });
+  // 「戻る」や再読み込みで、ブラウザが欄の字だけを戻した時：字に合わせて絞り直す（字があるのに全件が出ていた。2026-12-27）
+  function refill() {
+    var hit = false;
+    [].forEach.call(document.querySelectorAll('.tfilter'), function (inp) { var k = inp.getAttribute('data-for'), w = inp.value.split(/[\s　]+/).map(nrm).filter(Boolean); if (w.join(' ') !== (tf[k] || []).join(' ')) { tf[k] = w; hit = true; } });
+    if (hit) apply();
+  }
+  setTimeout(refill, 0); window.addEventListener('load', function () { setTimeout(refill, 0); });
   // 絞る欄（.tfilter）の無い長い一覧（60行以上）には、ここで欄を足す。ページの中の表を全部まとめて絞る（2026-12-26）
   var af = [], afN = null, afT = [].slice.call(document.querySelectorAll('.tbl'));
   // 横に送る枠など、表1つだけを包む入れ物がある時は、その枠ごと扱う
