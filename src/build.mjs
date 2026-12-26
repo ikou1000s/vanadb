@@ -60,6 +60,8 @@ import { writeSubjob } from './subjob.mjs';
 import { writeExp } from './exp.mjs';
 import { writeChest, keyUse } from './chest.mjs';
 import { bfAcq } from './bfacq.mjs';
+import { dropCampNpc } from './campnpc.mjs';
+import { questNames } from './questname.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { questUse } from './questuse.mjs'; import { usedIn } from './usedin.mjs';
 import { jobQuest } from './jobquest.mjs';
@@ -159,7 +161,7 @@ const latentHtml = id => {
   return `<h2>効く条件（潜在能力など）</h2><p>この装備の一部の能力は、次の条件の時だけ働きます。</p><ul>${c.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">ゲーム内の説明文は条件を書かない物が多いので、有志が公開しているゲームのデータ（GPLv3）から足しています。ほかの装備は <a href="${BASE}latent.html">条件つきで効く装備（全${Object.keys(lsb.latent).length}品）</a>。</p>`;
 };
 const rxTags = id => { const f = lsb.flags[id] || ''; return (f.includes('R') ? '<span class="rx rare">Rare</span>' : '') + (f.includes('E') ? '<span class="rx exc">Ex</span>' : ''); };
-const mobsData = fs.existsSync(path.join(DATA, 'mobs.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8')) : { drops: {}, steal: {} };
+const mobsData = fs.existsSync(path.join(DATA, 'mobs.json')) ? dropCampNpc(JSON.parse(fs.readFileSync(path.join(DATA, 'mobs.json'), 'utf8'))) : { drops: {}, steal: {} };
 const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
 const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
@@ -317,9 +319,11 @@ const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落と�
 };
 // 一覧の行に出す、入手方法の一言（2026-12-23 ボス「簡単にでも入手方法がわかるといいな。結局、用語辞典開いて調べてる」）。
 // 中身は検索用の要約（acqText）と同じ。無ければ外のウィキの見出し（コンテンツ名など）を3つまで。合成で作れる物は「合成」も
+const questOf = questNames(ROOT);
 const acqShort = (id, craft) => {
   const t = acqText(id, true).replace(/^入手：|。$/g, '');
   const k = t ? [] : obKinds(id).slice(0, 3);
+  if (k.length === 1 && k[0] === 'クエスト') k[0] = questOf(obt().secs(id)) || k[0]; // 「クエスト」だけでは何のクエストか分からない（src/questname.mjs・2026-12-27）
   const p = [t, ...k, craft ? '合成' : ''].filter(Boolean);
   return p.length ? `<small class="acq1"><b>入手</b>${esc(p.join('・'))}</small>` : '';
 };

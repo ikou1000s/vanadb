@@ -616,7 +616,19 @@ export function makeObtain(ctx) {
   };
   // 打ち直し品の見出しは、元が「Quest」だけの物が多い。一覧の一言が「クエスト」だけになり何の事か分からないので、中の1行目（Reforged ◯◯ Armor +N）が品の名前の +N と同じ時は、その名前に替える。
   // AF・レリックの+2・+3は番号で分かる（src/reforge.mjs）ので、見出しが割れていても（1日目・2日目、デュナミス-ダイバージェンスなど）同じ言い方にそろえる（2026-12-27）
-  const rfHd = (id, h, ls) => { if (!/^\W*Quests?\W*$/i.test(h || '')) return h; const m = /^[:*'\s]*\[\[:?(?:Category:)?(Reforged (?:Artifact|Relic|Empyrean) Armor \+(\d))\b/.exec((ls || [])[0] || ''), n = /\+(\d)$/.exec((items.get(+id) || {}).en || ''); return m && n && m[2] === n[1] ? `[[${m[1]}]]` : h; };
+  // 見出しが「Quest」だけの打ち直し・強化の品も、同じ種類のほかの品の見出しと同じ言い方にする（2026-12-27）
+  const rfHd2 = (id, ls) => { const l0 = String((ls || [])[0] || ''), en = (items.get(+id) || {}).en || '', n = +(/\+(\d)$/.exec(en) || [])[1] || 0, all = (ls || []).join('\n');
+    const r = /^[:*'\s]*\[\[:?(?:Category:)?Reforged (?:(?:Artifact|Relic|Empyrean) )?Armor\b[^\]]*\]\]/.exec(l0), k = r && /Reforged (Artifact|Relic|Empyrean) Armor/.exec(r[0]);
+    if (k) return `[[Reforged ${k[1]} Armor${n ? ' +' + n : ''}]]`;
+    if (/\[\[Monisette\]\]/.test(all) && afRf.has(+id)) return `[[Reforged Artifact Armor${n ? ' +' + n : ''}]]`;
+    if (n === 1 && /\[\[Sagheera\]\]/.test(all) && /^(?:[:*\s]*\[\[Artifact Armor \+1\]\]|[:*\s]*(?:Obtained by trading|Trade) the following items )/.test(l0)) return / -1\]\]/.test(all) ? '[[Relic Armor +1]]' : '[[Artifact Armor +1]]'; // レリックの方だけ、材料に「-1」の品が要る
+    if (/^[:*\s]*\[\[(?::category:)?Trial of the Magians\b/i.test(l0) || /\[\[Great Axe Trials\]\]/.test(l0)) return '[[Trial of the Magians]]';
+    if (/^[:*\s]*\[\[:Category:Relic Weapons\b/.test(l0)) return '[[:Category:Relic Weapons|Relic Weapon Upgrade]]';
+    if (/\[\[Escutcheons\]\]/.test(l0)) return '[[Escutcheons]]';
+    return ''; };
+  // AF（リフォージ）の番号：＋2の表（src/reforge.mjs）がたどる「＋1」と、そのすぐ前に同じ順で並ぶ元の品
+  const afRf = new Set(); for (const p of pieces(items).values()) if (p.kind === 'af' && p.st === 2 && p.base) { afRf.add(p.base); const j = Number(items.get(p.base).jobs), s = Number(items.get(p.base).slots); for (let i = p.base - 1; i > p.base - 24; i--) { const x = items.get(i); if (x && Number(x.jobs) === j && Number(x.slots) === s && !/\+\d$/.test(x.en || '')) afRf.add(i); } }
+  const rfHd = (id, h, ls) => { if (!/^\W*Quests?\W*$/i.test(h || '')) return h; const h2 = rfHd2(id, ls); if (h2) return h2; const m = /^[:*'\s]*\[\[:?(?:Category:)?(Reforged (?:Artifact|Relic|Empyrean) Armor \+(\d))\b/.exec((ls || [])[0] || ''), n = /\+(\d)$/.exec((items.get(+id) || {}).en || ''); return m && n && m[2] === n[1] ? `[[${m[1]}]]` : h; };
   const kinds = id => { const pc = data[id] && pieces(items).get(+id); if (pc) return [pc.kind === 'af' ? `AF＋${pc.st}（リフォージ）` : `レリック装束＋${pc.st}`]; const secs = data[id] && data[id].map(([h, ls]) => [rfHd(id, h, ls)]); return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && !/^Updated/i.test(h.trim()) && head(h)).filter(Boolean).map(k => k.replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後）')))] : []; };
   // だいじなものの一覧の一言（2026-12-23）。型の訳（src/ki_obtain_ja.json）がある文は日本語で、無い文は出てくる名前だけを「関連：」で並べる（英語の文は出さない）
   // nameJa：クエスト・ミッションの英語名 → 日本語名（無ければ ''）
@@ -632,5 +644,5 @@ export function makeObtain(ctx) {
     const ns = [...new Set(p.N.filter(v => !junk(v)).map(nm).filter(Boolean))].slice(0, 4);
     return ns.length ? '関連：' + ns.join('・') : '';
   };
-  return { html, kinds, kiLine, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
+  return { html, kinds, secs: id => data[id], kiLine, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
 }

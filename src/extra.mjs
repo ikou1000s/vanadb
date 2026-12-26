@@ -7,6 +7,7 @@ import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { buffFx } from './buffx.mjs';
 import { mobSkillFx } from './mobskill.mjs';
+import { dropCampNpc } from './campnpc.mjs';
 
 export function writeExtra(ctx) {
   const { mobName, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq, lsb: lsbIn } = ctx;
@@ -141,7 +142,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   const lsbAll = fs.existsSync(lsbF) ? JSON.parse(fs.readFileSync(lsbF, 'utf8')) : {};
   // 技 → 使うNM（系統から分からない技だけに出す）。[名前, エリア番号]
   const nmBySk = new Map();
-  { const mF = path.join(DATA, 'mobs.json'); if (fs.existsSync(mF)) { const M = JSON.parse(fs.readFileSync(mF, 'utf8')); mergeSkills(lsbAll, M);
+  { const mF = path.join(DATA, 'mobs.json'); if (fs.existsSync(mF)) { const M = dropCampNpc(JSON.parse(fs.readFileSync(mF, 'utf8'))); mergeSkills(lsbAll, M);
     for (const [k, v] of Object.entries(M.nmInfo || {})) for (const s of v.sk || []) { const i = k.indexOf('|'), n = (mobName ? mobName(k.slice(i + 1)) : k.slice(i + 1)); if (/\?\?\?/.test(n)) continue; if (!nmBySk.has(s)) nmBySk.set(s, new Map()); if (!nmBySk.get(s).has(n)) nmBySk.get(s).set(n, +k.slice(0, i)); } } }
   const nmCell = id => { const l = [...(nmBySk.get(id) || [])].sort((a, b) => (a[0] < b[0] ? -1 : 1)); return l.length ? `<small>NM：${l.slice(0, 3).map(([n]) => esc(n)).join('・')}${l.length > 3 ? ` ほか${l.length - 3}` : ''}</small>` : ''; };
   const mabFam = lsbAll.mabFam || null;
