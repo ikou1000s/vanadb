@@ -24,7 +24,7 @@ export function loadSynth(DATA, items) {
   for (const r of wiki) {
     const k = key(r); if (have.has(k)) continue; have.add(k);
     if (items && (!items.get(r.result) || r.ings.some(([i]) => !items.get(i)))) continue;
-    add.push({ skills: r.skills, crystal: r.crystal, ings: r.ings, result: r.result, hq: r.hq, q: r.hqy ? fill(r) : [r.yield || 1, 0, 0, 0], ...(kiOf(r.tool) ? { ki: kiOf(r.tool) } : {}), wiki: true });
+    add.push({ skills: r.skills, crystal: r.crystal, ings: r.ings, result: r.result, hq: r.hq, q: r.hqy ? fill(r) : [r.yield || 1, null, null, null], ...(kiOf(r.tool) ? { ki: kiOf(r.tool) } : {}), wiki: true });
   }
   cache = { synth: [...lsb, ...add], stats: { lsb: lsb.length, wiki: wiki.length, added: add.length } };
   return cache;

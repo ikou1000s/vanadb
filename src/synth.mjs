@@ -15,7 +15,7 @@ export function writeSynth(ctx) {
   const iname = id => (items.get(id) || {}).ja || `#${id}`;
   const ilink = id => (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(iname(id))}</a>` : esc(iname(id)));
   // HQの列：品が変わる物は品と数、同じ品で数だけ増える物は「×2・×3・×4」
-  const hqCell = r => { const q = r.q || [], ids = r.hq.map((h, i) => h || (i ? r.hq[i - 1] : 0) || r.result); if (ids.every(h => h === r.result)) { const s = [...new Set(q.slice(1))].filter(n => n !== q[0]); return s.length ? s.map(n => `×${n}`).join('・') : '<span class="nl">—</span>'; } const out = []; ids.forEach((h, i) => { const t = ilink(h) + (q[i + 1] > 1 ? ` ×${q[i + 1]}` : ''); if (!out.includes(t)) out.push(t); }); return out.join('<br>'); };
+  const hqCell = r => { const q = r.q || [], ids = r.hq.reduce((a, h) => (a.push(h || a[a.length - 1] || r.result), a), []); if (ids.every(h => h === r.result)) { const s = [...new Set(q.slice(1))].filter(n => n && n !== q[0]); return s.length ? s.map(n => `×${n}`).join('・') : '<span class="nl">—</span>'; } const out = []; ids.forEach((h, i) => { const t = ilink(h) + (q[i + 1] > 1 ? ` ×${q[i + 1]}` : ''); if (!out.includes(t)) out.push(t); }); return out.join('<br>'); };
   const byCraft = new Map(CRAFTS.map(([ja]) => [ja, []]));
   for (const r of synth) {
     const main = Object.entries(r.skills).sort((a, b) => b[1] - a[1])[0];

@@ -22,7 +22,7 @@ export function synthX({ DATA, esc, BASE, iname, ilink }) {
   const from = new Map(), to = new Map(), put = (m, k, r) => { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(r)) m.get(k).push(r); };
   for (const r of D) { put(from, r.ings[0][0], r); for (const x of [r.result, ...r.hq]) if (x) put(to, x, r); }
   // できる物と数。続けて同じ物・同じ数は「HQ2・HQ3」とまとめる。数の分からない物（外のウィキの一部）は名前だけ
-  const steps = r => { const ids = [r.result, ...r.hq.map((h, i) => h || (i ? r.hq[i - 1] : 0) || r.result)], out = []; ids.forEach((id, i) => { const q = n4(r) ? r.q[i] : i ? 0 : (r.q || [0])[0], p = out[out.length - 1]; if (p && p.id === id && (p.q === q || !q)) p.t.push(i); else out.push({ id, q, t: [i] }); }); return out; };
+  const steps = r => { const ids = r.hq.reduce((a, h) => (a.push(h || a[a.length - 1]), a), [r.result]), out = []; ids.forEach((id, i) => { const q = n4(r) ? r.q[i] : i ? 0 : (r.q || [0])[0], p = out[out.length - 1]; if (p && p.id === id && (p.q === q || !q)) p.t.push(i); else out.push({ id, q, t: [i] }); }); return out; };
   const T = ['NQ', 'HQ1', 'HQ2', 'HQ3'], x = (id, q, link) => link(id) + (q > 1 ? ` ×${q}` : '');
   const alt = r => (r.alt ? `<br><span class="nl">できる数は資料で違います（外のウィキ：${[...new Set(r.alt)].join('・')}）</span>` : '');
   const out = (r, link = ilink) => out0(r, link) + alt(r) + (r.altR ? `<br><span class="nl">資料で違います。外のウィキでは ${out0(r.altR, link).replace(/^→ /, '')}</span>` : '');
