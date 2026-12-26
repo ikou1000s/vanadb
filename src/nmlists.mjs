@@ -52,7 +52,7 @@ ${tbl('知りたい事', '答え', qa('はじめに要る物', `参加する全�
 <h2 id="any" data-a="ギアスフェットの共通の品・CL119のトリガー・CL129のトリガー">一番下の強さは、共通の品のどれか1つ</h2>
 ${tbl('エリア', '渡す品（どれか1つ）', gz.map((z, i) => `<div class="r" id="any${i + 1}"><div class="c-n"><b>${zone(z)}</b><small>CL${G.GR[anyOf(z).g][1]}</small></div><div class="c-fx">${needL(anyOf(z)).join('・')}</div></div>`).join(''))}
 <h2 id="list">NMの一覧</h2>
-${filt('gsl', '名前・渡す品・装備で絞る（例：麒麟・アヤペクの甲殻・サンゴマ）')}
+${filt('gsl', '名前・渡す品・装備で絞る（例：麒麟・サンゴマ）')}
 ${tbl('NM', '渡す品と手に入る物', G.GR.map((g, i) => { const l = G.l.filter(r => r.g === i), com = [...new Set(l.flatMap(r => r.com))]; return band(gb(i), gt(g), l.length) + `<div class="r com"><div class="c-n"><b>どのNMも落とす物</b></div><div class="c-fx">${IL(com)}</div></div>` + l.map(grow).join(''); }).join(''), 'gsl')}
 <p class="same">${a('gear/geas.html', 'ギアスフェットの装備を性能で見比べる')}${a('wanted.html', 'ウォンテッドNMの一覧')}${a('ki/geasfete.html', 'ギアスフェットのだいじなもの')}${a('contents.html#geas', 'ギアスフェットとは')}</p>
 <p class="note">${src}戦利品は外のウィキ（FFXIclopedia）とも照らし、両方に書かれている物はほぼ一致しました。どちらかにだけある物も少しあります。レベル不明は、用語辞典で「？」になっている物です。</p>`, 'ギアスフェットNMの一覧（呼び方・戦利品）', '誓');

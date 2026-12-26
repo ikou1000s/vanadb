@@ -162,7 +162,7 @@
   function addFilter(at, fn) {
     var row = document.createElement('div'), inp = document.createElement('input'), lab = document.createElement('label');
     row.className = 'row afrow'; lab.textContent = '名前で絞る'; lab.htmlFor = 'afq'; inp.type = 'search'; inp.id = 'afq'; inp.autocomplete = 'off';
-    inp.placeholder = 'このページの一覧から、名前や中身の一部で（ひらがな可・空白で区切ると両方を含む物）';
+    inp.placeholder = '名前や中身の一部（ひらがな可・空白区切りで両方）';
     afN = document.createElement('span'); afN.className = 'afn'; row.appendChild(lab); row.appendChild(inp); row.appendChild(afN);
     at.parentNode.insertBefore(row, at);
     inp.addEventListener('input', function () { fn(inp.value.split(/[\s　]+/).map(nrm).filter(Boolean)); });

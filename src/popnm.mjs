@@ -18,7 +18,7 @@ export function writePopnm({ SITE, DATA, ROOT, items, hasPage, mobsData, mobName
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 品を渡して出すNMの一覧</p><h1>品を渡して出すNMの一覧 <span class="cnt">${L.length}体</span></h1>
 <p class="lead">“???”に決まった品を渡すと出るNM（トリガーNM）です。渡す品と、その品の手に入れ方、落とす装備をまとめました。</p>
 <nav class="bands secnav">${GR.map(([t, id], g) => [t, id, L.filter(x => grp(x.z) === g).length]).filter(x => x[2]).map(([t, id, n]) => `<a href="#${id}">${esc(t)}<span>${n}</span></a>`).join('')}</nav>
-<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="pnl" placeholder="名前・場所・渡す品・装備で絞る（例：Byakko・聖徳・蜜酒・憎悪）"></div>
+<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="pnl" placeholder="名前・場所・渡す品・装備で絞る（例：Byakko・蜜酒）"></div>
 <div class="tbl simple2" id="pnl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">渡す品と手に入る物</div></div>${GR.map(([t, id], g) => { const l = L.filter(x => grp(x.z) === g); return l.length ? `<div class="band" id="${id}" data-band="${esc(t)}">${esc(t)} <span>${l.length}件</span></div>${l.map(row).join('')}` : ''; }).join('')}</div>
 <p class="same">${a('nm-lottery.html', '抽選で出るNMの早見表')}${a('nm-special.html', '天候・月・時間で出るNMの一覧')}${a('znm.html', '花鳥風月のNM')}${a('abyssea-nm.html', 'アビセアNMの一覧')}${a('geas.html', 'ギアスフェットNMの一覧')}</p>
 <p class="note">有志が公開しているゲームのデータ（GPL-3.0）が元です。落とす物の一部は外のウィキ（FFXIclopedia・CC BY-SA 3.0）から足しました。デュナミスのNMなど、そのデータに処理が無い物は、FF11用語辞典の記事を読んで渡す品と場所を足しました（ゲームの中では確かめていません）。クエストの途中だけ出るNMは載せていません。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>

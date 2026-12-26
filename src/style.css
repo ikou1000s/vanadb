@@ -158,6 +158,8 @@ select,input[type=number],input[type=search]{font-size:14px;padding:5px 8px;bord
 select:focus,input:focus{outline:2px solid var(--gold2);outline-offset:1px}
 input[type=number]{width:4.4em}
 input[type=search]{flex:1;min-width:12em}
+input[type=search]:placeholder-shown{text-overflow:ellipsis}
+@media (max-width:640px){.row>input[type=search]{flex:1 1 100%}.row>input[type=search]::placeholder{font-size:12px}}
 .afrow{align-items:center;max-width:760px}.afrow .afn{font-size:13px;color:var(--gold);min-width:3.5em}
 .ck{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:4px;margin-left:8px}
 .count{font-size:13px;color:var(--sub);margin:12px 2px 8px}

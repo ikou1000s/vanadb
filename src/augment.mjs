@@ -376,7 +376,7 @@ ${nol.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><d
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った所は用語辞典の値に合わせています。後ろの${NS.length}品（免罪装備）は、FF11用語辞典の一式の記事（${[...new Set(NS.map(x => x[1].no))].map(nsA).join('・')}）の値です。</p>
 <h2 id="unity">ユニティでランク15まで強化した時（${uni.length}品）</h2>
 <p>三国か西アドゥリンのユニティ・コンコードのNPCに、下の素材とユニティポイント30,000を渡して付け、同じ素材で強化します。書いてある性能が全部付きます。</p>
-<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="un" placeholder="装備の名前・オーグメント・素材で絞る（例：楯無、ストアTP、色褪せた皮）"></div>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="un" placeholder="装備の名前・オーグメント・素材で絞る（例：楯無、ストアTP）"></div>
 <div class="tbl augo" id="un"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">強化の素材</div></div>
 ${uni.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div><div class="c-bt"><small class="nl">素材：</small>${ilink(w.m)}</div></div>`).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った3品は用語辞典の値に合わせています。</p>
@@ -388,7 +388,7 @@ ${obo.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><d
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典の同じランクの値と突き合わせ、違った所と元データに値が無い所は用語辞典の値に合わせています。首のうち元データに値が無い${obo.filter(([, w]) => w.s).length}品は、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の値です（転載・改変・引用が自由な文章として公開されている物で、この分も同じ条件で使えます）。ジョブ専用装備の${obJ.length}品は${obA}の値です。「値は未確認」は、付く事だけが元データにある性能です。</p>
 <h2 id="divainy">西アドゥリンのDivainy-Gamainyで付ける時（${dgv.length}品）</h2>
 <p>スカームの武器・防具などに、西アドゥリン（J-10）のNPC「Divainy-Gamainy」へ霊石と同盟戦績（ベヤルド）を渡して刻む「アーケイン・グリプト」です。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です。1枠目は必ず付き、2枠目・3枠目は候補の中からどれかが付く（付かない事もある）物です。+1・+2の石ほど大きい値が付きやすくなります。石は渡した時に無くなります。同じ色の霊石で付け直すと前の分は上書きされ、違う色の分は残ります。装備をトランスミュートすると、付けた分は消えます。${dgv0.length ? `ほかに${dgv0.length}品は、付く値を確かめられていないので載せていません。` : ''}</p>
-<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="dv" placeholder="装備の名前・オーグメント・石で絞る（例：オトロニフ、ストアTP、黒霊石）"></div>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="dv" placeholder="装備の名前・オーグメント・石で絞る（例：ストアTP、黒霊石）"></div>
 <div class="tbl augo" id="dv"><div class="r h"><div class="c-n">装備</div><div class="c-fx">候補（最大の値）</div><div class="c-bt">渡す石</div></div>
 ${dgv.map(([id, x]) => x.g.map((l, i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>${DGS[i]}</b> ${setV(l)}</div><div class="c-bt"><small class="nl">石：</small>${ilink(x.m)}</div></div>`).join('')).join('')}</div>
 <p class="note">この節の元データ：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の、それぞれの装備の記事にある「上限と下限」の表（転載・改変・引用が自由な文章として公開されている物です）。ハゴンデスの「飛攻」「飛命」だけは${WSRC}。</p>
@@ -407,7 +407,7 @@ ${abd.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典の錬成レシピの値と突き合わせ、${abd.filter(([, w]) => !w.w).length}品は一致（違った1品は用語辞典の値に合わせています）。「辞典では未確認」の${abd.filter(([, w]) => w.w).length}品は、用語辞典に値が無く、元データだけが根拠です。アブダルスコアの数は用語辞典のレシピに合わせています。</p>
 <h2 id="syn">錬成で免罪符の断片・印章の欠片を合わせて付ける時（${syn.length}品）</h2>
 <p>免罪装備とシャドウ・バルキリーの防具には免罪符の断片、玄武・青龍・朱雀・白虎・麒麟の装備には印章の欠片を、錬成で合わせて付けます。NQで1つ、HQで最大3つです。どれが付くか・値はランダムで、下は<b>これまでに報告された中で一番大きい値</b>です（ゲームの中の上限と確かめた物ではありません）。「HQ」は結果がHQなら必ず付く性能、「候補」はほかに付く事がある性能、「共通」はどの欠片でも付く事がある性能、「辞典」はFF11用語辞典が上位の装備とまとめて書いている一覧です。</p>
-<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="sy" placeholder="装備の名前・オーグメント・素材で絞る（例：ダルマティカ、二刀流、神木）"></div>
+<div class="row"><label>名前</label><input type="search" class="tfilter" data-for="sy" placeholder="装備の名前・オーグメント・素材で絞る（例：二刀流、神木）"></div>
 <div class="tbl augo" id="sy"><div class="r h"><div class="c-n">装備</div><div class="c-fx">候補（報告された最大の値）</div><div class="c-bt">合わせる素材</div></div>
 ${syn.map(([id, w]) => [...w.p.map(([g, l]) => [synG(g, 1), l.map(span).join(' '), /^\d/.test(g) ? ilink(+g) : synMat(w)]), ...(w.d ? [['辞典', w.d[2].map(x => span([x])).join(' '), synMat(w)]] : [])].map(([g, h, m], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>${/^<a/.test(g) ? '欠片別' : g}</b> ${h}</div><div class="c-bt"><small class="nl">素材：</small>${m}</div></div>`).join('')).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。性能名を日本語の表記に直しています。FF11用語辞典の錬成レシピの一覧とも突き合わせ、1品だけの記事がある${syn.filter(([, w]) => w.f).length}品は大きい方の値に合わせました。「辞典」は<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の値で、元の装備と上位の装備のどちらの値かは分かりません。「値は未確認」は、付く事だけが元データにある性能です。</p>

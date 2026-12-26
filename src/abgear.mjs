@@ -61,7 +61,7 @@ export function writeAbGear({ items, desc, DATA, lsb, hasPage, JOB_LIST, head, f
 <p class="lead">「バーサク効果時間+」のように、性能の文に決まったアビリティ・ジョブ特性・魔法の名前がある装備を、名前ごとに集めました。太字がゲームの性能の文です。</p>
 <p class="note">「効果アップ」「性能アップ」だけの物は、何がどれだけ良くなるかが性能の文に書かれていません。装備のページから用語辞典などで確かめてください。同じ名前で段階のある装備は、いちばんレベルの高い物だけを載せています。オーグメントで付く分は <a href="${BASE}augstat.html">オーグメントの性能から探す</a> にあります。</p>
 ${many.length ? `<p class="note">${many.map(n => `<a href="${BASE}search.html?stat=${encodeURIComponent(n + (PCT.has(n) ? '%' : ''))}">${esc(n)}</a>`).join('・')} は付く装備が多いので、性能で探すのページで値の大きい順に見られます。</p>\n` : ''}<nav class="bands">${B.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>
-<div class="row"><label>名前・効果</label><input type="search" class="tfilter" data-for="abg" placeholder="アビリティ・魔法・装備の名前の一部で絞る（例：ジャンプ・ファランクス）"></div>
+<div class="row"><label>名前・効果</label><input type="search" class="tfilter" data-for="abg" placeholder="アビリティ・魔法・装備の名前で絞る（例：ジャンプ）"></div>
 <div class="tbl simple2" id="abg"><div class="r h"><div class="c-n">アビリティ・特性・魔法</div><div class="c-fx">性能の文と、その装備</div></div>${B.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種類</span></div>${l.map(row).join('')}`).join('')}</div>
 <p class="same"><a href="${BASE}ability/index.html">アビリティの一覧</a><a href="${BASE}search.html">性能で探す</a><a href="${BASE}setbonus.html">揃えると効果が付く装備</a></p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;

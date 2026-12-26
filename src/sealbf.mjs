@@ -28,7 +28,7 @@ export function writeSealbf({ SITE, DATA, ROOT, items, hasPage, head, foot, esc,
 <p>印章はジュノ港（H-8）の Shami に預け、数がたまるとオーブと交換できます。オーブは、BFの入口でトレードして使います。使い終わっても見た目は変わらないので、終わったらすぐ捨てます。迷ったら Shami に渡すと、使い終わった物だけ引き取ってくれます。レベル制限のある所では、レベルがその数まで下がります。魔神印章のBF（名前の頭に★）は、難易度を5段階から選べます。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">オーブ</div><div class="c-fx">要る印章　／　レベル　／　BFの数</div></div>${sum}</div>
 <h2 id="list">BFの一覧</h2>
-<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="sbl" placeholder="部屋・場所・敵・戦利品で絞る（例：南海の魔神・空蝉の術:弐）"></div>
+<div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="sbl" placeholder="部屋・場所・敵・戦利品で絞る（例：南海の魔神）"></div>
 <div class="tbl simple2" id="sbl"><div class="r h"><div class="c-n">部屋</div><div class="c-fx">場所・敵・戦利品</div></div>${G.map(g => `<div class="band" id="o${g.orb}" data-band="${esc(bandT(g))}">${esc(bandT(g))} <span>${g.l.length}件</span></div>${g.l.map(row).join('')}`).join('')}</div>
 <h2 id="isnm" data-a="ISNM・皇国軍戦績BF・皇国軍戦績のBF・白の書・黒の書・皇国軍・白の書・皇国軍・黒の書">皇国軍戦績で入るBF（ISNM） <span class="cnt">${IS.length}種類</span></h2>
 <p>${zone('アトルガン白門')}（F-8）の Shajaf から、皇国軍戦績と交換で「書」をもらって入ります。白の書と黒の書は、同時には持てません。</p>
