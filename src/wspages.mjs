@@ -100,6 +100,8 @@ export function writeWsPages(ctx) {
   const thin = []; // 覚え方も修正も分からない技（NPCなどの技）は、検索に載せない
   for (const w of all) {
     const k = kind.get(w.id), h = wsHow(w), x = lsb.ws && lsb.ws[w.id], p = props.get(w.id), mask = x ? x[1] : 0;
+    // 専用武器の技は元のデータにジョブが無い → 性能に「技の名前」がそのまま書かれた武器を装備できるジョブを出す（2026-12-26。51ページで「—」だった）
+    const wMask = mask ? 0 : (gear.get(w.id) || []).reduce((s, [id, t]) => { const it = items.get(id); return it.category === 'Weapon' && !/ダメージ/.test(t) ? s | (it.jobs || 0) : s; }, 0);
     const jobs = JOB_LIST.filter(j => mask & (1 << j.id));
     const how = h[1] === 'メリポ' ? `メリットポイントで覚えます（${esc(k)}スキル ${h[0]}から）。` : h[1] === 'クエスト' ? `クエストで覚えます（${esc(k)}スキル ${h[0]}から）。` : h[0] ? `${esc(k)}スキルが ${h[0]} になると覚えます。`
       : h[1] === '武器で習得' ? '決まった武器でWSポイントを貯めて覚えます。' : h[1] ? 'このWSに対応した武器を持っている間だけ使えます。' : '覚え方は、元のデータに載っていません。';
@@ -131,7 +133,7 @@ export function writeWsPages(ctx) {
       + `<main class="item">${crumb(`<a href="${BASE}ws/index.html">ウェポンスキル</a>`, `<a href="${BASE}ws/index.html#${wsKey(k)}">${esc(k)}</a>`, esc(w.ja))}
 <section class="ihead"><div class="nm"><h1>${esc(w.ja)}</h1><small>${esc(w.en)}</small></div>
 <div class="badges"><a class="bd cat" href="${BASE}ws/index.html#${wsKey(k)}">${esc(k)}のWS</a>${h[0] ? `<span class="bd">スキル ${h[0]}</span>` : ''}${wsTag(h)}${scCell(w)}</div>
-<div class="jobsrow"><span class="lbl">使えるジョブ</span>${jobGrid(mask)}</div></section>
+<div class="jobsrow"><span class="lbl">${wMask ? '対応する武器を装備できるジョブ' : '使えるジョブ'}</span>${jobGrid(mask || wMask)}</div></section>
 <div class="extl"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((w.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a></div>
 ${tbl('項目', '内容', [row('覚え方', how + (x && x[2] && h[0] ? 'メインジョブの時だけ使えます。' : '')), row('修正', `<span class="c-wm">${wsMod(w)}</span>`), row('TP補正<small>TP1000 / 2000 / 3000</small>', `<span class="c-tp">${wsTp(w)}</span>`), row('連携属性<small>先に書いた属性ほど優先</small>', p.length ? p.map(chip).join(' ') : 'なし')])}
 ${chain}

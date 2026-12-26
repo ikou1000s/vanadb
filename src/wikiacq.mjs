@@ -36,7 +36,8 @@ function cellPrice(row, itemJa) {
   if (m) { const n = Number(m[1].replace(/,/g, '')), w = low(m[2] || m[3]); if (w === 'gil') return [n, '']; const ja = CUR_JA[w] || CUR_JA[w.replace(/s$/, '')] || itemJa.get(w) || itemJa.get(w.replace(/s$/, '')); if (ja) return [0, `${n.toLocaleString()} ${ja}`]; }
   return null;
 }
-function parsePrice(row, itemJa) {
+function parsePrice(row0, itemJa) {
+  const row = row0.replace(/(\d{1,3})\.(\d{3})(?=\s*(?:-|gil))/gi, '$1,$2'); // 「38.190」＝38,190（2026-12-26。38ギルと出ていた）
   const t = /(?:\{\{price\|\s*(\d[\d,]*)|price[^0-9\n{]{0,25}~?\s*(?:\{\{price\|\s*)?(\d[\d,]*))([^\n]{0,80})/i.exec(row);
   if (!t) return cellPrice(row, itemJa);
   const n = Number((t[1] || t[2]).replace(/,/g, ''));
@@ -54,6 +55,8 @@ function parsePrice(row, itemJa) {
 const SHOP_SEC = /^(\[\[)?(merchants?|guild merchants?|guild vendor|guild item merchant|vendors|coalition merchant|merchant:|\{\{gil icon\|h3\}\} guild merchant)(\]\])?:?$/i;
 const SKIP_ROW = /\b(event|festival|campaign|egg hunt|sunbreeze|starlight|mog bonanza|only during)\b/i;
 const NOT_NPC = /^(file|category|image|de|fr|ja|standard merchant|guild merchant|merchant|chocobo)\b|:/i;
+// 入荷の無い店の印（restocked = false／no、値段の行の「Not automatically restocked」）。誰かがその品を店に売った時だけ並ぶので、「お店で買える」には入れない（2026-12-26・Addness fc1958b6。用語辞典の「入荷なし。売却時のみ」と照らした）
+const NO_STOCK = /restock(?:ed)?\s*=\s*(?:false|no)\b/i, NO_STOCK_HEAD = /not automatically (?:re)?stocked/i;
 export function wikiShopRows(DATA) {
   const { data, zoneBy, itemJa, fix } = load(DATA); // fix：src/shop_price_fix.json（2026-12-26・Addness fc1958b6。用語辞典・外のウィキ・公式で確かめた値段。用語辞典の記事：キット31538・31544、職人ベルト11852、ベヤルドの品28140〜29960、アタッチメント9585〜12225、Aurix 36792・37011・37315）
   const rows = [];
@@ -63,7 +66,7 @@ export function wikiShopRows(DATA) {
       if (!SHOP_SEC.test(title.trim())) continue;
       const text = lines.join('\n');
       const evSec = SKIP_ROW.test(text);
-      let price = [0, ''];
+      let price = [0, '']; const noHead = NO_STOCK_HEAD.test(text);
       // 行の区切り：表の「|-」、箇条書きの「*」
       for (const row of text.split(/\n\|-[^\n]*|\n(?=\*)/)) {
         const pp = parsePrice(row, itemJa); if (pp) price = pp;
@@ -73,7 +76,7 @@ export function wikiShopRows(DATA) {
         const npc = links.pop(); if (!npc) continue;
         if (SKIP_ROW.test(row) || (evSec && /moogle/i.test(npc))) continue;
         const pos = (/\|\s*([A-L]-\d{1,2})\s*$/i.exec(lm[2]) || [])[1] || '';
-        rows.push({ id, z, npc: npc.replace(/\s*\([^)]*\)\s*$/, ''), price: price[0], label: price[1] || (!price[0] && /\{\{Merchant\|\s*Guild\s*[|}]/i.test(row) ? 'ギルドの店（値段は在庫で変わる）' : ''), pos });
+        rows.push({ id, z, no: noHead || NO_STOCK.test(row), npc: npc.replace(/\s*\([^)]*\)\s*$/, ''), price: price[0], label: price[1] || (!price[0] && /\{\{Merchant\|\s*Guild\s*[|}]/i.test(row) ? 'ギルドの店（値段は在庫で変わる）' : ''), pos });
       }
     }
   }
@@ -106,8 +109,11 @@ export function mergedShops(DATA, items) {
   const have = new Set(); for (const s of shops) for (const [id] of s.items) have.add(id + '|' + s.z);
   const byNpc = new Map(shops.map(s => [s.z + '|' + npcKey(s.npc), s]));
   const shopFor = (z, npc, pos) => { const k = z + '|' + npcKey(npc); let s = byNpc.get(k); if (!s) { s = { z, npc, nation: false, wiki: true, pos, items: [] }; byNpc.set(k, s); shops.push(s); } return s; };
+  const noStock = new Map(); // 品 → [[店のNPC, エリア番号]]：入荷が無く、誰かが売った時だけ並ぶ店
   for (const r of wikiShopRows(DATA)) {
     if (have.has(r.id + '|' + r.z)) continue;
+    const own = byNpc.get(r.z + '|' + npcKey(r.npc));
+    if (r.no || (own && own.no && own.no.includes(r.id))) { if (!noStock.has(r.id)) noStock.set(r.id, []); const l = noStock.get(r.id); if (!l.some(x => x[0] === r.npc && x[1] === r.z)) l.push([r.npc, r.z]); continue; }
     const it = items && items.get(r.id); if (items && (!it || it.category === 'Gil')) continue;
     shopFor(r.z, r.npc, r.pos).items.push(r.label ? [r.id, 0, 0, 1, r.label] : [r.id, r.price, 0, 1]); have.add(r.id + '|' + r.z);
   }
@@ -116,7 +122,7 @@ export function mergedShops(DATA, items) {
   for (const [z, npc, type, pos] of zw.merchants || []) { if (/special event|goldfish/i.test(type)) continue; const s = shopFor(z, npc, pos); if (s.wiki && !s.type) s.type = type; }
   shops.sort((a, b) => a.z - b.z || a.npc.localeCompare(b.npc));
   const wikiShops = shops.filter(s => s.wiki).length, wikiItems = shops.reduce((n, s) => n + s.items.filter(x => x[3]).length, 0);
-  return { shops, stats: { lsbShops, lsbItems, wikiShops, wikiItems, emptyShops: shops.filter(s => !s.items.length).length } };
+  return { shops, noStock, stats: { noStock: noStock.size, lsbShops, lsbItems, wikiShops, wikiItems, emptyShops: shops.filter(s => !s.items.length).length } };
 }
 
 export function mergedHelm(DATA, items) {

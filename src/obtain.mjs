@@ -187,6 +187,7 @@ export function makeObtain(ctx) {
   if (ambFixed.size < Object.keys(AMB).length) console.log('アンバスケードの必要ポイントの直し：当たらない品がある（ウィキが直ったら外す）', Object.keys(AMB).filter(k => !ambFixed.has(+k)).join('・'));
   // 外のウィキの品のページだけが古い・書き間違いの値段（2026-12-26）：21205＝公式 53241 で10分の1・用語辞典28189、9844＝同じウィキの Aurix のページと用語辞典36792・37314、8678＝桁の打ち間違い（用語辞典10435）。20962・21197＝公式 53241 で10分の1（同じ組のフォフロンボウは用語辞典29211で1,300）、21387＝引き下げの前の値段で、今の値段を確かめられていないので消す
   const PFIX = { 21205: ['20,000 [[Bayld]]', '500 [[Bayld]]'], 9844: ["[[Beastmen's Medal]]", "[[Kindred's Medal]]"], 8678: ['222,3000', '222,300'], 20962: ['13,000 bayld', '1,300 bayld'], 21197: ['13,000 bayld', '1,300 bayld'], 21387: ["'''Price: 30,000 [[bayld]]'''", ''] };
+  for (const secs of Object.values(data)) for (const sec of secs) sec[1] = sec[1].map(l => /price/i.test(l) ? l.replace(/(\d{1,3})\.(\d{3})(?=\s*(?:-|gil))/gi, '$1,$2') : l); // 「38.190」＝38,190（2026-12-26）
   for (const [id, [x, y]] of Object.entries(PFIX)) for (const sec of data[id] || []) sec[1] = sec[1].map(l => l.replace(x, y)).filter(Boolean);
   const trF = path.join(ROOT, 'src', 'obtain_ja.json');
   const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};

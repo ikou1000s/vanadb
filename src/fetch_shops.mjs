@@ -83,11 +83,12 @@ await Promise.all(Array.from({ length: 8 }, work));
     if ((m = /hours\s*=\s*\{\s*(\d+),\s*(\d+)/.exec(l))) cur.h = [Number(m[1]), Number(m[2])];
     if (!(m = /id = xi\.item\.([A-Z0-9_]+)/.exec(l)) || /hidden\s*=\s*true/.test(l)) continue;
     const g = k => { const x = new RegExp(k + '\\s*=\\s*([\\d.]+)').exec(l); return x ? Number(x[1]) : null; }, id = idByName.get(m[1]), mx = g('maxStock'), b = g('buyMax');
+    if (id && b && !(g('restockRate') > 0)) (cur.no ||= []).push(id); // 入荷の無い品（誰かが売った時だけ並ぶ）。外のウィキから「買える」と足さないための一覧（src/wikiacq.mjs・2026-12-26）
     if (id && b && mx && g('restockRate') > 0) cur.items.push([id, cost(b, g('priceFloor') ?? mx * 3 / 4, mx, g('targetStock'))]); }
   for (const [n, a] of al) if (stock.has(a)) stock.set(n, stock.get(a));
   let n = 0; for (const [npc, s] of stock) { const p = G[npc]; if (!p) { console.log('ギルドの店：いる場所の分からないNPC', npc); continue; } if (!s.items.length) continue;
     for (const d of p.z) { const z = zoneIdByDir.get(d.toLowerCase().replace(/[^a-z0-9]/g, '')); if (z == null) continue; n++;
-      shops.push({ z, npc: npc.replace(/_/g, ' '), nation: false, stock: true, items: s.items, note: [(p.g ? p.g + 'ギルドの店' : p.s || '在庫のある店') + (p.c ? '（' + p.c + '）' : ''), s.h ? s.h[0] + '〜' + s.h[1] + '時' : '', '在庫が減ると高くなる'].filter(Boolean).join('・') }); } }
+      shops.push({ z, npc: npc.replace(/_/g, ' '), nation: false, stock: true, items: s.items, ...(s.no ? { no: s.no } : {}), note: [(p.g ? p.g + 'ギルドの店' : p.s || '在庫のある店') + (p.c ? '（' + p.c + '）' : ''), s.h ? s.h[0] + '〜' + s.h[1] + '時' : '', '在庫が減ると高くなる'].filter(Boolean).join('・') }); } }
   console.log('ギルドの店（在庫つき）', n, '店'); if (n < 20) throw new Error('ギルドの店が少ない ' + n); }
 // 表示用の注記（日本語）。地方名は src/mapsPage.mjs の地方の表と同じ呼び方
 const REGION_JA = { RONFAURE: 'ロンフォール', ZULKHEIM: 'ザルクヘイム', NORVALLEN: 'ノルバレン', GUSTABERG: 'グスタベルグ', DERFLAND: 'デルフラント', SARUTABARUTA: 'サルタバルタ', KOLSHUSHU: 'コルシュシュ', ARAGONEU: 'アラゴーニュ', FAUREGANDI: 'フォルガンディ', VALDEAUNIA: 'ヴァルドニア', QUFIM_ISLAND: 'クフィム', LITELOR: 'リ・テロア', KUZOTZ: 'クゾッツ', VOLLBOW: 'ヴォルボー', ELSHIMO_LOWLANDS: 'エルシモ低地', ELSHIMO_UPLANDS: 'エルシモ高地', TULIA: 'トゥー・リア', MOVALPOLOS: 'ムバルポロス', TAVNAZIAN_ARCHIPELAGO: 'タブナジア群島' };

@@ -8,6 +8,9 @@ for (const [q, l] of Object.entries(NOT)) for (const i of l) for (const T of [D,
 const G = { 木工: 'wood', 鍛冶: 'smith', 彫金: 'gold', 裁縫: 'cloth', 革細工: 'leather', 骨細工: 'bone', 錬金術: 'alchemy', 調理: 'cook', 釣り: 'fish' }, EL = '炎氷風土雷水光闇', CARD = ['ファイア', 'アイス', 'ウィンド', 'アース', 'サンダー', 'ウォータ', 'ライト', 'ダーク'].map(x => x + 'カード');
 const src = '<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。いくつかの品から1つを選んで渡すクエストも入っています。これで全部とは限りません。</p>';
 import { questMark } from './questinfo.mjs';
+// 作った時に日本語名が当たらなかったクエスト（2026-12-26。名前が空で出ていた9品）
+const QJA = { 'jeuno:Past Reflections': '双対の力', 'other:Glittering Gals': 'たね★うえ？', 'jeuno:Hook, Line, and Sinker': '冤罪' };
+for (const T of [D, ...Object.values(D)]) for (const x of Object.values(T || {})) if (x && Array.isArray(x.q)) { for (const v of x.q) if (!v[3]) v[3] = QJA[v[2]] || ''; const l = x.q.filter(v => v[3]); if (l.length < x.q.length) { console.log('使うクエストの名前が空', x.q.filter(v => !v[3]).map(v => v[2]).join('・')); x.q = l; } }
 export function usedIn(id, { items, esc, BASE, has, gear = () => '' }) { // gear(装備の番号)：部位・Lv・ジョブと性能の文の1行（装備以外の品のページだけ・2026-12-26）
   // has(クエストの行id)：進め方から出した「渡す品」に、もうあるか
   const x = D[id] || {}, it = items.get(id) || {}, li = l => { const f = l.slice(0, 12), r = l.slice(12); return `<ul class="acq">${f.join('')}</ul>${r.length ? `<details><summary>残りの${r.length}件も見る</summary><ul class="acq">${r.join('')}</ul></details>` : ''}`; };
