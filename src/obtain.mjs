@@ -380,6 +380,15 @@ export function makeObtain(ctx) {
     .replace(/\{\{\s*Resist\s*\|\s*([a-z]+)\s*\|\s*([+\-]?\d+)\s*\}\}/gi, (m, e, n) => EL[low(e)] ? '耐' + EL[low(e)] + n : m).replace(/\{\{\s*Resist ([a-z]+)\s*\}\}/gi, (m, e) => EL[low(e)] ? '耐' + EL[low(e)] : m)
     .replace(/\{\{\s*Drop Rate\s*\|\s*(\d+%)\s*\}\}/gi, '$1')
     .replace(/\{\{\s*(?:Bastion|Credits)Item\s*\|\s*(\d+)\s*(\|\s*temp\s*)?\}\}/gi, (m, n, t) => 'アビセアの Bastion Prefect で抵抗軍戦績' + n + 'と交換' + (t ? '（テンポラリアイテム）' : ''));
+  // {{Location|場所|map = North|E-8}} は地図の指定が先に来て「(map = North)」と出て、座標が消えていた → 「北・E-8」。「exact pos x=3」などの数字の欄は出さない（2026-12-26）
+  const MAPJA = { north: '北', south: '南', east: '東', west: '西', surface: '地上', at: '' };
+  const locGrid = a => {
+    const ps = String(a || '').split('|').map(x => x.trim()).filter(Boolean), KV = /^(map|exact pos [xy])\s*=\s*(.*)$/i;
+    const mv = ps.map(x => KV.exec(x)).filter(x => x && /^map$/i.test(x[1])).map(x => x[2].trim())[0] || '';
+    const g = ps.filter(x => !KV.test(x))[0] || '';
+    const n = /^map (\d+)$/i.exec(mv), mj = n ? '地図' + n[1] : low(mv) in MAPJA ? MAPJA[low(mv)] : mv;
+    return /\/$/.test(mj) ? mj + g : [mj, g].filter(Boolean).join('・'); // 「K-6/|K-7」は続けて書いた座標
+  };
   const line = s => {
     s = elPre(marks(s));
     { const st = statRow(s); if (st) return esc(st); }
@@ -399,7 +408,7 @@ export function makeObtain(ctx) {
     s = wikiTags(s.replace(/\{\{NM\|([^\]{}|]+)\]\]\}\}/g, '{{NM|$1}}').replace(/(^|[^\[])\[([^\[\]]+)\]\]/g, '$1[[$2]]')).replace(/\[\[(de|fr|ja|es|it|pt|ru|zh|ko|pl|nl|category)[:;][^\]]*\]\]?/gi, '').replace(/\[\[\]\]|__NOTOC__/g, '').replace(/\[\[([^\[\]{}]+)\}\}/g, '[[$1]]').replace(/\[\[([^\[\]]+)\](?!\])/g, '[[$1]]').replace(/<br\s*\/?>/gi, ' ').replace(/\[\[[^\]]*$/, '');
     let h = esc(unent(s.replace(/&nbsp;/gi, ' '))); // ウィキの表の &nbsp; が文字のまま出ていた（12/3まで）
     h = h.replace(/\{\{KeyItem\}\}\s*/gi, 'だいじなもの');
-    h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^|}]+))?[^}]*\}\}/gi, (m, z, g) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), g) + '\u0001');
+    h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^}]*))?\}\}/gi, (m, z, a) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), locGrid(a)) + '\u0001');
     // {{formatnum:15000}} と {{question}} は消さずに数字・「？」で出す（12/3まで値段の数字が消えていた）
     h = h.replace(/\{\{formatnum:\s*([\d,.]+)\s*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString()).replace(/\{\{question\}\}/gi, '？');
     h = h.replace(/\{\{Price\|([\d,]+)[^}]*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString() + 'ギル');
@@ -569,7 +578,7 @@ export function makeObtain(ctx) {
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n, at, all) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; if (/^\{\{\s*Augment\b/i.test(v) && /^\s*\{T/.test(all.slice(at + m.length))) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{\s*PAGENAME\s*\}\}$/.test(v) ? esc((items.get(+id) || {}).ja || '') : /^\{\{\s*Rare\b/i.test(v) ? 'Rare' : /^\{\{\s*Exclusive\b/i.test(v) ? 'Ex' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
       };
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
-      const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
+      const items_ = rows.map(l => ja(l.replace(/^[*#:;]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
       if (!items_.length && !hd) return '';
       return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(x)}</li>`).join('')}</ul>` : ''}`;
     }).join('');
