@@ -537,7 +537,7 @@ export function makeObtain(ctx) {
     const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id);
     const body = secs.map(([hd, ls]) => {
       if (NOT_OBTAIN.test(hd.trim())) return ''; if (rf && /^Updated/i.test(hd.trim())) return ''; // 「2017年12月から預けられるようになった」だけの欄（5品）
-      if (isRfSec(rf, hd, ls)) return ''; // AF・レリックの打ち直しは src/reforge.mjs の表を出す
+      if (isRfSec(rf, hd, ls)) return ''; if (/Prime Weapon Tempering/.test(hd)) return ''; /* どの段階も第2段階の素材になっている。段階ごとの表は src/sortieuse.mjs */ // AF・レリックの打ち直しは src/reforge.mjs の表を出す
       // エミネンス・レコードの報酬は、日本語の目標名つきで別に出す（src/roelist.mjs・2026-12-25）。英語の目標名の行は外し、エミネンスとの交換だけ残す
       if (ROE_IDS.has(+id) && /Records.of.Eminence/i.test(hd)) { ls = ls.filter(l => /^\W*\{\{Sparks of Eminence\|/.test(l)); if (!ls.length) return ''; }
       // ウィキの表：{| |} ! の行は外し、|- で行を区切り、| の行のセルを「・」でつなぐ
