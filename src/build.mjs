@@ -35,7 +35,7 @@ import { writeGuild } from './guild.mjs';
 import { writeFind } from './find.mjs';
 import { makeYomi } from './yomi.mjs';
 import { addWikiNms } from './wikiNms.mjs';
-import { makeObtain } from './obtain.mjs';
+import { makeObtain, cutNote, NOTE_CUT } from './obtain.mjs';
 import { mergedShops, mergedHelm, WIKI_SRC } from './wikiacq.mjs';
 import { loadSynth } from './wikisynth.mjs';
 import { writeMaps } from './mapsPage.mjs';
@@ -687,7 +687,7 @@ ${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）
 ${au.pageHtml.get(id) || ''}
 ${nmUseHtml(id)}<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}${SX().toHtml(id)}
 ${SX().fromHtml(id)}${guildHtml(id)}
-<p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${/id="aug-cape"/.test(au.pageHtml.get(id) || '') ? '' : au.pageHtml.has(id) ? (/id="aug-nolan0"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの中身' : /id="aug-(odyssey|nolan)"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの途中のランクの値' : 'と、ほかのオーグメント（オデシーなど）') : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>
+${/* 入手方法がこのページにある時は、辞典を見てくださいの文を出さない（上に辞典へのリンクがある・12/26） */ cutNote(acqHtml(id) || recs.length || absol.html(id) || obt().html(id, false), `<p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${/id="aug-cape"/.test(au.pageHtml.get(id) || '') ? '' : au.pageHtml.has(id) ? (/id="aug-nolan0"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの中身' : /id="aug-(odyssey|nolan)"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの途中のランクの値' : 'と、ほかのオーグメント（オデシーなど）') : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>`)}
 ${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
 ${jsOf.has(id) ? `<p class="same"><a href="${BASE}jobsets.html#${jsOf.get(id)[0]}">${jsOf.get(id)[1]}の一覧（ジョブごと）</a></p>` : ''}${odyOf.has(id) ? `<p class="same"><a href="${BASE}odyssey.html">オデシー（シェオル ジェール）の装備の一覧</a></p>` : ''}${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（${remaOf.get(id)[0] === 'aeonic' ? '渡す証と欠片' : '強化の段階ごと'}）</a></p>` : ''}${raiseHtml(it.ja, BASE, id)}${ihenHtml(it.ja, BASE)}
 ${sameLinks ? `<h2>同じ${cat && cat[3] === 'weapon' ? '種類' : '部位'}（${esc(kind)}）を性能の大きい順で見る</h2><p class="same">${sameLinks}</p>` : ''}
@@ -1115,6 +1115,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre></details>
 <h2>プライバシーポリシー</h2>
 <p>当サイトは、第三者配信の広告サービス「Google アドセンス」を利用しています。広告配信事業者は、ユーザーの興味に応じた広告を表示するために Cookie を使用することがあります。Cookie を無効にする方法や Google アドセンスについては、<a href="https://policies.google.com/technologies/ads?hl=ja" rel="noopener">広告 – ポリシーと規約 – Google</a> をご覧ください。パーソナライズ広告は <a href="https://adssettings.google.com/" rel="noopener">広告設定</a> で無効にできます。</p>
+<p>Google などの第三者配信事業者は、Cookie を使って、ユーザーがこのサイトやほかのサイトに過去にアクセスした情報に基づく広告を配信します。Google が広告 Cookie を使うことで、Google とそのパートナーは、このサイトやほかのサイトへのアクセス情報に基づいて、適切な広告を表示できます。Google 以外の第三者配信事業者がパーソナライズ広告に使う Cookie は、<a href="https://optout.aboutads.info/" rel="noopener">aboutads.info</a>（英語）で無効にできる物があります。</p>
 <p>当サイトは、アクセスの傾向を知るために Google のアクセス解析ツール「Google アナリティクス」を利用しています。Google アナリティクスはデータの収集のために Cookie を使用します。このデータは匿名で収集されており、個人を特定するものではありません。この機能は Cookie を無効にすることで収集を拒否できます。詳しくは <a href="https://marketingplatform.google.com/about/analytics/terms/jp/" rel="noopener">Google アナリティクス利用規約</a> と <a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a> をご覧ください。</p>
 <p>当サイトは、Amazon.co.jp を宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazon アソシエイト・プログラムの参加者です（姉妹ブログを含みます）。</p>
 <h2>免責事項</h2><p>掲載している情報はできる限り正確にしていますが、正しさを保証するものではありません。当サイトの情報で生じた損害について、責任を負いかねます。</p>
@@ -1133,12 +1134,12 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     : `<p class="note">送る所を準備しています。急ぎの時は、姉妹ブログ「<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>」の上のメニューの「Contact」からどうぞ。</p>`;
   fs.writeFileSync(path.join(SITE, 'report.html'), head(`要望・修正・改善を送る｜${SITE_SHORT}`, 'ヴァナDBへの要望（ほしい機能・ページ）、修正（データの間違い・動かない所）、改善（使いにくい所）を送る窓口。受け付けた物と対応（対応済み・検討中・見送り）も一覧で見られます。', `${ORIGIN}/report.html`)
     + `<main class="item"><h1>要望・修正・改善を送る</h1>
-<p>次のような声を、名前なしで送れます。送られた物は運営が読み、直す・作るを決めて、下の一覧に載せます。</p>
+<p>次のような声を、名前なしで送れます。送られた物は運営が読み、直す・作るを決めて、このページの一覧に載せます。</p>
 <ul><li><b>要望</b>：「こんな絞り込みがほしい」「このページもほしい」</li><li><b>修正</b>：名前・性能・入手方法・${mi('地図', 'エリア')}などのデータが違う、ボタンが動かない</li><li><b>改善</b>：見にくい・探しにくい・スマホで使いにくい</li></ul>
 <p class="note">送る時に分かると早い物：どのページか（このページの前に見ていたページは自動で入ります）・何が違うか・正しい情報の出典（ゲーム内の表記、公式のお知らせなど）。返事が要る場合は連絡先を書いてください（一覧には載せません）。</p>
 ${send}
-<h2>受け付けた報告・要望 <span class="cnt">${items.length}件</span></h2>
-${items.length ? `<p class="note">対応済み ${cnt('対応済み')}件・検討中 ${cnt('検討中')}件・見送り ${cnt('見送り')}件</p><div class="tbl reports"><div class="r h"><div class="c-dt">受付</div><div class="c-kd">種類</div><div class="c-n">中身</div><div class="c-st">対応</div></div>${items.map(row).join('')}</div>` : '<p class="nl">まだありません。</p>'}
+${items.length ? `<h2>受け付けた報告・要望 <span class="cnt">${items.length}件</span></h2>` : ''}
+${items.length ? `<p class="note">対応済み ${cnt('対応済み')}件・検討中 ${cnt('検討中')}件・見送り ${cnt('見送り')}件</p><div class="tbl reports"><div class="r h"><div class="c-dt">受付</div><div class="c-kd">種類</div><div class="c-n">中身</div><div class="c-st">対応</div></div>${items.map(row).join('')}</div>` : ''}
 </main>` + foot);
 }
 // 更新履歴（git log から・Addness df41a4d5）
@@ -1207,7 +1208,7 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
       const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<!--how-->[\s\S]*?<!--\/how-->/g, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/の(?:入手方法|作り方|使い道)(?:・(?:作り方|使い道))*$/, '').replace(/（No\.\d+）/, '').trim(); // 題名の「の入手方法・作り方・使い道」（more.mjs）は品名ではない
-      pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])), set: h.includes('class="box blogsets"') });
+      pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length + [...h.matchAll(/<!--n(\d+)-->/g)].reduce((a, x) => a + +x[1], 0) + h.split('・日本語に訳して使用。').slice(1).length * NOTE_CUT, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])), set: h.includes('class="box blogsets"') });
     }
     const best = new Map();
     for (const p of pages) { const k = p.name + '|' + p.cat; if (!best.has(k) || p.len > best.get(k).len) best.set(k, p); }
@@ -1326,17 +1327,21 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
   console.log('パンくずの構造化データ', n, 'ページ');
 }
 // 地図の画像があるページには広告を出さない（公式の利用条件に「営利目的は禁止」があるため・2026-12-26 ボス決定・src/mapimg.mjs）
+// 検索に載せないページと、探す・送るための画面にも出さない（AdSenseの決まり「コンテンツの少ないページ・操作のための画面には置かない」・12/26）
 {
+  const NOAD = new Set(['find.html', 'search.html', 'report.html']); let thinN = 0, ads = 0;
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);
   let n = 0;
   for (const f of walk(SITE)) {
     const h = fs.readFileSync(f, 'utf8');
-    if (!/<(?:img|image)\b[^>]*maps\/img\//.test(h)) continue;
+    const map = /<(?:img|image)\b[^>]*maps\/img\//.test(h), thin = /<meta name="robots" content="noindex/.test(h) || NOAD.has(path.relative(SITE, f));
+    if (!map && !thin) { if (/pagead2/.test(h)) ads++; continue; }
     const o = h.replace(/<script async src="https:\/\/pagead2[^>]*><\/script>/g, '');
     if (/pagead2|adsbygoogle/.test(o)) throw new Error('地図のページに広告が残る ' + f);
-    if (o !== h) { fs.writeFileSync(f, o); n++; }
+    if (o !== h) { fs.writeFileSync(f, o); if (map) n++; else thinN++; }
   }
-  console.log('地図の画像があるので広告を外したページ', n);
+  console.log('地図の画像があるので広告を外したページ', n, '・検索に載せない／操作の画面で外したページ', thinN, '・広告が残るページ', ads);
+  if (ads < 10000) throw new Error('広告の残るページが少なすぎる ' + ads);
   if (MAP_IMG && n < 200) throw new Error('広告を外したページが少なすぎる ' + n);
 }
 fs.writeFileSync(path.join(SITE, '.nojekyll'), '');
