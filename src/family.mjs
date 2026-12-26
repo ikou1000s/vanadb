@@ -25,11 +25,20 @@ export function famKeys(lsb, mobsData) {
   return has;
 }
 
+// 元データの技の組が、別の敵の組になっている系統（組の番号が、作り直す前の系統の番号のまま残っている物など）。FAM_DEL は外す技、FAM_ADD は外の資料で確かめて足す技（2026-12-27）
+//   tubes：トロールの組 → 置いてから弾ける地雷の技（用語辞典 17538・FFXIclopedia「Category:Tubes」）／ siege_turret：トカゲのファイアボール → 主砲3種（用語辞典 15637）
+//   orcish_warmachine：サハギンの NM の技（Orcish Turret はシージターレットの仲間）／ mithra：ギアの技（ミスラ傭兵団など味方の人物に付いていた）
+//   rockfin：Achuka（ギャブラス）の技、botuli：フランの技、defiant：ヘクトアイズの技 → それぞれの敵の技（FFXIclopedia「Category:Rockfins」「Category:Botuli」「Balamor」）
+//   animated_weapons：ハエの NM の技（Magic Shields の技は別。FFXIclopedia「Magic Shields」）／ avatar：クァールの NM の技（Atomos。組の番号が合わない形だけが根拠）
+const FAM_DEL = { tubes: [1894, 1895, 1896, 1897, 1898, 1899], siege_turret: [367], orcish_warmachine: [770], mithra: [2046, 2047, 2048, 2053, 2061], rockfin: [3020, 3021, 3022, 3023, 3024, 3025, 3026], botuli: [1821, 1822, 1824, 1826], defiant: [437, 438, 439, 440], animated_weapons: [659], avatar: [653] };
+const FAM_ADD = { tubes: [2235, 2236, 2237, 2371], siege_turret: [2288, 2294, 2295], rockfin: [3011, 3012, 3013, 3014, 3015, 3016], botuli: [2798, 2799, 2800, 2801, 2802, 2803, 2804], defiant: [3305, 3307, 3562] };
 // 技 → 使う系統（lsb.mabFam）に、ふつうの敵の技の組（mobs.json の fams・famSk）から分かる分を足す（2026-12-25）。
 // 元の作り方（mob_pools）では、トンベリ・サハギン・アンティカなど約50系統が0件だった。別の敵の組を仮に流用している物（モスキート→bee など）が混ざるので、組の名前に系統の名前の先頭3字が入る物だけ
 export function mergeSkills(lsb, mobsData) {
   if (!lsb || !lsb.famName || !lsb.mabFam || !mobsData || !mobsData.fams) return 0;
   const idOf = new Map(Object.entries(lsb.famName).map(([i, k]) => [k, +i])); let add = 0;
+  for (const [k, l] of Object.entries(FAM_DEL)) for (const t of l) { const f = idOf.get(k), a = lsb.mabFam[t]; if (!a) continue; const b = a.filter(x => x !== f); if (b.length) lsb.mabFam[t] = b; else delete lsb.mabFam[t]; }
+  for (const [k, l] of Object.entries(FAM_ADD)) for (const t of l) { const f = idOf.get(k); if (f == null) continue; const a = lsb.mabFam[t] || (lsb.mabFam[t] = []); if (!a.includes(f)) { a.push(f); add++; } }
   for (const [k, zs] of Object.entries(mobsData.fams)) { const f = idOf.get(k); if (f == null) continue;
     for (const sl of new Set(Object.values(zs).flat().map(x => x[3]).filter(x => x && x.includes(k.slice(0, 3))))) for (const t of mobsData.famSk[sl] || []) { const l = lsb.mabFam[t] || (lsb.mabFam[t] = []); if (!l.includes(f)) { l.push(f); add++; } } }
   // どの系統が使うか分からない技のうち、ゲームのモンストロスで、その系統（色違い・“◯◯”の変種を除く）が覚える技（data/monstrosity.lua）。名前だけでつなぐので、同じ名前の技のどれかに系統がある物は触らない（2026-12-27）

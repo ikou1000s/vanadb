@@ -663,7 +663,7 @@ export function makeObtain(ctx) {
   const kiLine = (raw, nameJa) => {
     const [t, p] = toTpl(raw);
     const nm = v => { const m = /^\[\[([^\]|#]+)/.exec(v); const j = m && nameJa ? nameJa(m[1].trim()) : ''; return j ? '「' + esc(j) + '」' : line(v); };
-    const j = KTR[t];
+    const j = KTR['=' + raw] || KTR[t]; // 「=」で始まる鍵は、元の文がまるごと同じ時だけ使う訳（名前1つだけの行など、型にすると別の物にも当たる文・2026-12-27）
     if (j) return esc(j).replace(/\{([NDJ])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; return v == null ? '' : k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : nm(v); });
     // 名前だけ並べる時は、絵のファイル・分類・一般の語（Key Item・Party・Alliance など）へのリンクを外す
     const junk = v => /^\[\[\s*:?\s*(file|image|category)\s*:/i.test(v) || /^\[\[\s*(key items?|temporary key items?|permanent key items?|party|alliance|weakness|notorious monsters?|nm|gil|quests?|missions?)\s*(\||\]\])/i.test(v);

@@ -9,9 +9,9 @@ const Z = [80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 94, 95, 96, 97, 98, 9
 const ALLY = new Set(['Maat', 'Allied Armored Belfry', 'Time Bomb', 'Ace of Batons', 'Ace of Coins', 'Ace of Cups', 'Ace of Swords']);
 // 2. 別の敵の技の組が仮に入っている NM は、技を出さない（元データで、まだ作っていない NM に手近な組を当てた物）
 //    最後の数字＝その組の先頭の技。元データが直って組が変わったら、自動で出るようになる
-//    1390 天つ水影流（Tenzen だけの技）／382 ブガード／330 カーディアン／1353 フワボ／611 クゥダフ／2099 ウィヴル／804 アダマンタス／2193 ピクシー／334 蜂／478 スケルトン／2178 レディバグ
+//    1390 天つ水影流（Tenzen だけの技）／382 ブガード／330 カーディアン／1353 フワボ／611 クゥダフ／2099 ウィヴル／804 アダマンタス／2193 ピクシー／334 蜂／478 スケルトン／2178 レディバグ／437 ヘクトアイズ／659 フライ／1821 フラン／374 ラプトル
 const BORROW = { 1390: ['165|Crimson Grimoire', '116|Rw Nw Prt M Hrw', '25|Alsha', '84|Menechme', '179|Counselor Gadalar', '179|Counselor Najelith'], 382: ['111|Slackjawed Mukdrom'], 330: ['197|Mellonia'], 1353: ['143|Mind-warped Scorpion'], 611: ['270|Livid Umbril'],
-  2099: ['65|Firedance Magmaal Ja'], 804: ['13|Hume Automaton', '13|Elvaan Automaton', '13|Tarutaru Automaton', '13|Mithran Automaton', '13|Galkan Automaton'], 2193: ['291|Ascended Porxie'], 334: ['291|Ascended Mosquito'], 478: ['291|Ascended Naraka'], 2178: ['291|Ascended Lucani'] };
+  2099: ['65|Firedance Magmaal Ja'], 804: ['13|Hume Automaton', '13|Elvaan Automaton', '13|Tarutaru Automaton', '13|Mithran Automaton', '13|Galkan Automaton'], 2193: ['291|Ascended Porxie'], 334: ['291|Ascended Mosquito'], 478: ['291|Ascended Naraka'], 437: ['259|Balamor'], 659: ['56|Magic Shields', '135|Animated Shield', '135|Satellite Shield'], 1821: ['118|Botulus Rex', '291|Zerde', '291|Zerdes Drisheen', '291|Zerdes Haupia', '291|Zerdes Kacamak', '183|Paramount Botulus', '287|Paramount Botulus'], 374: ['263|Tenacious Panopt', '291|Ascended Panopt'], 2178: ['291|Ascended Lucani'] };
 export const dropCampNpc = M => {
   for (const z of Z) { if (M.nms && M.nms[z]) M.nms[z] = M.nms[z].filter(n => !ALLY.has(n)); if (M.nmInfo) for (const n of ALLY) delete M.nmInfo[z + '|' + n]; }
   // Macro Test：装備やマクロを試すための、倒せないカーディアン（用語辞典 39398・FFXIclopedia「Macro Test」）。何者かを src/nmhand.json の文で出すため、印を付ける（2026-12-27）
