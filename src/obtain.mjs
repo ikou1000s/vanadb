@@ -181,6 +181,10 @@ export function makeObtain(ctx) {
   // 店の名前の下の「Closed on …day」は読む時に落とす（休みは2014年6月に無くなった・12/26）
   const f = path.join(ROOT, 'src', 'obtain.json');
   const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/<br\s*\/?>\s*Closed on \w+day/gi, '')) : {};
+  // アンバスケードの必要ポイント：外のウィキが2025年3月より前の数のままの物を、公式（フォーラム 62527・2025/3/10）の数に直す。[前, 後]、後が空なら行を出さない（マターの累計は公式に数が無い）
+  const AMB = { 9270: [['1000, limit', '300, limit']], 9271: [['1000, limit', '300, limit']], 9785: [['*800 [[Hallmarks]]', '*1,200 [[Hallmarks]]'], ['*1,200 [[Total Hallmarks]]', '']], 9937: [['1,200', '750']], 9939: [['*400 [[Hallmarks]]', '*600 [[Hallmarks]]'], ['*600 [[Total', '*640 [[Total']], 9942: [['130 [[Total', '120 [[Total']] }, ambFixed = new Set();
+  for (const [id, fx] of Object.entries(AMB)) for (const sec of data[id] || []) sec[1] = sec[1].map(l => { for (const [x, y] of fx) if (l.includes(x)) { ambFixed.add(+id); return y && l.replace(x, y); } return l; }).filter(Boolean);
+  if (ambFixed.size < Object.keys(AMB).length) console.log('アンバスケードの必要ポイントの直し：当たらない品がある（ウィキが直ったら外す）', Object.keys(AMB).filter(k => !ambFixed.has(+k)).join('・'));
   const trF = path.join(ROOT, 'src', 'obtain_ja.json');
   const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};
   let trHit = 0, trAll = 0;
@@ -596,7 +600,7 @@ export function makeObtain(ctx) {
       return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(wkClean(x))}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
-    const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）</p>`;
+    const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${ambFixed.has(+id) ? '。必要なポイントは、2025年3月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}`;
   };
   const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && !/^Updated/i.test(h.trim()) && head(h)).filter(Boolean))] : []; };
