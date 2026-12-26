@@ -105,7 +105,59 @@ import { roeRewardIds } from './roelist.mjs';
 const ROE_IDS = roeRewardIds();
 // 出す直前に、残った決まり文句を日本語にする（2026-12-26）。フェイスゲットキャンペーンは2025年2月が最後（用語辞典 31577 の実施一覧とBG-Wiki。2025年4月からはログインキャンペーンで数種類ずつ）。
 // 再開の告知が出たら、下の「2025年2月が最後」を直す
-const late = x => x.replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後。今はログインキャンペーンの交換品に数種類ずつ出る）')
+// 終わった催しの名前（2026-12-26）。日本語名と年は用語辞典で英語名か開催期間が合った物だけ（19136 ノマドモグボナンザの開催履歴・27854・30136・27841・6584・6586・1161・10349・29650・30118・37145・37982・36922・28980）。
+// 毎年ある催しは年だけ、1回きりの物は「（◯年に終了）」。名前を確かめられない物（Fan Festival など）は英語名のまま
+const OLD_EV = { 'mog bonanza homecoming': 'おかえり！モグボナンザ（2013年に終了）', 'moggy new year bonanza 2011': '初夢モグボナンザ2011', 'summerfest 2004': '夏祭り（2004年に終了。翌年からは「あますず祭り」）',
+  'azimuth circle': 'アジマスサークル（2005年に終了）', 'azimuth circle ii': 'アジマスサークルII（2006年に終了）', 'three-day-only campaign': '11周年記念特別キャンペーン（2014年に終了）', 'premium mooblin battle': 'プレミアムモグゴブバトル（2018年に終了）',
+  'anniversary mmo collaboration': 'アニバーサリー企画 コラボレーションイベント（不定期）', 'dragon quest x online crossover': '「ドラゴンクエストX」コラボレーションイベント（第1弾・2014年1月に終了）', 'dragon quest x online crossover ii': '「ドラゴンクエストX」コラボレーションイベント（第2弾・2014年）',
+  'final fantasy xiv: a realm reborn crossover': '「ファイナルファンタジーXIV」コラボレーションイベント（第1弾・2014年1月に終了）', 'final fantasy xiv: a realm reborn crossover ii': '「ファイナルファンタジーXIV」コラボレーションイベント（第2弾・2014年）',
+  'mandragora mania': 'マンドラ★', 'mandragora mania 2020': 'マンドラ★（2020年の催し）', 'mandragora mania 2021': 'マンドラ★（2021年の催し）', 'adoulin dial campaign': 'アドゥリンダイヤルキャンペーン', 'wanted dial campaign': 'ウォンテッドダイヤルキャンペーン',
+  'my favourite npc screenshot campaign': '推しNPCスクリーンショットキャンペーン', 'remembrance screenshot campaign': '想い出スクリーンショットキャンペーン', 'blazing buffaloes screenshot campaign': 'ブレイジングバッファロー スクリーンショットキャンペーン',
+  // 36922 の募集の時期か、記事の英語名（37013・37651）で合わせた物
+  'all dolled up screenshot campaign': '〇〇なひなまつり スクリーンショットキャンペーン（2018年に終了）', "welcome back to vana'diel screenshot campaign": 'ナウいヴァナ スクリーンショットキャンペーン', "reunion in vana'diel screenshot campaign": '出会いと絆のスクリーンショットキャンペーン', "vana'diel's monstar screenshot campaign": '推しモン！スクリーンショットキャンペーン（2019年に終了）', "destination vana'diel screenshot campaign": 'えいっ！プリる！ スクリーンショットキャンペーン',
+  'go all to pieces—the mog tablet quest unearthed! 2009': 'オーパーツ！？ モグタブレットを探せ！（2009年に終了）', 'the green festival': 'グリーンフェスティバル', 'green festival': 'グリーンフェスティバル' };
+// 見出し（催しの種類）
+const EV_HEAD = { 'live event': 'ファンの催し', 'code redemption': '特典コード', 'social media event': 'SNSの催し', 'collaboration event': 'コラボの催し', 'physical goods bonus': '商品の特典', 'square-enix account sign-up promotion': 'アカウント移行の特典', '10th anniversary concert': '10周年コンサート', "17th vana'versary": '17周年の催し',
+  'special promotion': '特別な特典', 'recurring campaigns': 'くり返し行われるキャンペーン', 'adventurer support campaigns': '冒険者の応援キャンペーン', 'content campaigns': 'コンテンツのキャンペーン', 'pictlogica event': 'ピクトロジカのイベント', 'mog gardens campaign': 'モグガーデンキャンペーン', 'shield design contest': 'シールドデザインコンテスト' };
+const oldEv = t0 => {
+  const t = String(t0 || '').replace(/_/g, ' ').replace(/#.*$/, '').replace(/\s*\/?\s*guide$/i, '').replace(/ details$/i, '').trim(); let m;
+  if (OLD_EV[t.toLowerCase()]) return OLD_EV[t.toLowerCase()];
+  if ((m = /^nomad mog bonanza (2010|2012)$/i.exec(t))) return `ノマドモグボナンザ（${m[1]}年の回・終了）`;
+  if ((m = /^nomad mog bonanza (\d{4})$/i.exec(t))) return `ノマドモグボナンザ（${m[1]}年の回）`;
+  if ((m = /^(\d+)(?:st|nd|rd|th) vana'versary nomad mog bonanza (\d{4})$/i.exec(t))) return `${m[1]}周年記念ノマドモグボナンザ（${m[2]}年）`;
+  if ((m = /^i dream of mog bonanza (2014|2015|2017|2018|2019|2020)$/i.exec(t))) return '初夢モグボナンザ' + m[1];
+  if ((m = /^adventurer appreciation campaigns?(?: (\d{4}))?$/i.exec(t))) return '冒険者さんありがとうキャンペーン' + (m[1] ? `（${m[1]}年）` : '');
+  // 第1回＝2013年7月〜第12回＝2014年6月、通算13回目からは「2014年7月ログインキャンペーン」の形（用語辞典 28980・31580。月に1回ずつ）
+  if ((m = /^repeat login campaign no\. ?(\d+)(?: prizes)?$/i.exec(t)) && +m[1] >= 1 && +m[1] <= 24) { const n = +m[1] + 5; if (+m[1] > 12) return `${2013 + Math.floor(n / 12)}年${n % 12 + 1}月ログインキャンペーン`; return `第${+m[1]}回継続ログインキャンペーン（${2013 + Math.floor(n / 12)}年${n % 12 + 1}月）`; }
+  return '';
+};
+const MON_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const monN = m => MON_EN.indexOf(m.toLowerCase()) + 1;
+const MON_RE = 'January|February|March|April|May|June|July|August|September|October|November|December';
+// リンクになっていない所（文の中・見出し）に残った催しの名前
+const FEST = { 'Starlight Celebration': '星芒祭', 'Sunbreeze Festival': 'あますず祭り', 'Harvest Festival': 'ハロウィン', 'Happy New Year': '謹賀新年', 'Blazing Buffaloes': 'ブレイジングバッファロー', 'Doll Festival': 'ひなまつり', 'Sunshine Seekers?': 'サンシャインシーカー' };
+const lateEv = x => (oldEv(x) || EV_HEAD[x.toLowerCase()] || x)
+  .replace(/(（\d{4}年）)\s*\/?\s*Guide$/, '$1')
+  .replace(new RegExp('^(' + MON_RE + '|Febuary) (\\d{4}) Repeat Login Campaign$', 'i'), (m, a, y) => `${y}年${monN(a) || 2}月ログインキャンペーン`).replace(new RegExp('^Repeat Login Campaign (' + MON_RE + ') (\\d{4})$', 'i'), (m, a, y) => { const n = (+y - 2013) * 12 + monN(a) - 6; return oldEv('Repeat Login Campaign No. ' + n) || m; })
+  .replace(new RegExp('\\((' + MON_RE + ') (\\d{1,2}), (\\d{4}) to (' + MON_RE + ') (\\d{1,2}), (\\d{4})\\):? ?', 'g'), (m, a, d, y, b, e, z) => `（${y}年${monN(a)}月${d}日〜${z}年${monN(b)}月${e}日）`)
+  .replace(new RegExp(' ?\\((' + MON_RE + ') (\\d{4})\\)', 'g'), (m, a, y) => `（${y}年${monN(a)}月）`).replace(/（(\d{1,2})月(\d{4})）/g, '（$2年$1月）')
+  .replace(new RegExp('^(' + MON_RE + ') (\\d{4})(?=に追加された)'), (m, a, y) => `${y}年${monN(a)}月`)
+  .replace(/^Doll Festival 2007\/Fan Art Contest$/, 'ひなまつり（2007年）のファンアートコンテスト').replace(/^The 7th Anniversary Fan Art Contest$/, '7周年のファンアートコンテスト').replace(/Valentione's Day Mog House Decoration Contest/, 'ヴァレンティオン・デーのモグハウスデコレーションコンテスト')
+  .replace(new RegExp('\\b(?:The )?(' + Object.keys(FEST).join('|') + ')(?: (\\d{4})\\b| \\((\\d{4})\\)|(?![\\w ]))(?! (?:Event Moogle|Celebration))', 'g'), (m, a, y, z) => (FEST[a] || FEST['Sunshine Seekers?']) + (y || z ? `（${y || z}年）` : ''))
+  .replace(/^2026 version of the event(?=の)/, '2026年の同じ催し').replace(/Mog Gardens Campaign Flotsam/, 'モグガーデンキャンペーンの漂着物').replace(/VanaFest(?:a)? (20\d\d)/g, 'ヴァナ★フェス$1（$1年に終了）').replace(/^Mog Bonanza 2010$/, 'モグボナンザ（2010年）').replace(/^Nomad Mog Bonanza(?=（)/, 'ノマドモグボナンザ')
+  .replace(/\(Obtain from Superheroine Stage Show\)/, '（アイドル戦士ミュモル★ヒロインショーでもらえる）').replace(/^✝ Only during the Pictlogica Final Fantasy Collaboration event\.$/, '✝ 「ピクトロジカ ファイナルファンタジー」とのコラボイベントの間だけ（2017年11月が最後）')
+  .replace(/^Round One: ?/, '第1回：').replace(/^第(\d+)回 and 第/, '第$1回と第').replace(/キャンペーンs$/, 'キャンペーン').replace(/^(.+（\d{4}年）) \(\1\)$/, '$1').replace(/（(\d{4})年）〜現在$/, '（$1年〜現在）').replace(/（(\d{4})年） \+：/, '（$1年から）：').replace(/キャンペーン \((\d{4})\)$/, 'キャンペーン（$1年）')
+  .replace(/^(あますず祭り（\d{4}年）)'s Street Shop Mini-Games &amp; Goldfishing Mini-Game» .*$/, '$1の露店のミニゲームと金魚すくい：')
+  .replace(/アジマスサークル（2005年に終了） II 2005/g, 'アジマスサークル（2005年に終了）').replace(/アジマスサークル（2005年に終了） II 2006/g, 'アジマスサークルII（2006年に終了）')
+  .replace(new RegExp('\\b(' + MON_RE + ') (\\d{4}) Version Update\\b', 'gi'), (m, a, y) => `${y}年${monN(a)}月のバージョンアップ`)
+  .replace(new RegExp('^(' + MON_RE + ') (\\d{4}) Login Points$', 'i'), (m, a, y) => `${y}年${monN(a)}月のログインポイント`)
+  .replace(/Final Fantasy XI Fan Festival (\d{4})/g, 'Final Fantasy XI Fan Festival $1（$1年に終了した海外の催し）')
+  .replace(/Special FINAL FANTASY XI Eleventh Anniversary Campaign/g, '11周年記念特別キャンペーン（2014年に終了）')
+  .replace(/Eleventh Vana'versary Mog Bonanza/g, '11周年記念モグボナンザ（2013年に終了）').replace(/Mog Bonanza Homecoming 2013/g, 'おかえり！モグボナンザ（2013年に終了）').replace(/Nomad Mog Bonanza ?2010(?!年)/g, 'ノマドモグボナンザ（2010年の回・終了）')
+  .replace(/Adventurer Appreciation Campaigns? (\d{4})/g, '冒険者さんありがとうキャンペーン（$1年）').replace(/Adventurer Appreciation Campaigns?/g, '冒険者さんありがとうキャンペーン')
+  .replace(/Pumpkin Hunt Screenshot Campoaign \((\d{4})\)/g, 'カボチャを探そう！スクリーンショットキャンペーン（$1年）').replace(/Pumpkin Hunt Screenshot Campaign/g, 'カボチャを探そう！スクリーンショットキャンペーン').replace(/Blazing Buffaloes Screenshot Campaign/g, 'ブレイジングバッファロー スクリーンショットキャンペーン')
+  .replace(/^Screenshot (?:Campaigns?|Competition)$/, 'スクリーンショットキャンペーン');
+const late = x0 => lateEv(x0).replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後。今はログインキャンペーンの交換品に数種類ずつ出る）')
   .replace(/\(Alter Ego Extravaganza(?: Set [AB])? only\)/g, '（フェイスゲットキャンペーンの間だけだった）').replace(/Alter Ego Extravaganzas?/g, 'フェイスゲットキャンペーン（2025年2月が最後）')
   .replace(/^Price: ?Varies(?: greatly)?$/i, '値段：まちまち').replace(/^Price: ?/, '値段：').replace(/^Varies ・ Many locations ・ Conquest Overseer$/, '各地のガード');
 export function makeObtain(ctx) {
@@ -131,7 +183,7 @@ export function makeObtain(ctx) {
   const zget = name => zget0(name) || (/ [ab]?\d{2,4}$/i.test(String(name).trim()) && zget0(String(name).trim().replace(/ ([ab]?\d{2,4})$/i, ' #$1'))) || (/delkfutt tower/i.test(name) && zget0(String(name).replace(/delkfutt tower/i, "Delkfutt's Tower"))) || undefined;
   // 「December 2025 Login Campaign」→「2025年12月ログインキャンペーン」（FF11用語辞典の記事名の書き方。12/4）
   const MON = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
-  const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
+  const camp = t => { const m = /^([a-z]+) (\d{4}) login campaign(?: prizes)?$/i.exec(String(t).trim()); const i = m ? MON.indexOf(m[1].toLowerCase()) : -1; return i < 0 ? '' : `${m[2]}年${i + 1}月ログインキャンペーン`; };
   // 季節のイベント（用語辞典 6585 あますず祭り/Sunbreeze Festival・6588 星芒祭・12433 銀河祭）。「Sunbreeze Festival 2007」→「あますず祭り（2007年）」（12/4）
   // 続き（同日）：4924 練武祭/Feast of Swords・6089 ひなまつり/Doll Festival・6581 エッグハント/Egg Hunt・3737 ハロウィン（36766 の英語名 Spooktacular Harvest Festival）
   // モグガーデンの採集場所（用語辞典 29185 畑/Garden Furrow・29187 木立/Arboreal Grove・29186 鉱脈/Mineral Vein・29190 仕掛け網/Coastal Fishing Net。池と同じ言い方。12/4 08:1x）
@@ -161,7 +213,7 @@ export function makeObtain(ctx) {
     'dominion notes': 'ドミニオン札',
     // 曜日と天候（12/24。訳の文の中の {N} に英語のまま出ていた）
     'firesday': '火曜日', 'earthsday': '土曜日', 'watersday': '水曜日', 'windsday': '風曜日', 'iceday': '氷曜日', 'lightningday': '雷曜日', 'lightningsday': '雷曜日', 'lightsday': '光曜日', 'darksday': '闇曜日', 'weather': '天候' };
-  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年', "valentione's day": 'ヴァレンティオン・デー' };
+  const EVT = { 'sunbreeze festival': 'あますず祭り', 'starlight celebration': '星芒祭', 'celestial nights': '銀河祭', 'feast of swords': '練武祭', 'doll festival': 'ひなまつり', 'egg hunt egg-stravaganza': 'エッグハント', 'harvest festival': 'ハロウィン', 'happy new year': '謹賀新年', "valentione's day": 'ヴァレンティオン・デー', 'the doll festival': 'ひなまつり', 'blazing buffaloes': 'ブレイジングバッファロー' };
   // 「Dominion Op 05 (Altepa)」→「ドミニオンオプス No.5～アルテパ編」（用語辞典 22607：コンプリートリストに「ドミニオンオプス No.X～○○編」で載る。12/4）。用語辞典 32580 謹賀新年/Happy New Year も上の EVT に
   const DOM = { 'altepa': 'アルテパ', 'grauberg': 'グロウベルグ', 'uleguerand': 'ウルガラン', 'uleguerand range': 'ウルガラン' };
   const dom = t => { const m = /^dominion op (\d+) \((.+)\)$/i.exec(String(t).trim()); const z = m && DOM[low(m[2])]; return z ? `ドミニオンオプス No.${+m[1]}～${z}編` : ''; };
@@ -208,6 +260,18 @@ export function makeObtain(ctx) {
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;
     if (text && evt(t)) { const y = /^(\d{4})$/.exec(text.trim()); if (y) return y[1] + '年'; if (/^beyond$/i.test(text.trim())) return 'その後のイベントでも'; } // 「[[Valentione's Day 2007|2007]]」は年だけ（12/24）
+    if (/\/\s*guide$|\dguide$/i.test(t) && !(text && oldEv(text))) { // 催しの案内のページ（「Starlight Celebration 2011/Guide」）：見せる文字の方の名前と年で出す
+      const e = evt(String(text || t).replace(/\s*\/?\s*guide$/i, '')); if (e) return esc(e); if (text) return esc(text);
+    }
+    { // 終わった催し（oldEv）。見せる文字が年・月だけの物は年・月だけ、催しの名前の物は名前で
+      const tx = (text || t).trim(), oe = oldEv(t), ym = /^([a-z]{3})[a-z]* (\d{4})$/i.exec(tx), mi = ym ? MON.findIndex(x => x.startsWith(low(ym[1]))) : -1;
+      if (oe && /^\d{4}$/.test(tx)) return tx + '年';
+      if (oe && /^beyond$/i.test(tx)) return 'その後のイベントでも';
+      if (oe && mi >= 0) return `${ym[2]}年${mi + 1}月`;
+      const o2 = oldEv(tx) || (/login campaign/i.test(tx) || low(tx) === low(t) ? oe : ''); if (o2) return esc(o2);
+      const rd = /^seasonal event items return/i.test(t) && /^(?:rounds? )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)$/i.exec(tx);
+      if (rd) return `第${/^\d/.test(rd[1]) ? rd[1] : ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'].indexOf(low(rd[1])) + 1}回`;
+    }
     const c = camp(t) || evt(t) || dom(t) || nomad(t); if (c) return esc(c);
     // 「Mog Bonanza 2018」「Mog Bonanza 2018-2」（ウィキのページ名。-2 はその年の2回目。12/24）
     const mb = /^mog bonanza (\d{4})(-2)?$/i.exec(t); if (mb && (!text || low(text) === low(t))) return esc(`モグボナンザ（${mb[1]}年${mb[2] ? '・2回目' : ''}）`);
