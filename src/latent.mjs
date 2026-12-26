@@ -30,9 +30,9 @@ export function latentText(id, ps, ctx) {
   const list = f => [...new Set(ps.map(f).filter(Boolean))].join('・');
   const pet = x => PET[x] || (ctx.pet && ctx.pet(x)) || `ペット#${x}`;
   switch (id) {
-    case 0: return many ? `HPが${hi}%以下（減るほど強くなる）` : `HPが${p}%以下`;
+    case 0: return many ? `HPが${hi}%以下（減るほど強くなる）` : p >= 100 ? 'ダメージを受けた時' : `HPが${p}%以下`; // 100%以下＝いつでも満たす値（ビガイルカラー。ゲームの説明文は「被ダメージ時」）
     case 1: return `HPが${p}%より多い`;
-    case 2: return `HPが${hi}%以下でTPが1000未満`;
+    case 2: return `HPが${hi === 76 ? '75' : hi}%以下でTPが1000未満`; // 76＝「76%未満」（ソーサラーリング。FFXIclopedia は < 76%）
     case 3: return `HPが${p}%より多くTPが1000以上`;
     case 4: return `MPが${hi}%以下`;
     case 5: return `MPが${p}未満`;

@@ -71,7 +71,7 @@ export function writeAugStat(ctx) {
 <p id="acount" class="count"></p><div id="alist" class="tbl foods"><div class="r h"><div class="c-n">性能</div><div class="c-fx">一番大きい装備（IL119・Lv99から5つ）</div></div>${top}</div>
 <p class="more"><button id="amore" hidden>もっと見る</button></p>
 <noscript><p>絞り込みにはJavaScriptが要ります。</p></noscript>
-<p class="note">Type A〜Dのように型を選ぶ装備や、候補の中からランダムに付く装備は、その性能が一番大きくなる時の値です（ほかの性能と一緒に付くとは限りません）。STRなどは「ALLBP」（全部の能力）で付く装備もあります。メイジャンの試練・アビセアの箱・レリック装束の分と、値を確かめられていない物は入れていません（<a href="${BASE}augment.html">オーグメント一覧</a>にあります）。元データは、それぞれの装備のページに書いています。</p></main><script src="${BASE}augstat.js?v=${VER['augstat.js']}"></script>` + foot;
+<p class="note">Type A〜Dのように型を選ぶ装備や、候補の中からランダムに付く装備は、その性能が一番大きくなる時の値です（ほかの性能と一緒に付くとは限りません）。STRなどは「ALLBP」（全部の能力）で付く装備もあります。メイジャンの試練・アビセアの箱・レリック装束の分と、値を確かめられていない物は入れていません（<a href="${BASE}augment.html">オーグメント一覧</a>にあります）。「+10」と「+10%」が混ざるのは、元の資料に%が書かれているかどうかの違いです。元データは、それぞれの装備のページに書いています。</p></main><script src="${BASE}augstat.js?v=${VER['augstat.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'augstat.html'), html);
   return { count: ids.length, stats: stats.length, urls: [`${ORIGIN}/augstat.html`], tile: tile(`${BASE}augstat.html`, 'オーグメントの性能から探す', ids.length, '逆', 'ex hot') };
 }

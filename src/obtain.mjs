@@ -11,6 +11,7 @@ import { readLua } from './lua.mjs';
 import { enIndex } from './itemkey.mjs';
 
 const HEAD = {
+  "17th vana'versary": '17周年の催し', 'physical goods bonus': '商品の特典', '10th anniversary concert': '10周年のコンサート', 'adoulin ring upgrade': 'アドゥリンの指輪の強化',
   'odyssey': 'オデシー', 'sortie': 'ソーティ', 'ambuscade': 'アンバスケード', 'omen': 'オーメン', 'dynamis': 'デュナミス', 'dynamis - divergence': 'デュナミス-ダイバージェンス', 'dynamis divergence': 'デュナミス-ダイバージェンス',
   'adventurer gratitude campaign': '冒険者さん大感謝キャンペーン', 'anniversary events': '周年の催し', 'mog bonanza': 'モグボナンザ', 'high-tier mission battlefields': '上位ミッションバトルフィールド', 'high-tier battlefields': '上位バトルフィールド', 'unity concord': 'ユニティ', 'unity': 'ユニティ', 'unity wanted battles': 'ユニティ・ウォンテッド',
   'sparks': 'スパークス', 'sparks of eminence': 'スパークス', 'records of eminence': 'エミネンス・レコード', 'domain invasion': 'ドメインベージョン', 'geas fete': 'ギアスフェット', 'escha': 'エスカ', 'reisenjima': '醴泉島',
@@ -127,6 +128,7 @@ const OLD_EV = { 'mog bonanza homecoming': 'おかえり！モグボナンザ（
 const EV_HEAD = { 'live event': 'ファンの催し', 'code redemption': '特典コード', 'social media event': 'SNSの催し', 'collaboration event': 'コラボの催し', 'physical goods bonus': '商品の特典', 'square-enix account sign-up promotion': 'アカウント移行の特典', '10th anniversary concert': '10周年コンサート', "17th vana'versary": '17周年の催し',
   'special promotion': '特別な特典', 'recurring campaigns': 'くり返し行われるキャンペーン', 'adventurer support campaigns': '冒険者の応援キャンペーン', 'content campaigns': 'コンテンツのキャンペーン', 'pictlogica event': 'ピクトロジカのイベント', 'mog gardens campaign': 'モグガーデンキャンペーン', 'shield design contest': 'シールドデザインコンテスト' };
 const oldEv = t0 => {
+  { const y = /^(\d+)(?:st|nd|rd|th) vana'versary$/i.exec(String(t0 || '').trim()); if (y) return `${y[1]}周年の催し`; }
   const t = String(t0 || '').replace(/_/g, ' ').replace(/#.*$/, '').replace(/\s*\/?\s*guide$/i, '').replace(/ details$/i, '').trim(); let m;
   if (OLD_EV[t.toLowerCase()]) return OLD_EV[t.toLowerCase()];
   if ((m = /^nomad mog bonanza (2010|2012)$/i.exec(t))) return `ノマドモグボナンザ（${m[1]}年の回・終了）`;

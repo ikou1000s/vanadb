@@ -19,7 +19,7 @@ export function writeAbyssea({ SITE, DATA, ROOT, items, hasPage, mobName, head, 
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › アビセアNMの一覧</p><h1>アビセアNMの一覧 <span class="cnt">${L.length}体</span></h1>
 <p class="lead">アビセアの9つのエリアのNMです。どうすれば出て、何が手に入るかを並べました。だいじなものをくれるNMを押すと、その前に倒すNMへ飛べます。</p>
 <nav class="bands secnav">${zs.map(z => `<a href="#z${z}">${esc(zj(z).replace('アビセア-', ''))}<span>${L.filter(x => x.z === z).length}</span></a>`).join('')}</nav>
-<h2 id="rule" data-a="アビセアNMの出し方・アビセアのトリガー・アビセアのだいじなもの">NMの出し方は3つ</h2>
+<h2 id="rule" data-a="アビセアNMの出し方・アビセアのトリガー・アビセアのだいじなもの">NMの出し方は4つ</h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">種類</div><div class="c-fx">出し方</div></div>${qa('時間で出るNM', '決まった場所に、時間がたつと出ます。待ち時間は10分から30分ほどです。')}${qa('品を渡すNM', 'ふつうの敵やNMが落とす品を、“???”に渡します。“???”は、1分ほどでまた出ます。')}${qa('だいじなものが要るNM', '下のNMを倒してもらっただいじなものをそろえて、“???”を調べます。出す人が1人で全部持っている必要があります。強いNMほど、この形です。')}${qa('ジェイドで出すNM', '「三日月形の無色のジェイド」を持って座って休むと、いる場所の手がかりが出ます。その近くで休むとNMが出ます。“???”は使いません。')}</div>
 <h2 id="list">NMの一覧</h2>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="abl" placeholder="名前・渡す品・装備・アートマで絞る（例：Briareus）"></div>

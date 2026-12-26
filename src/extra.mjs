@@ -133,9 +133,8 @@ export function writeExtra(ctx) {
 ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開しているデータ（消せるか・ワルツで治るか・ディスペルで消えるか）と名前からの目安です。</p>' : ''}`);
 
   // モンスターの技（検索できる一覧）
-  const mab = load('monster_abilities').sort((a, b) => a.id - b.id);
-  counts.mab = mab.length;
-  const MFX = mobSkillFx(mab, (fs.existsSync(lsbF) && JSON.parse(fs.readFileSync(lsbF, 'utf8')).mabFam) || null), mfxN = mab.filter(t => MFX[t.id]).length; // どうなるか（src/mobskill.mjs）
+  const mabAll = load('monster_abilities').sort((a, b) => a.id - b.id);
+  const MFX = mobSkillFx(mabAll, (fs.existsSync(lsbF) && JSON.parse(fs.readFileSync(lsbF, 'utf8')).mabFam) || null); // どうなるか（src/mobskill.mjs）
   // 使うモンスターの系統（fetch_lsb.mjs の mabFam。日本語名は src/mob_families.json、無い物は英語のまま）
   const lsbAll = fs.existsSync(lsbF) ? JSON.parse(fs.readFileSync(lsbF, 'utf8')) : {};
   // 技 → 使うNM（系統から分からない技だけに出す）。[名前, エリア番号]
@@ -147,8 +146,12 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   const FJ = JSON.parse(fs.readFileSync(new URL('./mob_families.json', import.meta.url), 'utf8'));
   const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
   const famJa = f => { const k = (lsbAll.famName || {})[f] || ''; return FJ.fam[k] || enName(k); };
-  const ecoJa = f => { const k = (lsbAll.famEco || {})[f] || ''; return FJ.eco[k] || enName(k); };
+  const ecoJa = f => { const k = (lsbAll.famEco || {})[f] || ''; return FJ.eco[k] || 'その他'; }; // 建造物・人造物など、日本語の大分類名が確かめられない物
   const famsOf = t => (mabFam && mabFam[t.id] ? mabFam[t.id].slice().sort((a, b) => famJa(a).localeCompare(famJa(b), 'ja')) : []);
+  // 名前・効果・使う種族が全部同じ技（番号だけが違う物）は1つにまとめる（2026-12-27）
+  const mabSeen = new Set(), mab = mabAll.filter(t => { const k = [t.ja, t.en, MFX[t.id] || '', famsOf(t).map(famJa).join('・'), nmCell(t.id)].join('|'); return mabSeen.has(k) ? false : mabSeen.add(k); });
+  counts.mab = mab.length;
+  const mfxN = mab.filter(t => MFX[t.id]).length;
   const famCount = new Map(); if (mabFam) for (const t of mab) for (const f of famsOf(t)) famCount.set(f, (famCount.get(f) || 0) + 1);
   const ecoGroups = new Map(); for (const f of famCount.keys()) { const e = ecoJa(f); if (!ecoGroups.has(e)) ecoGroups.set(e, []); ecoGroups.get(e).push(f); }
   const famPick = mabFam ? `<div class="row"><label>種族</label><select class="fampick" onchange="var i=document.querySelector('.tfilter[data-for=ma]');i.value=this.value;i.dispatchEvent(new Event('input'))"><option value="">すべて</option>${[...ecoGroups].sort((a, b) => a[0].localeCompare(b[0], 'ja')).map(([e, fs2]) => `<optgroup label="${esc(e)}">${fs2.sort((a, b) => famJa(a).localeCompare(famJa(b), 'ja')).map(f => `<option value="${esc(famJa(f))}">${esc(famJa(f))}（${famCount.get(f)}）</option>`).join('')}</optgroup>`).join('')}</select></div>` : '';

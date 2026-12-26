@@ -1,7 +1,7 @@
 // ジョブ専用装束（AF＝アーティファクト・レリック装束・エンピリアン装束）→ jobsets.html
 // 装束の名前は FF11用語辞典の「アーティファクト」「レリック装束」「エンピリアン装束」の記事の一覧（ジョブごとの旧版・IL版の装束名）から取り、
 // その名前で始まる、そのジョブ専用の頭・胴・両手・両脚・両足をゲームのデータ（items.lua）から拾った（2026-12-07 クロド・data/jobsets.json）。
-// 強化した物（+1〜+4）は英語名「元の名前 +N」で束ねた。日本語名は「ＰＭマスク+2」のように略される。
+// 強化した物（+1〜+4）は英語名「元の名前 +N」で束ね（tools/jobsets/make.mjs）、略し方が違う物は番号の並びで足した（tools/jobsets/fill.mjs）。日本語名は「ＰＭマスク+2」のように略される。
 // 「AF」「アーティファクト」「レリック装束」「エンピ装束」で検索して0件だったのを埋める入口のページ。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,7 +45,7 @@ export function writeJobsets(ctx) {
 <p class="same">${CATS.map(([k, t]) => `<a href="#${k}">${esc(t)}</a>`).join('')}</p>
 ${secs.join('\n')}
 <h2>関連</h2><p class="same"><a href="${BASE}rema.html">レリック・ミシック・エンピリアンなどの武器</a><a href="${BASE}odyssey.html">オデシーの装備</a></p>
-<p class="note">装束の名前は「FF11用語辞典」の各装束の記事の一覧を参考に、その名前で始まるジョブ専用の防具をゲームのデータから拾っています。強化した物（+1〜+4）は英語名で束ねているため、英語名の略し方が違う物は、ここに出ていないことがあります。</p>
+<p class="note">装束の名前は「FF11用語辞典」の各装束の記事の一覧を参考に、その名前で始まるジョブ専用の防具をゲームのデータから拾っています。強化した物（+1〜+4）は、英語名と、部位・ジョブ・段階が同じかどうかで束ねています。</p>
 </main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count, ids };

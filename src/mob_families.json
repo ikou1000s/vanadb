@@ -5,7 +5,7 @@
     "demon": "デーモン", "dragon": "ドラゴン", "elemental": "エレメンタル", "humanoid": "人", "lizard": "リザード",
     "plantoid": "プラントイド", "undead": "アンデッド", "vermin": "ヴァーミン"
   },
-  "fam": {
+  "fam": {"greater_bird":"ロック","statue":"石像",
     "botuli": "ボトゥリ", "flan": "フラン", "hecteyes": "ヘクトアイズ", "leech": "リーチ", "sandworm": "サンドウォーム", "slime": "スライム", "slug": "スラッグ", "worm": "ワーム",
     "crab": "クラブ", "orobon": "オロボン", "pugil": "プギル", "rockfin": "ロックフィン", "sea_monk": "頭足",
     "bomb": "ボム", "cluster": "クラスター", "evil_weapon": "イビルウェポン", "golem": "ゴーレム", "khimaira": "キマイラ", "mimic": "ミミック", "spheroid": "スフィアロイド",
@@ -32,5 +32,5 @@
     "orcish_warmachine": "オークの戦闘機械", "flock_bat": "コウモリ（編隊）", "bugbear": "バグベア"
   },
   "_alias": "名前をゲーム内の呼び名（品「◯◯の知識I」）に直した系統の、前の呼び名。検索で前の呼び名でも出すため（2026-12-25）",
-  "alias": {"sea_monk":"シーモンク","marid":"マリド","rabbit":"ラビット","ram":"ラム","sheep":"シープ","tiger":"タイガー","bat":"バット","bird":"バード","hippogryph":"ヒポグリフ","lizard":"リザード","funguar":"フングール","treant":"トレント","bee":"ビー","beetle":"ビートル","scorpion":"スコーピオン","amphiptere":"アンフィプテール","hydra":"ヒドラ","wyrm":"ワイアーム","gigas":"巨人","sapling":"若木","hound":"屍犬","greater_bird":"ロック"}
+  "alias": {"sea_monk":"シーモンク","marid":"マリド","rabbit":"ラビット","ram":"ラム","sheep":"シープ","tiger":"タイガー","bat":"バット","bird":"バード","hippogryph":"ヒポグリフ","lizard":"リザード","funguar":"フングール","treant":"トレント","bee":"ビー","beetle":"ビートル","scorpion":"スコーピオン","amphiptere":"アンフィプテール","hydra":"ヒドラ","wyrm":"ワイアーム","gigas":"巨人","sapling":"若木","hound":"屍犬"}
 }
