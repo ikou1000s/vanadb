@@ -9,4 +9,5 @@ const st = s => s.replace(/\s*\([^)]*\)\s*$/, '').replace(/[’`]/g, "'").trim()
 for (const t of [...Object.keys(J('src/wiki_nms.json')), ...Object.keys(J(process.argv[2])).filter(k => /^[\x20-\x7e’]+$/.test(k))].map(st)) if (t.includes("'") && !T.has(t.replace(/'/g, ''))) T.set(t.replace(/'/g, ''), t);
 const out = {}; for (const n of names) if (!n.includes("'") && T.has(n)) out[n] = T.get(n);
 for (const x of J('src/nmcontent.json')) if (x.t === 'pet' && !out[x.en] && x.en.startsWith(x.by + 's ')) out[x.en] = x.by + "'s " + x.en.slice(x.by.length + 2); // 手下（Muuts Sacrifice → Muut's Sacrifice）
+Object.assign(out, { 'Demons Elemental': "Demon's Elemental", 'Friars Lantern': "Friar's Lantern", 'Friars Lantern Grow': "Friar's Lantern", 'Will-o-the-Wisp': "Will-o'-the-Wisp", 'Will-o-the-Wykes': "Will-o'-the-Wykes" }); // 索引に無い4つ（FFXIclopedia の記事名・2026-12-27）
 const s = Object.fromEntries(Object.entries(out).sort((a, b) => a[0].localeCompare(b[0]))); fs.writeFileSync('src/mob_apos.json', JSON.stringify(s, null, 1) + '\n'); console.log('直す名前', Object.keys(s).length, '／', names.size);

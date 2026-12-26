@@ -48,7 +48,10 @@ out.nmInfo = {};
 const arr = s => (s || '').replace(/[[\]]/g, '').split(',').map(x => x.trim()).filter(Boolean);
 // ふつうの敵（NM・催し・戦闘用のエリアだけの敵を除く）：fams[系統][エリア番号] = [[名前, 最低Lv, 最高Lv, 技の組の名前], …]。famSk＝技の組の名前 → 技の番号（mob/◯◯.html と青魔法のページ用・2026-12-25）
 out.fams = {}; out.famSk = {};
-function famsOf(tp, zid, allLv) {
+// 離れた群に分ける（間が10より空いたら別の群）
+const lvGroups = l => l.slice().sort((a, b) => a[0] - b[0]).reduce((g, [lo, hi]) => { const p = g[g.length - 1]; if (p && lo - p[1] <= 10) p[1] = Math.max(p[1], hi); else g.push([lo, hi]); return g; }, []);
+function famsOf(tp, zid, allLv, segLv, cnt) {
+  const segs = new Map();
   for (const b of blocks(tp)) {
     const k = /^  ([A-Za-z0-9_'\-]+):\s*$/m.exec(b); if (!k || !allLv[k[1]]) continue; const one = re => (re.exec(b) || [])[1];
     if (/^    type:.*(notorious|event|battlefield|fished|pet)/m.test(b)) continue;
@@ -60,7 +63,10 @@ function famsOf(tp, zid, allLv) {
     if (sl && skillLists[sl] && skillLists[sl].length) out.famSk[sl] = skillLists[sl];
     const z = ((out.fams[fam] = out.fams[fam] || {})[zid] = out.fams[fam][zid] || []), h = z.find(x => x[0] === name);
     if (h) { if (l[1]) { h[1] = h[2] ? Math.min(h[1], l[0]) : l[0]; h[2] = Math.max(h[2], l[1]); } h[4] = ((h[4] | be) & ~8) | (h[4] & be & 8); } else z.push([name, l[0], l[1], out.famSk[sl] ? sl : '', be]);
+    const o = h || z[z.length - 1]; if (!segs.has(o)) segs.set(o, []); segs.get(o).push(...(segLv[k[1]] || [])); o[5] = 0; o[6] = (o[6] || 0) + (cnt[k[1]] || 0);
   }
+  // 同じ名前でも低い群と高い群に離れている時は、6つ目に群ごとの [最低Lv, 最高Lv] を並べる（無ければ0）。7つ目は湧く数。1つの幅にすると「Lv12〜85」のように、いないレベルまで含んで見える（2026-12-27）
+  for (const [o, l] of segs) { const g = lvGroups(l); if (g.length > 1) o[5] = g; }
 }
 function nmInfoOf(my, zid) {
   const [tp, rest = ''] = my.split(/\nspawns:\s*\n/);
@@ -91,13 +97,15 @@ function nmInfoOf(my, zid) {
   // 湧く場所ごとのテンプレートとレベル（template と level の間に script・at・region などの行が挟まるので、かたまりごとに読む。2026-12-25 直し：前は挟まる物のレベルを落としていた）
   const spawnT = {}, lv = {};
   const allLv = {}; // ふつうの敵も含めたテンプレートごとのレベル
+  const segLv = {}; // 湧く場所ごとのレベルの組（離れた群を分けて出すのに使う・2026-12-27）
+  const cnt = {}; // 湧く数（店に売ると高い物の「同じエリアに3体以上」に使う・2026-12-27）
   for (const bl of ('\n' + sp).split(/\n(?=  \d+:\s*(?:\n|$))/)) {
     const id = (/^\s*(\d+):/.exec(bl) || [])[1], t = (/^    template:\s*(\S+)/m.exec(bl) || [])[1]; if (!id || !t) continue;
-    spawnT[id] = t; const l0 = /^    level:\s*\[(\d+),\s*(\d+)\]/m.exec(bl); if (!l0) continue;
+    spawnT[id] = t; cnt[t] = (cnt[t] || 0) + 1; const l0 = /^    level:\s*\[(\d+),\s*(\d+)\]/m.exec(bl); if (!l0) continue;
     if (+l0[2] <= 1) { allLv[t] = allLv[t] || [0, 0]; continue; } // 「1〜1」は仮の値なので、レベルは出さない（いる事だけ）
-    const l = allLv[t] && allLv[t][1] ? allLv[t] : [999, 0]; allLv[t] = [Math.min(l[0], +l0[1]), Math.max(l[1], +l0[2])]; if (tmpl[t]) lv[t] = allLv[t];
+    const l = allLv[t] && allLv[t][1] ? allLv[t] : [999, 0]; allLv[t] = [Math.min(l[0], +l0[1]), Math.max(l[1], +l0[2])]; (segLv[t] = segLv[t] || []).push([+l0[1], +l0[2]]); if (tmpl[t]) lv[t] = allLv[t];
   }
-  famsOf(tp, zid, allLv);
+  famsOf(tp, zid, allLv, segLv, cnt);
   if (!Object.keys(tmpl).length) return;
   // 抽選（slots の組。NMの行に chance・cooldown、ほかの行がPH）
   const lot = {};

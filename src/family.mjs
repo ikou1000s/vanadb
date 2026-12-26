@@ -36,22 +36,25 @@ export function mergeSkills(lsb, mobsData) {
 }
 // 襲ってくるかどうかが2つの資料で食い違う敵（tools/detect/aggro.mjs）。印は 32
 const AGGRO = JSON.parse(fs.readFileSync(new URL('./aggro.json', import.meta.url), 'utf8'));
-// エリア番号 → [[系統, Map(名前 → [最低Lv, 最高Lv, 性質])], …]（ふつうの敵。地図のページと level.html 用）
+// レベルの群（[[最低Lv, 最高Lv], …]）をまとめる。間が10より空いた所は別の群のまま残す（1つの幅にすると、いないレベルまで含んで見えるため・2026-12-27）
+const lvSeg = (...ls) => ls.flat().filter(x => x[1]).sort((a, b) => a[0] - b[0]).reduce((g, [lo, hi]) => { const p = g[g.length - 1]; if (p && lo - p[1] <= 10) p[1] = Math.max(p[1], hi); else g.push([lo, hi]); return g; }, []);
+// エリア番号 → [[系統, Map(名前 → [最低Lv, 最高Lv, 性質, レベルの群])], …]（ふつうの敵。地図のページと level.html 用）
 export function zoneMobs(mobsData, mobName) {
   const out = new Map();
   for (const [k, zs] of Object.entries((mobsData && mobsData.fams) || {})) for (const [z, l] of Object.entries(zs)) {
-    const m = new Map(); for (const [n0, lo, hi, , be0 = 0] of l) { const n = mobName(n0), h = m.get(n), be = be0 && AGGRO[z + '|' + n0] !== undefined ? be0 | 32 : be0; if (!h) m.set(n, [lo, hi, be]); else m.set(n, hi ? [h[1] ? Math.min(h[0], lo) : lo, Math.max(h[1], hi), h[2] | be] : [h[0], h[1], h[2] | be]); }
+    const m = new Map(); for (const [n0, lo, hi, , be0 = 0, sg] of l) { const n = mobName(n0), h = m.get(n), be = be0 && AGGRO[z + '|' + n0] !== undefined ? be0 | 32 : be0, g = lvSeg(h ? h[3] : [], sg || [[lo, hi]]); if (!h) m.set(n, [lo, hi, be, g]); else m.set(n, hi ? [h[1] ? Math.min(h[0], lo) : lo, Math.max(h[1], hi), h[2] | be, g] : [h[0], h[1], h[2] | be, g]); }
     if (!out.has(+z)) out.set(+z, []); out.get(+z).push([k, m]);
   }
   return out;
 }
-export const lvText = (lo, hi) => (hi ? `Lv${lo}${hi !== lo ? `〜${hi}` : ''}` : '');
+export const lvText = g => (g.length ? 'Lv' + g.map(([lo, hi]) => `${lo}${hi !== lo ? `〜${hi}` : ''}`).join('・') : '');
+const segsOf = m => lvSeg(...[...m.values()].map(x => x[3]));
 const span = m => { const l = [...m.values()].filter(x => x[1]); return l.length ? [Math.min(...l.map(x => x[0])), Math.max(...l.map(x => x[1]))] : [999, 0]; };
 // 地図のページの「このエリアの敵」
 export function zoneMobsHtml(list, keys, { esc, BASE }) {
   if (!list || !list.length) return '';
   const L = list.map(([k, m]) => [k, m, ...span(m)]).sort((a, b) => a[2] - b[2] || a[3] - b[3] || famJa(a[0]).localeCompare(famJa(b[0]), 'ja'));
-  const row = ([k, m, lo, hi]) => `<div class="r"><div class="c-n">${keys.has(k) ? `<a href="${BASE}mob/${k}.html">${esc(famJa(k))}</a>` : `<b>${esc(famJa(k))}</b>`}${hi ? `<small>${lvText(lo, hi)}</small>` : ''}${zoneMark(k, m)}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + ((x[2] || 0) & 32 ? '<small>（襲ってくるかは資料で割れる）</small>' : '') + (x[1] && m.size > 1 ? `<small>（${lvText(x[0], x[1])}）</small>` : '')).join('・')}</div></div>`;
+  const row = ([k, m, lo, hi]) => `<div class="r"><div class="c-n">${keys.has(k) ? `<a href="${BASE}mob/${k}.html">${esc(famJa(k))}</a>` : `<b>${esc(famJa(k))}</b>`}${hi ? `<small>${lvText(segsOf(m))}</small>` : ''}${zoneMark(k, m)}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + ((x[2] || 0) & 32 ? '<small>（襲ってくるかは資料で割れる）</small>' : '') + (x[1] && m.size > 1 ? `<small>（${lvText(x[3])}）</small>` : '')).join('・')}</div></div>`;
   return `<h3 id="mobs">このエリアの敵（レベル順） <span class="cnt">${L.length}系統</span></h3>${zonePass(L, { esc, BASE, famJa })}<p class="note">NMを除いた、いつもいる敵です。系統の名前を押すと、弱点と使う技を見られます。ほかのエリアも含めて選ぶなら <a href="${BASE}level.html">レベルから敵とエリアを探す</a>。</p><div class="tbl simple2"><div class="r h"><div class="c-n">系統</div><div class="c-fx">敵の名前（ゲームの中と同じ英語の表記）</div></div>${L.map(row).join('')}</div>`;
 }
 // レベルから敵とエリアを探す → level.html
@@ -60,7 +63,7 @@ export function writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, es
   const Z = readLua(path.join(DATA, 'zones.lua')), mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1])), all = zoneMobs(mobsData, mobName); let rows = 0;
   const B = BANDS.map(([a, b]) => { const r = [];
     for (const [z, l] of all) { const zj = (Z.get(z) || {}).ja || ''; if (!zj || zj === 'unknown' || zj.startsWith('デュナミス')) continue;
-      const f = l.map(([k, m]) => [k, span(new Map([...m].filter(([, [lo, hi]]) => hi && lo <= b && hi >= a)))]).filter(x => x[1][1]).sort((x, y) => x[1][0] - y[1][0] || x[1][1] - y[1][1]);
+      const f = l.map(([k, m]) => [k, span(new Map([...m].map(([n, x]) => [n, x[3].filter(([lo, hi]) => lo <= b && hi >= a)]).filter(x => x[1].length).map(([n, g]) => [n, [g[0][0], g[g.length - 1][1]]])))]).filter(x => x[1][1]).sort((x, y) => x[1][0] - y[1][0] || x[1][1] - y[1][1]);
       if (f.length) r.push([z, zj, f]); }
     r.sort((x, y) => y[2].length - x[2].length || x[1].localeCompare(y[1], 'ja')); rows += r.length; return [a, b, r]; }).filter(x => x[2].length);
   if (rows < 300) throw new Error('レベルから探すページの行が少なすぎる：' + rows);
@@ -92,11 +95,10 @@ export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, 
     for (const s of v.sk || []) d.nsk.add(s);
     if (!d.nm.has(z)) d.nm.set(z, new Map()); if (!d.nm.get(z).has(n)) { d.nm.get(z).set(n, v); d.n++; }
   }
-  // ふつうの敵（data/mobs.json の fams）：系統 → エリア → 名前 → [最低Lv, 最高Lv, 技の番号]
+  // ふつうの敵（data/mobs.json の fams）：系統 → エリア → 名前 → [最低Lv, 最高Lv, 技の番号, レベルの群]
   const fams = mobsData.fams || {}, famSk = mobsData.famSk || {}; if (Object.keys(fams).length < 120) throw new Error('ふつうの敵の系統が少なすぎる：' + Object.keys(fams).length);
-  for (const d of list0()) { d.mob = new Map(); d.mn = new Set(); for (const [z, l] of Object.entries(fams[d.k] || {})) { const m = new Map(); for (const [n0, lo, hi, sl] of l) { const n = mobName(n0), h = m.get(n); d.mn.add(n); if (!h) m.set(n, [lo, hi, famSk[sl] || []]); else if (hi) m.set(n, [h[1] ? Math.min(h[0], lo) : lo, Math.max(h[1], hi), h[2]]); } d.mob.set(+z, m); } }
+  for (const d of list0()) { d.mob = new Map(); d.mn = new Set(); for (const [z, l] of Object.entries(fams[d.k] || {})) { const m = new Map(); for (const [n0, lo, hi, sl, , sg] of l) { const n = mobName(n0), h = m.get(n), g = lvSeg(h ? h[3] : [], sg || [[lo, hi]]); d.mn.add(n); if (!h) m.set(n, [lo, hi, famSk[sl] || [], g]); else if (hi) m.set(n, [h[1] ? Math.min(h[0], lo) : lo, Math.max(h[1], hi), h[2], g]); } d.mob.set(+z, m); } }
   function list0() { return [...D.values()]; }
-  const lvT = (lo, hi) => (hi ? `Lv${lo}${hi !== lo ? `〜${hi}` : ''}` : '');
   const ecoJa = e => FJ.eco[e] || '', dir = path.join(SITE, 'mob'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const list = [...D.values()].sort((a, b) => a.ja.localeCompare(b.ja, 'ja')), ecos = [...new Set(list.map(d => ecoJa(d.eco)))].sort((a, b) => !a - !b || a.localeCompare(b, 'ja'));
   const a = d => `<a href="${BASE}mob/${d.k}.html">${esc(d.ja)}</a>`;
@@ -127,7 +129,7 @@ export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, 
     const th = '<div class="r h"><div class="c-n">エリア</div><div class="c-fx">NM</div></div>';
     const nmH = zs.length ? `<h2 id="nm">この系統のNM <span class="cnt">${d.n}体</span></h2><div class="tbl simple2">${th}${zs.slice(0, zs.length > 30 ? 25 : 30).map(row).join('')}</div>${zs.length > 30 ? `<details class="abmore"><summary>残りの${zs.length - 25}エリアを見る</summary><div class="tbl simple2">${th}${zs.slice(25).map(row).join('')}</div></details>` : ''}<p class="note">NMの名前を押すと、湧き方・技・落とす物を載せた${mi('地図', 'エリア')}のページへ移ります。</p>` : '';
     const ms = [...d.mob].map(([z, m]) => [z, (Z.get(z) || {}).ja || '', m, Math.min(...[...m.values()].map(x => x[1] ? x[0] : 999)), Math.max(...[...m.values()].map(x => x[1]))]).filter(x => x[1] && x[1] !== 'unknown').sort((x, y) => x[3] - y[3] || x[4] - y[4] || x[1].localeCompare(y[1], 'ja'));
-    const mrow = ([z, zj, m, lo, hi]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}${hi ? `<small>${lvT(lo, hi)}</small>` : ''}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + (x[1] ? `<small>（${lvT(x[0], x[1])}）</small>` : '')).join('・')}</div></div>`, mth = '<div class="r h"><div class="c-n">エリア（レベル順）</div><div class="c-fx">敵の名前</div></div>';
+    const mrow = ([z, zj, m, lo, hi]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}${hi ? `<small>${lvText(segsOf(m))}</small>` : ''}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + (x[1] ? `<small>（${lvText(x[3])}）</small>` : '')).join('・')}</div></div>`, mth = '<div class="r h"><div class="c-n">エリア（レベル順）</div><div class="c-fx">敵の名前</div></div>';
     const mobH = ms.length ? `<h2 id="mob">いるエリアとレベル <span class="cnt">${ms.length}エリア</span></h2><div class="tbl simple2">${mth}${ms.slice(0, ms.length > 30 ? 25 : 30).map(mrow).join('')}</div>${ms.length > 30 ? `<details class="abmore"><summary>残りの${ms.length - 25}エリアを見る</summary><div class="tbl simple2">${mth}${ms.slice(25).map(mrow).join('')}</div></details>` : ''}<p class="note">NMを除いた、ふつうの敵です。名前はゲームの中と同じ英語の表記。データに記録がある敵だけなので、ほかにもいることがあります。催しや呼び出しの時だけ出る敵は入れていません。</p>` : '';
     const sib = eco ? list.filter(x => x !== d && ecoJa(x.eco) === eco) : [], kl = KILLER[d.eco];
     const what = [v && '弱点と耐性', skH && '使う技', blH && '青魔法', mobH && 'いるエリア', nmH && 'NM'].filter(Boolean);
@@ -159,13 +161,13 @@ ${detectHtml(d.k, { esc, BASE })}${resH}${skH}${blH}${mobH}${nmH}${sib.length ? 
   const byBlue = new Map(); const put = j => { if (!byBlue.has(j)) byBlue.set(j, { f: new Set(), nm: new Map() }); return byBlue.get(j); };
   for (const d of list) { for (const x of names(d.sk)) if (blue.has(x)) put(x).f.add(d); for (const x of names(d.nsk)) if (blue.has(x)) put(x).nf = (put(x).nf || new Set()).add(d); }
   for (const [kk, v] of Object.entries(mobsData.nmInfo)) { const i = kk.indexOf('|'), z = +kk.slice(0, i), n = mobName(kk.slice(i + 1)), zj = (Z.get(z) || {}).ja; if (!zj) continue; for (const x of new Set((v.sk || []).map(skName))) if (blue.has(x)) put(x).nm.set(z + '|' + n, [z, n, zj, v]); }
-  for (const d of list) for (const [z, m] of d.mob) { const zj = (Z.get(z) || {}).ja; if (!zj || zj === 'unknown') continue; for (const [n, [lo, hi, sk]] of m) for (const x of new Set(sk.map(skName))) if (blue.has(x)) { const o = put(x), c = o.mob || (o.mob = new Map()), e = c.get(n) || [999, 0, new Map()]; if (hi) { e[0] = Math.min(e[0], lo); e[1] = Math.max(e[1], hi); } e[2].set(z, [hi ? lo : 999, zj]); c.set(n, e); } }
+  for (const d of list) for (const [z, m] of d.mob) { const zj = (Z.get(z) || {}).ja; if (!zj || zj === 'unknown') continue; for (const [n, [lo, hi, sk, sg]] of m) for (const x of new Set(sk.map(skName))) if (blue.has(x)) { const o = put(x), c = o.mob || (o.mob = new Map()), e = c.get(n) || [999, 0, new Map(), []]; if (hi) { e[0] = Math.min(e[0], lo); e[1] = Math.max(e[1], hi); e[3] = lvSeg(e[3], sg); } e[2].set(z, [hi ? lo : 999, zj]); c.set(n, e); } }
   let blueP = 0;
   for (const [x, o] of byBlue) {
     const f = path.join(SITE, 'spell', blue.get(x) + '.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8'), at = h.search(/<h2[^>]*>青魔道士がLv/); if (at < 0) throw new Error('青魔法のページの形が変わった：' + f);
     const fam = [...o.f], nf = [...(o.nf || [])].filter(d => !o.f.has(d)), nms = [...o.nm.values()].sort((p, q) => (((!p[3].lvw && p[3].lv) || [999])[0] - ((!q[3].lvw && q[3].lv) || [999])[0]) || p[2].localeCompare(q[2], 'ja'));
     const one = ([z, n, zj, v]) => (mapZ.has(z) ? `<a href="${BASE}maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}">${esc(n)}</a>` : esc(n)) + `<small>（${v.lv && !v.lvw ? `Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}・` : ''}${esc(zj)}）</small>`, cut = nms.length > 15;
-    const mb = [...(o.mob || [])].sort((p, q) => p[1][0] - q[1][0] || p[1][1] - q[1][1] || p[0].localeCompare(q[0])), mone = ([n, [lo, hi, zs]]) => { const l = [...zs].sort((p, q) => p[1][0] - q[1][0] || p[0] - q[0]); return `${esc(n)}<small>（${hi ? lvT(lo, hi) + '・' : ''}${l.slice(0, 2).map(([z, [, zj]]) => (mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : esc(zj))).join('／')}${l.length > 2 ? ` ほか${l.length - 2}` : ''}）</small>`; }, mcut = mb.length > 15;
+    const mb = [...(o.mob || [])].sort((p, q) => p[1][0] - q[1][0] || p[1][1] - q[1][1] || p[0].localeCompare(q[0])), mone = ([n, [, hi, zs, sg]]) => { const l = [...zs].sort((p, q) => p[1][0] - q[1][0] || p[0] - q[0]); return `${esc(n)}<small>（${hi ? lvText(sg) + '・' : ''}${l.slice(0, 2).map(([z, [, zj]]) => (mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : esc(zj))).join('／')}${l.length > 2 ? ` ほか${l.length - 2}` : ''}）</small>`; }, mcut = mb.length > 15;
     const sec = `<h2 id="learn">同じ名前の技を使うモンスター</h2>${fam.length ? `<p><b>系統：</b>${fam.map(a).join('・')}</p>` : ''}${nf.length ? `<p>${fam.length ? '<b>ほかに、NMが使う系統：</b>' : '<b>NMが使う系統：</b>'}${nf.map(a).join('・')}</p>` : ''}${mb.length ? `<p><b>ふつうの敵（レベル順）：</b>${mb.slice(0, mcut ? 12 : 15).map(mone).join('・')}</p>${mcut ? `<details class="abmore"><summary>残りの${mb.length - 12}種類を見る</summary>${mb.slice(12).map(mone).join('・')}</details>` : ''}` : ''}${nms.length ? `<p><b>NM：</b>${nms.slice(0, cut ? 12 : 15).map(one).join('・')}</p>${cut ? `<details class="abmore"><summary>残りの${nms.length - 12}体を見る</summary>${nms.slice(12).map(one).join('・')}</details>` : ''}` : ''}<p class="note">青魔法は、敵がその技を使うところを見て覚えます。有志が公開しているゲームのデータに記録がある相手だけなので、ほかにもいることがあります。</p>`;
     fs.writeFileSync(f, h.slice(0, at) + sec + h.slice(at)); blueP++;
   }

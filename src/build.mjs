@@ -172,6 +172,8 @@ const mobBase = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 
 { const AE = { 34: 'Eoaern', 35: 'Awaern' }, fx = (v, z) => { if (AE[z] && /^Indoor aern\b/.test(v[0])) v[0] = v[0].replace('Indoor aern', AE[z]); };
   for (const t of ['drops', 'steal']) for (const l of Object.values(mobsData[t] || {})) for (const v of l) fx(v, v[1]);
   for (const zs of Object.values(mobsData.fams || {})) for (const [z, l] of Object.entries(zs)) for (const v of l) fx(v, z); }
+// チェブキー兄妹（32＝海獅子の巣窟）は、元データではヒュームになっているが、タルタル（用語辞典 7857・7856・5258・2026-12-27）
+for (const n of ['Cherukiki', 'Kukki-Chebukki', 'Makki-Chebukki']) { const v = (mobsData.nmInfo || {})['32|' + n]; if (v && v.fam === 'hume') { v.fam = 'tarutaru'; delete v.sk; } } // sk も消す：Kukki-Chebukki に付いている天つ水影流・負征矢は、同じ戦いの Tenzen の技
 console.log('技を使う系統を足した', mergeSkills(lsb, mobsData));
 // LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
 // 抽選で出るNMの、出た後の待ち（秒）。用語辞典と BG-Wiki の両方が元データと違った物だけ（12/26・236体を照らした）。地図のページと抽選NMの一覧の両方に効く

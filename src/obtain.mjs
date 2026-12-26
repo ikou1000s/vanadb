@@ -614,7 +614,10 @@ export function makeObtain(ctx) {
     const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${ambFixed.has(+id) ? '。必要なポイントは、2025年3月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}`;
   };
-  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && !/^Updated/i.test(h.trim()) && head(h)).filter(Boolean).map(k => k.replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後）')))] : []; };
+  // 打ち直し品の見出しは、元が「Quest」だけの物が多い。一覧の一言が「クエスト」だけになり何の事か分からないので、中の1行目（Reforged ◯◯ Armor +N）が品の名前の +N と同じ時は、その名前に替える。
+  // AF・レリックの+2・+3は番号で分かる（src/reforge.mjs）ので、見出しが割れていても（1日目・2日目、デュナミス-ダイバージェンスなど）同じ言い方にそろえる（2026-12-27）
+  const rfHd = (id, h, ls) => { if (!/^\W*Quests?\W*$/i.test(h || '')) return h; const m = /^[:*'\s]*\[\[:?(?:Category:)?(Reforged (?:Artifact|Relic|Empyrean) Armor \+(\d))\b/.exec((ls || [])[0] || ''), n = /\+(\d)$/.exec((items.get(+id) || {}).en || ''); return m && n && m[2] === n[1] ? `[[${m[1]}]]` : h; };
+  const kinds = id => { const pc = data[id] && pieces(items).get(+id); if (pc) return [pc.kind === 'af' ? `AF＋${pc.st}（リフォージ）` : `レリック装束＋${pc.st}`]; const secs = data[id] && data[id].map(([h, ls]) => [rfHd(id, h, ls)]); return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && !/^Updated/i.test(h.trim()) && head(h)).filter(Boolean).map(k => k.replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後）')))] : []; };
   // だいじなものの一覧の一言（2026-12-23）。型の訳（src/ki_obtain_ja.json）がある文は日本語で、無い文は出てくる名前だけを「関連：」で並べる（英語の文は出さない）
   // nameJa：クエスト・ミッションの英語名 → 日本語名（無ければ ''）
   const kiTrF = path.join(ROOT, 'src', 'ki_obtain_ja.json');

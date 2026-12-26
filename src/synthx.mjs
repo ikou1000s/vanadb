@@ -10,13 +10,13 @@ export function synthX({ DATA, esc, BASE, iname, ilink }) {
   const f = path.join(DATA, 'desynth.json'), D = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [], KI = readLua(path.join(DATA, 'key_items.lua'));
   const FX = JSON.parse(fs.readFileSync(new URL('./ki_fx.json', import.meta.url), 'utf8')), kin = i => (KI.get(i) || {}).ja || '';
   // 元データに無い品の分解は、外のウィキ（src/wiki_synth.json の desynth）から※付きで足す
-  // 両方にある品は、NQ〜HQ3の品と数を比べ、違う時はウィキの方も altR としてページに並べる（どちらが正しいかは決められないため・2026-12-26）
+  // 両方にある品は、NQ〜HQ3の品と数を比べ、違う時はウィキの方も altR としてページに並べる（どちらが正しいかは決められないため・2026-12-26）。名前が同じで番号だけ違う品（堀ブナ 4401・5789）は同じと見る
   const full = r => r.hq.reduce((a, h, i) => [...a, h || a[i]], [r.result]);
   { const has = new Set(D.map(r => r.ings[0][0])), by = new Map();
     for (const r of JSON.parse(fs.readFileSync(new URL('./wiki_synth.json', import.meta.url), 'utf8')).desynth || []) {
       const w = r, k = r.ings[0][0]; if (!has.has(k)) D.push({ ...w, wiki: true }); else { if (!by.has(k)) by.set(k, []); by.get(k).push(w); }
     }
-    const sig = r => full(r).join() + '|' + (r.q || []).join(), near = (a, b) => full(a).filter((x, i) => x === full(b)[i]).length;
+    const sig = r => full(r).map(iname).join() + '|' + (r.q || []).join(), near = (a, b) => full(a).filter((x, i) => x === full(b)[i]).length;
     for (const r of D) { const l = (by.get(r.ings[0][0]) || []).filter(w => w.crystal === r.crystal); if (r.wiki || !l.length || l.some(w => sig(w) === sig(r))) continue; r.altR = l.slice().sort((a, b) => near(b, r) - near(a, r))[0]; } }
   const W = r => (r.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''), WN = '※は外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。';
   const from = new Map(), to = new Map(), put = (m, k, r) => { if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(r)) m.get(k).push(r); };
