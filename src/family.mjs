@@ -1,5 +1,6 @@
 // モンスターの系統1つずつのページ → mob/◯◯.html と mob/index.html（2026-12-25・Addness fc1958b6）
 // 元は data/lsb.json（famName・famEco・famRes・mobRes・mabFam）と data/mobs.json の nmInfo。日本語名は src/mob_families.json
+import { mi, AREA } from './mapimg.mjs';
 import { detectHtml, writeDetect, zoneMark, zonePass } from './detect.mjs';
 import { mobSkillFx } from './mobskill.mjs';
 import fs from 'node:fs';
@@ -66,12 +67,12 @@ export function writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, es
   const nm = (a, b) => (b >= 150 ? `Lv${a}〜` : `Lv${a}〜${b}`);
   fs.writeFileSync(path.join(SITE, 'level.html'), head(`レベルから敵とエリアを探す｜レベル上げの狩り場選びに｜${SITE_SHORT}`, `FF11の敵をレベルの帯ごとに分け、どのエリアにどの系統が何レベルでいるかを一覧に。レベル上げ・スキル上げの狩り場選びに。`, `${ORIGIN}/level.html`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › レベルから敵とエリアを探す</p><h1>レベルから敵とエリアを探す</h1>
-<p class="lead">敵のレベルの帯を選ぶと、そのレベルの敵がいるエリアと系統が出ます。エリアの名前を押すと、地図と敵の名前を見られます。</p>
+<p class="lead">敵のレベルの帯を選ぶと、そのレベルの敵がいるエリアと系統が出ます。エリアの名前を押すと、${mi('地図と', '')}敵の名前${mi('', 'やNM・宝箱')}を見られます。</p>
 <p class="note">NM・デュナミス・催しや呼び出しの時だけ出る敵は入れていません。有志が公開しているゲームのデータから作った一覧で、狩りやすさは見ていません。レベルごとの必要経験値は <a href="${BASE}exp.html">レベル上げと経験値</a> に。</p>
 <nav class="bands">${B.map(([a, b, r]) => `<a href="#lv${a}" data-band="${nm(a, b)}">${nm(a, b)}<span>${r.length}</span></a>`).join('')}</nav>
 <div class="row"><label>エリア・系統</label><input type="search" class="tfilter" data-for="lvt" placeholder="エリアや系統の名前で絞る（例：クフィム・ゴブリン）"></div>
 <div class="tbl simple2" id="lvt"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">そのレベルの敵の系統</div></div>${B.map(([a, b, r]) => `<div class="band" id="lv${a}" data-band="${nm(a, b)}">${nm(a, b)} <span>${r.length}エリア</span></div>${r.map(([z, zj, f]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}</div><div class="c-fx">${f.map(([k, [lo, hi]]) => `${esc(famJa(k))}<small>（${lo === hi ? lo : `${lo}〜${hi}`}）</small>`).join('・')}</div></div>`).join('')}`).join('')}</div>
-<p class="same"><a href="${BASE}training.html">自主訓練の一覧</a><a href="${BASE}exp.html">レベル上げと経験値</a><a href="${BASE}mob/index.html">モンスターの系統（弱点・技）</a><a href="${BASE}skill.html">スキル</a><a href="${BASE}maps/index.html">地図</a></p>
+<p class="same"><a href="${BASE}training.html">自主訓練の一覧</a><a href="${BASE}exp.html">レベル上げと経験値</a><a href="${BASE}mob/index.html">モンスターの系統（弱点・技）</a><a href="${BASE}skill.html">スキル</a><a href="${BASE}maps/index.html">${AREA}</a></p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   return { rows, bands: B.length, urls: [`${ORIGIN}/level.html`], tile: tile(`${BASE}level.html`, 'レベルから敵とエリアを探す（狩り場）', B.length, '狩', 'ex hot') };
 }
@@ -124,7 +125,7 @@ export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, 
     const zs = [...d.nm].map(([z, m]) => [z, (Z.get(z) || {}).ja || '', m]).filter(x => x[1]).sort((x, y) => x[1].localeCompare(y[1], 'ja'));
     const row = ([z, zj, m]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}</div><div class="c-fx">${[...m].sort((x, y) => x[0].localeCompare(y[0])).map(([n, i]) => `${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}">${esc(n)}</a>` : esc(n)}${i.lv && !i.lvw ? `<small>（Lv${i.lv[0]}${i.lv[1] !== i.lv[0] ? `〜${i.lv[1]}` : ''}）</small>` : ''}`).join('・')}</div></div>`;
     const th = '<div class="r h"><div class="c-n">エリア</div><div class="c-fx">NM</div></div>';
-    const nmH = zs.length ? `<h2 id="nm">この系統のNM <span class="cnt">${d.n}体</span></h2><div class="tbl simple2">${th}${zs.slice(0, zs.length > 30 ? 25 : 30).map(row).join('')}</div>${zs.length > 30 ? `<details class="abmore"><summary>残りの${zs.length - 25}エリアを見る</summary><div class="tbl simple2">${th}${zs.slice(25).map(row).join('')}</div></details>` : ''}<p class="note">NMの名前を押すと、湧き方・技・落とす物を載せた地図のページへ移ります。</p>` : '';
+    const nmH = zs.length ? `<h2 id="nm">この系統のNM <span class="cnt">${d.n}体</span></h2><div class="tbl simple2">${th}${zs.slice(0, zs.length > 30 ? 25 : 30).map(row).join('')}</div>${zs.length > 30 ? `<details class="abmore"><summary>残りの${zs.length - 25}エリアを見る</summary><div class="tbl simple2">${th}${zs.slice(25).map(row).join('')}</div></details>` : ''}<p class="note">NMの名前を押すと、湧き方・技・落とす物を載せた${mi('地図', 'エリア')}のページへ移ります。</p>` : '';
     const ms = [...d.mob].map(([z, m]) => [z, (Z.get(z) || {}).ja || '', m, Math.min(...[...m.values()].map(x => x[1] ? x[0] : 999)), Math.max(...[...m.values()].map(x => x[1]))]).filter(x => x[1] && x[1] !== 'unknown').sort((x, y) => x[3] - y[3] || x[4] - y[4] || x[1].localeCompare(y[1], 'ja'));
     const mrow = ([z, zj, m, lo, hi]) => `<div class="r"><div class="c-n">${mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : `<b>${esc(zj)}</b>`}${hi ? `<small>${lvT(lo, hi)}</small>` : ''}</div><div class="c-fx">${[...m].sort((x, y) => (x[1][1] ? x[1][0] : 999) - (y[1][1] ? y[1][0] : 999) || x[0].localeCompare(y[0])).map(([n, x]) => esc(n) + (x[1] ? `<small>（${lvT(x[0], x[1])}）</small>` : '')).join('・')}</div></div>`, mth = '<div class="r h"><div class="c-n">エリア（レベル順）</div><div class="c-fx">敵の名前</div></div>';
     const mobH = ms.length ? `<h2 id="mob">いるエリアとレベル <span class="cnt">${ms.length}エリア</span></h2><div class="tbl simple2">${mth}${ms.slice(0, ms.length > 30 ? 25 : 30).map(mrow).join('')}</div>${ms.length > 30 ? `<details class="abmore"><summary>残りの${ms.length - 25}エリアを見る</summary><div class="tbl simple2">${mth}${ms.slice(25).map(mrow).join('')}</div></details>` : ''}<p class="note">NMを除いた、ふつうの敵です。名前はゲームの中と同じ英語の表記。データに記録がある敵だけなので、ほかにもいることがあります。催しや呼び出しの時だけ出る敵は入れていません。</p>` : '';

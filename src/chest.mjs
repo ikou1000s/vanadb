@@ -1,6 +1,7 @@
 // 宝箱（Treasure Chest・Treasure Coffer）とカギ → chest.html と、地図のページの「このエリアの宝箱」（2026-12-25・Addness fc1958b6）
 // 元：data/treasure.json（src/fetch_treasure.mjs）・落とす敵は data/mobs.json・店の値段は mergedShops。
 // 開け方の決まりと、どの箱でどのジョブのAFの箱開けをするかは FF11用語辞典の Treasure Chest 938・Treasure Coffer 939・カギ 3804・シーフツール 3806（想定レベルと主な中身は元データと一致。公式では確かめていない）
+import { AREA } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -72,7 +73,7 @@ ${tbl('エリア', 'カギと中身', sec('COFFER'), 'cfl')}
 ${tbl('地図', 'エリア　／　使うカギ', maps)}
 <h2 id="gear" data-a="宝箱の装備・箱から出る装備">宝箱から出る装備・巻物など <span class="cnt">${gear.length}件</span></h2>
 ${tbl('アイテム', '出るエリア', gear)}
-<p class="same">${a('ki/maps.html', '地図のだいじなもの')}${a('jobsets.html', 'AF・レリック・エンピリアン装束の一覧')}${a('steal.html', 'ぬすむで取れる物')}${a('level.html', 'レベルから敵とエリアを探す')}${a('maps/index.html', '地図')}</p>
+<p class="same">${a('ki/maps.html', '地図のだいじなもの')}${a('jobsets.html', 'AF・レリック・エンピリアン装束の一覧')}${a('steal.html', 'ぬすむで取れる物')}${a('level.html', 'レベルから敵とエリアを探す')}${a('maps/index.html', AREA)}</p>
 <p class="note">カギ・中身・落とす敵は、有志が公開しているゲームのデータ（GPL-3.0）から作っています。敵の名前はゲームの中と同じ英語の表記です。開け方の決まりとAFのジョブは「FF11用語辞典」の Treasure Chest・Treasure Coffer・カギ・シーフツールを参考にしました。公式では確かめていません。出やすさは載せていません。礼拝堂の設計図など、クエストやミッションでだけ出る物は入れていません。アビセアやデュナミス、ソーティなどの箱は別の仕組みです。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);

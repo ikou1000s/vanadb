@@ -3,6 +3,7 @@
 // 各節の文は FF11用語辞典の各記事（data/contents.json の wiki）で確かめた事実だけを短く書いた。
 // 舞台のエリア・だいじなもの・装備・素材の名前は tools/contents/make.mjs が記事から拾い、ゲームのデータの名前と合った物だけ。
 // 見出しの data-a は検索（src/find.mjs）の呼び名。節ごとに1行の候補になり、名前か呼び名と同じ語で探すとその節が一番上に出る。
+import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ihenSection } from './event.mjs';
@@ -94,17 +95,17 @@ export function writeContents(ctx) {
     const c = C[k]; if (!c) continue;
     const rows = c.rows.filter(r => r[2].length).map(([label, kind, l]) => { links += l.length; return `<div class="r"><div class="c-n">${esc(label)}</div><div class="c-fx">${l.map(([n, ids]) => link(kind, n, ids)).join('　')}</div></div>`; }).join('');
     secs.push(`<h2 id="${k}" data-a="${esc(alias)}">${esc(name)}</h2><p>${esc(lead)}</p>${gl(k)}${k === 'limbus' ? gl('absolved') : ''}${k === 'divergence' ? DIVERGE : ''}
-<div class="tbl simple2"><div class="r h"><div class="c-n">項目</div><div class="c-fx">このサイトのページ（エリアは地図、装備・素材は性能のページ）</div></div>${rows}</div>${rel.length ? `<p class="same">${rel.map(([u, t]) => `<a href="${BASE}${u}">${esc(t)}</a>`).join('')}</p>` : ''}`);
+<div class="tbl simple2"><div class="r h"><div class="c-n">項目</div><div class="c-fx">このサイトのページ（${mi('エリアは地図', 'エリアはNM・宝箱など')}、装備・素材は性能のページ）</div></div>${rows}</div>${rel.length ? `<p class="same">${rel.map(([u, t]) => `<a href="${BASE}${u}">${esc(t)}</a>`).join('')}</p>` : ''}`);
   }
   const rel = 'contents.html';
   const names = SECS.filter(s => C[s[0]]).map(s => s[1]);
-  const html = head(`バトルコンテンツの一覧（${names.length}種）と手に入る装備の入口｜${SITE_SHORT}`, `FF11のバトルコンテンツ（${names.join('・')}）の入口。舞台のエリアの地図・だいじなもの・手に入る装備のページへ。`, `${ORIGIN}/${rel}`)
+  const html = head(`バトルコンテンツの一覧（${names.length}種）と手に入る装備の入口｜${SITE_SHORT}`, `FF11のバトルコンテンツ（${names.join('・')}）の入口。舞台のエリア${mi('の地図', '')}・だいじなもの・手に入る装備のページへ。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › バトルコンテンツの入口</p><h1>バトルコンテンツの入口 <span class="cnt">${secs.length}種</span></h1>
-<p class="lead">コンテンツごとに、いつ・どこで・何が手に入るかを短くまとめ、このサイトの中のページ（舞台のエリアの地図・だいじなもの・装備の性能）へつないでいます。攻略の手順や報酬の細かい条件は、ここには載せていません。</p>
+<p class="lead">コンテンツごとに、いつ・どこで・何が手に入るかを短くまとめ、このサイトの中のページ（舞台のエリア${mi('の地図', '')}・だいじなもの・装備の性能）へつないでいます。攻略の手順や報酬の細かい条件は、ここには載せていません。</p>
 <p class="same">${SECS.filter(s => C[s[0]]).map(([k, n]) => `<a href="#${k}">${esc(n)}</a>`).join('')}<a href="#ihen">ヴァナ・ディールの異変を再調査せよ（期間限定）</a></p>
 ${secs.join('\n')}
 ${ihenSection(ctx)}
-<p class="note">各コンテンツの説明と名前の一覧は「FF11用語辞典」の各記事（${[...new Set(SECS.filter(s => C[s[0]]).flatMap(s => C[s[0]].titles || []))].map(esc).join('・')}）を参考に、ゲームのデータの名前と合った物だけを載せています。地図のページが無いエリアは、名前だけを載せています。「ヴァナ・ディールの異変を再調査せよ」だけは、公式の告知が元です。</p>
+<p class="note">各コンテンツの説明と名前の一覧は「FF11用語辞典」の各記事（${[...new Set(SECS.filter(s => C[s[0]]).flatMap(s => C[s[0]].titles || []))].map(esc).join('・')}）を参考に、ゲームのデータの名前と合った物だけを載せています。${mi('地図の', '')}ページが無いエリアは、名前だけを載せています。「ヴァナ・ディールの異変を再調査せよ」だけは、公式の告知が元です。</p>
 </main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: secs.length, links };

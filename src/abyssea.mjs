@@ -1,4 +1,5 @@
 // アビセアのNMの一覧 → abyssea-nm.html（2026-12-25・Addness fc1958b6）。元は src/abyssea_nm.json（tools/nmlist/abyssea.mjs）
+import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -22,7 +23,7 @@ export function writeAbyssea({ SITE, DATA, ROOT, items, hasPage, mobName, head, 
 <div class="tbl simple2"><div class="r h"><div class="c-n">種類</div><div class="c-fx">出し方</div></div>${qa('時間で出るNM', '決まった場所に、時間がたつと出ます。待ち時間は10分から30分ほどです。')}${qa('品を渡すNM', 'ふつうの敵やNMが落とす品を、“???”に渡します。“???”は、1分ほどでまた出ます。')}${qa('だいじなものが要るNM', '下のNMを倒してもらっただいじなものをそろえて、“???”を調べます。出す人が1人で全部持っている必要があります。強いNMほど、この形です。')}${qa('ジェイドで出すNM', '「三日月形の無色のジェイド」を持って座って休むと、いる場所の手がかりが出ます。その近くで休むとNMが出ます。“???”は使いません。')}</div>
 <h2 id="list">NMの一覧</h2>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="abl" placeholder="名前・渡す品・装備・アートマで絞る（例：Briareus・剛腕のアートマ）"></div>
-<div class="tbl simple2" id="abl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">出し方と手に入る物</div></div>${zs.map(z => { const l = L.filter(x => x.z === z); return `<div class="band" id="z${z}" data-band="${esc(zj(z))}">${esc(zj(z))} <span>${l.length}件</span></div><div class="r com"><div class="c-n"><b>${a(`maps/${z}.html`, 'このエリアの地図')}</b></div><div class="c-fx">レベル・弱点・落とす物の全部は、地図のページにあります。</div></div>${l.map(row).join('')}`; }).join('')}</div>
+<div class="tbl simple2" id="abl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">出し方と手に入る物</div></div>${zs.map(z => { const l = L.filter(x => x.z === z); return `<div class="band" id="z${z}" data-band="${esc(zj(z))}">${esc(zj(z))} <span>${l.length}件</span></div><div class="r com"><div class="c-n"><b>${a(`maps/${z}.html`, mi('このエリアの地図', 'このエリアのページ'))}</b></div><div class="c-fx">レベル・弱点・落とす物の全部は、${mi('地図', 'エリア')}のページにあります。</div></div>${l.map(row).join('')}`; }).join('')}</div>
 <p class="same">${a('gear/abyssea.html', 'アビセアの装備を性能で見比べる')}${a('ki/abyssea.html', 'アビセアのだいじなもの')}${a('mission/abyssea.html', 'アビセアのミッション')}${a('contents.html#abyssea', 'アビセアとは')}</p>
 <p class="note">名前・出し方・主な戦利品・アートマは「FF11用語辞典」の各エリアの記事、渡す品を落とす敵は有志が公開しているゲームのデータ（GPL-3.0）が元です。品やだいじなもので呼ぶNMのうち、両方の元にある${ok + 1}体を照らし、${ok}体で一致しました。だいじなものをくれるNMの一部は外のウィキ（FFXIclopedia・CC BY-SA 3.0）から足しました。戦利品は主な物だけです。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;

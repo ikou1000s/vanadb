@@ -1,5 +1,6 @@
-// 地図：ゲーム内の地図をそのまま（手を加えず）エリアごとに見せる → maps/index.html・maps/<エリア番号>.html
+// エリアごとのページ → maps/index.html・maps/<エリア番号>.html。ゲーム内の地図の画像は 2026-12-26 から出していない（切り替えは src/mapimg.mjs）
 // 絵は家PCのFF11の地図ファイルから書き出した物（src/maps/*.webp・src/maps.json＝[名前, エリア番号, 階]）。毎日の組み立てでは作り直さない。
+import { MAP_IMG, mi, AREA } from './mapimg.mjs';
 import { CELL_LINK } from './cells.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { nmHow } from './nmuse.mjs';
@@ -13,6 +14,7 @@ import { loadWarps, warpsOfZone } from './warps.mjs';
 import { loadDig, digOfZone } from './digging.mjs';
 import { mergedShops, mergedHelm, wikiShopNote, WIKI_SRC } from './wikiacq.mjs';
 
+const WORLD = mi('つながり地図', 'エリアのつながり図'); // maps/world.html の呼び名
 const REGIONS = [
   ['三国・ジュノ', [['Sandoria', 'サンドリア'], ['Bastok', 'バストゥーク'], ['Windurst', 'ウィンダス'], ['Jeuno', 'ジュノ']]],
   ['中の国', [['Ronfaure', 'ロンフォール'], ['Zulkheim', 'ザルクヘイム'], ['Norvallen', 'ノルバレン'], ['Gustaberg', 'グスタベルグ'], ['Derfland', 'デルフラント'], ['Sarutabaruta', 'サルタバルタ'], ['Kolshushu', 'コルシュシュ'], ['Aragoneu', 'アラゴーニュ'], ['Fauregandi', 'フォルガンディ'], ['Valdeaunia', 'ヴァルドニア'], ['QufimIsland', 'クフィム'], ['Litelor', 'リ・テロア'], ['Kuzotz', 'クゾッツ'], ['Vollbow', 'ヴォルボー'], ['ElshimoLowlands', 'エルシモ低地'], ['ElshimoUplands', 'エルシモ高地'], ['Tulia', 'トゥー・リア'], ['Movalpolos', 'ムバルポロス'], ['TavnazianArchipelago', 'タブナジア群島']]],
@@ -41,10 +43,12 @@ export function writeMaps(ctx) {
   const zname = z => (Z.get(z) || {}).ja || `エリア${z}`;
   const zen = z => (Z.get(z) || {}).en || '';
   const zones = [...byZone.keys()].filter(z => (Z.get(z) || {}).ja && (Z.get(z) || {}).ja !== 'unknown').sort((a, b) => zname(a).localeCompare(zname(b), 'ja'));
-  fs.mkdirSync(path.join(SITE, 'maps', 'img'), { recursive: true });
-  for (const [n] of list) fs.copyFileSync(path.join(ROOT, 'src', 'maps', n + '.webp'), path.join(SITE, 'maps', 'img', n + '.webp'));
+  // 画像を出さない時は、前の組み立てで置いた site/maps/img も消す（元の src/maps・src/regions には触らない）
+  if (MAP_IMG) fs.mkdirSync(path.join(SITE, 'maps', 'img'), { recursive: true });
+  else { fs.rmSync(path.join(SITE, 'maps', 'img'), { recursive: true, force: true }); fs.mkdirSync(path.join(SITE, 'maps'), { recursive: true }); }
+  if (MAP_IMG) for (const [n] of list) fs.copyFileSync(path.join(ROOT, 'src', 'maps', n + '.webp'), path.join(SITE, 'maps', 'img', n + '.webp'));
   const urls = [];
-  const note = '<p class="note">© SQUARE ENIX CO., LTD.</p>';
+  const note = mi('<p class="note">© SQUARE ENIX CO., LTD.</p>', '');
   const crumb = (...p) => `<p class="crumb"><a href="${BASE}">トップ</a> › ${p.join(' › ')}</p>`;
   // 一覧：地方ごと（三国・中の国・プロマシア・アトルガン・アルタナ・アドゥリン・そのほか）
   const regOf = z => { const k = ZR[z] || EXTRA[z] || 'Other'; return REGIONS.some(([, l]) => l.some(([x]) => x === k)) ? k : 'Other'; };
@@ -52,12 +56,15 @@ export function writeMaps(ctx) {
   for (const [era, l] of REGIONS) for (const [k, ja] of l) { const zs = zones.filter(z => regOf(z) === k); if (zs.length) groups.set(k, [era, ja, zs]); }
   const ERA_ID = new Map(REGIONS.map(([e], i) => [e, 'me-' + i]));
   const rel = 'maps/index.html';
-  fs.writeFileSync(path.join(SITE, rel), head(`地図の一覧（${zones.length}エリア・${list.length}枚）｜${SITE_SHORT}`, `FF11のゲーム内の地図を、エリアごとに${list.length}枚。手を加えていない元の地図です。`, `${ORIGIN}/${rel}`)
-    + `<main class="wide">${crumb('地図')}<h1>地図 <span class="cnt">${zones.length}エリア・${list.length}枚</span></h1>
-<p class="lead">ゲーム内の地図を、地方ごとに分けています。階や区画が分かれているエリアは、全部の地図が並びます。ゲームの中の地図を買える所と値段は <a href="${BASE}ki/maps.html#shop">地図を売る人</a> へ。世界地図から地方をたどるなら <a href="${BASE}maps/regions.html">リージョンの地図</a>。マウント・ペットが使えるかなどは <a href="${BASE}zones.html">エリアの一覧</a> で。</p>
+  // 一覧は、各エリアに載せている物（sOf）が決まってから書く（下の「エリアごと」の後で呼ぶ）
+  const sOf = new Map();
+  const writeIndex = () => fs.writeFileSync(path.join(SITE, rel), (MAP_IMG ? head(`地図の一覧（${zones.length}エリア・${list.length}枚）｜${SITE_SHORT}`, `FF11のゲーム内の地図を、エリアごとに${list.length}枚。手を加えていない元の地図です。`, `${ORIGIN}/${rel}`)
+    : head(`エリア情報の一覧（${zones.length}エリア）｜NM・宝箱・採集・お店・隣のエリア｜${SITE_SHORT}`, `FF11の${zones.length}エリアを地方ごとに一覧に。エリアごとに、NM・宝箱・敵のレベル・採集・釣り・お店・クエスト・隣のエリアをまとめています。`, `${ORIGIN}/${rel}`))
+    + `<main class="wide">${crumb(AREA)}<h1>${mi('地図', 'エリア情報の一覧')} <span class="cnt">${zones.length}エリア${mi(`・${list.length}枚`, '')}</span></h1>
+<p class="lead">${mi('ゲーム内の地図を、地方ごとに分けています。階や区画が分かれているエリアは、全部の地図が並びます。', '地方ごとに分けた、エリアのページの一覧です。エリアの名前を押すと、そのエリアのNM・宝箱・敵のレベル・採集・お店・クエスト・隣のエリアなど、分かる物をまとめて見られます。')}ゲームの中の地図を買える所と値段は <a href="${BASE}ki/maps.html#shop">地図を売る人</a> へ。${mi('世界地図から地方をたどるなら', '大陸と地方からたどるなら')} <a href="${BASE}maps/regions.html">${mi('リージョンの地図', '大陸と地方の一覧')}</a>。マウント・ペットが使えるかなどは <a href="${BASE}zones.html">エリアの一覧</a> で。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="mz" placeholder="エリアの名前の一部で絞る（日本語・英語）"></div>
 <nav class="catnav mreg">${REGIONS.filter(([e]) => [...groups.values()].some(([x]) => x === e)).map(([e]) => `<div><span class="lbl">${e}</span>${[...groups].filter(([, [x]]) => x === e).map(([k, [, ja, zs]]) => `<a href="#mg-${k}">${ja}<span class="cnt">${zs.length}</span></a>`).join('')}</div>`).join('')}</nav>
-<div class="tbl simple mz" id="mz"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">英語名</div><div class="c-x">地図</div></div>${[...groups].map(([k, [era, ja, l]]) => `<div class="band" id="mg-${k}" data-band="${ja}">${ja}<small class="era">${era}</small> <span>${l.length}件</span></div>${l.map(z => `<div class="r"><div class="c-n"><a href="${BASE}maps/${z}.html">${esc(zname(z))}</a></div><div class="c-fx">${esc(zen(z))}</div><div class="c-x">${byZone.get(z).length}枚</div></div>`).join('')}`).join('')}</div>
+<div class="tbl simple mz${mi('', ' mzt')}" id="mz"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">英語名</div><div class="c-x">${mi('地図', '主な中身')}</div></div>${[...groups].map(([k, [era, ja, l]]) => `<div class="band" id="mg-${k}" data-band="${ja}">${ja}<small class="era">${era}</small> <span>${l.length}件</span></div>${l.map(z => `<div class="r"><div class="c-n"><a href="${BASE}maps/${z}.html">${esc(zname(z))}</a></div><div class="c-fx">${esc(zen(z))}</div><div class="c-x">${mi(`${byZone.get(z).length}枚`, (sOf.get(z) || []).join('・') || '—')}</div></div>`).join('')}`).join('')}</div>
 ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   urls.push(`${ORIGIN}/${rel}`);
   // エリアごとの地図ページに足す文：地方・隣のエリア（src/world.json の出入り口）・落とすアイテム（data/mobs.json）・釣れる物（lsb.fish）
@@ -276,7 +283,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     const nb = [...(nbOf.get(z) || [])].filter(x => zoneSet.has(x) || ((Z.get(x) || {}).ja && (Z.get(x) || {}).ja !== 'unknown')).sort((a, b) => zname(a).localeCompare(zname(b), 'ja'));
     h += `<h2>このエリアについて</h2><p>${esc(zname(z))}${zen(z) ? `（${esc(zen(z))}）` : ''}は、${g ? `<a href="${BASE}maps/index.html#mg-${k}">${g[1]}</a>（${g[0]}）` : 'そのほか'}のエリアです。`
       + `${nb.length ? `出入り口でつながる隣のエリアは${nb.length}か所です。` : ''}${(mobZ.get(z) || new Set()).size ? `アイテムを落とすモンスターが${mobZ.get(z).size}種類います。` : ''}${(questZ.get(zkey(zen(z))) || []).length ? `このエリアで受けるクエストは${questZ.get(zkey(zen(z))).length}件です。` : ''}${(shopZ.get(z) || []).length ? `買い物ができるお店は${shopZ.get(z).length}店です。` : ''}${(helmZ.get(z) || []).length ? `${helmZ.get(z).map(x => HELM_JA[x.type]).join('・')}ができます。` : ''}${(() => { const e = (weatherZ.get(z) || []).filter(([w, p]) => WEATHER_EL[w] && p >= 5); return e.length ? `属性の天候は${e.slice(0, 3).map(([w]) => wName(w)).join('・')}がよく出ます。` : ''; })()}</p>`;
-    if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li>${zoneSet.has(x) ? `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>` : `<span>${esc(zname(x))}</span>`}</li>`).join('')}</ul>${k && worldRegs.has(k) ? `<p class="note"><a href="${BASE}maps/world.html#w-${k}">${esc((groups.get(k) || [, k])[1])}のつながり地図</a>で、まわりのエリアとのつながりを見られます。</p>` : ''}`;
+    if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li>${zoneSet.has(x) ? `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>` : `<span>${esc(zname(x))}</span>`}</li>`).join('')}</ul>${k && worldRegs.has(k) ? `<p class="note"><a href="${BASE}maps/world.html#w-${k}">${esc((groups.get(k) || [, k])[1])}の${WORLD}</a>で、まわりのエリアとのつながりを見られます。</p>` : ''}`;
     h += warpsOfZone(warps, z, BASE);
     // このエリアでできること（data/zones.lua の can_◯◯。エリアの一覧 zones.html と同じ元）
     { const zi = Z.get(z) || {};
@@ -312,7 +319,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     if (msN) h += `<h3 id="missions">このエリアで進むミッション <span class="cnt">${msN}件</span></h3>${ms.map(([k, ja, l]) => `<p class="note"><a href="${BASE}mission/${k}.html">${esc(ja)}</a></p><ul class="chips">${l.map(([no, n]) => `<li><a href="${BASE}mission/${k}.html#r-${encodeURIComponent(k + ':' + no)}">${esc(n)}</a></li>`).join('')}</ul>`).join('')}`;
     // 同じ地方のほかのエリア（隣のエリアに出た物は除く）。モンスターのいない街・船などのページにも行き先を
     const nbS = new Set(nb), same = g ? g[2].filter(x => x !== z && !nbS.has(x)) : [];
-    if (same.length) h += `<h3>${esc(g[1])}のほかのエリア <span class="cnt">${same.length}件</span></h3><ul class="chips">${same.map(x => `<li><a href="${BASE}maps/${x}.html">${esc(zname(x))}</a> <small>${byZone.get(x).length}枚</small></li>`).join('')}</ul>`;
+    if (same.length) h += `<h3>${esc(g[1])}のほかのエリア <span class="cnt">${same.length}件</span></h3><ul class="chips">${same.map(x => `<li><a href="${BASE}maps/${x}.html">${esc(zname(x))}</a> ${mi(`<small>${byZone.get(x).length}枚</small>`, '')}</li>`).join('')}</ul>`;
     if (z >= 73 && z <= 75) h += CELL_LINK(BASE); // サルベージの遺構
     return `<section class="mabout">${h}</section>`;
   };
@@ -322,20 +329,21 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
   const sumOf = h => {
     const c = re => { const m = re.exec(h); return m ? m[1] || '' : null; }, n = t => c(new RegExp('<h3[^>]*>' + t + ' <span class="cnt">([^<]*)</span>'));
     const nm = n('このエリアのNM'), chest = n('このエリアの宝箱'), mob = n('このエリアの敵（レベル順）'), drop = n('このエリアで落とすアイテム'), shop = n('お店で買える物'), quest = n('このエリアで受けるクエスト'), visit = n('ほかのエリアで受けて、ここに来るクエスト'), miss = n('このエリアで進むミッション'), warp = n('ワープできる場所'), fish = n('釣れる物'), helm = n('採集（[^）]*）で取れる物'), dig = n('チョコボの穴掘りで掘れる物');
-    const T = [[nm, 'NM'], [chest, '宝箱'], [mob, '敵のレベル'], [shop, 'お店'], [quest, 'クエスト'], [helm, '採集'], [fish, '釣り'], [miss, 'ミッション']].filter(x => x[0] !== null).slice(0, 3).map(x => x[1]);
+    const T = [[nm, 'NM'], [chest, '宝箱'], [mob, '敵のレベル'], [shop, 'お店'], [quest, 'クエスト'], [helm, '採集'], [fish, '釣り'], [miss, 'ミッション']].filter(x => x[0] !== null).slice(0, mi(3, 5)).map(x => x[1]);
     const D = [[nm, 'NM'], [chest, '宝箱'], [mob, '敵のレベル', 1], [drop, '落とすアイテム'], [shop && shop.split('・')[0], 'お店'], [helm, '採集で取れる物', 1], [fish, '釣れる物'], [dig, '穴掘りで掘れる物'], [quest, '受けるクエスト'], [visit, '立ち寄るクエスト'], [miss, '進むミッション'], [warp, 'ワープ']].filter(x => x[0] !== null).slice(0, 7).map(x => x[1] + (x[2] ? '' : x[0]));
-    return [T, [...D, '天候の出やすさ']];
+    return [T, h.includes('<h3>天候の出やすさ') || MAP_IMG ? [...D, '天候の出やすさ'] : D, h.includes('<h3>隣のエリア <')];
   };
   for (const z of zones) {
-    const l = byZone.get(z).sort((a, b) => a[1] - b[1]), about = aboutOf(z), [sT, sD] = sumOf(about);
-    const r2 = `maps/${z}.html`;
-    fs.writeFileSync(path.join(SITE, r2), head(`${zname(z)}${znCount.get(zname(z)) > 1 && zen(z) ? `（${zen(z)}）` : ''}の地図${sT.length ? `と${sT.join('・')}` : ''}｜${SITE_SHORT}`, `FF11 ${zname(z)}（${zen(z)}）のゲーム内の地図${l.length > 1 ? `${l.length}枚` : ''}。${sD.join('・')}も載せています。`, `${ORIGIN}/${r2}`)
-      + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, esc(zname(z)))}<h1>${esc(zname(z))} <span class="cnt">${esc(zen(z))}</span></h1>
-<div class="maps">${l.map(([n], i) => `<figure><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" alt="${esc(zname(z))}の地図${l.length > 1 ? ' ' + (i + 1) : ''}"></a>${l.length > 1 ? `<figcaption>地図 ${i + 1} / ${l.length}</figcaption>` : ''}</figure>`).join('')}</div>
-${about}
+    const l = byZone.get(z).sort((a, b) => a[1] - b[1]), about = aboutOf(z), [sT, sD, sN] = sumOf(about);
+    const r2 = `maps/${z}.html`, zt = `${zname(z)}${znCount.get(zname(z)) > 1 && zen(z) ? `（${zen(z)}）` : ''}`; sOf.set(z, sT.length ? sT : sD.includes('天候の出やすさ') ? ['天候'] : []);
+    fs.writeFileSync(path.join(SITE, r2), (MAP_IMG ? head(`${zt}の地図${sT.length ? `と${sT.join('・')}` : ''}｜${SITE_SHORT}`, `FF11 ${zname(z)}（${zen(z)}）のゲーム内の地図${l.length > 1 ? `${l.length}枚` : ''}。${sD.join('・')}も載せています。`, `${ORIGIN}/${r2}`)
+      : head(`${zt}${sT.length ? `の${sT.slice(0, 4).join('・')}` : 'の天候とできること'}｜${SITE_SHORT}`, `FF11のエリア「${zname(z)}」（${zen(z)}）の${[...sD, ...(sN ? ['隣のエリア'] : []), 'エリアでできること'].join('・')}をまとめています。`, `${ORIGIN}/${r2}`))      + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">${AREA}</a>`, esc(zname(z)))}<h1>${esc(zname(z))} <span class="cnt">${esc(zen(z))}</span></h1>
+${MAP_IMG ? `<div class="maps">${l.map(([n], i) => `<figure><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" alt="${esc(zname(z))}の地図${l.length > 1 ? ' ' + (i + 1) : ''}"></a>${l.length > 1 ? `<figcaption>地図 ${i + 1} / ${l.length}</figcaption>` : ''}</figure>`).join('')}</div>
+` : ''}${about}
 ${note}</main>` + foot);
     urls.push(`${ORIGIN}/${r2}`);
   }
+  writeIndex();
   // つながり地図：出入り口の座標から並べた、エリアの地図のつながり（src/world.json・tools/world で作る）
   let worldN = 0;
   if (worldRegs.size) {
@@ -343,6 +351,7 @@ ${note}</main>` + foot);
     const REG_JA = new Map(REGIONS.flatMap(([era, l]) => l.map(([k, ja]) => [k, [era, ja]])));
     const rja = k => (REG_JA.get(k) || [, 'そのほか'])[1];
     const order = REGIONS.flatMap(([, l]) => l.map(([k]) => k)).filter(k => worldRegs.has(k));
+    const boxW = t => Math.round([...t].reduce((a, c) => a + (/[ -~]/.test(c) ? 7 : 12), 0) + 16);
     const svg = (k, R) => {
       const S = 0.16, pad = 90, IM = 84;
       const xs = R.nodes.map(n => n.x), ys = R.nodes.map(n => n.y);
@@ -350,16 +359,18 @@ ${note}</main>` + foot);
       const X = x => (x - minx) * S + pad, Y = y => (y - miny) * S + pad;
       const w = Math.round((Math.max(...xs) - minx) * S + pad * 2), h = Math.round((Math.max(...ys) - miny) * S + pad * 2 + 30);
       const by = new Map(R.nodes.map(n => [n.id, n]));
+      // 画像を出さない時の、エリア名の枠（幅は名前の長さから）
+      const box = (cx, cy, t, k) => { const bw = boxW(t); return `<rect x="${(cx - bw / 2).toFixed(0)}" y="${(cy - 13).toFixed(0)}" width="${bw}" height="26" rx="6" class="wr"/><text x="${cx.toFixed(0)}" y="${(cy + 4).toFixed(0)}" class="wt${k === 'c' ? ' wc' : ''}">${esc(t)}</text>`; };
       const lines = R.links.map(([a, b]) => { const p = by.get(a), q = by.get(b); return `<line x1="${X(p.x).toFixed(0)}" y1="${Y(p.y).toFixed(0)}" x2="${X(q.x).toFixed(0)}" y2="${Y(q.y).toFixed(0)}" class="wl${p.t === 'd' || q.t === 'd' ? ' wd' : ''}"/>`; }).join('');
       const nodes = R.nodes.map(n => {
         const cx = X(n.x), cy = Y(n.y), nm = esc(zname(n.id));
         const ext = [...(R.out.get(n.id) || [])].filter(o => worldRegs.has(o));
-        const outT = ext.length ? `<a href="#w-${ext[0]}"><text x="${cx.toFixed(0)}" y="${(cy + (n.map ? IM / 2 + 27 : 31)).toFixed(0)}" class="wt wo">→${esc(ext.slice(0, 2).map(rja).join('・'))}${ext.length > 2 ? ` ほか${ext.length - 2}` : ''}</text></a>` : '';
+        const outT = ext.length ? `<a href="#w-${ext[0]}"><text x="${cx.toFixed(0)}" y="${(cy + (n.map ? mi(IM / 2 + 27, 28) : 31)).toFixed(0)}" class="wt wo">→${esc(ext.slice(0, 2).map(rja).join('・'))}${ext.length > 2 ? ` ほか${ext.length - 2}` : ''}</text></a>` : '';
         if (n.via) return `<a href="${worldRegs.has(n.via) ? `#w-${n.via}` : (n.map ? `${BASE}maps/${n.id}.html` : '#')}" class="wv"><title>${nm}（${esc(rja(n.via))}・通り道）</title><circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="11" class="wn wvc"/><text x="${cx.toFixed(0)}" y="${(cy + 24).toFixed(0)}" class="wt wdn">${nm}</text><text x="${cx.toFixed(0)}" y="${(cy + 37).toFixed(0)}" class="wt wo">（${esc(rja(n.via))}）</text></a>`;
         const body = n.map
-          ? `<image href="${BASE}maps/img/${firstMap.get(n.id)}.webp" x="${(cx - IM / 2).toFixed(0)}" y="${(cy - IM / 2).toFixed(0)}" width="${IM}" height="${IM}"/><text x="${cx.toFixed(0)}" y="${(cy + IM / 2 + 13).toFixed(0)}" class="wt${n.t === 'c' ? ' wc' : ''}">${nm}</text>`
+          ? !MAP_IMG ? box(cx, cy, zname(n.id), n.t) : `<image href="${BASE}maps/img/${firstMap.get(n.id)}.webp" x="${(cx - IM / 2).toFixed(0)}" y="${(cy - IM / 2).toFixed(0)}" width="${IM}" height="${IM}"/><text x="${cx.toFixed(0)}" y="${(cy + IM / 2 + 13).toFixed(0)}" class="wt${n.t === 'c' ? ' wc' : ''}">${nm}</text>`
           : `<circle cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" r="9" class="wn"/><text x="${cx.toFixed(0)}" y="${(cy + 22).toFixed(0)}" class="wt wdn">${nm}</text>`;
-        return (n.map ? `<a href="${BASE}maps/${n.id}.html"><title>${nm}</title>${body}</a>` : `<g><title>${nm}（地図なし）</title>${body}</g>`) + outT;
+        return (n.map ? `<a href="${BASE}maps/${n.id}.html"><title>${nm}</title>${body}</a>` : `<g><title>${nm}（${mi('地図', 'ページ')}なし）</title>${body}</g>`) + outT;
       }).join('');
       return `<svg class="wmap" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${lines}${nodes}</svg>`;
     };
@@ -372,19 +383,19 @@ ${note}</main>` + foot);
         + `<p class="wsum">${sum}${others.length ? ` ほかの地方へ：${others.map(o => `<a href="#w-${o}">${esc(rja(o))}</a>`).join('・')}` : ''}</p>`
         + `<div class="wbox">${svg(k, R)}</div>`
         + (R.alone.length ? `<p class="note">出入り口のデータに無いエリア（階段・昇降機・テレポで行く所や、バトルフィールドなど）：${R.alone.map(x => `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>`).join('・')}</p>` : ''); });
-    fs.writeFileSync(path.join(SITE, 'maps', 'world.html'), head(`つながり地図｜地方ごとに、エリアを出入り口のつながりで並べた物｜${SITE_SHORT}`, 'FF11のエリアを地方ごとに、ダンジョンも含めた全部の出入り口のつながりで線で結んだ「つながり地図」。ほかの地方へ出る所も分かります。', `${ORIGIN}/maps/world.html`)
-      + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, 'つながり地図')}<h1>つながり地図 <span class="cnt">${worldRegs.size}地方・${worldN}エリア</span></h1>
-<p class="lead">地方ごとに、洞窟・塔などのダンジョンも含めた全部の出入り口のつながりを線で結びました。屋外と街は出入り口の座標からおおよその場所に置き、ダンジョンはつながる所の近くに置いています（位置と大きさは目安）。点線はダンジョンを通るつながり、丸は地図の無いエリア、「→◯◯」はほかの地方へ出る所です。絵を押すとそのエリアの地図へ。</p>
+    fs.writeFileSync(path.join(SITE, 'maps', 'world.html'), head(`${WORLD}｜地方ごとに、エリアを出入り口のつながりで並べた物｜${SITE_SHORT}`, 'FF11のエリアを地方ごとに、ダンジョンも含めた全部の出入り口のつながりで線で結んだ「' + WORLD + '」。ほかの地方へ出る所も分かります。', `${ORIGIN}/maps/world.html`)
+      + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">${AREA}</a>`, WORLD)}<h1>${WORLD} <span class="cnt">${worldRegs.size}地方・${worldN}エリア</span></h1>
+<p class="lead">地方ごとに、洞窟・塔などのダンジョンも含めた全部の出入り口のつながりを線で結びました。屋外と街は出入り口の座標からおおよその場所に置き、ダンジョンはつながる所の近くに置いています（位置と大きさは目安）。点線はダンジョンを通るつながり、丸は${mi('地図の無いエリア', 'このサイトにページの無いエリアと、通り道になるほかの地方のエリア')}、「→◯◯」はほかの地方へ出る所です。${mi('絵を押すとそのエリアの地図へ。', '枠の中のエリア名を押すと、そのエリアのページへ。')}</p>
 <nav class="catnav"><div><span class="lbl">地方</span>${order.map(k => `<a href="#w-${k}">${esc(rja(k))}<span class="cnt">${ownN(worldRegs.get(k))}</span></a>`).join('')}</div></nav>
 ${secs.join('\n')}
-<p class="note">© SQUARE ENIX CO., LTD.</p></main>` + foot);
+${note}</main>` + foot);
     urls.push(`${ORIGIN}/maps/world.html`);
   }
   // リージョンの地図：ゲームのメニューにある世界地図（中の国・アトルガン・ウルブカ）と国の全体図（src/regions/*.webp・tools/maps/README.md の「リージョンの地図」）
   const RG = [
-    ['rg_middle', '中の国（クォン大陸・ミンダルシア大陸）', 'ゲームのリージョンマップ（コンクェストの地図）。三国・ジュノ、プロマシア、アルタナ（過去）のエリアもこの地図の上にあります。', ['三国・ジュノ', '中の国', 'プロマシア', 'アルタナ（過去）']],
-    ['rg_east', 'アトルガン（東の大陸）', 'アトルガン皇国のあたりのリージョンマップ。', ['アトルガン']],
-    ['rg_west', 'ウルブカ（西の大陸）', 'アドゥリンとウルブカのリージョンマップ。', ['アドゥリン']],
+    ['rg_middle', '中の国（クォン大陸・ミンダルシア大陸）', mi('ゲームのリージョンマップ（コンクェストの地図）。三国・ジュノ、プロマシア、アルタナ（過去）のエリアもこの地図の上にあります。', '三国・ジュノ、プロマシア、アルタナ（過去）のエリアもここに並べています。'), ['三国・ジュノ', '中の国', 'プロマシア', 'アルタナ（過去）']],
+    ['rg_east', 'アトルガン（東の大陸）', mi('アトルガン皇国のあたりのリージョンマップ。', 'アトルガン皇国のあたりの地方です。'), ['アトルガン']],
+    ['rg_west', 'ウルブカ（西の大陸）', mi('アドゥリンとウルブカのリージョンマップ。', 'アドゥリンとウルブカの地方です。'), ['アドゥリン']],
   ];
   // 世界地図同士の並び（西のウルブカ・中の国・東のアトルガン）。行き方は書かず、方角だけ
   const NB = { rg_middle: [['W', 'rg_west'], ['E', 'rg_east']], rg_east: [['W', 'rg_middle']], rg_west: [['E', 'rg_middle']] };
@@ -394,7 +405,7 @@ ${secs.join('\n')}
   let rgN = 0;
   if (fs.existsSync(path.join(ROOT, 'src', 'regions'))) {
     const have = RG.concat(NATION.map(([n]) => [n])).filter(([n]) => fs.existsSync(path.join(ROOT, 'src', 'regions', n + '.webp')));
-    for (const [n] of have) fs.copyFileSync(path.join(ROOT, 'src', 'regions', n + '.webp'), path.join(SITE, 'maps', 'img', n + '.webp'));
+    if (MAP_IMG) for (const [n] of have) fs.copyFileSync(path.join(ROOT, 'src', 'regions', n + '.webp'), path.join(SITE, 'maps', 'img', n + '.webp'));
     const hv = new Set(have.map(([n]) => n));
     const chips = k => { const g = groups.get(k); return g ? `<div class="rgz" id="rg-${k}"><b><a href="${BASE}maps/index.html#mg-${k}">${g[1]}</a></b><span class="chips">${g[2].map(z => `<a class="chip" href="${BASE}maps/${z}.html">${esc(zname(z))}</a>`).join('')}</span></div>` : ''; };
     const fig = (n, alt) => `<figure><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="lazy" alt="${esc(alt)}"></a></figure>`;
@@ -415,23 +426,24 @@ ${secs.join('\n')}
     const secs = RG.filter(([n]) => hv.has(n)).map(([n, ttl, lead, eras], i) => {
       const ks = REGIONS.filter(([e]) => eras.includes(e)).flatMap(([e, l]) => l.map(([k]) => k)).filter(k => groups.has(k));
       rgN += ks.length;
-      const nat = i === 0 ? NATION.filter(([m]) => hv.has(m)) : [];
+      const nat = MAP_IMG && i === 0 ? NATION.filter(([m]) => hv.has(m)) : [];
       const nb = (NB[n] || []).filter(([, m]) => hv.has(m));
       const none = (NONE[n] || []).map(([d, t]) => `<span class="rgnone">${d === 'N' ? '↑ ' : '↓ '}${t}（未実装）</span>`).join('');
-      return `<h2 id="${n}">${ttl}</h2><p class="lead">${lead}</p>${nb.length || none ? `<p class="rgnb">隣の大陸：${nb.map(([d, m]) => `<a href="#${m}">${d === 'W' ? '← 西の' : '東の'}${RG.find(r => r[0] === m)[1].replace(/（.*/, '')}${d === 'E' ? ' →' : ''}</a>`).join('　')}${none}</p>` : ''}<div class="maps rgw">${figPins(n, ttl + 'のリージョンマップ')}<div class="rgl">${ks.map(chips).join('')}</div></div>${nat.length ? `<h3>国の全体図</h3><div class="maps">${nat.map(([m, k]) => `<figure>${fig(m, (groups.get(k) || [, k])[1] + 'の全体図').replace(/^<figure>|<\/figure>$/g, '')}<figcaption><a href="${BASE}maps/index.html#mg-${k}">${(groups.get(k) || [, k])[1]}</a>の全体図</figcaption></figure>`).join('')}</div>` : ''}`;
+      return `<h2 id="${n}">${ttl}</h2><p class="lead">${lead}</p>${nb.length || none ? `<p class="rgnb">隣の大陸：${nb.map(([d, m]) => `<a href="#${m}">${d === 'W' ? '← 西の' : '東の'}${RG.find(r => r[0] === m)[1].replace(/（.*/, '')}${d === 'E' ? ' →' : ''}</a>`).join('　')}${none}</p>` : ''}<div class="maps rgw">${MAP_IMG ? figPins(n, ttl + 'のリージョンマップ') : ''}<div class="rgl">${ks.map(chips).join('')}</div></div>${nat.length ? `<h3>国の全体図</h3><div class="maps">${nat.map(([m, k]) => `<figure>${fig(m, (groups.get(k) || [, k])[1] + 'の全体図').replace(/^<figure>|<\/figure>$/g, '')}<figcaption><a href="${BASE}maps/index.html#mg-${k}">${(groups.get(k) || [, k])[1]}</a>の全体図</figcaption></figure>`).join('')}</div>` : ''}`;
     });
     if (secs.length) {
-      fs.writeFileSync(path.join(SITE, 'maps', 'regions.html'), head(`リージョンの地図｜中の国・アトルガン・ウルブカの世界地図｜${SITE_SHORT}`, 'FF11のゲーム内のリージョンマップ（中の国・アトルガン・ウルブカ）と三国・ジュノの全体図。地方ごとに、そのエリアの地図へ行けます。', `${ORIGIN}/maps/regions.html`)
-        + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">地図</a>`, 'リージョンの地図')}<h1>リージョンの地図 <span class="cnt">${rgN}地方</span></h1>
-<p class="lead">ゲームのメニューにあるリージョンマップ（世界地図）を、手を加えずに載せています。地図の上の札（地方の名前）を押すと、横の一覧のその地方の行へ。エリアの名前を押すと、そのエリアの地図へ。地図の上の札の位置は目安です。エリア同士の出入り口のつながりは <a href="${BASE}maps/world.html">つながり地図</a> で。</p>
-<nav class="catnav"><div><span class="lbl">地図</span>${RG.filter(([n]) => hv.has(n)).map(([n, t]) => `<a href="#${n}">${t.replace(/（.*/, '')}</a>`).join('')}</div></nav>
+      fs.writeFileSync(path.join(SITE, 'maps', 'regions.html'), (MAP_IMG ? head(`リージョンの地図｜中の国・アトルガン・ウルブカの世界地図｜${SITE_SHORT}`, 'FF11のゲーム内のリージョンマップ（中の国・アトルガン・ウルブカ）と三国・ジュノの全体図。地方ごとに、そのエリアの地図へ行けます。', `${ORIGIN}/maps/regions.html`)
+        : head(`大陸と地方の一覧｜中の国・アトルガン・ウルブカのエリア｜${SITE_SHORT}`, `FF11の中の国・アトルガン・ウルブカの${rgN}地方を大陸ごとに並べ、地方ごとのエリアのページへつないだ一覧です。`, `${ORIGIN}/maps/regions.html`))
+        + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">${AREA}</a>`, mi('リージョンの地図', '大陸と地方の一覧'))}<h1>${mi('リージョンの地図', '大陸と地方の一覧')} <span class="cnt">${rgN}地方</span></h1>
+<p class="lead">${mi('ゲームのメニューにあるリージョンマップ（世界地図）を、手を加えずに載せています。地図の上の札（地方の名前）を押すと、横の一覧のその地方の行へ。エリアの名前を押すと、そのエリアの地図へ。地図の上の札の位置は目安です。', '大陸ごとに、地方とその中のエリアを並べています。エリアの名前を押すと、そのエリアのページ（NM・宝箱・お店・クエストなど）へ。')}エリア同士の出入り口のつながりは <a href="${BASE}maps/world.html">${WORLD}</a> で。</p>
+<nav class="catnav"><div><span class="lbl">${mi('地図', '大陸')}</span>${RG.filter(([n]) => hv.has(n)).map(([n, t]) => `<a href="#${n}">${t.replace(/（.*/, '')}</a>`).join('')}</div></nav>
 ${secs.join('\n')}
-<p class="note">© SQUARE ENIX CO., LTD.</p></main>` + foot);
+${note}</main>` + foot);
       urls.push(`${ORIGIN}/maps/regions.html`);
     }
   }
   // トップの節：地図の一覧・つながり地図・時代や地方の括り
   const eraTiles = REGIONS.map(([era, l]) => { const ks = l.map(([k]) => k).filter(k => groups.has(k)); if (!ks.length) return ''; const n = ks.reduce((a, k) => a + groups.get(k)[2].length, 0); return tile(`${BASE}maps/index.html#mg-${ks[0]}`, era, n, era[0], 'ex'); }).join('');
-  const home = `<section class="box" id="map"><h2>地図（${zones.length}エリア・${list.length}枚）<a class="all" href="${BASE}maps/index.html">一覧へ</a></h2><div class="tiles">${tile(`${BASE}maps/index.html`, '地図の一覧', zones.length, '地', 'ex hot')}${rgN ? tile(`${BASE}maps/regions.html`, 'リージョンの地図', rgN, '世', 'ex hot') : ''}${worldN ? tile(`${BASE}maps/world.html`, 'つながり地図', worldN, '繋', 'ex hot') : ''}${eraTiles}</div></section>`;
-  return { home, urls, count: list.length, zones: new Set(zones), zname };
+  const home = `<section class="box" id="map"><h2>${AREA}（${zones.length}エリア${mi(`・${list.length}枚`, '')}）<a class="all" href="${BASE}maps/index.html">一覧へ</a></h2><div class="tiles">${tile(`${BASE}maps/index.html`, mi('地図の一覧', 'エリア情報の一覧'), zones.length, mi('地', '域'), 'ex hot')}${rgN ? tile(`${BASE}maps/regions.html`, mi('リージョンの地図', '大陸と地方の一覧'), rgN, '世', 'ex hot') : ''}${worldN ? tile(`${BASE}maps/world.html`, WORLD, worldN, '繋', 'ex hot') : ''}${eraTiles}</div></section>`;
+  return { home, urls, count: MAP_IMG ? list.length : 0, zones: new Set(zones), zname };
 }

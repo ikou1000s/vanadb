@@ -1,5 +1,6 @@
 // 自主訓練（フィールド・オブ・ヴァラー／グラウンド・オブ・ヴァラー）の一覧 → training.html と、地図のページの「このエリアの自主訓練」（2026-12-25・Addness fc1958b6）
 // 元は src/regimes.json（tools/regimes。倒す数・レベル・経験値・対象の敵＝有志の公開データ、対象の書き方・本の場所＝FF11用語辞典の自主訓練の記事。全ページを突き合わせ、違う所は両方出す）
+import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -20,7 +21,7 @@ export function writeRegimes({ SITE, DATA, ROOT, head, foot, esc, BASE, ORIGIN, 
   const BANDS = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50], [51, 60], [61, 70], [71, 80], [81, 90], [91, 99], [100, 150]];
   // レベルの帯：そのページの目安レベルの下限が帯に入る物を、経験値の多い順に
   const byLv = BANDS.map(([s, e]) => [s, e, all.filter(p => p.lo >= s && p.lo <= e).sort((x, y) => y.xp - x.xp)]).filter(x => x[2].length);
-  const zlist = g => sec(g).map(x => `<div class="band" id="z${x.z}" data-band="${esc(zja(x.z))}">${esc(zja(x.z))} <span>${x.p.length}ページ</span></div><div class="r"><div class="c-n"><b>本の場所</b></div><div class="c-fx">${x.pos ? esc(x.pos) : '<span class="nl">未確認</span>'}${mapZ.has(x.z) ? `　<a href="${BASE}maps/${x.z}.html">地図を見る</a>` : ''}</div></div>${rows(x, esc)}`).join('');
+  const zlist = g => sec(g).map(x => `<div class="band" id="z${x.z}" data-band="${esc(zja(x.z))}">${esc(zja(x.z))} <span>${x.p.length}ページ</span></div><div class="r"><div class="c-n"><b>本の場所</b></div><div class="c-fx">${x.pos ? esc(x.pos) : '<span class="nl">未確認</span>'}${mapZ.has(x.z) ? `　<a href="${BASE}maps/${x.z}.html">${mi('地図を見る', 'エリアのページ')}</a>` : ''}</div></div>${rows(x, esc)}`).join('');
   const html = head(`自主訓練の一覧｜レベル別・エリア別の対象の敵と経験値（FoV・GoV）｜${SITE_SHORT}`, `FF11の自主訓練（フィールド・オブ・ヴァラーとグラウンド・オブ・ヴァラー）${all.length}ページを一覧に。どの本の何ページで、どの敵を何体倒すか、目安のレベルと経験値、本の場所。レベルの帯からも選べます。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 自主訓練の一覧</p><h1>自主訓練の一覧 <span class="cnt">${A.length}エリア・${all.length}ページ</span></h1>
 <p class="lead">エリアに置いてある本で訓練を受け、決められた敵を倒すと経験値がもらえます。どの本の何ページで何を倒すかを、レベルからもエリアからも選べます。</p>

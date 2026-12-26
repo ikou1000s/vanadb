@@ -3,7 +3,7 @@
   const BASE = '/';
   let data = null, loading = null;
   const more = []; // find-x.json（称号・メリポ・状態・モンスターの技・お店・モンスター・合成レシピなど）が届いた時に出し直す先
-  const prep = d => d.rows.forEach(r => { r.k = norm(r[2]); r.e = norm(r[3]); r.y = r[6] ? norm(r[6]) : ''; /* r.y＝漢字の名前の読み（作る時に src/yomi.mjs で付けた物） */ r.m = r[0] === 2 && /^(NM|NM（エミネンス）|モンスター)$/.test(d.kinds[r[4]]); /* r.m＝読みが単語ごとに付けた物（src/mob_words.json） */ r.s = r[0] === 2 ? norm(r[5]) : ''; r.g = r[0] === 2 && /^(ページ|地図)$/.test(d.kinds[r[4]]) ? String(r[3] || '').split('・').map(norm) : null; }); // r.s＝場所・ストーリー（クエスト・ミッション・だいじなものの分類）
+  const prep = d => d.rows.forEach(r => { r.k = norm(r[2]); r.e = norm(r[3]); r.y = r[6] ? norm(r[6]) : ''; /* r.y＝漢字の名前の読み（作る時に src/yomi.mjs で付けた物） */ r.m = r[0] === 2 && /^(NM|NM（エミネンス）|モンスター)$/.test(d.kinds[r[4]]); /* r.m＝読みが単語ごとに付けた物（src/mob_words.json） */ r.s = r[0] === 2 ? norm(r[5]) + (d.kinds[r[4]] === 'エリア情報' ? '地図' : '') : ''; /* 「ジタ 地図」と打つ人にも、エリアのページを出す */ r.g = r[0] === 2 && /^(ページ|地図|エリア情報)$/.test(d.kinds[r[4]]) ? String(r[3] || '').split('・').map(norm) : null; }); // r.s＝場所・ストーリー（クエスト・ミッション・だいじなものの分類）
   const load = () => loading || (loading = fetch(BASE + 'find.json').then(r => r.json()).then(d => {
     prep(d); data = d;
     // 残りの項目は後から読んで足す（最初の結果を早く出すため。読めなくても find.json の分は使える）

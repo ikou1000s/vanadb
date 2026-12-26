@@ -1,6 +1,7 @@
 // FF11 装備データベース（試作）を作る
 // 使い方: node src/build.mjs   … data/*.lua（Windower Resources）から site/ を作り直す
 // データの取り込み: node src/fetch.mjs
+import { MAP_IMG, mi, AREA } from './mapimg.mjs';
 import { createHash } from 'node:crypto';
 import './fscache.mjs';
 import fs from 'node:fs';
@@ -440,7 +441,7 @@ ${canonical ? `<meta property="og:type" content="website"><meta property="og:sit
 <link rel="icon" href="${BASE}favicon.ico" sizes="48x48"><link rel="icon" href="${BASE}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png"><link rel="manifest" href="${BASE}site.webmanifest"><meta name="theme-color" content="#14254a">
 ${GA4_TAG}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" crossorigin="anonymous"></script><script src="${BASE}find.js?v=${VER['find.js']}" defer></script></head><body>
 <header class="top"><div class="in"><a class="brand" href="${BASE}"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="13" fill="#132a55"/><rect x="2.5" y="2.5" width="59" height="59" rx="11" fill="none" stroke="#e5c46b" stroke-width="3.5"/><g transform="translate(32 32)"><polygon points="0,-25 -13,-6 0,-1" fill="#bfe8ff"/><polygon points="0,-25 13,-6 0,-1" fill="#7cc6ff"/><polygon points="-13,-6 0,-1 0,25" fill="#4d9fe8"/><polygon points="13,-6 0,-1 0,25" fill="#2a6fc4"/><polygon points="0,-25 -13,-6 0,25 13,-6" fill="none" stroke="#e9f7ff" stroke-width="2" stroke-linejoin="round"/></g></svg><span class="bn">ヴァナ<b>DB</b></span><small>FF11 データベース<i>VANA'DIEL DATABASE</i></small></a><span class="asof">データ ${esc(asof.date)} 時点（${esc(asof.note)}）</span><form class="hfind" action="${BASE}find.html" method="get" role="search"><span class="hf-ic" aria-hidden="true"></span><input name="q" type="search" placeholder="名前で探す（装備・アイテム・魔法・クエスト…）" autocomplete="off" aria-label="名前で探す"><button type="submit">探す</button></form></div>
-<nav class="gnav"><a class="new" href="${BASE}#new">新装備・新アイテム</a><a href="${BASE}#job">ジョブ別</a><a href="${BASE}#weapon">武器</a><a href="${BASE}#armor">防具</a><a href="${BASE}#items">アイテム</a><a href="${BASE}#synth">合成</a><a href="${BASE}#ki">だいじなもの</a><a href="${BASE}#magic">魔法</a><a href="${BASE}#ws">スキル・成長性</a><a href="${BASE}#quest">ミッション・クエスト</a><a href="${BASE}#map">地図</a><a href="${BASE}#more">そのほか</a></nav></header>`;
+<nav class="gnav"><a class="new" href="${BASE}#new">新装備・新アイテム</a><a href="${BASE}#job">ジョブ別</a><a href="${BASE}#weapon">武器</a><a href="${BASE}#armor">防具</a><a href="${BASE}#items">アイテム</a><a href="${BASE}#synth">合成</a><a href="${BASE}#ki">だいじなもの</a><a href="${BASE}#magic">魔法</a><a href="${BASE}#ws">スキル・成長性</a><a href="${BASE}#quest">ミッション・クエスト</a><a href="${BASE}#map">${mi('地図', 'エリア')}</a><a href="${BASE}#more">そのほか</a></nav></header>`;
 const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム内の表記です。直してほしい所や、ほしい機能があれば <a href="${BASE}report.html">要望・修正・改善を送る</a></p>
 <p>姉妹サイト：<a href="https://ff11ikou.blog.fc2.com/">【 FF11 】いこう！ の実験＆実用メモ帳</a>（ジョブ別の装備セットと選んだ理由）</p>
 <p><a href="${BASE}about.html">このサイトについて・プライバシーポリシー・お問い合わせ</a>　<a href="${BASE}changes.html">更新履歴</a></p>
@@ -1119,7 +1120,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
   fs.writeFileSync(path.join(SITE, 'report.html'), head(`要望・修正・改善を送る｜${SITE_SHORT}`, 'ヴァナDBへの要望（ほしい機能・ページ）、修正（データの間違い・動かない所）、改善（使いにくい所）を送る窓口。受け付けた物と対応（対応済み・検討中・見送り）も一覧で見られます。', `${ORIGIN}/report.html`)
     + `<main class="item"><h1>要望・修正・改善を送る</h1>
 <p>次のような声を、名前なしで送れます。送られた物は運営が読み、直す・作るを決めて、下の一覧に載せます。</p>
-<ul><li><b>要望</b>：「こんな絞り込みがほしい」「このページもほしい」</li><li><b>修正</b>：名前・性能・入手方法・地図などのデータが違う、ボタンが動かない</li><li><b>改善</b>：見にくい・探しにくい・スマホで使いにくい</li></ul>
+<ul><li><b>要望</b>：「こんな絞り込みがほしい」「このページもほしい」</li><li><b>修正</b>：名前・性能・入手方法・${mi('地図', 'エリア')}などのデータが違う、ボタンが動かない</li><li><b>改善</b>：見にくい・探しにくい・スマホで使いにくい</li></ul>
 <p class="note">送る時に分かると早い物：どのページか（このページの前に見ていたページは自動で入ります）・何が違うか・正しい情報の出典（ゲーム内の表記、公式のお知らせなど）。返事が要る場合は連絡先を書いてください（一覧には載せません）。</p>
 ${send}
 <h2>受け付けた報告・要望 <span class="cnt">${items.length}件</span></h2>
@@ -1138,7 +1139,7 @@ fs.writeFileSync(path.join(SITE, '404.html'), head(`ページが見つかりま�
 <h2>名前で探す</h2>
 <form action="${BASE}find.html" method="get" role="search"><input name="q" type="search" placeholder="装備・アイテム・魔法・クエストの名前" aria-label="名前で探す" style="width:min(100%,22em)"> <button type="submit">探す</button></form>
 <h2>一覧からたどる</h2>
-<ul><li><a href="${BASE}">トップ（部位・武器・ジョブごとの一覧）</a></li><li><a href="${BASE}search.html">性能で探す（ヘイスト・ファストキャストなど）</a></li><li><a href="${BASE}new.html">新装備・新アイテム</a></li><li><a href="${BASE}#quest">ミッション・クエスト</a></li><li><a href="${BASE}#map">地図</a></li></ul>
+<ul><li><a href="${BASE}">トップ（部位・武器・ジョブごとの一覧）</a></li><li><a href="${BASE}search.html">性能で探す（ヘイスト・ファストキャストなど）</a></li><li><a href="${BASE}new.html">新装備・新アイテム</a></li><li><a href="${BASE}#quest">ミッション・クエスト</a></li><li><a href="${BASE}#map">${AREA}</a></li></ul>
 <script>document.getElementById('nf-path').textContent=decodeURIComponent(location.pathname);</script>
 </main>` + foot);
 // IndexNow（Bing などへ、変わったページの住所を知らせる・2026-12-26 ボス「やっといて」）。鍵は公開して持ち主を示す物で、秘密ではない
@@ -1154,7 +1155,7 @@ console.log('名前で探す', fd.count, Object.entries(fd.counts).map(([k, n]) 
 { const minF = path.join(ROOT, 'src', 'find_min.json');
   if (fs.existsSync(minF)) {
     const MIN = JSON.parse(fs.readFileSync(minF, 'utf8')), bad = [];
-    for (const [k, n] of Object.entries(MIN.kinds || {})) if ((fd.counts[k] || 0) < n) bad.push(`${k} ${fd.counts[k] || 0}（線 ${n}）`);
+    for (const [k0, n] of Object.entries(MIN.kinds || {})) { const k = k0 === '地図' ? AREA : k0; if ((fd.counts[k] || 0) < n) bad.push(`${k} ${fd.counts[k] || 0}（線 ${n}）`); }
     if (fd.count < (MIN.total || 0)) bad.push(`合計 ${fd.count}（線 ${MIN.total}）`);
     if (bad.length) { console.error('歯止め：名前で探すの件数が減った → 公開しない：' + bad.join('、')); process.exit(1); }
     console.log('歯止め：名前で探す 種類 ' + Object.keys(MIN.kinds || {}).length + ' とも線の上');
@@ -1217,6 +1218,11 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
   { let n = 0; const keepS = u => { const f = path.join(SITE, u.slice(ORIGIN.length + 1)), h = fs.readFileSync(f, 'utf8'), t = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       if (t.length >= 300 || !/覚えるジョブとLv<\/span><span class="lvs"><span class="nl">—/.test(h)) return; fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">')); thinSet.add(u); n++; };
     for (const u of new Set(more.urls)) if (/\/spell\/\d+\.html$/.test(u)) keepS(u); console.log('検索から外した魔法', n); if (n > 100) throw new Error('検索から外す魔法が多すぎる ' + n); }
+  // エリア：地図の画像を外した後、そのエリアだけの中身が300字に満たないページは検索に載せない（2026-12-26・src/mapimg.mjs）。中身が増えれば自動で戻る
+  // 数えない物：パンくず・注記・どのページにもある「できること」・同じ地方のほかのエリアの名前
+  if (!MAP_IMG) { const thin = []; for (const u of new Set(mp.urls)) { const f = path.join(SITE, u.slice(ORIGIN.length + 1)), h = fs.readFileSync(f, 'utf8'), t = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<p class="(?:crumb|note)">[\s\S]*?<\/p>/g, '').replace(/<h3>(?:このエリアでできること|[^<]*のほかのエリア) [\s\S]*?(?=<h3|<\/section)/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      if (t.length >= 300) continue; fs.writeFileSync(f, h.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">')); thinSet.add(u); thin.push(`${((h.match(/<h1>([^<]*)/) || [])[1] || '').trim()}(${u.replace(/.*\/|\.html/g, '')}:${t.length}字)`); }
+    console.log('検索から外したエリア', thin.length, '/', mp.urls.length, thin.join('・')); if (thin.length > 60) throw new Error('検索から外すエリアが多すぎる ' + thin.length); }
   const all = [...new Set([`${ORIGIN}/`, `${ORIGIN}/new.html`, `${ORIGIN}/search.html`, `${ORIGIN}/about.html`, ...chg.urls, ...listPages, ...jobPages, ...more.urls, ...qs2.urls, ...ex.urls, ...syx.urls, ...sku.urls, slh.url, cel.url, ins.url, ...vgw.urls, ...hd.urls, ...mp.urls, ...cm.urls, ...asc.urls, ...rm.urls, ...ge.urls, ...ct.urls, ...wp.urls, ...tm.urls, ...cu.urls, ...dg.urls, ...ra.urls, ...se.urls, ...fa.urls, ...cp.urls, ...stp.urls, ...sj.urls, ...tv.urls, ...sto.urls, ...tg.urls, ...sg.urls, ...dl.urls, ...gb.urls, ...wt.urls, ...cf.urls, ...xp.urls, ...sk.urls, ...st.urls, ...gk.urls, ...od.urls, ...js.urls, ...syn.urls, ...sy.urls, ...fi.urls, ...au.urls, ...gu.urls, ...lk.urls, ...ls.urls, ...fd.urls, ...gearUrls])].filter(u => !thinSet.has(u));
   const groups = new Map();
   for (const u of all) {

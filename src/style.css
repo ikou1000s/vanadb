@@ -555,6 +555,7 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .fw0{color:#ffb3a0;border-color:#a5483a}.fw1{color:#bfe6ff;border-color:#4a8ab5}.fw2{color:#b8f0c0;border-color:#3f9c55}.fw3{color:#f0d9a0;border-color:#9c7a3f}.fw4{color:#e6c3ff;border-color:#7a4ab5}.fw5{color:#a8d0ff;border-color:#3f6fb5}.fw6{color:#fff6c8;border-color:#b5a54a}.fw7{color:#c8b8d8;border-color:#5a4a6a}
 
 /* 地図の地方 */
+@media (min-width:861px){.tbl.simple.mzt .r{grid-template-columns:260px 300px minmax(220px,1fr)}}
 .catnav.mreg>div{margin:2px 0}
 .tbl .band small.era{font-size:11px;color:var(--sub);font-weight:normal;margin-left:8px}
 .catnav.mreg .lbl{display:inline-block;min-width:7.5em;white-space:nowrap}
@@ -566,6 +567,8 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .wmap .wl{stroke:#e5c46b;stroke-width:2.5;opacity:.55}
 .wmap image{transition:opacity .15s}
 .wmap a:hover image{opacity:.8}
+.wmap .wr{fill:#1c3264;stroke:#6f8fce;stroke-width:1.5}
+.wmap a:hover .wr{fill:#2a4788}
 .wmap .wt{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#0a1428;stroke-width:3.5px}
 .wmap .wc{fill:#ffd36b}
 .wmap .wd{stroke-dasharray:6 5}
@@ -584,7 +587,7 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .rgz>b{min-width:7.5em;font-size:14px}
 .rgz .chip{font-size:12.5px;padding:2px 8px;text-decoration:none}
 @media (min-width:900px){.rgw>figure{position:sticky;top:8px}}
-/* リージョンの地図の上の地方の札（src/regions/pins.json）。点が地方の場所、名前は向き（n上 s下 e右 w左）に出す */
+/* リージョンの地図の上の地方の札（位置は pins.json）。点が地方の場所、名前は向き（n上 s下 e右 w左）に出す */
 .rgfig{overflow-x:auto;width:512px}
 .rgpos{position:relative;width:100%}
 .rgpos>a:first-child img{width:100%}

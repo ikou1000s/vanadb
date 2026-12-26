@@ -1,5 +1,6 @@
 // 名前で探す：全ページ上の検索窓と find.html の元になる索引（find.json）を作る
 // build.mjs の最後で writeFind(ctx) を呼ぶ。出来上がった site/item・site/spell のページの見出しから読むので、ほかの作り方に依存しない
+import { mi, AREA } from './mapimg.mjs';
 import fs from 'node:fs'; import { STAT_PAGES } from './statpages.mjs'; import { PET_PAGES } from './petstat.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -110,7 +111,7 @@ export function writeFind(ctx) {
         const x = Z.get(+m[1]); if (!x || !x.ja || x.ja === 'unknown') continue;
         const ZA = { 50: '白門', 33: '海・シー・Sea', 130: '空・四神・スカイ・Sky', 73: 'サルベージの遺構', 74: 'サルベージの遺構', 75: 'サルベージの遺構', 76: 'サルベージの遺構', 69: 'アサルトの作戦領域', 66: 'アサルトの作戦領域', 63: 'アサルトの作戦領域', 56: 'アサルトの作戦領域', 55: 'アサルトの作戦領域', 77: 'アサルトの作戦領域' }; // 舞台のエリア（2026-12-07）。「アサルト」「サルベージ」ちょうどの語では contents.html の節を上に出すため、呼び名は語の一部にする（地図は語を含む物として下に出る）
         const za = [ZA[+m[1]] || '', x.ja.startsWith('デュナミス') ? 'デュナミス・裏・' + (x.ja.includes('〔Ｄ〕') ? '新裏' : '旧裏') : ''].filter(Boolean).join('・');
-        rows.push([2, `maps/${f}`, x.ja, [x.en || '', za].filter(Boolean).join('・'), kindOf('地図'), '']);
+        rows.push([2, `maps/${f}`, x.ja, [x.en || '', za].filter(Boolean).join('・'), kindOf(AREA), '']);
       }
     } }
   rows.push([2, 'item/26120.html#knowledge-rank', 'ナレッジランク', 'Mastery Rank・マスタリーランク・ホクスニピアスの上がり方・BP', kindOf('ページ'), '']); // 装備のページの中の節（src/krank.mjs・2026-12-25）
@@ -126,7 +127,7 @@ export function writeFind(ctx) {
       'weather.html': '天気予報・天気・天候予報・熱波・灼熱波・スコール・砂塵・砂嵐・暴風・吹雪・雷雨・オーロラ・神光・妖霧・暗闇', 'nm-lottery.html': '抽選ポップ・抽選POP・抽選NM・リスポーン・再ポップ・ポップ条件', 'magic/black.html': 'ガ系・精霊ガ系・弱体ガ系・古代魔法・スパイク系・アブゾ系', 'food.html': '料理・肉食・肉料理・寿司・スシ', 'new.html': '新装備・バージョンアップ・VU', 'zones.html': '地名',
       'buffs.html': 'ステータス', 'magic/white.html': '回復魔法・範囲回復・ケアル・エン系・エンスペル・バ系・属性バ系・状態バ系・状態異常回復・ゲイン系',  'jug-pets.html': '獣使い・ジャグペット・ジャグ・ペット', 'magic/summon.html': '召喚獣・アバター', 'mission/adoulin.html': 'アドゥリン・SoA', 'mission/cop.html': 'プロマシア・CoP', 'mission/roz.html': 'ジラート・RoZ', 'mission/toau.html': 'アトルガン・ToAU', 'mission/wotg.html': 'アルタナ・WotG', 'mission/rov.html': '星唄・RoV', 'mission/tvr.html': 'TVR・エピソード・追加シナリオ', 'mission/abyssea.html': 'アビセア', 'mission/acp.html': '追加シナリオ・ACP', 'mission/mkd.html': '追加シナリオ・MKD', 'mission/asa.html': '追加シナリオ・ASA', 'items/medicine.html': '強化薬・回復薬・薬・ポーション・エーテル','job/geo.html': '羅盤', 'job/cor.html': 'ロール・ロール一覧', 'job/drg.html': '飛竜', 'job/run.html': '魔剣', 'traits.html': '特性・二刀流・トレジャーハンター・トレハン', 'synergy.html': 'シナジー', 'mounts.html': '乗り物', 'fishing.html': '釣り場・釣れる場所・金策', 'helm.html': '採集・HELM・金策', 'garden.html': '栽培・植木鉢・ガーデニング・金策', 'steal.html': '盗む・ぬすむ・シーフ・金策',
       'report.html': '問い合わせ・要望・不具合', 'daily.html': '日課・週課・デイリー・ウィークリー・リセット・毎日・毎週・毎月・リセット時間', 'gobbie.html': '不思議箱・ゴブの不思議箱・ゴブ箱・ダイヤルキー・ダイアルキー・デイリーポイント・ダイヤル・ダイアル', 'worldtransfer.html': 'ワールド移転・ワールド移動・サーバー移動・サーバー移転・鯖移動・鯖移転・移転・移転権・World Transfer', 'config.html': 'コンフィグ・コンフィグ設定・設定・設定項目・環境設定・config・キーコンフィグ・キーアサイン・キー設定・ゲームパッド・コントローラー・ログウィンドウ・チャットフィルター', 'start.html': '初心者・初心者向け・復帰・復帰者・新規・はじめて・始め方・何から', 'about.html': 'ヴァナDB・運営者・プライバシーポリシー',
-      'ki/slips.html': 'クレームスリップ', 'magic/blue.html': 'ラーニング', 'magic/geo.html': 'ジオの覚え方・ジオを覚える場所・Geomantic Reservoir・風水盤・インデ・ジオ', 'magic/song.html': '呪歌', 'ability/index.html': 'SPアビリティ・2時間アビ・2hアビ・1時間アビ', 'items/maze.html': 'モブリンズメイズモンガー', 'maps/index.html': 'マップ・天候・採集・HELM・採掘・伐採・収穫・草刈り', 'ws/index.html': '技連携・連携・湾曲・核熱・分解・重力・光連携・闇連携・二連携・三連携・極光・黒闇・覚え方・クエストWS・メリポWS・WS', 'items/furnishing.html': 'モグハウス・家具' };
+      'ki/slips.html': 'クレームスリップ', 'magic/blue.html': 'ラーニング', 'magic/geo.html': 'ジオの覚え方・ジオを覚える場所・Geomantic Reservoir・風水盤・インデ・ジオ', 'magic/song.html': '呪歌', 'ability/index.html': 'SPアビリティ・2時間アビ・2hアビ・1時間アビ', 'items/maze.html': 'モブリンズメイズモンガー', 'maps/index.html': '地図・マップ・天候・採集・HELM・採掘・伐採・収穫・草刈り', 'ws/index.html': '技連携・連携・湾曲・核熱・分解・重力・光連携・闇連携・二連携・三連携・極光・黒闇・覚え方・クエストWS・メリポWS・WS', 'items/furnishing.html': 'モグハウス・家具' };
     for (const p of STAT_PAGES) ALIAS[`stat/${p[0]}.html`] = p[5]; // 性能ごとの装備一覧の呼び名（src/statpages.mjs）
     for (const p of PET_PAGES) ALIAS[`stat/${p[0]}.html`] = p[4];
     const JOBS = { war: 'WAR・戦', mnk: 'MNK・モ', whm: 'WHM・白', blm: 'BLM・黒', rdm: 'RDM・赤', thf: 'THF・シ', pld: 'PLD・ナ', drk: 'DRK・暗', bst: 'BST・獣', brd: 'BRD・吟', rng: 'RNG・狩', sam: 'SAM・侍', nin: 'NIN・忍', drg: 'DRG・竜', smn: 'SMN・召', blu: 'BLU・青', cor: 'COR・コ', pup: 'PUP・か', dnc: 'DNC・踊', sch: 'SCH・学', geo: 'GEO・風', run: 'RUN・剣・ルーンフェンサー' };
@@ -265,7 +266,7 @@ export function writeFind(ctx) {
   fs.writeFileSync(path.join(SITE, 'find.html'), head(`名前で探す（装備・アイテム・魔法・称号・クエストなどDBの全項目）｜${SITE_SHORT}`,
     `FF11の装備・アイテム・魔法・だいじなもの・WS・アビリティ・クエスト・ミッション・称号・NM・モンスター・お店・合成レシピなど${total.toLocaleString()}件を、名前の一部（日本語・英語・ひらがな・漢字の読み）で探せます。`, `${ORIGIN}/find.html`)
     + `<main class="wide finder"><p class="crumb"><a href="${BASE}">トップ</a> › 名前で探す</p><h1>名前で探す</h1>
-<p class="lead">装備・アイテム・魔法・クエスト・敵・地図など、${total.toLocaleString()}件から名前の一部で探します。ひらがな・カタカナ・英語のどれでも探せます。</p>
+<p class="lead">装備・アイテム・魔法・クエスト・敵・${mi('地図', 'エリア')}など、${total.toLocaleString()}件から名前の一部で探します。ひらがな・カタカナ・英語のどれでも探せます。</p>
 <form class="findbig" action="${BASE}find.html" method="get" role="search"><input id="fq" name="q" type="search" placeholder="例：モグスーツ、ニャメ、ケアル、トラバーサー石、fire crystal" autocomplete="off" autofocus><button type="submit">探す</button></form>
 <details class="abmore"><summary>探し方のこつ</summary><ul>
 <li>漢字の名前は、読みのひらがなでも出ます（例：「しんせつ」→称号「親切」）。</li>

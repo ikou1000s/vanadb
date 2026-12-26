@@ -1,5 +1,6 @@
 // ホームポイントとサバイバルガイドの場所 → warps.html。地図のページ（src/mapsPage.mjs）にも同じ表から1節を出す（2026-12-16 クロド）
 // 場所の表は src/warps.json（作り直しは tools/warps/make.mjs）。料金と使い方は FF11用語辞典「Home Point」「Survival Guide」の記事と、ゲームのデータの両方で合った物だけ。
+import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -30,7 +31,7 @@ export function writeWarps(ctx) {
   const rel = 'warps.html';
   const html = head(`ホームポイントとサバイバルガイドの場所（${W.hp.length + W.sg.length}か所）｜${SITE_SHORT}`, `FF11のホームポイント${W.hp.length}か所とサバイバルガイド${W.sg.length}か所の場所を、地方とエリアごとに地図のマス目で。ワープの料金も。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ホームポイントとサバイバルガイドの場所</p><h1>ホームポイントとサバイバルガイドの場所 <span class="cnt">${W.hp.length + W.sg.length}か所</span></h1>
-<p class="lead">どちらも、一度調べて登録した場所どうしをワープできます。エリアの名前を押すと、そのエリアの地図が開きます。ほかの移動は <a href="${BASE}travel.html">移動手段とワープのまとめ</a> へ。</p>
+<p class="lead">どちらも、一度調べて登録した場所どうしをワープできます。エリアの名前を押すと、そのエリアの${mi('地図', 'ページ')}が開きます。ほかの移動は <a href="${BASE}travel.html">移動手段とワープのまとめ</a> へ。</p>
 <p class="same"><a href="#homepoint">ホームポイント</a><a href="#survival">サバイバルガイド</a></p>
 <h2>ワープの料金</h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">行き先</div><div class="c-fx">料金（かっこの中は、だいじなもの「星唄の煌めき【一奏】」を持っている時）</div></div>
