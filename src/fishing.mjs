@@ -59,6 +59,22 @@ function wikiFish({ DATA, items, zones, have }) {
   return out;
 }
 
+// 釣り場の細かい場所の日本語（2026-12-26）。固有名は FF11用語辞典で英語名が一致した物だけ日本語にし、確かめられない泉や滝の名前は「泉「Teardrop Spring」」のように種類だけ日本語にする
+const SPOT = {
+  'Lake Mechieume - Main': 'メシューム湖', 'Lake Mechieume - Mouth': 'メシューム湖の入口', 'Zoldeff River': 'ゾルデフ川', 'Rafeloux River': 'ラフェルー河', 'Leremieu Lagoon': 'ルルーミュ湖', 'Cascade Edellaine': 'エデレーネ瀑布',
+  Knightwell: '騎士の泉', 'Fountain of Partings': '別離の泉', 'Lake Tepokalipuka': 'テポカリプカ湖', 'Dhalmel Rock': 'ダルメルロック', 'Sea of Zafmlug ( H-9 / I-9 )': 'ザフムルグ海 H-9・I-9', 'Zafmlug Sea (Conflux #8)': 'ザフムルグ海・Conflux #8',
+  'BB - Other Seaside': 'ビビキー湾のほかの海辺', 'BB - South Seaside': 'ビビキー湾の南の海辺', 'PI - East Beach': 'プルゴノルゴ島の東の浜', 'PI - North Beach': 'プルゴノルゴ島の北の浜', 'PI - South Beach': 'プルゴノルゴ島の南の浜', 'PI - West Beach': 'プルゴノルゴ島の西の浜',
+  'Basin of Waterfall': '滝つぼ', 'Basin of a Waterfall': '滝つぼ', 'Waterfall Basin': '滝つぼ', 'Waterfall Basin - Hidden': '隠れた滝つぼ', 'Southwest Waterfall - North': '南西の滝の北側', 'Southwest Waterfall - South': '南西の滝の南側',
+  'Central Landing': '中央の船着き場', 'North Landing': '北の船着き場', 'South Landing': '南の船着き場', 'Fresh Water': '淡水', 'Salt Water': '海水', 'Hot Springs': '温泉', '(Hot Springs) (H-7)': '温泉 H-7',
+  'Front of Temple - East Side': '神殿の前の東側', 'Front of Temple - West Side': '神殿の前の西側', 'Interior Pool Center': '中の池の中央', 'Interior Pool East': '中の池の東', 'Interior Pool West': '中の池の西', 'Interior of Hidden Door - Gold': '隠し扉の中・ゴールド', 'Interior of Hidden Door - Mythril': '隠し扉の中・ミスリル',
+  'Misc Puddles': 'あちこちの水たまり', 'Misc Water': 'あちこちの水辺', 'North Seaside': '北の海辺', 'South Seaside': '南の海辺', 'Northwest Seaside': '北西の海辺', 'Southwest Seaside': '南西の海辺', 'Other Seaside': 'ほかの海辺', Seaside: '海辺',
+  'North Side': '北側', 'South Side': '南側', 'Northeast Pond': '北東の池', 'Southwest Pond': '南西の池', 'Other Waterside': 'ほかの水辺', 'Other Waterside (rivers)': 'ほかの川', 'Other Waterside (south)': 'ほかの水辺・南', 'Other Waterside (west)': 'ほかの水辺・西',
+  'Other Waterside Center': 'ほかの水辺・中央', 'Other Waterside North': 'ほかの水辺・北', 'Other Waterside South': 'ほかの水辺・南', 'Pond - North': '北の池', 'Pond - West': '西の池', 'Pond North': '北の池', 'Pond South': '南の池', 'Pond Under a Bridge': '橋の下の池', Pond: '池', Ponds: '池', Pool: '池', River: '川', Waterfront: '水辺',
+  'Pool E-8': '池 E-8', 'Pool F-11': '池 F-11', 'Pool Lower East': '下の階の東の池', 'Pool Upper East': '上の階の東の池', 'Pool Upper West': '上の階の西の池', 'Small Fountain 1': '小さな噴水1', 'Small Fountain 2': '小さな噴水2', 'Underground Pool 1': '地下の池1', 'Underground Pool 2': '地下の池2', 'Underground Pool 3': '地下の池3',
+  'all locations except Underground Pool 3': '地下の池3のほか全部', Underground: '地下', 'Central Spring': '中央の泉', 'pond at G-6 near Ergon Locus': 'G-6の池・エルゴン・ローカスの近く', 'Pond near Ingress #2': 'Ingress #2の近くの池', 'Map 2 accessed from Ceizak Battlegrounds teleport at (G-10)': '地図2・ケイザック古戦場 G-10 のテレポートから', 'on Bridge at Flux #02': 'Flux #02の橋の上', '(Conflux #6) The Oasis of Hubol': 'Conflux #6・オアシス「Oasis of Hubol」', 'Near the waterfalls by Waypoint #2': 'ウェイポイント2の近くの滝', 'H-7 Large body of water near Conflux #04': 'H-7・Conflux #04の近くの大きな水辺', 'L-10 Pond': '池 L-10', '(D-11), Secret Beach (J-11)': 'D-11・J-11 の「Secret Beach」', 'J-11 (Secret beach)': 'J-11 の「Secret Beach」', '(J-11) (Secret Beach - Dark Water)': 'J-11 の「Secret Beach」・暗い水の所',
+};
+const spotJa = a => SPOT[a] || (/^[\w' ]+ Spring$/.test(a) ? `泉「${a}」` : /^[\w' ]+ Falls$/.test(a) ? `滝「${a}」` : /^[\w' ]+ Pond$/.test(a) ? `池「${a}」` : /^Fountain of /.test(a) ? `泉「${a}」` : /^Oasis of /.test(a) ? `オアシス「${a}」` : a);
+
 export function writeFishing(ctx) {
   const { items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage } = ctx;
   if (!lsb || !lsb.fish || !lsb.fish.length) return { home: '', urls: [], count: 0 };
@@ -76,7 +92,7 @@ export function writeFishing(ctx) {
     const byZone = new Map(); for (const [z, a] of f.where) { if (!byZone.has(z)) byZone.set(z, new Set()); if (a && a !== 'Whole Zone') byZone.get(z).add(a); }
     const zl = [...byZone];
     if (!zl.length) return '<span class="nl">—</span>';
-    return zl.slice(0, 8).map(([z, as]) => `${esc(zname(z))}${as.size ? `<small class="en">（${[...as].slice(0, 3).map(esc).join('・')}${as.size > 3 ? '…' : ''}）</small>` : ''}`).join('、') + (zl.length > 8 ? `<small class="nl">　ほか${zl.length - 8}か所</small>` : '');
+    return zl.slice(0, 8).map(([z, as]) => `${esc(zname(z))}${as.size ? `<small class="en">（${[...new Set([...as].map(spotJa))].slice(0, 3).map(esc).join('・')}${as.size > 3 ? '…' : ''}）</small>` : ''}`).join('、') + (zl.length > 8 ? `<small class="nl">　ほか${zl.length - 8}か所</small>` : '');
   };
   const rel = 'fishing.html';
   const html = head(`釣りの一覧（${fish.length}種）｜必要スキル・釣れる場所・エサ｜${SITE_SHORT}`,
