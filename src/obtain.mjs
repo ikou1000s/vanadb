@@ -599,7 +599,7 @@ export function makeObtain(ctx) {
     const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}`;
   };
-  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && head(h)).filter(Boolean))] : []; };
+  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && !/^Updated/i.test(h.trim()) && head(h)).filter(Boolean))] : []; };
   // だいじなものの一覧の一言（2026-12-23）。型の訳（src/ki_obtain_ja.json）がある文は日本語で、無い文は出てくる名前だけを「関連：」で並べる（英語の文は出さない）
   // nameJa：クエスト・ミッションの英語名 → 日本語名（無ければ ''）
   const kiTrF = path.join(ROOT, 'src', 'ki_obtain_ja.json');
