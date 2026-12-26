@@ -84,7 +84,7 @@ export function writeExtra(ctx) {
   const mGroups = new Map();
   for (const m of merits) { const [k, ja, g] = meritCat(m.id); if (!mGroups.has(k)) mGroups.set(k, [ja, []]); mGroups.get(k)[1].push([g, m]); }
   const mSorted = [...mGroups].sort((a, b) => a[0] - b[0]);
-  const mRow = m => `<div class="r" data-id="${m.id}"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(joinWrap(m.jadesc)).replace(/\n/g, '<br>')}</div></div>`;
+  const mRow = m => `<div class="r" data-id="${m.id}"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(joinWrap(m.jadesc)).replace(/\n/g, '<br>')}${m.en === 'Blade Bash' ? '<br><small>（説明文は「両手刀」ですが、両手武器なら種類を問わず使えます）</small>' : ''}</div></div>`;
   const mBody = l => {
     l.sort((a, b) => (a[0] - b[0]) || (a[1].id - b[1].id));
     if (!l[0][0]) return l.map(([, m]) => mRow(m)).join('');

@@ -174,7 +174,18 @@ const cpRow = x => { const q = x.replace(/&#39;/g, "'"), n = /^(San d'Oria|Basto
     c[1] = /^(any(?: rank| standing| placement)?|all)$/i.test(c[1]) ? '順位問わず' : /^1st$/.test(c[1]) ? '1位' : /^3rd$/.test(c[1]) ? '3位' : /^1st, ?2nd$/.test(c[1]) ? '2位以上' : c[1];
     c[2] = /^(any(?: rank)?|all)$/i.test(c[2]) ? 'ランク問わず' : c[2].replace(/^(?:Rank )?(\d+)(\*?)$/, 'ランク$1$2').replace(/^(\d+)(?:st|nd|rd|th) Rank$/, 'ランク$1'); }
   return NAT[n[1].toLowerCase()] + c.join(' ・ ').replace(/^のどのConquest Overseerでも$/, 'のどのガードでも'); };
-const late = x0 => lateEv(cpRow(x0)).replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後。今はログインキャンペーンの交換品に数種類ずつ出る）')
+// カンパニエの交換品の行「軍 ・ 個別の勲章 ・ 勲章の種類 ・ 点」に残った英語（2026-12-27）。Ribbon＝連合従軍章・Star＝剣勲章・Emblem＝戦功水晶章・Wings＝勲功翼章・Medal＝暁勲章（だいじなものの英語名と、用語辞典 14225・13931 の「◯◯受勲者用」・点数が合う）。( )の中はほかの軍に所属している人の点（1.5倍・13931）
+const ARMY = { 'iron rams': '鉄羊騎士隊', 'fourth division': '第四共和軍団', 'fourth divison': '第四共和軍団', 'fighting fourth': '第四共和軍団', 'cobra unit': 'コブラ傭兵団' };
+const MEDAL = { ribbon: '連合従軍章', star: '剣勲章', emblem: '戦功水晶章', wing: '勲功翼章', medal: '暁勲章' };
+const alRow = x => { const q = x.replace(/&#39;/g, "'"), n = /^(Iron Rams|Fourth Divisi?on|Fighting Fourth|Cobra Unit) \((San d'Oria|Bastok|Windurst)\) ・ /i.exec(q); if (!n) return x;
+  const c = q.slice(n[0].length).split(' ・ '), pt = /^([\d,]+) ?(?:\(([\d,]+)\))? ?戦績$/.exec(c.pop() || ''); if (!pt) return x;
+  const nf = s => (+s.replace(/,/g, '')).toLocaleString('en-US'), home = { 'iron rams': "san d'oria", 'fourth division': 'bastok', 'fourth divison': 'bastok', 'fighting fourth': 'bastok', 'cobra unit': 'windurst' }[n[1].toLowerCase()] === n[2].toLowerCase();
+  const l = c.filter(s => s && !/^any$/i.test(s)).map(s => (s === 'Bronze Ribbon' ? '「二級連合従軍章」' : s === 'Bronze Star' ? '「青銅剣勲章」' : MEDAL[s.toLowerCase().replace(/s$/, '')] || s.replace(/^だいじなもの(?=「)/, '')));
+  const own = l.some(s => /^「/.test(s)) ? l.filter(s => /^「/.test(s)) : l; // 個別の勲章の名前がある時は、種類の名前は要らない
+  if (own.some(s => /[A-Za-z]{3}/.test(s.replace(/<[^>]*>/g, '')))) return x;
+  return home ? `${ARMY[n[1].toLowerCase()]}（${NAT[n[2].toLowerCase()]}） ・ ${own.join(' ・ ')} ・ 連合軍戦績${nf(pt[1])}${pt[2] ? `（ほかの軍に所属している人は${nf(pt[2])}）` : ''}`
+    : `${NAT[n[2].toLowerCase()]}で交換（${ARMY[n[1].toLowerCase()]}に所属している人） ・ ${own.join(' ・ ')} ・ 連合軍戦績${nf(pt[1])}`; };
+const late = x0 => lateEv(alRow(cpRow(x0))).replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後。今はログインキャンペーンの交換品に数種類ずつ出る）')
   .replace(/\(Alter Ego Extravaganza(?: Set [AB])? only\)/g, '（フェイスゲットキャンペーンの間だけだった）').replace(/Alter Ego Extravaganzas?/g, 'フェイスゲットキャンペーン（2025年2月が最後）')
   .replace(/^Price: ?Varies(?: greatly)?$/i, '値段：まちまち').replace(/^Price: ?/, '値段：').replace(/^Varies ・ Many locations ・ Conquest Overseer$/, '各地のガード');
 // 外のウィキの表の空欄を、読める形にする（2026-12-26）：Lvが「？」の欄と、行の終わりの「・」を消す。敵の名前が無くLvから始まる行は、名前の記載が無いと書く（推測で前の敵につなげない）

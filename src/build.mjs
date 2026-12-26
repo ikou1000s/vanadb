@@ -198,8 +198,10 @@ const rewardOf = new Map();
   const byEn = new Map(); for (const [id, it] of items) if (it.en && it.category !== 'Gil') { const k = it.en.toLowerCase(); if (!byEn.has(k)) byEn.set(k, id); }
   // 報酬は略さない英語名（enl）で書かれていることもある（2026-12-12 常駐・Addness 62ef583c）
   for (const [id, it] of items) if (it.enl && it.category !== 'Gil') { const k = it.enl.toLowerCase(); if (!byEn.has(k)) byEn.set(k, id); }
+  // 「◯◯ (first time)」「(Scroll)」「(4)」のかっこと、「Choice of earring (Abyssal/…)」「Ethereal/…/Static Earring」のように後ろの語を共有する書き方（2026-12-27）
+  const rwAlt = (x, r) => { const k = x.toLowerCase().replace(/^\d+x?\s+/, '').replace(/^choice of [^(]*\(/, '').replace(/\s*\((?!key item|avatar)[^()]*\)$/, '').replace(/\)$/, '').trim(); return byEn.get(k) || (/\w+\/.*earring/i.test(r) || /choice of earring/i.test(r) ? byEn.get(k + ' earring') : 0) || 0; };
   for (const a of questsData.quests) for (const q of a.list) for (const x of (q.reward || '').split(/\s*(?:,|\/| and )\s*/)) {
-    const id = byEn.get(x.toLowerCase().replace(/^\d+x?\s+/, '')); if (!id) continue;
+    const id = byEn.get(x.toLowerCase().replace(/^\d+x?\s+/, '')) || rwAlt(x, q.reward); if (!id) continue;
     if (!rewardOf.has(id)) rewardOf.set(id, []); rewardOf.get(id).push([a.key, a.ja, q.ja || q.en]);
   }
 }
@@ -837,7 +839,7 @@ const jobParts = (j, more, ex) => {
   const b = (more.byJob && more.byJob.get(j.id)) || {};
   const ml = (ex.meritByJob && ex.meritByJob.get(j.id)) || [];
   const jp = (ex.jpByJob && ex.jpByJob.get(j.id)) || [];
-  const mRows = g => ml.filter(([x]) => x === g).sort((a, b2) => a[1].id - b2[1].id).map(([, m]) => `<div class="r"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(joinWrap(m.jadesc)).replace(/\n/g, '<br>')}</div></div>`).join('');
+  const mRows = g => ml.filter(([x]) => x === g).sort((a, b2) => a[1].id - b2[1].id).map(([, m]) => `<div class="r"><div class="c-n"><b>${esc(m.ja)}</b><small>${esc(m.en)}</small></div><div class="c-fx">${esc(joinWrap(m.jadesc)).replace(/\n/g, '<br>')}${m.en === 'Blade Bash' ? '<br><small>（説明文は「両手刀」ですが、両手武器なら種類を問わず使えます）</small>' : ''}</div></div>`).join('');
   const mHtml = ml.length ? [1, 2].map(g => { const r = mRows(g); return r ? `<h4>${g}群</h4><div class="tbl simple2">${r}</div>` : ''; }).join('') : '';
   const jpHtml = jp.length ? `<div class="tbl simple2">${[...jp].sort((a, b2) => a.id - b2.id).map(p => `<div class="r"><div class="c-n"><b>${esc(p.ja)}</b><small>${esc(p.en)}</small></div><div class="c-fx">${esc(joinWrap(p.jadesc)).replace(/\n/g, '<br>')}</div></div>`).join('')}</div>` : '';
   return [

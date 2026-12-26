@@ -109,7 +109,7 @@ ${jt}
   }
   // ジョブのページ（job/◯◯.html）の「部位ごとの上位」の後に、性能ごとの合計の目安を足す（ジョブのページはこの後に書き出すので、build.mjs がその後に呼ぶ）
   const toJobs = () => { let nj = 0; for (const j of JOB_LIST) { const f = path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), l = perJob.get(j.id); if (!fs.existsSync(f) || !l.length) continue; const h = fs.readFileSync(f, 'utf8'), mk = '<h2 id="jb-ab"', nv = '<a href="#jb-ab">'; if (h.split(mk).length !== 2) { console.log('性能ごとの合計：入れる所が無い', j.ja); continue; }
-    const t = `<h2 id="jb-sum">${esc(j.ja)}の性能ごとの合計の目安</h2><p>${esc(j.ja)}が装備できる防具と装身具で、部位ごとにいちばん効果の大きい物を選んで足した数です（耳と指は2つずつ）。武器・盾・オーグメント・セット効果・条件付きの性能は入れていません。選んだ装備は、性能の名前を押すと出る一覧の下にあります。</p>${G.map(([g, gj]) => { const r = l.filter(x => x[2] === g); return r.length ? `<h3>${gj}</h3><ul class="chips">${r.map(x => `<li><a href="${BASE}stat/${x[0]}.html#job">${esc(x[1])}</a> <b>${x[3]}</b>${x[4] ? '<small>（上限に届く）</small>' : ''}</li>`).join('')}</ul>` : ''; }).join('')}`;
+    const t = `<h2 id="jb-sum">${esc(j.ja)}の性能ごとの合計の目安</h2><p>${esc(j.ja)}が装備できる防具と装身具で、部位ごとにいちばん効果の大きい物を選んで足した数です（耳と指は2つずつ）。武器・盾・オーグメント・セット効果・条件付きの性能と、ほかの部位もふさぐ装備（オンカスーツなど）は入れていません。選んだ装備は、性能の名前を押すと出る一覧の下にあります。</p>${G.map(([g, gj]) => { const r = l.filter(x => x[2] === g); return r.length ? `<h3>${gj}</h3><ul class="chips">${r.map(x => `<li><a href="${BASE}stat/${x[0]}.html#job">${esc(x[1])}</a> <b>${x[3]}</b>${x[4] ? '<small>（上限に届く）</small>' : ''}</li>`).join('')}</ul>` : ''; }).join('')}`;
     fs.writeFileSync(f, h.replace(mk, () => t + mk).replace(nv, () => '<a href="#jb-sum">性能ごとの合計</a>' + nv)); nj++; }
     console.log('ジョブのページに性能ごとの合計', nj); if (nj !== JOB_LIST.length) throw new Error('性能ごとの合計が入らないジョブのページがある ' + nj); };
   console.log('性能ごとの装備一覧', urls.length);
