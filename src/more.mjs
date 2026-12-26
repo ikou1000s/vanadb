@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { makeObtain, cutNote } from './obtain.mjs';
+import { listLead } from './listlead.mjs';
 import { raiseHtml } from './raising.mjs';
 import { loadFurnishing, mogJa } from './furnishing.mjs';
 import { writeWsPages, mbHtml, mbKind, writeMbPage } from './wspages.mjs';
@@ -132,7 +133,7 @@ export function writeMore(ctx) {
       write(`items/${key}${p ? '-' + (p + 1) : ''}.html`, head(`${ja}の一覧（${list.length.toLocaleString()}件${pages > 1 ? `・${p + 1}/${pages}` : ''}）｜${SITE_SHORT}`,
         `FF11の${ja}${list.length.toLocaleString()}件の一覧。名前・説明（ゲーム内の表記）・スタック数と、合成で作れるか・素材として使えるか。` + (pages > 1 ? `${p + 1}/${pages}ページ：${iname(part[0])}〜${iname(part[part.length - 1])}。` : ''), `${ORIGIN}/items/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('アイテム', esc(ja))}<h1>${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>
-${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モグハンスの効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モグハンスで探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
+${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モグハンスの効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モグハンスで探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
 <div class="tbl items" data-ck="it">${itemHead}${key === 'other' ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? otherBand(grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     }
   }
@@ -363,7 +364,7 @@ ${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}�
     spCount.set(key, list.length);
     if (key === 'trust') writeTrust(list, ja); else write(`magic/${key}.html`, head(`${ja}の一覧（${list.length}件）｜${key === 'summon' ? '召喚獣の契約のしかた（クエスト）' : '覚えるジョブとLv・MP・詠唱'}｜${SITE_SHORT}`,
       `FF11の${ja}${list.length}件。覚えるジョブとレベル、消費MP、詠唱時間、再詠唱、属性、対象${key === 'blue' ? '、セットポイント、付く特性、セット中に上がる能力、連携属性' : ''}を一覧で。`, `${ORIGIN}/magic/${key}.html`)
-      + `<main class="wide">${crumb('魔法', ja)}<h1>${ja} <span class="cnt">${list.length}件</span></h1>${spNav(key)}${jobChipsFor(list)}
+      + `<main class="wide">${crumb('魔法', ja)}<h1>${ja} <span class="cnt">${list.length}件</span></h1>${spNav(key)}${listLead(key, BASE)}${jobChipsFor(list)}
 <div class="tbl spells${key === 'blue' ? ' blue' : ''}" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-jl">覚えるジョブとLv</div><div class="c-m">MP</div><div class="c-m">詠唱</div><div class="c-m">再詠唱</div><div class="c-m">属性</div><div class="c-m">対象</div>${key === 'blue' ? '<div class="c-m">セット</div><div class="c-tr">特性</div><div class="c-bm">セット中の能力</div><div class="c-sc">連携属性</div>' : ''}</div>
 ${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).reduce((a, [j]) => a | (1 << j), 0)}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small>${spAcq(s)}${SPM.effect(s) ? `<span class="abfx">${esc(SPM.effect(s).replace('。下の「契約の履行」を使える', ''))}</span>` : ''}</div><div class="c-jl">${lvText(s) || '<span class="nl">—</span>'}</div><div class="c-m">${s.mp_cost ?? ''}</div><div class="c-m">${s.cast_time ?? ''}秒</div><div class="c-m">${s.recast ?? ''}秒</div><div class="c-m el el${s.element}">${ELEMENT_JA[s.element] ?? ''}</div><div class="c-m">${tgt(s.targets || 0)}</div>${key === 'blue' ? `<div class="c-m">${blueOf(s) ? blueOf(s).sp : ''}</div><div class="c-tr">${esc(blueTrait(blueOf(s)))}</div><div class="c-bm">${esc(blueMod(s))}</div><div class="c-sc">${blueSc(blueOf(s))}</div>` : ''}</div>`).join('')}</div>
 <p class="none" hidden>このジョブが覚える物はありません。</p>${key === 'summon' ? smnTable({ esc, BASE, ilink, name: i => (spells.get(i) || {}).ja || '' }) : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
