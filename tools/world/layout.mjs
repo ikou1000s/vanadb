@@ -34,6 +34,8 @@ for (const s of [...adj.keys()].sort()) {
 const ext = n => { const p = []; for (const l of ZL[n].lines) p.push(l.from); for (const z of Object.values(ZL)) for (const l of z.lines) if (l.to === n) p.push(l.at); if (!p.length) return [0, 0, 0, 0]; const xs = p.map(v => v[0]), zz = p.map(v => v[2]); return [Math.min(...xs), Math.max(...xs), Math.min(...zz), Math.max(...zz)]; };
 const pos = {};
 for (const [n, [ox, oz]] of P) { if (id(n) == null) continue; const [x0, x1, z0, z1] = ext(n); pos[id(n)] = [Math.round(ox + (x0 + x1) / 2), Math.round(oz + (z0 + z1) / 2), Math.round(Math.max(x1 - x0, z1 - z0, 300)), compOf.get(n)]; }
+// 公開データの出入り口に無いつながり（用語辞典の隣接エリアで確かめた物・2026-12-26。記事 1205・1203・1199・1204・18・3710・3707・29673・30638・1210・1213・1214・28070・28504・2078）
+for (const [x, y] of [[25, 29], [25, 30], [50, 51], [50, 52], [157, 158], [157, 184], [231, 233], [239, 240], [239, 242], [257, 284], [267, 274]]) if (!links.some(l => l[0] === x && l[1] === y)) links.push([x, y]);
 links.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 fs.writeFileSync('../../src/world.json', JSON.stringify({ links, types, pos }));
 console.log('つながり', links.length, '本・エリア', Object.keys(types).length, '・位置', Object.keys(pos).length, '（塊', comp, '）');

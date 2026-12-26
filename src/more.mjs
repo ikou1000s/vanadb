@@ -57,6 +57,8 @@ export function writeMore(ctx) {
   // 元のデータの unlearnable の印・巻物が無い・BG-Wiki の魔法の一覧に無い、の3つがそろった物だけ。印が消えた物は外さない。ディスペガ（360）とインパクト（503）は印があるが装備で使えるので入れない
   const NOLEARN = new Set([31, 34, 35, 40, 244, 256, 257, 342, 346, 349, 351, 356, 357, 358, 359, 361, 362, 407, 416].filter(id => spells.get(id)?.unlearnable));
   for (const id of NOLEARN) spells.get(id).levels = '';
+  // 同じ種類・同じ名前で、覚えられる番号が別にある、覚えられない番号（スリプガ 363・スリプガII 364）。一覧とジョブの表に2行出ていたので、表には出さない（ページは残す）
+  const DUPNO = new Set([...spells.values()].filter(s => s.unlearnable && s.ja && s.ja !== '.' && [...spells.values()].some(t => t !== s && t.ja === s.ja && t.type === s.type && !t.unlearnable)).map(s => s.id)); console.log('同じ名前の覚えられない番号', [...DUPNO].join('・'));
   console.log('覚えられない魔法のジョブとLvを外した', NOLEARN.size);
   const crumb = (...parts) => `<p class="crumb"><a href="${BASE}">トップ</a>${parts.map(p => ` › ${p}`).join('')}</p>`;
   const ffo = ja => `https://wiki.ffo.jp/search.cgi?CCC=%E6%84%9B&amp;Command=Search&amp;qf=${encodeURIComponent(ja)}&amp;order=match&amp;ffotype=title&amp;type=title`;
@@ -74,7 +76,7 @@ export function writeMore(ctx) {
 
   // ── アイテム（装備以外）の分け方
   const scrollSpell = new Map(); // スクロールの英名 → 魔法
-  for (const s of spells.values()) if (s.en) scrollSpell.set(s.en.toLowerCase(), s);
+  for (const s of spells.values()) if (s.en && !DUPNO.has(s.id)) scrollSpell.set(s.en.toLowerCase(), s);
   const ITEM_CATS = [
     ['material', '合成素材', '素'], ['food', '食事（効果つき）', '食'], ['medicine', '薬品・使う物', '薬'], ['scroll', '魔法の巻物（スクロール）', '巻'],
     ['furnishing', '調度品', '調'], ['automaton', 'オートマトン', '機'], ['crystal', 'クリスタル', '晶'], ['maze', 'メイズモンガー', '迷'], ['other', 'その他のアイテム', '他'],
@@ -361,8 +363,9 @@ ${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}�
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   };
   for (const [type, key, ja] of SPELL_TYPES) {
-    const list = [...spells.values()].filter(s => s.type === type && s.ja && s.ja !== '.')
+    const pageList = [...spells.values()].filter(s => s.type === type && s.ja && s.ja !== '.')
       .sort((a, b) => (Math.min(...parseLv(a.levels).map(x => x[1]), 999) - Math.min(...parseLv(b.levels).map(x => x[1]), 999)) || a.id - b.id);
+    const list = pageList.filter(s => !DUPNO.has(s.id)); // 表に出す物。ページは pageList の全部に作る
     spCount.set(key, list.length);
     if (key === 'trust') writeTrust(list, ja); else write(`magic/${key}.html`, head(`${ja}の一覧（${list.length}件）｜${key === 'summon' ? '召喚獣の契約のしかた（クエスト）' : '覚えるジョブとLv・MP・詠唱'}｜${SITE_SHORT}`,
       `FF11の${ja}${list.length}件。覚えるジョブとレベル、消費MP、詠唱時間、再詠唱、属性、対象${key === 'blue' ? '、セットポイント、付く特性、セット中に上がる能力、連携属性' : ''}を一覧で。`, `${ORIGIN}/magic/${key}.html`)
@@ -388,13 +391,13 @@ ${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).re
       return near.length ? { job: jobById.get(jid), lv: l0, near } : null;
     };
     // 同じ名前の魔法が2つある時（例：スリプガ 273・363）は、題名に番号を足して検索で見分けが付くようにする
-    const jaCount = new Map(); for (const o of list) jaCount.set(o.ja, (jaCount.get(o.ja) || 0) + 1);
+    const jaCount = new Map(); for (const o of pageList) jaCount.set(o.ja, (jaCount.get(o.ja) || 0) + 1);
     const learnHtml = (s, sc) => { if (s.type === 'SummonerPact') return smnAcq(s.id, { esc, BASE, ilink, acqShort }); const jp = s.type === 'Trust' ? [] : parseLv(s.levels).filter(([j, l]) => l > 99 && jobS.get(j)); const gr = GEORES[s.id], indi = gr && list.find(o => o.ja === s.ja.replace(/^ジオ/, 'インデ')); const ba = BLUEACQ[s.id]; if (ba) { const li = ba.map(([m, l, z]) => `<li><b>${esc(m)}</b>${l ? ` Lv${esc(l)}` : ''} <span class="zn">${(t => (mapZs.has(z) ? `<a href="${BASE}maps/${z}.html">${t}</a>` : t))(esc(zoneJaById(z).replace("Ｕ１", "Ｕ")))}</span></li>`); return `<h2 id="learn">覚えられる敵 <span class="cnt">${ba.length}件</span></h2>${BLUEN[s.id] ? `<p>${BLUEN[s.id]}</p>` : ''}<ul class="acq">${li.slice(0, 12).join('')}</ul>${li.length > 12 ? `<details><summary>残りの${li.length - 12}件も見る</summary><ul class="acq">${li.slice(12).join('')}</ul></details>` : ''}<p class="note">外のウィキ（${BLUEFFO[s.id] ? `<a href="https://wiki.ffo.jp/html/${BLUEFFO[s.id]}.html" rel="noopener" target="_blank">FF11用語辞典</a>` : '<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0'}）から。この技を敵が使った後に倒すと、覚えることがあります。</p>`; } if (!sc && !jp.length && !gr) return ''; const w = sc && acqShort ? acqShort(sc, false).replace(/^<small class="acq1"><b>入手<\/b>|<\/small>$/g, '') : '';
       return `<h2 id="learn">覚え方</h2><ul class="acq">${sc ? `<li>巻物：<b><a href="${BASE}item/${sc}.html">${esc(iname(sc))}</a></b>${w ? `<br>入手：${w}` : ''}</li>` : ''}${jp.length ? `<li>ジョブポイント：${jp.map(([j, l]) => `<b>${esc(jobS.get(j).ja)}</b>はLv99で合計${l}`).join('・')}を使うと、使えるようになる</li>` : ''}${gr ? `<li>場所：<b>${mapZs.has(gr[0]) ? `<a href="${BASE}maps/${gr[0]}.html">${esc(zoneJaById(gr[0]))}</a>` : esc(zoneJaById(gr[0]))} ${gr[1]}</b> の“Geomantic Reservoir”を調べる（風水士Lv${gr[2]}から）</li>${indi ? `<li>先に覚えておく魔法：<a href="${BASE}spell/${indi.id}.html">${esc(indi.ja)}</a></li>` : ''}` : ''}</ul>${gr ? '<p class="note">場所は外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。</p>' : ''}`; };
-    for (const s of list) {
+    for (const s of pageList) {
       const sc = scrollOf.get((s.en || '').toLowerCase()) || (s.type === 'Trust' ? undefined : plateOf.get(s.ja));
       const fam = famOf(s);
-      const dupTwin = jaCount.get(s.ja) > 1 ? list.filter(o => o !== s && o.ja === s.ja) : [];
+      const dupTwin = jaCount.get(s.ja) > 1 ? pageList.filter(o => o !== s && o.ja === s.ja) : [];
       const nj = nearJobOf(s, fam);
       // フェイス：同じ戦闘タイプのフェイス（品番の近い順に12件）
       const tt = key === 'trust' ? trustType(s) : '';
@@ -570,7 +573,7 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
   // ── ジョブ別ページに出す部分（アビリティ・魔法・WS・ジョブ特性）
   const byJob = new Map();
   const SP_JA = new Map(SPELL_TYPES.map(([t, , ja]) => [t, ja]));
-  const spAll = [...spells.values()].filter(s => s.ja && s.ja !== '.' && s.type !== 'Trust');
+  const spAll = [...spells.values()].filter(s => s.ja && s.ja !== '.' && s.type !== 'Trust' && !DUPNO.has(s.id));
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
   const lvShow = l => (l > 99 ? `<span title="ジョブポイント">JP${l}</span>` : l);
   for (const j of JOB_LIST) {

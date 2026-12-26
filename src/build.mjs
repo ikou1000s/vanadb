@@ -195,6 +195,9 @@ const rewardOf = new Map();
   }
 }
 // 釣りで取れる物：品番 → {skill, where:[エリア]}（lsb.fish。acqHtml が読んでいなかった・2026-12-12 常駐・Addness 62ef583c。ワカメ・モンケオンケの入手方法が空だった）
+// 元データに場所が無い魚（過去のエリアなど）は src/fishing_s.json の場所を足す。釣りの一覧・地図の「釣れる物」・品のページ・店に売ると高い物が、同じ lsb.fish を読む（2026-12-26）
+{ const FS_ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'fishing_s.json'), 'utf8')), zid = new Map([...zonesW.values()].filter(z => z.ja).reverse().map(z => [z.ja, z.id])); let n = 0;
+  for (const f of (lsb.fish || [])) { const x = FS_[f.id]; if (!x || f.where.length) continue; if ((items.get(f.id) || {}).ja !== x.ja || x.zones.some(z => !zid.has(z))) { console.log('釣り場の補い：名前が合わない', f.id); continue; } f.where = x.zones.map(z => [zid.get(z), '']); f.ffoRef = x.ref; n++; } console.log('釣り場の補い', n, '/', Object.keys(FS_).length - 1); }
 const fishOf = new Map();
 const fishRow = f => { const by = new Map(); for (const [z, a] of f.where || []) { if (!by.has(z)) by.set(z, new Set()); if (a && a !== 'Whole Zone') by.get(z).add(spotJa(a)); } const seen = new Map(); for (const z of by.keys()) { const n = zoneJaById(z) || z; if (!seen.has(n)) seen.set(n, z); else for (const a of by.get(z)) by.get(seen.get(n)).add(a); } /* 海賊の出る船は同じ名前の別エリア。1つにまとめる */ return { skill: f.skill, where: [...seen.values()], spot: by, baits: (f.baits || []).map(b => b[0]).filter(b => items.get(b)).slice(0, 5) }; };
 for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, fishRow(f));

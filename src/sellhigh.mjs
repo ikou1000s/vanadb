@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path';
 export function writeSellHigh({ lsb, items, helmOf, gardenOf, drops, fams, mobName, CHANCE_JA, HELM_JA, sku, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, ilink, zoneJaById, mapZs }) {
   const DOUBT = new Set([1985, 18355]); // もう1つの資料と額が大きく違う品（ヘルムモール 714⇔70・ハッシュバグナウ 1130⇔240）は載せない
   const sell = id => (DOUBT.has(id) ? 0 : lsb.sell[id] || 0), st = id => (items.get(id) || {}).stack || 1, f = n => n.toLocaleString(), zl = z => { const t = esc(zoneJaById(z) || '#' + z); return mapZs.has(z) ? `<a href="${BASE}maps/${z}.html">${t}</a>` : t; };
-  const zs = (l, n = 4) => { const u = [...new Set(l)]; return u.slice(0, n).map(zl).join('・') + (u.length > n ? ` ほか${u.length - n}か所` : ''); };
+  const zs = (l, n = 4) => { const seen = new Set(), u = [...new Set(l)].filter(z => { const k = zoneJaById(z) || z; return seen.has(k) ? false : seen.add(k); }); /* 海賊の出る船は同じ名前の別エリア */ return u.slice(0, n).map(zl).join('・') + (u.length > n ? ` ほか${u.length - n}か所` : ''); };
   const price = id => `<b>${f(sell(id))}</b>ギル${st(id) > 1 ? `　<span class="nl">1スタック（${st(id)}個）${f(sell(id) * st(id))}</span>` : ''}`;
   // 左＝品と額、右＝ほかの欄（見出しつき）。スマホでは縦に積まれ、横に隠れる所が無い
   const tbl = (h, rows) => `<div class="tbl simple2"><div class="r h"><div class="c-n">${h[0]}・${h[1]}</div><div class="c-fx">${h.slice(2).join('・')}</div></div>${rows.map(r => `<div class="r"><div class="c-n">${r[0]}<div style="color:var(--gold);font-size:13px;font-weight:400">${r[1]}</div></div><div class="c-fx">${r.slice(2).map((c, i) => (h.length > 3 ? `<span class="nl">${h[i + 2]}</span> ${c}` : c)).join('<br>')}</div></div>`).join('')}</div>`;

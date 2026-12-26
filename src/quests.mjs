@@ -396,7 +396,7 @@ ${a.list.some(q => q.af) ? `<p class="note">「AFの取り直しで可」：ア�
       // 進め方で「渡す」品のうち、欄に無い物を足す（2026-12-26。魔晶石のミッションの「クァールの肉」などが外のウィキの欄に抜けていた）
       h = [h, ...giveMore(ST[key + ':' + x.no], h.replace(/<[^>]*>/g, ''), true)].filter(Boolean).join('・');
       if (h) p.push('<b>使う物</b>' + h.replace(/ x ?(\d+)/g, '×$1')); }
-    const rw = []; if (f.reward) { const am = /^([\d,]+(?:-[\d,]+)?) Assault Points$/.exec(f.reward); if (am) rw.push('作戦戦績 ' + am[1]); else rw.push(...parts(f.reward, rewardTxt)); }
+    const rw = []; if (f.reward) { const am = /^([\d,]+(?:-[\d,]+)?) Assault Points$/.exec(f.reward); if (am) rw.push('作戦戦績 ' + am[1]); else { const dep = /^Depending on actions:,\s*/i.test(f.reward), l = parts(f.reward.replace(/^Depending on actions:,\s*/i, ''), rewardTxt); if (dep && l.length) l[l.length - 1] += '（選んだ行動による）'; rw.push(...l); } }
     if (rw.length) p.push('<b>報酬</b>' + rw.join('・').replace(/または・/g, 'または'));
     if (f.title) { const l = parts(f.title, titleTxt); if (l.length) p.push('<b>称号</b>' + l.join('・')); }
     return p.map(h => `<small class="acq1 mf">${h}</small>`).join(''); };

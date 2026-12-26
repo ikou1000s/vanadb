@@ -175,7 +175,8 @@ const late = x0 => lateEv(cpRow(x0)).replace(/^Alter Ego Extravaganzas?$/, 'フ�
   .replace(/\(Alter Ego Extravaganza(?: Set [AB])? only\)/g, '（フェイスゲットキャンペーンの間だけだった）').replace(/Alter Ego Extravaganzas?/g, 'フェイスゲットキャンペーン（2025年2月が最後）')
   .replace(/^Price: ?Varies(?: greatly)?$/i, '値段：まちまち').replace(/^Price: ?/, '値段：').replace(/^Varies ・ Many locations ・ Conquest Overseer$/, '各地のガード');
 // 外のウィキの表の空欄を、読める形にする（2026-12-26）：Lvが「？」の欄と、行の終わりの「・」を消す。敵の名前が無くLvから始まる行は、名前の記載が無いと書く（推測で前の敵につなげない）
-const wkClean = x => String(x).replace(/ ・ [？?](?= ・|\s*$)/g, '').replace(/(?:\s*・\s*)+$/, '').replace(/^(\d{1,3}(?:\s*[-~～]\s*\d{1,3})?) ・ /, '（敵の名前の記載なし）Lv$1 ・ ').replace(/ ・ Various zones$/, ' ・ いろいろなエリア');
+// 日本語にした名前の後ろに残った、英語の複数形の s（道程s・レイヴs）も落とす
+const wkClean = x => String(x).replace(/([ぁ-んァ-ヶー一-龠々][^<>\x00-\x7f]?<\/a>|[ァ-ヶー])(?:es|s)(?=$|[\s<・、。（(,.])/g, '$1').replace(/ ・ [？?](?= ・|\s*$)/g, '').replace(/(?:\s*・\s*)+$/, '').replace(/^(\d{1,3}(?:\s*[-~～]\s*\d{1,3})?) ・ /, '（敵の名前の記載なし）Lv$1 ・ ').replace(/ ・ Various zones$/, ' ・ いろいろなエリア');
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   // 店の名前の下の「Closed on …day」は読む時に落とす（休みは2014年6月に無くなった・12/26）
@@ -483,7 +484,7 @@ export function makeObtain(ctx) {
   // 12/4 10:2x 見出しの後ろの「:」（<u>Dropped By:</u>）で訳が引けていなかった → 「:」を外して引く。季節のイベント名（Starlight Celebration など）は本文と同じ EVT の訳で
   // 見出しの時だけ訳す物（12/4。本文のリンク [[Union]] は「カンパニエのUnionのロット」のように文の中に入り、訳すと「カンパニエのカンパニエ・ユニオン」と重なる）
   // 12/4 用語辞典で確かめた（ヴァナ・バウト＝39684、畑＝29185、ピースキーパー・ワークス＝28155）。Curator Moogle・Geomantic Reservoir・Sturdy Pyxis は日本語版でも英語表記なのでそのまま
-  const HEAD_ONLY = { 'union': 'カンパニエ・ユニオン', "vana'bout": 'ヴァナ・バウト', 'garden furrow': 'モグガーデンの畑', "peacekeeper's coalition": 'ピースキーパー・ワークス', 'deeds of heroism': 'ディード', 'appraisal': '鑑定', 'quiver': '矢筒・箙', 'happy new year': '新年のイベント',
+  const HEAD_ONLY = { 'strange apparatus': '謎の装置', 'strange apparatuses': '謎の装置' /* 用語辞典 3216 */, 'walk of echoes battlefields': 'ウォークオブエコーズ', 'item': 'アイテム', 'items': 'アイテム', 'union': 'カンパニエ・ユニオン', "vana'bout": 'ヴァナ・バウト', 'garden furrow': 'モグガーデンの畑', "peacekeeper's coalition": 'ピースキーパー・ワークス', 'deeds of heroism': 'ディード', 'appraisal': '鑑定', 'quiver': '矢筒・箙', 'happy new year': '新年のイベント',
     'also found in': 'ほかの入手先', 'login campaigns': 'ログインキャンペーン', 'reive': 'レイヴ', 'character creation': 'キャラクター作成時', 'treasure chest': '宝箱', 'chests/coffers': '宝箱', 'zeni notorious monsters': 'ZNM',
     // 12/4 10:5x 見出しに英語で残っていた物（言い方はサイトの他の表と同じ：宝箱・お店・レリック装束＋1・AF＋1・ユニティ・ウォンテッドなど。種類の説明だけの物は日本語の言い方に）
     'chest/coffer': '宝箱', 'brown treasure casket': '宝箱（トレジャーキャスケット・茶）', 'chocobo racing': 'チョコボレース', 'special event merchants': 'イベントのお店', 'purchase': 'お店',
@@ -610,7 +611,7 @@ export function makeObtain(ctx) {
     const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${ambFixed.has(+id) ? '。必要なポイントは、2025年3月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}`;
   };
-  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && !/^Updated/i.test(h.trim()) && head(h)).filter(Boolean))] : []; };
+  const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && !/^Updated/i.test(h.trim()) && head(h)).filter(Boolean).map(k => k.replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後）')))] : []; };
   // だいじなものの一覧の一言（2026-12-23）。型の訳（src/ki_obtain_ja.json）がある文は日本語で、無い文は出てくる名前だけを「関連：」で並べる（英語の文は出さない）
   // nameJa：クエスト・ミッションの英語名 → 日本語名（無ければ ''）
   const kiTrF = path.join(ROOT, 'src', 'ki_obtain_ja.json');
