@@ -13,6 +13,8 @@ await send('Page.enable');await send('Runtime.enable');await send('Network.enabl
 await send('Emulation.setDeviceMetricsOverride',{width:360,height:900,deviceScaleFactor:1,mobile:true});
 
 const D=JSON.parse(fs.readFileSync('site/items.json','utf8')),S=D.meta.stats,CT=D.meta.cats;const rows=D.rows.map(r=>({id:r[0],name:r[1],lv:r[2],il:r[3],jobs:r[4],dmg:r[7],delay:r[8],st:new Map((r[9]||'').split(',').filter(Boolean).map(p=>{const [k,v]=p.split(':');return [+k,+v]})),slots:r[5],pet:r[10],cat:r[13]>=0?CT[r[13]][0]:''}));
+// 説明に数字の無い効果の値（12/26〜合計に入る）：画面のデータでなく、元の src/vague_fx.json から別に足す
+{const V=JSON.parse(fs.readFileSync('src/vague_fx.json','utf8')),NM=k=>({'マジックバーストダメージボーナス':'マジックバーストダメージ','ラピッドショット発動率アップ':'ラピッドショット','クリティカル発動率アップ':'クリティカルヒット%','ウェポンスキルのダメージアップ':'ウェポンスキルのダメージ%','クリティカルヒットダメージアップ':'クリティカルヒットダメージ%','移動速度アップ':'移動速度%','ファストキャスト効果アップ':'ファストキャスト%','蹴撃攻撃力アップ':'蹴撃攻撃力'}[k]||(/^(二刀流|スナップショット|連携ボーナス|残心|マーシャルアーツ|カーズナ)効果アップ$/.exec(k)||[])[1]);for(const r of rows)for(const [k,v] of Object.entries(V[r.id]||{})){const n=NM(k),x=S.findIndex(q=>q[0]===n);if(n&&x>=0)r.st.set(x,(r.st.get(x)||0)+parseFloat(v));}}
 const ix=n=>S.findIndex(s=>s[0]===n);let seed=7+k*1000;const rnd=n=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)%n};let kinds={};
 const pop=S.map((s,i)=>[i,s[1]]).filter(x=>x[1]>=60).map(x=>x[0]);let ok=0,bad=0,zero=0,hintOk=0;
 const open=async u=>{errs=[];const done=new Promise(r=>(load=r));await send('Page.navigate',{url:'http://localhost:'+P+'/'+u});await Promise.race([done,sleep(8000)]);for(let i=0;i<50;i++){if(await ev("!!document.querySelector('#scount b')"))break;await sleep(40);}};

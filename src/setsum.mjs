@@ -1,6 +1,6 @@
 // 装備一式の合計（set.html・2026-12-26・Addness fc1958b6）：部位ごとに装備を選ぶと、性能の合計と、上限まであといくつかが出る。動きは setsum.js
 //  上限の数字は statpages.mjs（性能ごとの一覧）と同じ物を使う。ここだけで数字を持たない
-import fs from 'node:fs'; import path from 'node:path'; import { STAT_PAGES } from './statpages.mjs'; import { STAT_HOW } from './stathow.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { STAT_PAGES } from './statpages.mjs'; import { STAT_HOW } from './stathow.mjs'; import { vagueSum } from './vague.mjs';
 const GENRES = [
   ['守り', ['防', 'HP', 'MP', '被ダメージ%', '被物理ダメージ%', '被魔法ダメージ%', '被ブレスダメージ%', '回避', '魔回避', '魔防', '敵対心', 'モクシャ', 'リジェネ', 'リフレシュ']],
   ['近接・WS', ['ヘイスト%', '命中', '攻', 'ストアTP', 'ダブルアタック%', 'トリプルアタック%', 'クワッドアタック%', 'クリティカルヒット%', 'クリティカルヒットダメージ%', 'ウェポンスキルのダメージ%', '物理ダメージ上限%', '連携ボーナス', 'TPボーナス', '二刀流']],
@@ -32,11 +32,11 @@ export function writeSetSum({ SITE, ROOT, head, foot, esc, BASE, ORIGIN, SITE_SH
 <dialog id="pick" class="pick"><div class="ph"><b id="pt"></b><span id="pn"></span><button type="button" class="chip" id="pc">閉じる</button></div><div class="pf"><input id="pq" type="search" placeholder="名前の一部（日本語・英語）" aria-label="名前で絞る"><select id="ps" aria-label="並べる性能"><option value="">性能で並べる</option></select></div><div id="pl" class="pl"></div></dialog>
 <noscript><p>計算にはJavaScriptが要ります。</p></noscript>
 <h2 id="blog">ブログの組から始める <span class="cnt">${bs.length}組</span></h2><p>姉妹ブログの装備記事で組んでいる装備です。押すと、その組が入った状態で開きます。記事で品が決まっていない部位や、書いていないオーグメントは空のままです。</p>${blog}
-<h2>合計に入る物・入らない物</h2><ul><li>入る物：装備の説明文に書いてある性能と、選んだオーグメント（最大まで強化した時の値）、<a href="${BASE}setbonus.html">揃えると付く効果</a>（内訳に「揃い」と出ます。値を2つ以上の資料で確かめられた物だけで、ほかは「合計に入っていない性能」に文字で出します）。</li><li>入らない物：「○○時」などの条件付きの性能、ペットの性能、ジョブ特性、メリットポイント、食事、魔法や歌の強化。</li><li>サブに持った武器の「短剣スキル」などの武器のスキル・魔命スキル・受け流しスキル・魔法剣ダメージは、その武器だけに効く物として足していません（強化魔法スキルなどの魔法のスキルは足しています）。</li><li>「あと○%」は、装備だけを見た数です。ファストキャスト・スナップショット・連携ボーナスなどの上限は、ジョブ特性や魔法の分も合わせた物なので、その分だけ装備は少なくて済みます。</li><li>アンバスケードのジョブマントは、素材5種類ごとに1つずつ選べます。ランダムに付くオーグメントと「七宝」で付ける物は選べません。値は、それぞれの装備のページにあります。</li></ul>
+<h2>合計に入る物・入らない物</h2><ul><li>入る物：装備の説明文に書いてある性能と、選んだオーグメント（最大まで強化した時の値）、<a href="${BASE}setbonus.html">揃えると付く効果</a>（内訳に「揃い」と出ます。値を2つ以上の資料で確かめられた物だけで、ほかは「合計に入っていない性能」に文字で出します）。</li><li>「ファストキャスト効果アップ」のように説明に数字の無い効果は、<a href="${BASE}vague.html">値を2つ以上の資料で確かめられた装備</a>だけ足しています。確かめられていない装備の分は、入っていません。</li><li>入らない物：「○○時」などの条件付きの性能、ペットの性能、ジョブ特性、メリットポイント、食事、魔法や歌の強化。</li><li>サブに持った武器の「短剣スキル」などの武器のスキル・魔命スキル・受け流しスキル・魔法剣ダメージは、その武器だけに効く物として足していません（強化魔法スキルなどの魔法のスキルは足しています）。</li><li>「あと○%」は、装備だけを見た数です。ファストキャスト・スナップショット・連携ボーナスなどの上限は、ジョブ特性や魔法の分も合わせた物なので、その分だけ装備は少なくて済みます。</li><li>アンバスケードのジョブマントは、素材5種類ごとに1つずつ選べます。ランダムに付くオーグメントと「七宝」で付ける物は選べません。値は、それぞれの装備のページにあります。</li></ul>
 <h2>上限のある性能</h2><p>上限に届いた後は、同じ性能を足しても効きません。残りの部位を、ほかの性能に回せます。くわしくは<a href="${BASE}caps.html">能力の上限</a>へ。</p>
 <div class="tw"><table class="grid"><thead><tr><th>性能</th><th>上限</th><th>補足</th></tr></thead><tbody>${STAT_PAGES.filter(s => s[6]).map(s => `<tr><th>${link(s)}</th><td>${s[4] * s[6] > 0 ? '+' : '−'}${s[6]}${/%$/.test(s[1]) ? '%' : ''}</td><td>${esc(s[7])}</td></tr>`).join('')}</tbody></table></div>
 <p class="same"><a href="${BASE}search.html">性能で探す・装備を比べる</a><a href="${BASE}augstat.html">オーグメントの性能から探す</a><a href="${BASE}setbonus.html">揃えると効果が付く装備</a><a href="${BASE}caps.html">能力の上限</a></p>
-${json('scaps', caps)}${json('slink', slink)}${json('sord', GENRES.flatMap(g => g[1]))}${json('sgen', GENRES)}
+${json('scaps', caps)}${json('svag', vagueSum())}${json('slink', slink)}${json('sord', GENRES.flatMap(g => g[1]))}${json('sgen', GENRES)}
 </main><script src="${BASE}setsum.js?v=${VER['setsum.js']}"></script>` + foot);
   return { urls: [`${ORIGIN}/set.html`], tile: tile(`${BASE}set.html`, '装備一式の合計を計算する', 16, '計', 'ex hot') };
 }

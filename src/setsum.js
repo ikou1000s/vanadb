@@ -8,6 +8,8 @@
   try { [data, raw] = await Promise.all(['items.json', 'augset.json'].map(f => fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); }))); } catch { $('sload').textContent = 'データを読み込めませんでした。時間をおいて開き直してください。'; return; }
   const { meta } = data, STATS = meta.stats, idx = new Map(STATS.map(([n], i) => [n, i])), nameOf = k => STATS[k][0], pct = k => /%$/.test(nameOf(k)) ? '%' : '', pretty = k => nameOf(k).replace(/%$/, '');
   const items = new Map(data.rows.map(r => [r[0], { id: r[0], name: r[1], lv: r[2], il: r[3], jobs: r[4], slots: r[5], dmg: r[7], delay: r[8], st: new Map(r[9] ? r[9].split(',').map(p => p.split(':').map(Number)) : []), pet: r[10], cond: r[11], en: r[12], cat: r[13] >= 0 ? meta.cats[r[13]][0] : '' }]));
+  // 説明に数字の無い効果の値（vague.mjs の vagueSum）を足す
+  for (const [id, l] of Object.entries(JSON.parse($('svag').textContent))) { const it = items.get(Number(id)); if (it) for (const [n, v] of l) if (idx.has(n)) it.st.set(idx.get(n), (it.st.get(idx.get(n)) || 0) + v); }
   const augs = new Map(Object.entries(raw.i).map(([id, l]) => [Number(id), l.map(a => ({ lab: a[0], how: a[1], st: new Map(a[2] ? a[2].split(',').map(p => p.split(':')).filter(([k]) => idx.has(raw.k[k])).map(([k, v]) => [idx.get(raw.k[k]), Number(v)]) : []), d: a[3], rest: a[4], only: a[5] }))])); // 性能の名前で合わせる
   const mapSt = s => new Map(s ? s.split(',').map(p => p.split(':')).filter(([k]) => idx.has(raw.k[k])).map(([k, v]) => [idx.get(raw.k[k]), Number(v)]) : []);
   // アンバスケードのジョブマント：素材5種類ごとに1つずつ選ぶ。x.aug は [糸,金粉,水油,染料,樹脂] の番号（0＝付けない）
