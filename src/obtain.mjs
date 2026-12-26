@@ -263,6 +263,9 @@ export function makeObtain(ctx) {
   const qA = (en, ja) => { const q = qLinkOn && QLINK.get(low(en)); return q && q.href && q.ja === ja ? `<a href="${BASE}${q.href}">${esc(ja)}</a>` : esc(ja); };
   // 見せる文字に国や番号が付いたミッション名、★の付いた名前、ウィキだけの呼び名（2026-12-26）
   const MIS_JA = { "san d'oria": 'サンドリア', bastok: 'バストゥーク', windurst: 'ウィンダス', zilart: 'ジラート', promathia: 'プロマシア', 'aht urhgan': 'アトルガン' };
+  const KIND = { 'tenshodo merchant': '天晶堂の店', 'standard merchant': 'ふつうの店', 'regional merchant': '地域の特産品の店', 'outpost vendor': 'アウトポストの店', 'guild merchant': 'ギルドの店', 'einherjar merchant': 'エインヘリヤルの店',
+    'unity concord npc': 'ユニティ・コンコードの受付', 'guild. union rep.': 'ギルドポイントの交換係', 'mercenary rank': '傭兵階級', 'gms only': 'GM専用（プレイヤーは手に入らない）', "rhapsodies of vana'diel missions": '「ヴァナ・ディールの星唄」のミッション', 'intermediate tutorial': 'エミネンス・レコードの中級の課題', 'unity concord wanted battle': 'ユニティ・ウォンテッド',
+    'hot spells': '熱波', 'heat waves': '灼熱波', 'spell interruption rate down': '詠唱中断率ダウン' };
   const qText = (t, text) => {
     const x = (text || t).trim(), tl = low(t);
     let m = /^(san d'oria|bastok|windurst|zilart|promathia|aht urhgan) mission ([\d-]+)(?::| -) (.+)$/i.exec(x), no = m && m[2], nm = m && m[3], c = m && m[1];
@@ -276,6 +279,10 @@ export function makeObtain(ctx) {
     m = /^a chocobo riding game \((san d'oria|kazham)\)$/i.exec(t); if (m) return esc('迷子のチョコボ（' + (low(m[1]) === 'kazham' ? 'カザム' : 'サンドリア') + '）'); // 用語辞典 8098（三国とカザムの乗り場で受ける、同じクエスト）
     if (tl === 'slip sliding away') return linkHtml("Slip Slidin' Away"); // 用語辞典 22891。報酬の型紙が同じ
     if ((m = /^:([^:]+)$/.exec(t)) && low(m[1]) === low(x) && TERM.has(low(x))) return qA(x, TERM.get(low(x))); // [[:The Art of War|…]]
+    // 店やNPCの種類、説明だけの呼び名（ゲームの中の名前ではないので、役目が分かる日本語にする。2026-12-26）
+    if (KIND[low(x)] && (tl === low(x) || /^(guildworker's union|:?category:|tutorial#|weather$|spell interruption rate)/.test(tl))) return esc(KIND[low(x)]);
+    if (/^nokkhi jinjahl's quivering mini-quest$/i.test(x)) return esc('Nokkhi Jinjahl に矢弾をまとめてもらう');
+    if (tl === 'medal of altana') return esc('暁女神勲章'); // 用語辞典（Medal of Altana）
     if (tl === 'over capacity') return esc('もっと絆パワーですわ！'); // 用語辞典 37157
     if (tl === 'the voracious resurgence') return esc('蝕世のエンブリオ'); // 用語辞典 37995
     if (tl === "pirate's chart (quest)") return esc('海賊の海図（クエスト）'); // 用語辞典 1346
@@ -525,6 +532,8 @@ export function makeObtain(ctx) {
         }
         // 材料を並べただけの行（[[A]] x3, [[B]] x2, and [[C]]）は「A×3・B×2・C」に（12/23。型が並びごとに違うので、訳の表でなくここで）
         if (!j && /^\{N1\}(?: x ?\{D\d+\})?(?:,? (?:and )?\{N\d+\}(?: x ?\{D\d+\})?)+\.?$/.test(t) && /\band\b| x ?\{D/.test(t)) j = t.match(/\{[ND]\d+\}/g).map((x, i) => x[1] === 'D' ? '×' + x : (i ? '・' : '') + x).join('');
+        // 表の1行は、欄ごとに訳を引く（行まるごとの型は店や場所の並びごとに違うため。訳のある欄がある時だけ。2026-12-26）
+        if (!j && raw.includes(' ・ ')) { const cs = raw.split(' ・ '); if (cs.some(c => TR[toTpl(c)[0]])) return cs.map(ja).join(' ・ '); }
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
         if (!j) return bfCond(line(raw)); // 訳の無い行でも、バトルフィールドの条件（レベル制限・人数・時間）だけは日本語に（12/24。サイトのほかの所と同じ「レベル制限なし・6人・30分」の言い方）
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
