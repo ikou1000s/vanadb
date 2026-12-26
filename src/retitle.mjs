@@ -10,7 +10,7 @@ export function sections(h) { // ページにある中身 → 題名に入れる
     const id = (m[1].match(/id="([^"]+)"/) || [])[1] || '', t = text(m[2]), s = text(m[3]); if (s.length < 8) continue;
     if (!id && /^入手方法/.test(t)) got.add('入手方法');
     else if (!id && /^作り方/.test(t)) got.add('作り方');
-    else if (['mat', 'use', 'syuse', 'augmat', 'abj', 'quse', 'escuse', 'triguse', 'moguse', 'feluse', 'afuse', 'reluse'].includes(id)) got.add('使い道');
+    else if (['mat', 'use', 'syuse', 'augmat', 'abj', 'quse', 'escuse', 'triguse', 'moguse', 'feluse', 'afuse', 'ambuse', 'reluse'].includes(id)) got.add('使い道');
     else if (id === 'use2' && (/<h3>(メイジャン|装備の強化|合成の昇級)/.test(m[3]) || /依頼：/.test(s) || /クイックドロー|錬成窯/.test(s))) got.add('使い道');
   }
   return ['入手方法', '作り方', '使い道'].filter(x => got.has(x));

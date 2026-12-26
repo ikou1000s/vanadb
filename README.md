@@ -115,6 +115,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - ウィキのカードの枚数は、2025年5月に公式が減らす前の数のままなので、AFの+2・+3ではウィキの欄を出さない。レリックの+2・+3も同じ（relic-reforge.html・src/relicreforge.mjs。装備220品の「打ち直しで手に入る」と、破片・闇の防具・素材・勲章の「使い道」も reforge.mjs の REL から出る）。
 - 枚数や個数がまた変わったら、reforge.mjs の C2・C3・MAT3・REL を直す。装備の番号の並びが変わると組み立てが止まる。
 
+## アンバスケード（ambuscade.html・src/ambuscade.mjs・2026-12-26〜・Addness fc1958b6）
+
+- 表は src/ambuscade.mjs の先頭（GET＝もらえる量、GEAR・OTHER＝必要ポイント、TOTAL＝累計、ARM・WEP＝防具と武器）。同じ表から、素材・チット・パルスアームズなど42品のページに「使い道（アンバスケード）」が出る。
+- 元は公式フォーラムのバージョンアップ情報（番号はファイルの先頭）。公式に数が無い物は、用語辞典と FFXIclopedia が同じ物だけ載せる。資料が割れた上限は載せない。
+- バージョンアップの告知に、アンバスケードの必要ポイントや獲得量の変更があったら、ここと src/obtain.mjs の AMB を直す。
+
 ## 公式の告知との照らし合わせ（2026-12-25〜）
 
 - 公式フォーラムの「バージョンアップ情報」（forums/15）の表が、値段・交換品・初期値の一番確かな元。交換品は src/official.json（`node tools/official/make.mjs of.json`）→ 品のページの「交換・購入で手に入る」。
