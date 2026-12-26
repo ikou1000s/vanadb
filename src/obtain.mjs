@@ -309,7 +309,7 @@ export function makeObtain(ctx) {
     if (tl === "pirate's chart (quest)") return esc('海賊の海図（クエスト）'); // 用語辞典 1346
     if (tl === "brigand's chart (quest)") return esc('山師の海図（クエスト）'); // 用語辞典 1345
     m = /^beastmen treasure \((elshimo lowlands|elshimo uplands|kuzotz) region\)$/i.exec(t); // 用語辞典 7048
-    if (m && low(x) === tl) return esc('獣人財宝（' + { 'elshimo lowlands': 'エルシモ低地', 'elshimo uplands': 'エルシモ高地', kuzotz: 'クゾッツ' }[low(m[1])] + '）');
+    if (m && low(x) === tl) return esc('獣人財宝（' + { 'elshimo lowlands': '低地エルシモ', 'elshimo uplands': '高地エルシモ', kuzotz: 'クゾッツ' }[low(m[1])] + '）');
     return '';
   };
   const linkHtml = (target, text) => {
@@ -542,7 +542,9 @@ export function makeObtain(ctx) {
     }
     return out;
   };
-  const html = (id, hasOwn) => { qLinkOn = true; try { return html0(id, hasOwn); } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
+  // 仕上げに残る決まった形（2026-12-27）：試練の番号・TPボーナス・住所の記号のままの「'」・パンクラティオンの通貨（用語辞典 13115）
+  const tidy = h => typeof h === 'string' ? h.replace(/\b[Tt]rial (\d+)(?=:| =)/g, 'メイジャンの試練$1').replace(/(?:"|&quot;)TP Bonus(?:"|&quot;) ?\+/g, 'TPボーナス+').replace(/TP Bonus: \+ ?/g, 'TPボーナス+').replace(/%27(?=s )/g, '&#39;').replace(/\bjetton(?=×)/g, 'ジェトン').replace('（Lv135〜125）', '（Lv125・135）') : h;
+  const html = (id, hasOwn) => { qLinkOn = true; try { return tidy(html0(id, hasOwn)); } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
   const html0 = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id);
     const body = secs.map(([hd, ls]) => {

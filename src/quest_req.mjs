@@ -110,7 +110,7 @@ export const PART = {
   "3000 kinetic units": "3,000チャージポイント（cp）",
   "and 3000 kinetic units": "3,000チャージポイント（cp）",
   "flagged automatically after completing vw op. #126: qufim incursion": "{VW Op. No. 126: Qufim Incursion}の後に自動で始まる",
-  "the dawn also rises a forbidden reunion": "The Dawn Also Rises・A Forbidden Reunion",
+  "the dawn also rises a forbidden reunion": "{The Dawn Also Rises}・{A Forbidden Reunion}",
   "deal with tenshodo and (separately)": "{Deal with Tenshodo}",
   "one of the following:": "次のうち1つ：",
   "the last verse |you must have this mission open or completed to even enter bcnm to help others.": "{The Last Verse}",
@@ -208,7 +208,7 @@ export const PART = {
   "the ability to register various mounts": "いろいろなマウントを登録できる",
   "food item based on npc type": "食べ物（フェローのタイプで変わる）",
   "38x crystal clusters": "クリスタルの塊×38",
-  "comeback queen matthias quests": "Comeback Queen・Matthias のクエスト",
+  "comeback queen matthias quests": "{Comeback Queen}・Matthias のクエスト",
   "or": "または",
   "depending on job": "ジョブによって",
   "3-12 trail cookies": "{Trail Cookie}×3〜12",
@@ -288,6 +288,7 @@ export const PART = {
 
 // 前提・持っていく物・次・報酬・称号の欄を、欄ごと書き直した訳（始まりで比べる・2026-12-26）
 export const CELLS = [
+  ["Scowling Stone, Smiling Stone, Somber Stone, Spirited Stone, Kindred's Seal x4","{Scowling Stone}を4種類・{Kindred's Seal}×4"],
   ["10,000 gil once, Memoirs each time","10,000ギル（初回だけ）・{Miratete's Mem.}（毎回）"],
   ["Scroll of Treasure, 3,000 gil","{Scroll of Treasure}（東ロンフォール H-6 の Signpost を調べると3,000ギル）"],
   ["Loot dropped by Bismarck","Bismarck が落とす物"],
@@ -308,7 +309,7 @@ export const CELLS = [
   ["One of:, Jupiter's Ring , First","次のうち1つ：{Jupiter's Ring}・{Fluorite Ring}（2回目から）・次のうち0〜1つ：{Bale Seal: Head}・{Cirque Seal: Head}・ほか"],
   ["Adieu, Lilisette Quest: Howl","{Adieu, Lilisette}・{Howl from the Heavens}"],
   ["Purple, The New Black Quest: A Manifest","{Purple, The New Black}・{A Manifest Problem}"],
-  ["The Dawn Also Rises A Forbidden","The Dawn Also Rises・{A Forbidden Reunion}"],
+  ["The Dawn Also Rises A Forbidden","{The Dawn Also Rises}・{A Forbidden Reunion}"],
   ["Six Recollection quests","「記憶の一塊」6種類（恐ろしき・悩ましき・疾しき・苦苦しき・忌忌しき・禍禍しき）のクエスト"],
   ["'Trial by' quests","召喚獣の試練のクエスト（{Trial by Fire}など6つ）"],
   ["Woodworker's Belt, Viscous Spittle x2, x4","{Woodworker's Belt}・{Viscous Spittle}×2・×4・×5のどれか（橋の状態で変わる）"],

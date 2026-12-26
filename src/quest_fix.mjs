@@ -4,11 +4,16 @@
 import fs from 'node:fs';
 // 受ける場所の座標の直し：[区分, 英語名, 正しい座標]。用語辞典と FFXIclopedia の人物の場所が一致し、元データだけが違う物（tools/quests/loc.mjs が作る）
 const LOC = JSON.parse(fs.readFileSync(new URL('./quest_loc.json', import.meta.url), 'utf8')), LOCM = new Map(LOC.map(([a, en, g]) => [a + '|' + en, g]));
-export const JA_FIX = { 'bastok|Ghosts of the Past': 'さまよえる亡霊', 'adoulin|"Always more," Quoth the Ravenous': 'ただの食いしん坊のごとく', "adoulin|A Pioneer's Best (Imaginary) Friend": '開拓支援の不思議な力', 'whitegate|Promotion: Captain': '昇進試験～大尉',
+export const JA_FIX = { 'outlands|Divine Might (Repeat)': '神威（2回目から）', 'bastok|Ghosts of the Past': 'さまよえる亡霊', 'adoulin|"Always more," Quoth the Ravenous': 'ただの食いしん坊のごとく', "adoulin|A Pioneer's Best (Imaginary) Friend": '開拓支援の不思議な力', 'whitegate|Promotion: Captain': '昇進試験～大尉',
     'whitegate|VW Op. 050: Aht Urhgan Assault': 'VW作戦第050計画 西アトルガン地方', 'whitegate|VW Op. 068: Subterranean Skirmish': 'VW作戦第068計画 エジワ蘿洞', 'crystal|VW Op. No. 126: Qufim Incursion': 'VW作戦第126計画 クフィム島', 'jeuno|VW Op. No. 115: Valkurm Duster': 'VW作戦第103計画 バルクルム砂丘', 'jeuno|VW Op. No. 118: Buburimu Squall': 'VW作戦第118計画 ブブリム半島',
     'crystal|Her Memories: Verdure Footfalls': '彼女の想ひ出～翠の足跡', 'jeuno|Beam Me Up... No, Not There!': 'ストレンジワープ', 'jeuno|Lure of the Wildcat': '山猫の招待', 'jeuno|Mixed Signals': '心のシグナル', 'jeuno|Past Reflections': '双対の力', 'other|Glittering Gals': 'たね★うえ？' };
 // 受けるエリアの直し：[区分, 英語名, [正しいエリア, 座標（null なら元のまま）, 依頼する人（null なら元のまま）]]。用語辞典と FFXIclopedia が一致し、元データだけが違う物
 const ZONE_FIX = new Map([
+  ["outlands|Soul Searching",["The Sanctuary of Zi'Tah",null,null]], // 地名の頭の The が落ちていて、日本語にもエリアの地図にもつながらなかった（2026-12-27）
+  ["outlands|Divine Might",["The Shrine of Ru'Avitau",null,null]],
+  ["outlands|Divine Might (Repeat)",["The Shrine of Ru'Avitau",null,null]],
+  ["whitegate|Waking the Colossus",["Aht Urhgan Whitegate",null,null]],
+  ["whitegate|Divine Interference",["Aht Urhgan Whitegate",null,null]],
   ["bastok|A Discerning Eye (Bastok)",["Port Bastok",null,null]],
   ["bastok|Achieving True Power",["Bastok Markets",null,null]],
   ["bastok|The First Meeting",["Port Bastok",null,null]],

@@ -435,3 +435,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 進め方の条件の一言（quest_steps.json・mission_steps.json の "c"・2026-12-27・Addness fc1958b6）
 - 時刻・天候・装備・待ち時間など、手の並びだけでは分からない条件は "c" に書く（進め方の下に出る）。元はFF11用語辞典の各記事。文は自分の言葉で書く
 - 相手の名前がある「へ行く」の手は「へ行く（◯◯の所）」と出す。記号だけが違う2つのクエスト（Curses, Foiled Again! と …Again!?）は、英語名の完全一致を先に見る
+
+## 抜き取り点検 5回目で直した所（2026-12-27・Addness fc1958b6）
+- src/campnpc.mjs：過去の世界の NM の一覧から外す物（Maat・Allied Armored Belfry・Time Bomb・Ace of 〜。どれもカンパニエの味方側）と、別の敵の技の組が仮に入っている NM（BORROW・20体）。BORROW は技の組の先頭の番号も見るので、元データが直れば自動で技が出る
+- src/questname.mjs の QUEST_HAND：クエスト一覧に無いサブクエストなど50品の一言。根拠は用語辞典の記事（アドゥリンの指輪+1の7つは代表の1つの記事と、同じ組の言い方）
+- src/wikiNms.mjs の SPELL：外のウィキと元データで名前が1〜2字違う同じ NM（同じエリアに2行並んでいた）
+- src/family.mjs の mergeSkills：どの系統が使うか分からない技に、ゲームのモンストロスの覚える技（data/monstrosity.lua）から系統を足す（40件・色違いと変種は除く）
+- リージョンの名前は data/regions.lua の公式名に合わせた（バルドニア・低地エルシモ・高地エルシモ）。data/shops.json の中の「ヴァルドニア」は、次に src/fetch_shops.mjs が動いた時に直る
+- 同じ店に同じ名前の別の品が並ぶ時（チョコボの卵の3種）は、説明文の最後の1文を添える（src/mapsPage.mjs の sameJa）

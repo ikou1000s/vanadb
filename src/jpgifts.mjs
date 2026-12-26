@@ -25,7 +25,7 @@ const JA = {
   'counter effect': 'カウンター率', 'counter damage': 'カウンターのダメージ', 'martial arts effect': 'マーシャルアーツの効果', 'dual wield effect': '二刀流の効果',
   'subtle blow effect': 'モクシャ', 'subtle blow effect bonus': 'モクシャ', 'store tp effect': 'ストアTPの効果', 'conserve tp effect bonus': 'コンサーブTPの効果',
   'zanshin effect': '残心の効果', 'zanshin effect bonus': '残心の効果', 'zanshin chance bonus': '残心の効果', 'third eye effect': '心眼の効果',
-  'daken effect': '打剣の効果', 'ninjutsu effect duration': '忍術の効果時間', 'inquartata effect': 'インクァルタータの効果', 'shield mastery effect': 'シールドマスタリーの効果',
+  'daken effect': '打剣の効果', 'ninjutsu effect duration': '忍術の効果時間', 'inquartata effect': 'インクァルタタの効果', 'shield mastery effect': 'シールドマスタリーの効果',
   'protect effect': 'プロテスの効果', 'cure potency bonus': 'ケアルの回復量', 'regen bonus': 'リジェネの回復量', 'healing magic cast time decrease': '回復魔法の詠唱時間の短縮',
   'fast cast effect': 'ファストキャスト', 'enhanced fast cast effect': 'ファストキャスト', 'enspell damage': 'エン系魔法のダメージ', 'enhanced weapon enchantment damage': 'エン系魔法のダメージ',
   'elemental celerity effect': '精霊魔法の詠唱時間の短縮', 'stratagem recast time': '戦術魔道書の再使用時間の短縮',

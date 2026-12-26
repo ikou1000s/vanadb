@@ -8,7 +8,7 @@ const BOOK = ['Field Manual', 'Grounds Tome'], KIND = ['フィールド・オブ
 export const loadRegimes = ROOT => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'regimes.json'), 'utf8')).map(a => ({ ...a, pos: a.pos.replace(/\s*MAP\s*\[?(\d+)\]?\s*/gi, (m, d, i) => (i ? '　' : '') + '地図' + d + ' ').replace(/[、,/]\s*　/g, '　').trim() }));
 // 対象：辞典の書き方（◯◯族×6）。族でまとめた物は、当てはまる敵の名前も出す
 const target = (p, esc) => { const t = p.t.split(/[,、，]/).map(s => s.trim()).filter(Boolean), same = t.length === p.n.length; return p.n.map((c, i) => { const nm = same ? t[i].replace(/\s*×\d+.*$/, '') : p.mobs[i].join('・'); const l = p.mobs[i].filter(m => m !== nm); return `${esc(nm)}<b>×${c}</b>${same && /族$/.test(nm) && l.length ? `<small>（${l.map(esc).join('・')}）</small>` : ''}`; }).join('　'); };
-const lv = p => `レベル${p.lo}〜${p.hi}${p.lv2 ? `<small>（別の資料では${p.lv2[0]}〜${p.lv2[1]}）</small>` : ''}`, xp = p => `<b>${n(p.xp)}</b>${p.xp2 ? `<small>（別の資料では${n(p.xp2)}）</small>` : ''}`;
+const lv = p => `レベル${p.lo}${p.hi !== p.lo ? `〜${p.hi}` : ''}${p.lv2 ? `<small>（別の資料では${p.lv2[0]}〜${p.lv2[1]}）</small>` : ''}`, xp = p => `<b>${n(p.xp)}</b>${p.xp2 ? `<small>（別の資料では${n(p.xp2)}）</small>` : ''}`;
 const rows = (a, esc) => a.p.map((p, i) => `<div class="r"><div class="c-n"><b>${i + 1}ページ</b><small>${lv(p)}</small></div><div class="c-fx"><div>${target(p, esc)}</div><div><small>経験値</small> ${xp(p)}</div></div></div>`).join('');
 export function regimesOfZone(list, z, { esc, BASE }) {
   return list.filter(a => a.z === z).map(a => `<h3 id="training">このエリアの自主訓練 <span class="cnt">${a.p.length}ページ</span></h3><p>${a.pos ? `${BOOK[a.g]} の場所：${esc(a.pos)}` : `${BOOK[a.g]} で受けます。`}</p><div class="tbl simple2"><div class="r h"><div class="c-n">ページ</div><div class="c-fx">倒す相手　／　経験値</div></div>${rows(a, esc)}</div><p class="note">経験値は1回目の値です。決まりとほかのエリアは <a href="${BASE}training.html">自主訓練の一覧</a> に。</p>`).join('');
@@ -35,7 +35,7 @@ export function writeRegimes({ SITE, DATA, ROOT, head, foot, esc, BASE, ORIGIN, 
 <div class="r"><div class="c-n">取り消しになる時</div><div class="c-fx">ジョブチェンジをすると取り消しになります。</div></div></div>
 <h2 id="lv" data-a="自主訓練のレベル別・レベル上げの自主訓練・乱獲の自主訓練">レベルから選ぶ</h2>
 <p>目安のレベルの低い方で分け、経験値の多い順に並べています。数字は「エリア・ページ（目安のレベル）経験値」です。</p>
-<div class="tbl simple2"><div class="r h"><div class="c-n">レベル</div><div class="c-fx">エリアとページ</div></div>${byLv.map(([s, e, l]) => `<div class="r"><div class="c-n"><b>${e >= 150 ? `${s}〜` : `${s}〜${e}`}</b><small>${l.length}ページ</small></div><div class="c-fx">${l.map(p => `<span style="white-space:nowrap"><a href="#z${p.z}">${esc(zja(p.z))}</a> ${p.i + 1}<small>（${p.lo}〜${p.hi}）${n(p.xp)}</small></span>`).join('　')}</div></div>`).join('')}</div>
+<div class="tbl simple2"><div class="r h"><div class="c-n">レベル</div><div class="c-fx">エリアとページ</div></div>${byLv.map(([s, e, l]) => `<div class="r"><div class="c-n"><b>${e >= 150 ? `${s}〜` : `${s}〜${e}`}</b><small>${l.length}ページ</small></div><div class="c-fx">${l.map(p => `<span style="white-space:nowrap"><a href="#z${p.z}">${esc(zja(p.z))}</a> ${p.i + 1}<small>（${p.lo}${p.hi !== p.lo ? `〜${p.hi}` : ''}）${n(p.xp)}</small></span>`).join('　')}</div></div>`).join('')}</div>
 <h2 id="fov" data-a="フィールド・オブ・ヴァラー・FoV・フィールドマニュアル・Field Manual">屋外の本（${BOOK[0]}）</h2>
 <p>${a('contents.html#fov', KIND[0])}の訓練です。</p>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="tr0" placeholder="エリア・敵の名前で絞る（例：クフィム・巨人族）"></div>

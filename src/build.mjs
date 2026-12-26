@@ -61,7 +61,7 @@ import { writeExp } from './exp.mjs';
 import { writeChest, keyUse } from './chest.mjs';
 import { bfAcq } from './bfacq.mjs';
 import { dropCampNpc } from './campnpc.mjs';
-import { questNames } from './questname.mjs';
+import { questNames, QUEST_HAND } from './questname.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { questUse } from './questuse.mjs'; import { usedIn } from './usedin.mjs';
 import { jobQuest } from './jobquest.mjs';
@@ -323,7 +323,7 @@ const questOf = questNames(ROOT);
 const acqShort = (id, craft) => {
   const t = acqText(id, true).replace(/^入手：|。$/g, '');
   const k = t ? [] : obKinds(id).slice(0, 3);
-  if (k.length === 1 && k[0] === 'クエスト') k[0] = questOf(obt().secs(id)) || k[0]; // 「クエスト」だけでは何のクエストか分からない（src/questname.mjs・2026-12-27）
+  if (k.length === 1 && k[0] === 'クエスト') k[0] = QUEST_HAND[id] || questOf(obt().secs(id)) || k[0]; // 「クエスト」だけでは何のクエストか分からない（src/questname.mjs・2026-12-27）
   const p = [t, ...k, craft ? '合成' : ''].filter(Boolean);
   return p.length ? `<small class="acq1"><b>入手</b>${esc(p.join('・'))}</small>` : '';
 };

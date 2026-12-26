@@ -55,7 +55,7 @@
 "{N1} Must meet requirements and be in possession of {T1}{N2}":"{N1}（条件を満たし、{N2}を持っていること）",
 "Found by checking a ??? that the {N1} marked on your {T1}{N2}.":"{N1}が{N2}に印を付けた場所の???を調べる",
 "Found by checking a ??? marked on your {T1}{N1} by the {N2}.":"{N2}が{N1}に印を付けた場所の???を調べる",
-"Purchased for {D1} {N1} from the elite training section of a {N2}. Used with a {N3} for elite training regimes in the {N4} event.":"{N2}の特殊訓練の項目で {N1} {D1}と交換",
+"Purchased for {D1} {N1} from the elite training section of a {N2}. Used with a {N3} for elite training regimes in the {N4} event.":"{N2}の特殊訓練の項目で、タブ{D1}葉と交換",
 "Pre-quest for mission {N1}":"ミッション{N1}の前段階で手に入る",
 "Pre-quest of mission {N1}":"ミッション{N1}の前段階で手に入る",
 "Abyssean Voidwalker Notorious Monster {N1} (Tier II)":"アビセアのヴォイドウォーカーNM {N1}（Tier II）",

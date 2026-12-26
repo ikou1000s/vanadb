@@ -189,7 +189,7 @@ export function writeQuests(ctx) {
     if ((m = /^grants the weaponskill (.+)$/i.exec(x)) && wsByEn.get(zkey(m[1]))) { const s = wsByEn.get(zkey(m[1])); return `<a href="${BASE}ws/${s.id}.html">${esc(s.ja)}</a>を覚える`; }
     if (/^\d{5} high-purity bayld$/i.test(x)) return '高純度ベヤルド'; // 5桁の数はウィキの書き方の崩れ（品番が混ざった物）
     if (DROP.test(x)) return '';
-    if (/^(?:title|rewards:|next:|required:|notable:|completion:|concurrent:|branching off:)$/i.test(x)) return /^title$/i.test(x) ? '称号' : '';
+    if (/^(?:title|rewards:|next:|required:|notable:|completion:|concurrent:|branching off:)$/i.test(x)) return '';
     if (/^(?:random chance of|chance of|with possibly|with possibly one of the following|possibly one of|zero to one of|(?:0|zero) (?:or|to) (?:1|one) of the following|0-1 of the following) ?:?$/i.test(x)) return '次のうち1つが出ることも：';
     if ((m = /^any (one|two|three) of the following:$|^any (one|two|three) of:$/i.exec(x))) return '次のうち' + ({ one: 1, two: 2, three: 3 })[(m[1] || m[2]).toLowerCase()] + 'つ：';
     if (/^seal drop:$/i.test(x)) return '型紙：';
@@ -260,11 +260,11 @@ export function writeQuests(ctx) {
   // 名前の中に「,」がある物（The Good, the Bad, the Clement）は、つないだ形で先に引く
   const qList = p => { if (questKey.has((p || '').trim())) return [qLink(p.trim())]; /* 「,」と記号だけが違う2つのクエスト（Curses, Foiled Again! と …Again!?）を取り違えない・2026-12-27 */ const l = (p || '').split(/\s*(?:,|\/)\s*/).filter(Boolean), out = []; for (let i = 0; i < l.length;) { let n = 1; for (let k = Math.min(4, l.length - i); k > 1; k--) if (qByZ.has(zkey(l.slice(i, i + k).join(''))) || msByZ.has(zkey(l.slice(i, i + k).join('')))) { n = k; break; } out.push(n > 1 ? qFind(l.slice(i, i + n).join(' ')) : qOne(l[i])); i += n; } return out.filter(Boolean); };
   const qLink = x => questKey.has(x) ? `<a href="${BASE}quest/${questKey.get(x)}.html#r-${encodeURIComponent(questKey.get(x) + ':' + x)}">${esc(questJa.get(x) || x)}</a>` : `<span class="en">${esc(x)}</span>`;
-  const prereqTxt = p => { const c0 = cell(p); if (c0 !== null) return c0; const [t, tail] = uncut(p, 120); return qList(t).join('・').replace(/：・/g, '：') + tail; };
+  const prereqTxt = p => { const c0 = cell(p); if (c0 !== null) return c0; const [t, tail] = uncut(p, 120); return [...new Set(qList(t))].join('・').replace(/：・/g, '：') + tail; };
   // 次のクエスト：ウィキの「次」と、ほかのクエストの前提にこのクエストがある物
   const nextOf = new Map();
   for (const a of Q.quests) for (const q of a.list) for (const p of (q.prereq || '').split(/\s*(?:,|\/)\s*/).filter(x => questKey.has(x))) { if (!nextOf.has(p)) nextOf.set(p, new Set()); nextOf.get(p).add(q.en); }
-  const nextTxt = q => { const [t, tail] = uncut(q.next, 160); const l = new Set([...qList(t), ...[...(nextOf.get(q.en) || [])].filter(n => n !== q.en).map(qLink)]); return [...l].slice(0, 6).join('・').replace(/：・/g, '：').replace(/・?または・/g, 'または') + tail; };
+  const nextTxt = q => { const [t, tail] = uncut(q.next, 160); const l0 = qList(t), l = new Set([...l0, ...[...(nextOf.get(q.en) || [])].filter(n => n !== q.en).map(qLink).filter(h => !l0.some(x => x.includes(h)))]); /* 「A and B」を1つにつないだ中にある物を、もう一度並べない（2026-12-27） */ return [...l].slice(0, 6).join('・').replace(/：・/g, '：').replace(/・?または・/g, 'または') + tail; };
   // 持っていく物の欄：ウィキの書き方の飾り（Several・12x・(Optional)・(Key Item)・〜 or）を外して品・だいじなものに当てる（12/15・英語のまま残っていた約200語を減らす）
   const ITEM_WORD = new Map(Object.entries({ 'or': 'または', 'and/or': 'または両方', 'optional:': '任意：', 'optional portion:': '任意：', 'first time:': '初回：', 'first time only:': '初回だけ：',
     'repeat:': '2回目から：', 'repeats:': '2回目から：', 'repeat only:': '2回目から：', 'when repeating:': '2回目から：', 'always:': '毎回：', 'required:': '必須：', 'recommended:': 'あると良い：',

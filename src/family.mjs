@@ -32,6 +32,12 @@ export function mergeSkills(lsb, mobsData) {
   const idOf = new Map(Object.entries(lsb.famName).map(([i, k]) => [k, +i])); let add = 0;
   for (const [k, zs] of Object.entries(mobsData.fams)) { const f = idOf.get(k); if (f == null) continue;
     for (const sl of new Set(Object.values(zs).flat().map(x => x[3]).filter(x => x && x.includes(k.slice(0, 3))))) for (const t of mobsData.famSk[sl] || []) { const l = lsb.mabFam[t] || (lsb.mabFam[t] = []); if (!l.includes(f)) { l.push(f); add++; } } }
+  // どの系統が使うか分からない技のうち、ゲームのモンストロスで、その系統（色違い・“◯◯”の変種を除く）が覚える技（data/monstrosity.lua）。名前だけでつなぐので、同じ名前の技のどれかに系統がある物は触らない（2026-12-27）
+  try {
+    const D = f => readLua(new URL('../data/' + f, import.meta.url)), MA = [...D('monster_abilities.lua').values()], MS = D('monster_skills.lua'), idJa = new Map(Object.entries(lsb.famName).map(([i, k]) => [famJa(k), +i])), known = new Set(MA.filter(x => (lsb.mabFam[x.id] || []).length).map(x => x.en));
+    for (const r of D('monstrosity.lua').values()) { const m = /^([^“（族]+)族$/.exec(r.ja || ''), f = m && idJa.get(m[1]); if (f == null || !r.tp_moves) continue;
+      for (const [, s] of String(r.tp_moves).matchAll(/\[(\d+)\]/g)) { const k = MS.get(+s); if (!k || known.has(k.en)) continue; const y = MA.find(x => x.en === k.en && x.ja === k.ja); if (y) { const l = lsb.mabFam[y.id] || (lsb.mabFam[y.id] = []); if (!l.includes(f)) { l.push(f); add++; } } } }
+  } catch (e) { console.log('モンストロスの技を足せない', e.message); }
   return add;
 }
 // 襲ってくるかどうかが2つの資料で食い違う敵（tools/detect/aggro.mjs）。印は 32
@@ -164,7 +170,7 @@ ${detectHtml(d.k, { esc, BASE })}${resH}${skH}${blH}${mobH}${nmH}${sib.length ? 
   for (const d of list) for (const [z, m] of d.mob) { const zj = (Z.get(z) || {}).ja; if (!zj || zj === 'unknown') continue; for (const [n, [lo, hi, sk, sg]] of m) for (const x of new Set(sk.map(skName))) if (blue.has(x)) { const o = put(x), c = o.mob || (o.mob = new Map()), e = c.get(n) || [999, 0, new Map(), []]; if (hi) { e[0] = Math.min(e[0], lo); e[1] = Math.max(e[1], hi); e[3] = lvSeg(e[3], sg); } e[2].set(z, [hi ? lo : 999, zj]); c.set(n, e); } }
   let blueP = 0;
   for (const [x, o] of byBlue) {
-    const f = path.join(SITE, 'spell', blue.get(x) + '.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8'), at = h.search(/<h2[^>]*>青魔道士がLv/); if (at < 0) throw new Error('青魔法のページの形が変わった：' + f);
+    const f = path.join(SITE, 'spell', blue.get(x) + '.html'); if (!fs.existsSync(f)) continue; const h = fs.readFileSync(f, 'utf8'), at = h.search(/<h2[^>]*>青魔道士がLv/); if (at < 0) throw new Error('青魔法のページの形が変わった：' + f); if (h.includes('id="learn"')) continue; /* 覚えられる敵の一覧（src/blue_acq.json）がもうあるページには重ねない */
     const fam = [...o.f], nf = [...(o.nf || [])].filter(d => !o.f.has(d)), nms = [...o.nm.values()].sort((p, q) => (((!p[3].lvw && p[3].lv) || [999])[0] - ((!q[3].lvw && q[3].lv) || [999])[0]) || p[2].localeCompare(q[2], 'ja'));
     const one = ([z, n, zj, v]) => (mapZ.has(z) ? `<a href="${BASE}maps/${z}.html#r-${encodeURIComponent('nm-' + nmSlug(n))}">${esc(n)}</a>` : esc(n)) + `<small>（${v.lv && !v.lvw ? `Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}・` : ''}${esc(zj)}）</small>`, cut = nms.length > 15;
     const mb = [...(o.mob || [])].sort((p, q) => p[1][0] - q[1][0] || p[1][1] - q[1][1] || p[0].localeCompare(q[0])), mone = ([n, [, hi, zs, sg]]) => { const l = [...zs].sort((p, q) => p[1][0] - q[1][0] || p[0] - q[0]); return `${esc(n)}<small>（${hi ? lvText(sg) + '・' : ''}${l.slice(0, 2).map(([z, [, zj]]) => (mapZ.has(z) ? `<a href="${BASE}maps/${z}.html">${esc(zj)}</a>` : esc(zj))).join('／')}${l.length > 2 ? ` ほか${l.length - 2}` : ''}）</small>`; }, mcut = mb.length > 15;

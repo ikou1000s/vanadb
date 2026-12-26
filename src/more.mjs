@@ -512,7 +512,7 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
     const t = [];
     if (isSp(a, x)) t.push(['sp', x[1] === 96 ? 'SPアビ2' : 'SPアビ']);
     if (x[3] & 1) t.push(['mp', 'メリポ']);
-    if (x[3] & 2) t.push(['wp', 'アストラルフロー中']);
+    if (x[3] & 2) t.push(['wp', 'アストラルフロウ中']);
     if (x[3] & 4) t.push(['mo', 'メインのみ']);
     if (x[3] & 16) t.push(['qu', '白のグリモア']);
     if (x[3] & 32) t.push(['qu', '黒のグリモア']);

@@ -17,15 +17,16 @@ import { mergedShops, mergedHelm, wikiShopNote, WIKI_SRC } from './wikiacq.mjs';
 const WORLD = mi('つながり地図', 'エリアのつながり図'); // maps/world.html の呼び名
 const REGIONS = [
   ['三国・ジュノ', [['Sandoria', 'サンドリア'], ['Bastok', 'バストゥーク'], ['Windurst', 'ウィンダス'], ['Jeuno', 'ジュノ']]],
-  ['中の国', [['Ronfaure', 'ロンフォール'], ['Zulkheim', 'ザルクヘイム'], ['Norvallen', 'ノルバレン'], ['Gustaberg', 'グスタベルグ'], ['Derfland', 'デルフラント'], ['Sarutabaruta', 'サルタバルタ'], ['Kolshushu', 'コルシュシュ'], ['Aragoneu', 'アラゴーニュ'], ['Fauregandi', 'フォルガンディ'], ['Valdeaunia', 'ヴァルドニア'], ['QufimIsland', 'クフィム'], ['Litelor', 'リ・テロア'], ['Kuzotz', 'クゾッツ'], ['Vollbow', 'ヴォルボー'], ['ElshimoLowlands', 'エルシモ低地'], ['ElshimoUplands', 'エルシモ高地'], ['Tulia', 'トゥー・リア'], ['Movalpolos', 'ムバルポロス'], ['TavnazianArchipelago', 'タブナジア群島']]],
+  ['中の国', [['Ronfaure', 'ロンフォール'], ['Zulkheim', 'ザルクヘイム'], ['Norvallen', 'ノルバレン'], ['Gustaberg', 'グスタベルグ'], ['Derfland', 'デルフラント'], ['Sarutabaruta', 'サルタバルタ'], ['Kolshushu', 'コルシュシュ'], ['Aragoneu', 'アラゴーニュ'], ['Fauregandi', 'フォルガンディ'], ['Valdeaunia', 'バルドニア'], ['QufimIsland', 'クフィム'], ['Litelor', 'リ・テロア'], ['Kuzotz', 'クゾッツ'], ['Vollbow', 'ヴォルボー'], ['ElshimoLowlands', '低地エルシモ'], ['ElshimoUplands', '高地エルシモ'], ['Tulia', 'トゥー・リア'], ['Movalpolos', 'ムバルポロス'], ['TavnazianArchipelago', 'タブナジア群島']]],
   ['プロマシア', [['TavnazianMarquisate', 'タブナジア侯国'], ['Lumoria', 'ルモリア'], ['Riverne', 'リヴェーヌ岩塊群'], ['Promyvion', 'プロミヴォン']]],
   ['アトルガン', [['WestAhtUrhgan', '西アトルガン'], ['MamoolJaSavage', 'マムージャ蕃国'], ['Halvung', 'ハルブーン'], ['Arrapago', 'アラパゴ'], ['Alzadaal', 'アルザダール']]],
-  ['アルタナ（過去）', [['RonfaureFront', 'ロンフォール〔S〕'], ['NorvallenFront', 'ノルバレン〔S〕'], ['GustabergFront', 'グスタベルグ〔S〕'], ['DerflandFront', 'デルフラント〔S〕'], ['SarutabarutaFront', 'サルタバルタ〔S〕'], ['AragoneuFront', 'アラゴーニュ〔S〕'], ['FauregandiFront', 'フォルガンディ〔S〕'], ['ValdeauniaFront', 'ヴァルドニア〔S〕']]],
+  ['アルタナ（過去）', [['RonfaureFront', 'ロンフォール〔S〕'], ['NorvallenFront', 'ノルバレン〔S〕'], ['GustabergFront', 'グスタベルグ〔S〕'], ['DerflandFront', 'デルフラント〔S〕'], ['SarutabarutaFront', 'サルタバルタ〔S〕'], ['AragoneuFront', 'アラゴーニュ〔S〕'], ['FauregandiFront', 'フォルガンディ〔S〕'], ['ValdeauniaFront', 'バルドニア〔S〕']]],
   ['アドゥリン', [['AdoulinIslands', 'アドゥリン諸島'], ['EastUlbuka', '東ウルブカ'], ['Ulbuka', 'ウルブカ']]],
   ['そのほかのエリア', [['Abyssea', 'アビセア'], ['Dynamis', 'デュナミス'], ['Escha', 'エスカ・醴泉島'], ['Abdhaljs', 'アブダルス'], ['Ships', '船・飛空艇'], ['Other', 'そのほか']]],
 ];
 // NMの行の印（地図ページの #r-nm-… と、名前で探すの索引で同じ物を使う）
 // NMの読み（カタカナ）。tools/nms/yomi.mjs で作る。無くても組み立ては止めない（2026-12-17）
+let itemDesc = null;
 export const readNmYomi = root => { try { const y = JSON.parse(fs.readFileSync(path.join(root, 'src', 'nm_yomi.json'), 'utf8')); for (const [a, b] of Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'src', 'mob_apos.json'), 'utf8')))) if (y[a] && !y[b]) y[b] = y[a]; for (const a of Object.keys(y)) { const b = a.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); if (!y[b]) y[b] = y[a]; } return y; } catch { return {}; } };
 export const nmSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // 地方の対応表に無いエリア（船・アドゥリンの一部・エスカなど）
@@ -166,10 +167,11 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     const pk = n => String(ctx.mobName ? ctx.mobName(n) : n).toLowerCase().replace(/[^a-z0-9]/g, ''), POP = nmHow({ ROOT: ctx.ROOT, zones: [...readLua(path.join(DATA, 'zones.lua')).values()], items: ctx.items, keyItems: readLua(path.join(DATA, 'key_items.lua')), key: pk, esc, BASE });
     const FJ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_families.json'), 'utf8'));
     const enName = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
-    const famJa = k => FJ.fam[k] || enName(k);
+    const FEW = { grimoire: 'トーム', shadow_lord: '闇の王' }; // 系統のページは作らないが、日本語の名前がある物
+    const famJa = k => FJ.fam[k] || FEW[k] || enName(k);
     const famPage = famKeys(lsb, ctx.mobsData); // ページのある系統だけリンク（src/family.mjs の mob/◯◯.html）
     const JOB = { war: '戦士', mnk: 'モンク', whm: '白魔道士', blm: '黒魔道士', rdm: '赤魔道士', thf: 'シーフ', pld: 'ナイト', drk: '暗黒騎士', bst: '獣使い', brd: '吟遊詩人', rng: '狩人', sam: '侍', nin: '忍者', drg: '竜騎士', smn: '召喚士', blu: '青魔道士', cor: 'コルセア', pup: 'からくり士', dnc: '踊り子', sch: '学者', geo: '風水士', run: '魔導剣士' };
-    const IM = { light_sleep: '睡眠', dark_sleep: '睡眠', gravity: '重力', bind: 'バインド', silence: '静寂', paralyze: '麻痺', blind: '暗闇', slow: 'スロウ', poison: '毒', stun: 'スタン', elegy: 'エレジー', requiem: 'レクイエム', petrify: '石化', terror: 'テラー' };
+    const IM = { light_sleep: '睡眠', dark_sleep: '睡眠', gravity: '重力', bind: 'バインド', silence: '静寂', paralyze: '麻痺', blind: '暗闇', slow: 'スロウ', poison: '毒', stun: 'スタン', elegy: 'エレジー', requiem: 'レクイエム', petrify: '石化', terror: 'テラー', plague: '悪疫' };
     const lua = f => fs.existsSync(path.join(DATA, f)) ? readLua(path.join(DATA, f)) : new Map();
     const MAB = lua('monster_abilities.lua'), SP = lua('spells.lua'), TI = lua('titles.lua');
     const tk = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -309,7 +311,9 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     const fi = [...(fishZ.get(z) || new Map())].sort((a, b) => a[0] - b[0]);
     if (fi.length) h += `<h3>釣れる物 <span class="cnt">${fi.length}件</span></h3><ul class="chips">${fi.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a></li>`).join('')}</ul>`;
     const sh = shopZ.get(z) || [];
-    if (sh.length) { const n = sh.reduce((s, x) => s + x.l.length, 0); h += `<h3>お店で買える物 <span class="cnt">${sh.length}店・${n}件</span></h3>${sh.some(x => x.nation) ? `<p class="note">国の店の「◯位まで」は、国の順位（コンクェスト）がその順位以内の時だけ買える物です。</p>` : ''}${sh.map(x => `<h4>${esc(x.npc)}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${x.pos ? ` <small>(${esc(x.pos)})</small>` : ''}${x.nation ? ' <small>国の店</small>' : ''}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, p, r, w, lb]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${w && !x.wiki ? '<sup class="nl">※</sup>' : ''} <small>${p ? `${p.toLocaleString()}ギル` : esc(lb || '値段は未確認')}${x.nation && r && r < 3 ? `・${r}位まで` : ''}${x.guild && r && CRAFT_RANK_JA[r] ? `・${CRAFT_RANK_JA[r]}から` : ''}</small></li>`).join('')}</ul>` : ''}`).join('')}${sh.some(x => x.wiki || x.l.some(y => y[4])) ? `<p class="note">※の付いた店・品は、元データに無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。値段は分かる分だけで、古い場合があります。</p>` : ''}`; }
+    // 同じ店に同じ名前の別の品が並ぶ時（チョコボの卵：温かさの違う3種）は、説明文の最後の1文を添えて見分ける（2026-12-27）
+    const sameJa = (l, id, ja) => { if (l.filter(y => y[1] === ja).length < 2) return ''; itemDesc = itemDesc || readLua(path.join(DATA, 'item_descriptions.lua')); const d = String((itemDesc.get(id) || {}).ja || '').split('\n').pop().replace(/。$/, ''); return d ? `（${esc(d)}）` : ''; };
+    if (sh.length) { const n = sh.reduce((s, x) => s + x.l.length, 0); h += `<h3>お店で買える物 <span class="cnt">${sh.length}店${n ? `・${n}件` : '（品は未確認）'}</span></h3>${sh.some(x => x.nation) ? `<p class="note">国の店の「◯位まで」は、国の順位（コンクェスト）がその順位以内の時だけ買える物です。</p>` : ''}${sh.map(x => `<h4>${esc(x.npc)}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}${x.pos ? ` <small>(${esc(x.pos)})</small>` : ''}${x.nation ? ' <small>国の店</small>' : ''}${x.note ? ` <small>${esc(x.note)}</small>` : ''}</h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, p, r, w, lb]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${sameJa(x.l, id, ja)}${w && !x.wiki ? '<sup class="nl">※</sup>' : ''} <small>${p ? `${p.toLocaleString()}ギル` : esc(lb || '値段は未確認')}${x.nation && r && r < 3 ? `・${r}位まで` : ''}${x.guild && r && CRAFT_RANK_JA[r] ? `・${CRAFT_RANK_JA[r]}から` : ''}</small></li>`).join('')}</ul>` : ''}`).join('')}${sh.some(x => x.wiki || x.l.some(y => y[4])) ? `<p class="note">※の付いた店・品は、元データに無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。値段は分かる分だけで、古い場合があります。</p>` : ''}`; }
     const hz = helmZ.get(z) || [];
     if (hz.length) h += `<h3>採集（${(hz.every(x => x.type === 'CLAMMING') ? '潮干狩り' : hz.some(x => x.type === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM')}）で取れる物 <span class="cnt">${hz.map(x => HELM_JA[x.type]).join('・')}</span></h3>${hz.map(x => `<h4>${HELM_JA[x.type]}${x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''} <small>${x.l.length ? `${x.l.length}件` : '取れる物は未確認'}</small></h4>${x.l.length ? `<ul class="chips">${x.l.map(([id, ja, w]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${w && !x.wiki ? '<sup class="nl">※</sup>' : ''}</li>`).join('')}</ul>` : ''}`).join('')}${hz.some(x => x.wiki || x.l.some(y => y[2])) ? `<p class="note">※の付いた場所・品は、元データに無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。</p>` : ''}`;
     h += digOfZone(dig, z, { esc, BASE, hasPage: ctx.hasPage || (() => true) });

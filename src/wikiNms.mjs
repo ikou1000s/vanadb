@@ -23,6 +23,9 @@ const KIND_JA = { dyn: 'デュナミス', camp: 'カンパニエ', salv: 'サル
 const KIND_ZONE = { dyn: /^dynamis/, salv: /remnants/, einh: /hazhalm/ };
 const KIND_ORDER = ['dyn', 'camp', 'salv', 'einh', 'meeb', 'vw', 'reive', 'legion', 'skir', 'delve', 'mis', 'quest', 'unity', 'fov'];
 
+// ウィキの記事名と元データでつづりが1〜2字違うだけの、同じエリアの同じNM（2行に割れていた・2026-12-27）。上の2体は FF11用語辞典（20775 と「あの頃のことは……」の記事）も元データと同じつづり
+const SPELL = { 'Ashtaerth the Gallvexed': 'Ashtaerh the Gallvexed', 'Rainbringer Vjatvot': 'Rainbringer Yjatvot' };
+
 export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   const f = path.join(ROOT, 'src', 'wiki_nms.json');
   mobsData.nmWiki = {}; mobsData.nmWikiKind = {};
@@ -68,7 +71,7 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   for (const [title, o] of Object.entries(W).sort((a, b) => a[0].localeCompare(b[0]))) {
     if (o.e || o.x || o.p) continue;
     // 表に出す名前：後ろの括弧書き（ウィキがページを分けるための「(NM)」「(Monster)」など）を外す
-    const name = title.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    const name0 = title.replace(/\s*\([^)]*\)\s*$/, '').trim(), name = SPELL[name0] || name0;
     for (const [zn, drops] of o.d) {
       let z = zoneBy.get(znorm(zn));
       // Sortie のNM（Aita・Leshonn など）はウィキでは Delve と同じ「Outer Ra'Kaznar (U)」。〔Ｕ２〕に置く
