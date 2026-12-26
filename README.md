@@ -38,7 +38,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## ミッションの進め方（2026-12-25〜）
 - mission/*.html の番号の付いた進め方（src/mission_steps.json・表示は src/quests.mjs の steps）。作り方：① node tools/missions/ffo_fetch.mjs で用語辞典の各記事を控えに取る（1秒に1回）② 記事を読んで [エリア, 座標, 相手, 動作, 品] の下書きを作る（文は写さない）③ node tools/missions/steps_check.mjs で、下書きの名前が全部元の記事にあるか・外のウィキの同じミッションの記事と合うかを確かめて書く。座標は、ウィキにも出てくる物（か、別のミッションで確かめられた物）だけ残る
-- クエストも同じ（src/quest_steps.json。記事取りは tools/missions/ffo_get.mjs、確かめは steps_check.mjs --quests）。1,091件のうち1,062件。逆引き：地図のページ（このエリアで進むミッション・ここに来るクエスト＝src/mapsPage.mjs）と、品のページ（クエスト・ミッションで渡す品＝src/questuse.mjs）は、この2つの表から自動で出る
+- クエストも同じ（src/quest_steps.json。記事取りは tools/missions/ffo_get.mjs、確かめは steps_check.mjs --quests）。2026-12-26に、抜けていたジュノの22件を足して1,111件。逆引き：地図のページ（このエリアで進むミッション・ここに来るクエスト＝src/mapsPage.mjs）と、品のページ（クエスト・ミッションで渡す品＝src/questuse.mjs）は、この2つの表から自動で出る
 - 下書きと材料の控え：家PC _work/vanadb-steps（公開しない）
 - 手で回す道具。新しいミッションが増えたら①〜③をその分だけ足す
 - css・js の `?v=` は中身から作る（組み立てのたびに変えると、Google の読み取りの約2割が同じ css・js の読み直しになる）

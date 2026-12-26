@@ -341,6 +341,7 @@ export function writeQuests(ctx) {
     'other:A Generous General?': '{野牛の毛皮}・{大羊のなめし革}・10,000ギル・{ゴブリンコイフ}（途中でもらうゴブリン頭巾シートで作る）', 'other:An Understanding Overlord?': '{野牛の毛皮}・{雄羊のなめし革}・10,000ギル・{オークヘルム}（途中でもらうオーク冑シートで作る）', 'other:An Affable Adamantking?': '{ブガードのなめし革}・{海亀の甲羅}・10,000ギル・{クゥダフバルバト}（途中でもらうクゥダフ冑パーツで作る）' };
   const giveOf = (k, st, t0) => { const add = giveMore(st, t0); if (!add.length) return []; let g = GIVE[k];
     if (g === undefined && /^jeuno:The Gobbiebag Part /.test(k)) g = true;
+    if (g === undefined && /^jeuno:Borghertz's .+ Hands$/.test(k)) return [add.join('・') + '（シーフのツール開けでもよい）・1,000ギル（初めての時だけ）']; // 15ジョブとも、宝箱のカギ1つ（2026-12-26）
     if (g === undefined && /^other:Kupofried's .+ Moogle Magic$/.test(k)) return [add.join('か') + (add.length > 1 ? 'のどちらか1つ' : '') + '（エンピリアンウェポンはLv90以上、コイン武器はLv99）'];
     if (g === undefined) { console.log('クエストの持っていく物：見て決めていない補い', k, add.map(x => x.replace(/<[^>]*>/g, '')).join('・')); return []; }
     return g === true ? add : g ? [g.replace(/\{([^}]+)\}/g, (m, n) => { if (!jaItem.has(n)) console.log('持っていく物の補い：品名が無い', n); return jaItem.has(n) ? jaLink(n) : esc(n); })] : []; };
