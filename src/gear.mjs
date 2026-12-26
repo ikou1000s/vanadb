@@ -43,7 +43,7 @@ const C = [
   ['einherjar', 'エインヘリヤル', 'エインヘリアル・Einherjar', 'l75', /^einherjar/, null, 'einherjar', [], ''],
   ['besieged', 'ビシージと皇国軍票', 'ビシージ・軍票・皇国軍票・Besieged・Imperial Standing', 'l75', /^besieged|^imperial standing/, null, 'besieged', [], ''],
   ['znm', '花鳥風月（ゼニNM）', 'ZNM・ゼニ・ゼニNM', 'l75', /^znm|zeni notori/, /\bznm\b/, 'zeni', [], ''],
-  ['dynamis', 'デュナミス', '裏・旧裏・Dynamis', 'l75', /^dynamis$/, /dynamis(?! ?- ?divergence)(?! - [^\[\]]*\(d\))/, '', [], '今のダイバージェンスではない、元からのデュナミスの装備です。レリック装束と、デュナミスの品で強化する装備も入っています。'],
+  ['dynamis', 'デュナミス', '裏・旧裏・Dynamis', 'l75', /^dynamis$/, /dynamis(?! ?- ?divergence)(?! - [^\[\]]*\(d\))/, 'dynamis', [], '今のダイバージェンスではない、元からのデュナミスの装備です。レリック装束と、デュナミスの品で強化する装備も入っています。'],
   ['bcnm', '印章BF', 'BCNM・KSNM・SKCNM・HKCNM・印章・オーブ', 'l75', /^(bcnm|kcnm|ksnm|scnm|isnm|skcnm|hkcnm)$/, null, 'seal', [], '獣人印章・獣神印章などのオーブで入るバトルフィールドの装備です。'],
   ['enm', 'ENM', 'ENM装備', 'l75', /^(enm|annm)\b/, null, '', [], ''],
   ['abjuration', '免罪装備（免罪符で解呪）', '免罪装備・呪物で解呪する装備・免罪符・アブジュ・アブジュレーション・呪物・Abjuration', 'l75', /^abjuration/, null, '', [], '呪われた装備（呪物）と免罪符を組み合わせて手に入れる装備です。'],
