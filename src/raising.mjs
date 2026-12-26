@@ -129,7 +129,7 @@ export function writeRaising(ctx) {
   const sg = n => (n > 0 ? '+' + n : n < 0 ? '−' + -n : '0');
   const sec = (id, al, t) => `<h2 id="${id}" data-a="${al}">${t}</h2>`;
   const quest = t => (has('quest/jeuno.html') ? `<a href="${BASE}quest/jeuno.html">${t}</a>` : t);
-  const html = head(`チョコボ育成｜${SITE_SHORT}`, 'FF11のチョコボ育成を、卵の手に入れ方から順に。成長の日数、お世話と育成計画の表、エサの効き目、アビリティと物語、毛色の割合、交配（配合）、チョコボホイッスル、宝探し、チョコボレース、チョココインの交換品まで。', `${ORIGIN}/${rel}`)
+  const html = head(`チョコボ育成のやり方｜卵の入手・成長の日数・エサ・毛色・交配・レース｜${SITE_SHORT}`, 'FF11のチョコボ育成を、卵の手に入れ方から順に。成長の日数、お世話と育成計画の表、エサの効き目、アビリティと物語、毛色の割合、交配（配合）、チョコボホイッスル、宝探し、チョコボレース、チョココインの交換品まで。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › チョコボ育成</p><h1>チョコボ育成</h1>
 <p class="lead">チョコボの卵を三国の厩舎に預けて、自分だけの「マイチョコボ」を育てる遊びです。乗れるようになるまで地球時間で約1か月。卵の手に入れ方、育て方、育てた後の使い道を順にまとめました。</p>
 <p class="same">${NAV.map(([i, t]) => `<a href="#${i}">${t}</a>`).join('')}</p>
