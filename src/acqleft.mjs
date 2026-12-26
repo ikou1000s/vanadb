@@ -6,7 +6,7 @@ const ALL = [
   ['近くのイベントのmoogle', '近くのイベントのモーグリ'], ['その後Moogleに', 'その後モーグリに'],
 ];
 const ONE = {
-  22047: [['mandy Chacharoon×30。', 'マンドラゴラマニアの点30で、Chacharoonと交換。']], 22048: [['mandy Chacharoon×30。', 'マンドラゴラマニアの点30で、Chacharoonと交換。']], 22049: [['mandy Chacharoon×30。', 'マンドラゴラマニアの点30で、Chacharoonと交換。']],
+  22047: [['mandy Chacharoon×30。', '催し「マンドラ★」の点30で、Chacharoonと交換。']], 22048: [['mandy Chacharoon×30。', '催し「マンドラ★」の点30で、Chacharoonと交換。']], 22049: [['mandy Chacharoon×30。', '催し「マンドラ★」の点30で、Chacharoonと交換。']],
   10033: [['Silver Tier during Round 7（2025年11月）', '第7回（2025年11月）のシルバーの賞品']],
   10162: [['Blurple Behemoth Bashing 101: achieve Heroic rank.', '催しの「Blurple Behemoth Bashing 101」で、「Heroic」の段階まで進める。']],
   10288: [['Can be randomly obtained while redeeming Phantom Wizened Worms.', 'ミーブル・バローズの虫（Phantom Wizened Worm）を交換した時に、ランダムで手に入る。']],
