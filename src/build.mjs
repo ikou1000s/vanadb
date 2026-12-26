@@ -442,7 +442,7 @@ const petBits = pet => Object.keys(pet).reduce((a, k) => a | (PET_BIT[(/^(召喚
 const rows = equip.map(({ id, it, st, skill }) => [
   id, it.ja, it.level, it.item_level || 0, it.jobs || 0, it.slots, skill, it.damage || 0, it.delay || 0,
   Object.entries(st.main).filter(([k]) => statIdx.has(k)).map(([k, v]) => statIdx.get(k) + ':' + v).join(','),
-  petBits(st.pet), Object.keys(st.cond).length ? 1 : 0, it.en,
+  petBits(st.pet), Object.keys(st.cond).length ? 1 : 0, it.en + (raceShort(it.races) ? `・${raceShort(it.races)}` : ''), // 男性用・女性用などは英名の後ろに付ける（同じ名前の品を見分ける・名前の欄で「女性用」とも探せる）
   catOf.get(id) ? ALL_CATS.indexOf(catOf.get(id)) : -1,
 ]);
 const meta = {
