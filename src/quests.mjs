@@ -158,7 +158,7 @@ export function writeQuests(ctx) {
     if ((h = msName(x.replace(/^(?:.*?mission(?: [\d-]+)?|zm\d+|pm[\d-]+): /i, '')))) return h;
     if (/[\s']/.test(x) && (h = findItem(x))) return h;
     return ''; };
-  const reqTxt = r => { const w = WHOLE.find(([k]) => String(r).startsWith(k)); if (w) return named(w[1]); const l = String(r).replace(/Adieu, Lilisette/g, 'Adieu Lilisette').split(/\s*,\s*(?![0-9]{3})/).filter(Boolean); const o = l.map(reqOne); return l.map((x, i) => o[i] || reqTxt0(x)).join('・').replace(/・または/g, 'または').replace(/：・/g, '：'); };
+  const reqTxt = r => { const w = WHOLE.find(([k]) => String(r).startsWith(k)); if (w) return named(w[1]); const l = String(r).replace(/Adieu, Lilisette/g, 'Adieu Lilisette').split(/\s*,\s*(?![0-9]{3})/).filter(Boolean); const o = l.map(reqOne); return l.map((x, i) => o[i] || reqTxt0(x)).join('・').replace(/・?または・?/g, 'または').replace(/：・/g, '：'); };
   // 桁区切りのカンマ（3,000 gil）で割れないよう、先に外す（12/15。前は「3・000ギル」と出ていた）
   const nocomma = s => (s || '').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
   const fmtN = n => Number(n).toLocaleString('en-US');
@@ -387,7 +387,7 @@ ${a.list.some(q => q.af) ? `<p class="note">「AFの取り直しで可」：ア�
   const msFill = (key, x) => { const f = MF[key + ':' + x.no]; if (!f) return '';
     const p = [];
     if (f.npc) { const z = f.zone || f.loc ? locTxt(f.zone || String(f.loc).replace(/\s*\([A-Z]-\d+\)\s*$/, ''), f.loc) : ''; p.push('<b>受ける</b>' + esc(f.npc) + (z && jaOnly(z.replace(/<span class="grid">.*?<\/span>/, '')) ? `（${z}）` : '')); }
-    if (f.req) { const l = parts(f.req, reqTxt); if (l.length) p.push('<b>条件</b>' + l.join('・').replace(/・または/g, 'または').replace(/：・/g, '：').replace(/^または/, '')); }
+    if (f.req) { const l = parts(f.req, reqTxt); if (l.length) p.push('<b>条件</b>' + l.join('・').replace(/・?または・?/g, 'または').replace(/：・/g, '：').replace(/^または/, '')); }
     if (key === 'assault') { const a = []; if (f.area && jaOnly(esc(zoneTxt(f.area)))) a.push(esc(zoneTxt(f.area))); if (f.members) a.push(esc(f.members) + '人'); if (/^\d+$/.test(f.time || '')) a.push('制限時間' + f.time + '分'); if (a.length) p.push('<b>作戦</b>' + a.join('・')); }
     if (!isStage(key)) { let h = MITEMS[key + ':' + x.no] !== undefined ? named(MITEMS[key + ':' + x.no]) : f.items ? itemsTxt(f.items) : '';
       if (h && !jaOnly(h)) { console.log('ミッションの持っていく物：訳が無い', key + ':' + x.no, f.items); h = ''; }
@@ -395,7 +395,7 @@ ${a.list.some(q => q.af) ? `<p class="note">「AFの取り直しで可」：ア�
       h = [h, ...giveMore(ST[key + ':' + x.no], h.replace(/<[^>]*>/g, ''), true)].filter(Boolean).join('・');
       if (h) p.push('<b>使う物</b>' + h.replace(/ x ?(\d+)/g, '×$1')); }
     const rw = []; if (f.reward) { const am = /^([\d,]+(?:-[\d,]+)?) Assault Points$/.exec(f.reward); if (am) rw.push('作戦戦績 ' + am[1]); else rw.push(...parts(f.reward, rewardTxt)); }
-    if (rw.length) p.push('<b>報酬</b>' + rw.join('・'));
+    if (rw.length) p.push('<b>報酬</b>' + rw.join('・').replace(/または・/g, 'または'));
     if (f.title) { const l = parts(f.title, titleTxt); if (l.length) p.push('<b>称号</b>' + l.join('・')); }
     return p.map(h => `<small class="acq1 mf">${h}</small>`).join(''); };
   const mfNote = '<p class="note">「受ける」「条件」「作戦」「使う物」「報酬」と、「称号」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Missions" rel="noopener" target="_blank">Category:Missions</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各ミッションの欄を元に、日本語にできた部分だけを出した物です（受ける相手の名前は英語のまま。「使う物」には、途中でもらう物も入っています。欄が空のミッションには出ません）。この部分は同じ CC BY-SA 3.0 で使えます。今のゲームと違う所があり得ます。</p>';

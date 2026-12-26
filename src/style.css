@@ -488,6 +488,8 @@ p.src{color:var(--sub);font-size:12px;margin-top:18px}
  .tbl.ki .r{grid-template-columns:260px minmax(200px,1fr) 80px}
  .tbl.spells .r{grid-template-columns:280px 56px 64px 72px 54px 64px minmax(170px,1fr)}
  .tbl.spells .c-jl{order:9}
+ .tbl.spells.fam .r{grid-template-columns:280px minmax(300px,1fr) 56px 64px}
+ .tbl.spells.fam .c-jl{order:0}
  .tbl.spells.blue .r{grid-template-columns:262px 50px 56px 64px 46px 60px 50px 130px 130px 150px minmax(80px,1fr)}
  .tbl.quests .r{grid-template-columns:240px 150px 140px 180px minmax(180px,1fr) 70px}
  .tbl.missions .r{grid-template-columns:60px 640px 80px}
@@ -559,7 +561,7 @@ h3.tsub{font-size:13.5px;color:var(--gold);margin:12px 0 6px}
 .catnav.mreg>div{margin:2px 0}
 .tbl .band small.era{font-size:11px;color:var(--sub);font-weight:normal;margin-left:8px}
 .catnav.mreg .lbl{display:inline-block;min-width:7.5em;white-space:nowrap}
-@media (max-width:860px){.catnav.mreg .lbl{display:block;min-width:0}}
+@media (max-width:860px){.catnav.mreg .lbl{display:block;min-width:0;width:auto}}
 
 /* つながり地図 */
 .wbox{overflow:auto;max-height:80vh;border:1px solid var(--edge);border-radius:8px;background:radial-gradient(circle at 50% 40%,#16295a,#0a1428);margin:6px 0 18px}

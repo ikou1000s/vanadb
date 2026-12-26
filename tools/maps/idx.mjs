@@ -45,4 +45,4 @@ function dxt3(buf, at, w, h, name) {
   const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
   const m = /^m_(\d+)_(\d+)/.exec(name); return { name, zone: m ? Number(m[1]) : null, floor: m ? Number(m[2]) : null, w, h, png };
 }
-var FLIP = true; // 新しい型は上下が逆に入っている
+var FLIP = false; // true で書き出した504枚は上下逆さまだった（12/26に src/maps の絵の方を反転して直した）。書き出し直したら、題字と方位が正しい向きかを必ず目で見る
