@@ -61,7 +61,7 @@ import { bfAcq } from './bfacq.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { questUse } from './questuse.mjs'; import { usedIn } from './usedin.mjs';
 import { jobQuest } from './jobquest.mjs';
-import { nmUse } from './nmuse.mjs';
+import { nmUse } from './nmuse.mjs'; import { fillQuestInfo } from './questinfo.mjs';
 import { writeSealbf } from './sealbf.mjs';
 import { writeEnm } from './enm.mjs';
 import { writeNmLists } from './nmlists.mjs';
@@ -191,7 +191,7 @@ const rewardOf = new Map();
 // 釣りで取れる物：品番 → {skill, where:[エリア]}（lsb.fish。acqHtml が読んでいなかった・2026-12-12 常駐・Addness 62ef583c。ワカメ・モンケオンケの入手方法が空だった）
 const fishOf = new Map();
 for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, { skill: f.skill, where: [...new Set((f.where || []).map(w => w[0]))] });
-let _sy = null; const syUse = () => { if (!_sy) { _sy = synergyUse({ items, DATA, esc, BASE }); console.log('錬成の逆引き（材料・できる物）', _sy.size.join('・')); } return _sy; }; // 品のページの「使い道（錬成）」とレシピの中身（2026-12-25）
+let _sy = null; const syUse = () => { if (!_sy) { _sy = synergyUse({ items, DATA, esc, BASE, gear: i => gearLine(i) }); console.log('錬成の逆引き（材料・できる物）', _sy.size.join('・')); } return _sy; }; // 品のページの「使い道（錬成）」とレシピの中身（2026-12-25）
 // 錬成（シナジー）で作れる物：品番 → いちばん低い錬成スキル（数字が無ければ ''）。synergy.html からの片道だけで、アイテムのページに出ていなかった（2026-12-11 常駐・Addness 62ef583c。調度品のマリナーベッド・ギルドのカウンターなど約50ページの入手方法が空だった）
 const synOf = new Map();
 {
@@ -910,7 +910,7 @@ const synthAll = loadSynth(DATA, items).synth;
 let _sx = null; // 合成のできる数・特殊技法・分解（src/synthx.mjs）
 const SX = () => _sx || (_sx = synthX({ DATA, esc, BASE, iname: id => (items.get(id) || {}).ja || `#${id}`, ilink: id => ((items.get(id) || {}).ja ? `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>` : esc(`#${id}`)) }));
 console.log('合成', loadSynth(DATA, items).stats);
-const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, nmUseHtml, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, SX: SX(), guildHtml, blogUses, zoneJaById });
+const more = writeMore({ items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth: synthAll, tile, VER, rxBadges, rxTags, lsb, gearLine, nmUseHtml, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, SX: SX(), guildHtml, blogUses, zoneJaById });
 console.log('装備以外', JSON.stringify(more.counts));
 const qs2 = writeQuests({ items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile });
 console.log('クエスト・ミッション', JSON.stringify(qs2.counts));
@@ -1163,6 +1163,7 @@ console.log('名前で探す', fd.count, Object.entries(fd.counts).map(([k, n]) 
 
 // 検索エンジン向け
 fs.writeFileSync(path.join(SITE, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+fillQuestInfo({ SITE });
 // サイトマップは種類ごとに分け、sitemap.xml はその索引（Search Console で種類ごとの登録率を見るため・12/1）
 {
   const gearUrls = equip.map(e => `${ORIGIN}/item/${e.id}.html`);

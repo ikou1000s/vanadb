@@ -206,7 +206,7 @@ ${catNavItems(key)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key ===
   const nearOf = (id, c) => { const l = catIds.get(c) || [], i = l.indexOf(id); if (i < 0) return []; return l.slice(Math.max(0, i - 6), i).concat(l.slice(i + 1, i + 7)); };
   // 検索結果の説明文（meta description）用：作り方・使い道・調度品の属性の短い要約（説明が短いページを補う）
   const MOG_EL_T = ['', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
-  const useHtml = matUse({ synth, iname, ilink, esc, BASE, hasPage: x => equipById.has(x) || itemCatOf.has(x) });
+  const useHtml = matUse({ synth, iname, ilink, esc, BASE, hasPage: x => equipById.has(x) || itemCatOf.has(x), gear: ctx.gearLine });
   const LIKE = likeItems({ foodById, furn, mogJa, EL: MOG_EL_T, iname, items, ilink, esc, BASE });
   const scrollIdOf = new Map(); for (const [i, k] of itemCatOf) if (k === 'scroll') scrollIdOf.set((items.get(i).en || '').replace(/^scroll of /i, '').toLowerCase(), i);
   // 元データのどれにも入手方法が無い品だけ、用語辞典で確かめて手で書いた物（src/hand_acq.json）
