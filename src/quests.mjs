@@ -344,7 +344,12 @@ export function writeQuests(ctx) {
     if (g === undefined && /^other:Kupofried's .+ Moogle Magic$/.test(k)) return [add.join('か') + (add.length > 1 ? 'のどちらか1つ' : '') + '（エンピリアンウェポンはLv90以上、コイン武器はLv99）'];
     if (g === undefined) { console.log('クエストの持っていく物：見て決めていない補い', k, add.map(x => x.replace(/<[^>]*>/g, '')).join('・')); return []; }
     return g === true ? add : g ? [g.replace(/\{([^}]+)\}/g, (m, n) => { if (!jaItem.has(n)) console.log('持っていく物の補い：品名が無い', n); return jaItem.has(n) ? jaLink(n) : esc(n); })] : []; };
-  const bring = (key, q) => { const h = q.items ? itemsTxt(q.items) : '', add = giveOf(key + ':' + q.en, QST[key + ':' + q.en], h.replace(/<[^>]*>/g, '')); return h || add.length ? `<div class="pre">持っていく物：${h ? h + '<sup class="nl" title="外のウィキから">※</sup>' : ''}${h && add.length ? '・' : ''}${add.join('・')}</div>` : ''; };
+  // 外のウィキの「持っていく物」に無いが、クエストの中で要る品（用語辞典と照らした・2026-12-26・Addness 62ef583c。根拠は1件ずつ家PC _work/usedin-check/result.tsv の「抜け」）
+  const PLUS = { 'other:In the Name of Science': '器官を決まった数（渡す品で変わる：{ルミニアン組織}・{フワボ器官}・{ゾミト器官}・{アーン器官}・{ペミデ器官}・{ヨヴラ器官}・{ユブヒ器官}）', 'jeuno:The Flying Machine of Eld': '{グリーンチップ}・{インフィニティコア}',
+    'bastok:A Test of True Love': '箱を開けるカギ（{廃城の箱のカギ}・{海蛇の箱のカギ}・{オンゾゾの箱のカギ}）', 'sandoria:Spice Gals': '{巨大な鱗}（リヴェーヌ岩塊群のワープで使う）', 'whitegate:An Imperial Heist': '{灯されたランプ}（エインヘリヤルに入る時に1人1個）', 'abyssea:Smoke over the Coast': '{大羊の肉}（焚き火で焼く）',
+    'outlands:Greetings to the Guardian': '2回目は{ワイルドメロン}、3回目は{ワイルドパイン}（3回で一巡）', 'other:Glittering Gals': '育てた{トロピカルカクタス}を渡す（買った物でもよい）', 'adoulin:Procure: Foret de Hennetiel': '{草刈鎌}（収穫で使う）', 'adoulin:Procure: Ceizak Battlegrounds': '{まさかり}（伐採で使う）' };
+  const plus = k => PLUS[k] ? [PLUS[k].replace(/\{([^}]+)\}/g, (m, n) => { if (!jaItem.has(n)) console.log('持っていく物の足し：品名が無い', n); return jaItem.has(n) ? jaLink(n) : esc(n); })] : [];
+  const bring = (key, q) => { const h = q.items ? itemsTxt(q.items) : '', add = giveOf(key + ':' + q.en, QST[key + ':' + q.en], h.replace(/<[^>]*>/g, '')).concat(plus(key + ':' + q.en)); return h || add.length ? `<div class="pre">持っていく物：${h ? h + '<sup class="nl" title="外のウィキから">※</sup>' : ''}${h && add.length ? '・' : ''}${add.join('・')}</div>` : ''; };
   const stNote = '<p class="note">番号の付いた「進め方」は、FF11用語辞典（<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">wiki.ffo.jp</a>）の各ミッションの記事から、必ず行く場所・座標・相手だけを順に並べた物です。寄り道や細かい注意は「見る」の先の記事にあります。ゲームの中では確かめていないので、違う所があれば教えてください。</p>';
   const qstNote = stNote.replace('番号の付いた「進め方」', '「進め方」').replace('各ミッションの記事', '各クエストの記事');
 
