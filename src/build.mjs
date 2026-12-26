@@ -338,6 +338,8 @@ const jobNames = mask => {
   return js.length >= 22 ? '全ジョブ' : js.map(j => j.jas).join('');
 };
 const raceNames = mask => (mask === ALL_RACES ? '' : RACE_JA.filter((_, i) => i && mask & (1 << i)).join('・'));
+// 一覧の行に出す短い種族の制限（同じ名前・同じ性能で男性用と女性用が別の品になっている物を見分ける・2026-12-27）
+const raceShort = mask => (mask === 298 ? '男性用' : mask === 212 ? '女性用' : raceNames(mask) ? raceNames(mask) + '用' : '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // 性能の文を分解する。最初は「ふだんの性能」、「ペット:」「召喚獣:」「オートマトン:」「飛竜:」「羅盤:」の後はペット
@@ -740,7 +742,7 @@ const fxText = text => esc(text.replace(/\n+/g, '　'));
 const rowHtml = e => {
   const it = e.it;
   const df = it.category === 'Weapon' && it.damage ? `D${it.damage}<br>隔${it.delay}` : (e.st.main['防'] != null ? `防${e.st.main['防']}` : '');
-  return `<div class="r" data-id="${e.id}" data-j="${it.jobs || 0}"><div class="c-n"><a href="${BASE}item/${e.id}.html">${esc(it.ja)}</a>${rxTags(e.id)}<small>${esc(it.en)}</small></div>`
+  return `<div class="r" data-id="${e.id}" data-j="${it.jobs || 0}"><div class="c-n"><a href="${BASE}item/${e.id}.html">${esc(it.ja)}</a>${rxTags(e.id)}<small>${esc(it.en)}${raceShort(it.races) ? `・${esc(raceShort(it.races))}` : ''}</small></div>`
     + `<div class="c-lv">${it.level}</div><div class="c-il">${it.item_level || ''}</div><div class="c-df">${df}</div>`
     + `<div class="c-jb">${jobCells(it.jobs || 0)}</div><div class="c-fx">${fxText(e.text) || '<span class="nl">（性能の文なし）</span>'}</div></div>`;
 };
@@ -1012,7 +1014,7 @@ const dg = writeDig({ ROOT, items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHO
 const ra = writeRaising({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const se = writeSeason({ items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const fa = writeFame({ SITE, DATA, quests: qs2.quests || [], head, foot, esc, BASE, ORIGIN, SITE_SHORT });
-const stp = writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }); // 性能ごとの装備一覧（src/statpages.mjs）
+const stp = writeStatPages({ raceShort, SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }); // 性能ごとの装備一覧（src/statpages.mjs）
 ex.home = ex.home.replace('</div></section>', () => stp.tile + '</div></section>');
 const pts = writePetStats({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), head, foot, esc, BASE, ORIGIN, SITE_SHORT, asof }); stp.urls.push(...pts.urls); // ペットを強くする装備（src/petstat.mjs）
 const cp = writeCaps({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });

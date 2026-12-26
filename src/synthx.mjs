@@ -55,6 +55,8 @@ ${nz.map(([c, l]) => `<h2 id="d-${KEY[c]}">${c} <span class="cnt">${l.length}件
 <p class="note">失敗すると、品を失う事があります。「?」は、要るスキルが分かっていない物です。元は有志が公開しているデータで、数値は参考です。2つの資料で取れる物や数が違う品は、両方を書いています。${X.WN}</p>${links}</main>` + foot);
   }
   const by = new Map(); for (const r of synth) if (r.ki && items.get(r.result)) { if (!by.has(r.ki)) by.set(r.ki, []); by.get(r.ki).push(r); }
+  // からくりの部品は「品」と「付けた状態」で番号が2つあるので、名前・クリスタル・素材が同じレシピは1つにする（品のほうを残す・2026-12-27）
+  for (const [k, l] of by) { const s = new Set(); by.set(k, l.slice().sort((a, b) => (a.wiki ? 1 : 0) - (b.wiki ? 1 : 0)).filter(r => { const n = [(items.get(r.result) || {}).ja, r.crystal, r.ings.map(x => x.join('x')).sort().join(',')].join('|'); return s.has(n) ? false : s.add(n); })); }
   if (by.size) {
     const main = l => { const m = new Map(); for (const r of l) { const c = topSkill(r)[0]; m.set(c, (m.get(c) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1])[0][0]; };
     const l = [...by].sort((a, b) => X.CR.indexOf(main(a[1])) - X.CR.indexOf(main(b[1])) || a[0] - b[0]), n = l.reduce((s, [, a]) => s + a.length, 0), rel = 'synth/special.html';

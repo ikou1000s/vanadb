@@ -78,7 +78,7 @@ export const statUrl = (k, v = 1) => { const p = STAT_PAGES.find(x => x[1] === k
   return p ? `stat/${p[0]}.html` : ''; };
 const G = [['base', '基本の能力'], ['phys', '近接攻撃'], ['rng', '遠隔攻撃'], ['mag', '魔法'], ['def', '守り・敵対心'], ['etc', 'そのほか']], TOP = 15;
 export const statNav = (BASE, esc, cur) => `<nav class="catnav">${G.map(([g, ja]) => `<div><span class="lbl">${ja}</span>${STAT_PAGES.filter(p => p[3] === g).map(p => (p[0] === cur ? `<b>${esc(p[2])}</b>` : `<a href="${BASE}stat/${p[0]}.html">${esc(p[2])}</a>`)).join('')}</div>`).join('')}</nav>`;
-export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }) {
+export function writeStatPages({ raceShort, SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }) {
   fs.mkdirSync(path.join(SITE, 'stat'), { recursive: true });
   const perJob = new Map(JOB_LIST.map(j => [j.id, []])); // ジョブのページに出す合計
   const badHow = Object.keys(STAT_HOW).filter(k => !STAT_PAGES.some(p => p[0] === k)); if (badHow.length) throw new Error('効き方：性能のページに無い名前 ' + badHow.join());
@@ -90,7 +90,7 @@ export function writeStatPages({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq, co
     const list = equip.filter(e => val(e) && Math.sign(val(e)) === dir && catOf.get(e.id)).sort((a, b) => (val(b) - val(a)) * dir || (b.it.item_level || 0) - (a.it.item_level || 0) || b.it.level - a.it.level || b.id - a.id);
     if (list.length < 5) { console.log('性能ごとの一覧：装備が少ないので作らない', k, list.length); continue; }
     const secs = [...ARM.map(c => [c[0], c[1], list.filter(e => slot(e) === c[0])]), ['shield', '盾', list.filter(e => slot(e) === 'shield')], ['weapon', '武器・矢弾・グリップ', list.filter(e => (catOf.get(e.id) || [])[3] === 'weapon')]].filter(x => x[2].length);
-    const row = e => `<div class="r hasv"><div class="c-n">${link(e)}<small>${lv(e.it)}・${esc(jobs(e.it.jobs || 0))}</small></div><div class="c-v">${fmt(val(e))}</div><div class="c-fx">${esc(e.text.replace(/\n+/g, '　'))}${acq(e.id)}</div></div>`;
+    const row = e => `<div class="r hasv"><div class="c-n">${link(e)}<small>${lv(e.it)}・${esc(jobs(e.it.jobs || 0))}${raceShort(e.it.races) ? `・${esc(raceShort(e.it.races))}` : ''}</small></div><div class="c-v">${fmt(val(e))}</div><div class="c-fx">${esc(e.text.replace(/\n+/g, '　'))}${acq(e.id)}</div></div>`;
     // ジョブごと：防具の10部位で、いちばん大きい物を足す（耳と指は違う品を2つ）
     const byJob = !sum ? [] : JOB_LIST.map(j => { const pick = ARM.flatMap(c => { const n = c[0] === 'ear' || c[0] === 'ring' ? 2 : 1, out = [], nm = new Set(); for (const e of list) { if (slot(e) !== c[0] || !((e.it.jobs || 0) & (1 << j.id)) || nm.has(e.it.ja) || coverOf(e.id).length) continue; nm.add(e.it.ja); out.push([c[1], e]); if (out.length === n) break; } return out; }); return { j, pick, t: pick.reduce((a, [, e]) => a + val(e), 0) }; }).filter(x => x.pick.length).sort((a, b) => (b.t - a.t) * dir);
     for (const x of byJob) if (x.pick.length >= 2) perJob.get(x.j.id).push([slug, ja, STAT_PAGES.find(p => p[0] === slug)[3], fmt(x.t), cap && Math.abs(x.t) >= cap ? 1 : 0, x.pick.length]);

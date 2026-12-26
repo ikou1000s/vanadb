@@ -119,13 +119,15 @@ export function writeExtra(ctx) {
   const trMore = t => (trBy.has(t.id) ? '' : TR_ADD[t.en] ? `<span class="lvs"><span class="lv1"><b>${TR_ADD[t.en][0]}</b>${TR_ADD[t.en][1]}</span></span>` : TR_EQ.has(t.en) ? '覚えるジョブは無い（この効果のある装備や食事で付く）' : '');
   page('traits.html', `ジョブ特性の一覧（${traits.length}件）｜効果と覚えるジョブ・レベル`, `FF11のジョブ特性${traits.length}件の一覧。効果の説明と、覚えるジョブとレベルをまとめました。`, 'ジョブ特性', `${traits.length}件`,
     `<p class="lead">特性ごとに、効果と覚えるジョブを並べました。数字は覚えるレベルで、2つ以上ある時は、そのレベルごとに効果が強くなります。</p>${filterBox('tr')}<div class="tbl simple" id="tr"><div class="r h"><div class="c-n">特性</div><div class="c-fx">効果・覚えるジョブとLv</div><div class="c-x">用語辞典</div></div>${traits.map(t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b><small>${esc(t.en)}</small></div><div class="c-fx">${[TRFX[t.id] ? esc(TRFX[t.id]) : '', trLv(t.id), trMore(t)].filter(Boolean).join('<br>') || '—'}</div><div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>`);
-  const buffs = load('buffs').sort((a, b) => a.id - b.id);
-  counts.buffs = buffs.length;
+  const buffsAll = load('buffs').sort((a, b) => a.id - b.id);
   // 強化・弱体・そのほか（分け方は fetch_lsb.mjs の buffKind。取れなかった時は分けずに1つの表）
   const lsbF = path.join(DATA, 'lsb.json');
   const bKind = (fs.existsSync(lsbF) && JSON.parse(fs.readFileSync(lsbF, 'utf8')).buffKind) || null;
   // どうなるか（src/buffx.mjs）
   const bFx = buffFx({ DATA, desc, BASE, esc, SITE });
+  // 名前・分け方・どうなるかが全部同じ状態（番号だけが違う物）は1つにまとめる（2026-12-27）
+  const bSeen = new Set(), buffs = buffsAll.filter(t => { const k = [t.ja, t.en, (bKind && bKind[t.id]) || '', bFx(t) || ''].join('|'); return bSeen.has(k) ? false : bSeen.add(k); });
+  counts.buffs = buffs.length;
   const bRow = t => `<div class="r"><div class="c-n"><b>${esc(t.ja)}</b><small>${esc(t.en)}</small></div><div class="c-fx">${bFx(t) || '—'}</div><div class="c-x"><a href="${ffo(t.ja)}" rel="noopener" target="_blank">見る</a></div></div>`;
   const bGroups = bKind ? [['強化', 'bf1', buffs.filter(t => bKind[t.id] === 1)], ['弱体', 'bf2', buffs.filter(t => bKind[t.id] === 2)], ['そのほか（戦闘不能・食事・レベル制限・エリアの状態など）', 'bf3', buffs.filter(t => !bKind[t.id])]] : null;
   page('buffs.html', `状態（強化・弱体）の一覧（${buffs.length}件）`, `FF11の強化・弱体などの状態${buffs.length}件を、強化・弱体・そのほかに分けた一覧。アイコンの名前から、どうなる状態かを引けます。`, '状態（強化・弱体）', `${buffs.length}件`,
@@ -149,7 +151,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
   const ecoJa = f => { const k = (lsbAll.famEco || {})[f] || ''; return FJ.eco[k] || 'その他'; }; // 建造物・人造物など、日本語の大分類名が確かめられない物
   const famsOf = t => (mabFam && mabFam[t.id] ? mabFam[t.id].slice().sort((a, b) => famJa(a).localeCompare(famJa(b), 'ja')) : []);
   // 名前・効果・使う種族が全部同じ技（番号だけが違う物）は1つにまとめる（2026-12-27）
-  const mabSeen = new Set(), mab = mabAll.filter(t => { const k = [t.ja, t.en, MFX[t.id] || '', famsOf(t).map(famJa).join('・'), nmCell(t.id)].join('|'); return mabSeen.has(k) ? false : mabSeen.add(k); });
+  const mabSeen = new Set(), mab = mabAll.filter(t => { const k = [t.ja, t.en, MFX[t.id] || '', [...new Set(famsOf(t).map(famJa))].join('・') || nmCell(t.id)].join('|'); return mabSeen.has(k) ? false : mabSeen.add(k); });
   counts.mab = mab.length;
   const mfxN = mab.filter(t => MFX[t.id]).length;
   const famCount = new Map(); if (mabFam) for (const t of mab) for (const f of famsOf(t)) famCount.set(f, (famCount.get(f) || 0) + 1);
