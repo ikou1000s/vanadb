@@ -157,7 +157,14 @@ const lateEv = x => (oldEv(x) || EV_HEAD[x.toLowerCase()] || x)
   .replace(/Adventurer Appreciation Campaigns? (\d{4})/g, '冒険者さんありがとうキャンペーン（$1年）').replace(/Adventurer Appreciation Campaigns?/g, '冒険者さんありがとうキャンペーン')
   .replace(/Pumpkin Hunt Screenshot Campoaign \((\d{4})\)/g, 'カボチャを探そう！スクリーンショットキャンペーン（$1年）').replace(/Pumpkin Hunt Screenshot Campaign/g, 'カボチャを探そう！スクリーンショットキャンペーン').replace(/Blazing Buffaloes Screenshot Campaign/g, 'ブレイジングバッファロー スクリーンショットキャンペーン')
   .replace(/^Screenshot (?:Campaigns?|Competition)$/, 'スクリーンショットキャンペーン');
-const late = x0 => lateEv(x0).replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後。今はログインキャンペーンの交換品に数種類ずつ出る）')
+// 個人戦績の行「国 ・ 順位 ・ ランク ・ 点」に残った英語（2026-12-26）。2nd だけなどの、決められない書き方はそのまま
+const NAT = { "san d'oria": 'サンドリア', bastok: 'バストゥーク', windurst: 'ウィンダス', 'all nations': '三国' };
+const cpRow = x => { const q = x.replace(/&#39;/g, "'"), n = /^(San d'Oria|Bastok|Windurst|All Nations)(?= ・ |のどの)/.exec(q); if (!n) return x;
+  const c = q.slice(n[1].length).split(' ・ '); if (c.length === 4 && /個人戦績/.test(c[3])) {
+    c[1] = /^(any(?: rank| standing| placement)?|all)$/i.test(c[1]) ? '順位問わず' : /^1st$/.test(c[1]) ? '1位' : /^3rd$/.test(c[1]) ? '3位' : /^1st, ?2nd$/.test(c[1]) ? '2位以上' : c[1];
+    c[2] = /^(any(?: rank)?|all)$/i.test(c[2]) ? 'ランク問わず' : c[2].replace(/^(?:Rank )?(\d+)(\*?)$/, 'ランク$1$2').replace(/^(\d+)(?:st|nd|rd|th) Rank$/, 'ランク$1'); }
+  return NAT[n[1].toLowerCase()] + c.join(' ・ ').replace(/^のどのConquest Overseerでも$/, 'のどのガードでも'); };
+const late = x0 => lateEv(cpRow(x0)).replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後。今はログインキャンペーンの交換品に数種類ずつ出る）')
   .replace(/\(Alter Ego Extravaganza(?: Set [AB])? only\)/g, '（フェイスゲットキャンペーンの間だけだった）').replace(/Alter Ego Extravaganzas?/g, 'フェイスゲットキャンペーン（2025年2月が最後）')
   .replace(/^Price: ?Varies(?: greatly)?$/i, '値段：まちまち').replace(/^Price: ?/, '値段：').replace(/^Varies ・ Many locations ・ Conquest Overseer$/, '各地のガード');
 export function makeObtain(ctx) {
