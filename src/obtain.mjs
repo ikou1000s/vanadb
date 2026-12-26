@@ -353,8 +353,35 @@ export function makeObtain(ctx) {
   const unent = s => unent1(unent1(s));
   const unent1 = s => s.replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (m, k) => k[0] === '#' ? String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : Number(k.slice(1))) : (ENT[k.toLowerCase()] ?? m)).replace(/&amp;/gi, '&');
   // 1行の書き方（ウィキの記法）を HTML に
+  // 訳や表の中で黙って消えていて、読んだ人が間違える記法を文字にする（2026-12-26。意味はウィキの Template:Merchant・Chocobo Digging・BastionItem・Resist の説明で確かめた）
+  // お店の条件（国の順位・ギルドの位・催しの間だけ など）、チョコボ掘りの条件（アビリティ・エッグヘルム・夜）、オーグメント付き、能力のマイナスの数字、抵抗軍戦績の値段
+  const NATION = x => /san d/i.test(x) ? 'サンドリア' : /bastok/i.test(x) ? 'バストゥーク' : /windurst/i.test(x) ? 'ウィンダス' : '';
+  const RANK = { recruit: '見習', initiate: '徒弟', novice: '下級職人', apprentice: '名取', journeyman: '目録', craftsman: '印可' };
+  const DIG = { burrow: '（掬い掘りを覚えたチョコボだけ）', bore: '（突っつき掘りを覚えたチョコボだけ）', 'egg helm': '（エッグヘルムをかぶっている時だけ）', night: '（夜だけ）' };
+  const SHOPNOTE = [[/^\[\[Mog Gardens Campaign\]\] only$/i, 'モグガーデンのキャンペーンの間だけ'], [/^Requires the \[\[Astral Candescence\]\]$/i, '皇国が魔笛を持っている時だけ'], [/^\[\[Sheltering Doubt\]\] complete$/i, 'ミッション「[[Sheltering Doubt]]」のクリア後'], [/^Requires Recruit rank/i, 'ギルドの位が「見習」以上'], [/^Only available when players sell the scroll/i, 'プレイヤーが売った分がある時だけ'], [/^Refuses to sell items if \[\[Zafif\]\]/i, 'Zafifが捕まっている間は売ってくれない']];
+  const marks = s => s
+    .replace(/\{\{\s*Merchant\s*([^{}]*)\}\}/gi, (m, a) => {
+      const v = {}; for (const x of a.replace(/\[\[[^\]]*\]\]/g, y => y.replace(/\|/g, '\u0003')).split(/\s*[|・]\s*/)) { const e = /^\s*([a-z ]+?)\s*=\s*(.*?)\s*$/i.exec(x); if (e) v[low(e[1])] = e[2].replace(/\u0003/g, '|'); }
+      const out = [], n = NATION(v.nation || ''), q = low(v.conquest);
+      if (n && q === '1st') out.push(n + 'が1位の時、' + n + 'の人だけ'); else if (n && q === '2nd') out.push(n + 'が1位か2位の時'); else if (n && q === '2nd/3rd') out.push(n + 'が2位か3位の時');
+      if (RANK[low(v.rank)]) out.push('ギルドの位が「' + RANK[low(v.rank)] + '」以上');
+      if (v['key item'] && kiBy.get(low(v['key item']))) out.push('だいじなもの「' + kiBy.get(low(v['key item'])) + '」が要る');
+      const nt = SHOPNOTE.find(([re]) => re.test(v.note || '')); if (nt) out.push(nt[1]);
+      const ev = /Special Event\s*\|\s*([^|]+?)\s*$/i.exec(a), ej = ev && (low(ev[1]) === 'green festival' ? 'グリーンフェスティバル' : EVT[low(ev[1])]); if (ej) out.push(ej + 'の間だけ');
+      return out.length ? '（' + out.join('・') + '）' : '';
+    })
+    .replace(/^All\s*(?=\{\{\s*Chocobo Digging)/i, 'すべてのエリア').replace(/\s*\{\{\s*Chocobo Digging\s*\|\s*([^{}|]+?)\s*\}\}/gi, (m, a) => DIG[low(a)] || m)
+    .replace(/\s*\{\{\s*(Fire|Wind|Light|Dark)\s*\|\s*●\s*\}\}/gi, (m, e) => DIG[{ fire: 'burrow', wind: 'bore', light: 'egg helm', dark: 'night' }[low(e)]])
+    .replace(/\{\{\s*(Fire|Ice|Wind|Earth|Lightning|Water|Light|Dark)\s*\|\s*Crystal\s*\}\}/g, '[[$1 Crystal]]')
+    .replace(/^(\W*)\{\{\s*Augment(?:\|nc)?\s*\}\}\s*(\[\[[^\]]*\]\])/i, '$1$2（オーグメント付き）')
+    .replace(/\]\]\s*\{\{\s*Augment(?:\|nc)?\s*\}\}(?!\s*\{\{)/gi, ']]（オーグメント付き）').replace(/^\s*\{\{\s*Augment(?:\|nc)?\s*\}\}\s*$/i, 'オーグメント付き')
+    .replace(/\{\{\s*Color\s*\|[^{}]*\|\s*([+\-]\d+)\s*\}\}/gi, '$1')
+    .replace(/\{\{\s*stat\s*\|\s*""\s*\|\s*([^{}|]+?)\s*\|\s*([^{}|]+?)\s*\}\}/gi, (m, a, b) => (STAT_JA[low(a)] || a) + ' ' + b)
+    .replace(/\{\{\s*Resist\s*\|\s*([a-z]+)\s*\|\s*([+\-]?\d+)\s*\}\}/gi, (m, e, n) => EL[low(e)] ? '耐' + EL[low(e)] + n : m).replace(/\{\{\s*Resist ([a-z]+)\s*\}\}/gi, (m, e) => EL[low(e)] ? '耐' + EL[low(e)] : m)
+    .replace(/\{\{\s*Drop Rate\s*\|\s*(\d+%)\s*\}\}/gi, '$1')
+    .replace(/\{\{\s*(?:Bastion|Credits)Item\s*\|\s*(\d+)\s*(\|\s*temp\s*)?\}\}/gi, (m, n, t) => 'アビセアの Bastion Prefect で抵抗軍戦績' + n + 'と交換' + (t ? '（テンポラリアイテム）' : ''));
   const line = s => {
-    s = elPre(s);
+    s = elPre(marks(s));
     { const st = statRow(s); if (st) return esc(st); }
     // 画像の指定（[[File:…|thumb|説明]]）は、画像が無いのに「thumb|説明」と文に出ていた → 出さない。「？」の絵（Qmark.gif）は「？」に。[[:File:…|third floor]] は文の一部なので文字を残す（12/23）
     s = s.replace(/\[\[\s*(?:file|image):\s*qmark\.gif[^\]]*\]\]/gi, '？').replace(/\[\[\s*(?:file|image):[^\]]*\]\]/gi, '').replace(/\[\[:(?:file|image):[^\]|]*\|([^\]]*)\]\]/gi, '$1');
@@ -520,6 +547,7 @@ export function makeObtain(ctx) {
       // テンポラリアイテムの印（{{temp}}）は、訳を当てると消えて普通の品がもらえるように読めた → 文の終わりに出す（2026-12-26）
       const ja = raw => { const r = ja0(raw); return r && /\{\{\s*temp\s*(?:\||\}\})/i.test(raw) && !/テンポラリ|temporary/i.test(r) && r.replace(/<[^>]*>/g, '').trim() ? r.replace(/。?\s*$/, '') + '（テンポラリアイテム）' : r; };
       const ja0 = raw => {
+        if (/^\s*\{\{(?:Fire|Wind|Light|Dark)\|●\}\}\s*=/.test(raw)) return ''; // チョコボ掘りの印の説明（●＝Burrow）。印の所に条件をそのまま出すので要らない
         // 末尾に注記の記法（{{…}}）が付くと訳の表に引けなかった（12/3まで）→ 末尾の {T最後} を外して引き直す
         let [t, p] = toTpl(raw); let j = TR[t];
         // 先頭の注記（{{Temp|nc}}）も同じ。外した分だけ {T} の番号を詰める
@@ -538,7 +566,7 @@ export function makeObtain(ctx) {
         if (!j && raw.includes(' ・ ')) { const cs = raw.split(' ・ '); if (cs.some(c => TR[toTpl(c)[0]])) return cs.map(ja).join(' ・ '); }
         if (/[a-z]{3}/i.test(t.replace(/\{[NTD]\d+\}/g, ''))) { trAll++; if (j) trHit++; }
         if (!j) return bfCond(line(raw)); // 訳の無い行でも、バトルフィールドの条件（レベル制限・人数・時間）だけは日本語に（12/24。サイトのほかの所と同じ「レベル制限なし・6人・30分」の言い方）
-        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
+        return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n, at, all) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; if (/^\{\{\s*Augment\b/i.test(v) && /^\s*\{T/.test(all.slice(at + m.length))) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{\s*PAGENAME\s*\}\}$/.test(v) ? esc((items.get(+id) || {}).ja || '') : /^\{\{\s*Rare\b/i.test(v) ? 'Rare' : /^\{\{\s*Exclusive\b/i.test(v) ? 'Ex' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
       };
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
       const items_ = rows.map(l => ja(l.replace(/^[*#:]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
