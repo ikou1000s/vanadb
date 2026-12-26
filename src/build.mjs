@@ -263,7 +263,7 @@ const acqHtml = id => {
   h += orvailHtml(id, items.get(id), { zoneJa: zoneJaById, esc, BASE }) + officialHtml(id, { ROOT, esc, BASE, ja: (items.get(id) || {}).ja }) + nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id) + reu().html(id);
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
   if (steal.length) h += '<h3>ぬすむ</h3><ul class="acq">' + steal.slice(0, 20).map(([m, z]) => '<li><b>' + esc(mobName(m)) + '</b> <span class="zn">' + esc(zoneJaById(z)) + '</span></li>').join('') + '</ul>';
-  if (dl.length || steal.length) h += '<p class="note">ドロップ・ぬすむは有志が公開しているデータから。モンスター名は英語、出やすさは目安です。' + (dl.some(x => x[4]) ? '※のNMのドロップは FFXIclopedia（CC BY-SA 3.0）から（出やすさの記載なし）。' : '') + '</p>';
+  if (dl.length || steal.length) h += '<p class="note">ドロップ・ぬすむは有志が公開しているデータから。モンスター名は英語、出やすさは目安です。' + (dl.some(x => x[4]) && /※/.test(h) ? '※のNMのドロップは FFXIclopedia（CC BY-SA 3.0）から（出やすさの記載なし）。' : '') + '</p>';
   return h;
 };
 // 検索結果の説明文（meta description）用の、入手方法の短い要約（例「入手：お店（120ギル〜・3店）・Goblin Thugほか5種のドロップ。」）
@@ -401,6 +401,9 @@ const WEAPON_CATS = [
   W('wind', '管楽器', rangeW('管楽器')), W('string', '弦楽器', rangeW('弦楽器')), W('handbell', '風水鈴', rangeW('風水鈴')), W('fishing', '釣り竿', rangeW('釣り')),
   W('ammo', '矢弾', e => e.it.slots === 8), W('grip', 'グリップ', e => e.it.category === 'Weapon' && e.it.slots === 2),
 ];
+// 見た目の固定（ロックスタイル）の一言。武器は、今装備している物と同じ種類の時だけ変わる（BG-Wiki の Style Lock・12/26）。遠隔武器・楽器・釣り竿は、変わるか確かめられる資料が無いので何も書かない
+const RANGED_CATS = new Set(['archery', 'marksmanship', 'throwing', 'wind', 'string', 'handbell', 'fishing']);
+const lookUse = c => !c ? '' : RANGED_CATS.has(c[0]) ? '' : WEAPON_CATS.some(w => w[0] === c[0]) ? '見た目の固定（ロックスタイル）は、今装備している物と同じ種類の武器の時だけ変わります。' : '見た目の固定（ロックスタイル）選びに。';
 const ALL_CATS = [...ARMOR_CATS.map(c => [...c, 'armor']), ...WEAPON_CATS.map(c => [...c, 'weapon'])];
 const catOf = new Map();
 for (const e of equip) { const c = ALL_CATS.find(([, , t]) => t(e)); if (c) catOf.set(e.id, c); }
@@ -490,9 +493,9 @@ function writeLooks() {
     const card = l => { const cv = coverOf(l[0].id); return `<div class="look" data-q="${esc(l.map(e => e.it.ja + ' ' + (e.it.en || '')).join(' ').toLowerCase())}"><h3>${esc(l[0].it.ja)}の見た目 <span class="cnt">${l.length}件</span>${cv.length ? ` <span class="bd cover">${esc(cv.join('・'))}も覆う</span>` : ''}</h3><p>${l.map(e => `<a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a><small>Lv${e.it.level}${e.it.item_level ? '・IL' + e.it.item_level : ''}${raceNames(e.it.races) ? '・' + esc(raceNames(e.it.races)) : ''}</small>`).join('　')}</p></div>`; };
     const url = `${ORIGIN}/looks/${c[0]}.html`; pages.push(url);
     fs.writeFileSync(path.join(SITE, 'looks', `${c[0]}.html`), head(`${c[1]}の見た目で探す（同じ見た目の装備）｜${SITE_SHORT}`,
-      `FF11の${c[1]}を、ゲームの中で同じ見た目になる物ごとにまとめた一覧。${multi.length}通りの見た目に2件以上の装備。見た目の固定（ロックスタイル）選びに。`, url)
+      `FF11の${c[1]}を、ゲームの中で同じ見た目になる物ごとにまとめた一覧。${multi.length}通りの見た目に2件以上の装備。${lookUse(c)}`, url)
       + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}looks/head.html">見た目で探す</a> › ${esc(c[1])}</p><h1>${esc(c[1])}の見た目で探す <span class="cnt">${gs.length}通り</span></h1>
-<p class="lead">ゲームの中で同じ見た目になる${esc(c[1])}を、まとめて並べています（件数の多い順）。見た目の固定（ロックスタイル）で、低いレベルの物や手に入れやすい物を探す時に。画像は載せていません。見た目は FF11用語辞典などで確かめてください。種族専用の装備（ヒューム用・ガルカ用など）は、同じ組でもそれぞれの種族の体での見た目です。</p>
+<p class="lead">ゲームの中で同じ見た目になる${esc(c[1])}を、まとめて並べています（件数の多い順）。${c[3] === 'weapon' ? lookUse(c) : '見た目の固定（ロックスタイル）で、低いレベルの物や手に入れやすい物を探す時に。'}画像は載せていません。見た目は FF11用語辞典などで確かめてください。種族専用の装備（ヒューム用・ガルカ用など）は、同じ組でもそれぞれの種族の体での見た目です。</p>
 ${nav(c[0])}
 <div class="row"><input id="lq" type="search" placeholder="装備の名前で絞る（日本語・英語）"> <span id="lc" class="cnt"></span></div>
 <h2>同じ見た目の装備が2件以上 <span class="cnt">${multi.length}通り</span></h2>
@@ -680,7 +683,7 @@ ${latentHtml(id)}
 ${Object.keys(st.cond).length ? `<p class="note">※潜在能力などの条件付きの性能は、内訳と絞り込みに含めていません（上のゲーム内の文を見てください）。</p>` : ''}
 ${variants.length > 1 ? `<h2>段階違い（＋1・＋2…）</h2>${tbl(variants)}` : ''}
 ${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="note"><a href="${lookSeries().urlOf(id)}">このシリーズの見た目（部位ごとの同じ見た目の装備）</a></p>` : ''}${tbl(series.sort((a, b) => catOrder(a) - catOrder(b) || a.it.ja.localeCompare(b.it.ja, 'ja')))}` : ''}
-${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。見た目の固定（ロックスタイル）選びに。${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}${lookSeries().urlOf(id) ? ` ／ <a href="${lookSeries().urlOf(id)}">シリーズで見る</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
+${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。${lookUse(cat)}${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}${lookSeries().urlOf(id) ? ` ／ <a href="${lookSeries().urlOf(id)}">シリーズで見る</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
 ${au.pageHtml.get(id) || ''}
 ${nmUseHtml(id)}<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}${SX().toHtml(id)}
 ${SX().fromHtml(id)}${guildHtml(id)}
