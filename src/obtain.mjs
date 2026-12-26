@@ -517,7 +517,9 @@ export function makeObtain(ctx) {
         .replace(/\blevel (\d+)(?: cap)?\b/gi, 'レベル制限$1')
         .replace(/(\d+(?:\s*-\s*\d+)?)[ -]?(?:member party|members?|player limit|players?|people)\b/gi, '$1人')
         .replace(/(\d+)[ -]?min(?:ute)?s?(?: time)?(?: limit| timer)?\b/gi, '$1分') : h;
-      const ja = raw => {
+      // テンポラリアイテムの印（{{temp}}）は、訳を当てると消えて普通の品がもらえるように読めた → 文の終わりに出す（2026-12-26）
+      const ja = raw => { const r = ja0(raw); return r && /\{\{\s*temp\s*(?:\||\}\})/i.test(raw) && !/テンポラリ|temporary/i.test(r) && r.replace(/<[^>]*>/g, '').trim() ? r.replace(/。?\s*$/, '') + '（テンポラリアイテム）' : r; };
+      const ja0 = raw => {
         // 末尾に注記の記法（{{…}}）が付くと訳の表に引けなかった（12/3まで）→ 末尾の {T最後} を外して引き直す
         let [t, p] = toTpl(raw); let j = TR[t];
         // 先頭の注記（{{Temp|nc}}）も同じ。外した分だけ {T} の番号を詰める
