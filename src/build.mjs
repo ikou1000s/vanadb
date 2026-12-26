@@ -1322,6 +1322,20 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
   }
   console.log('パンくずの構造化データ', n, 'ページ');
 }
+// 地図の画像があるページには広告を出さない（公式の利用条件に「営利目的は禁止」があるため・2026-12-26 ボス決定・src/mapimg.mjs）
+{
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);
+  let n = 0;
+  for (const f of walk(SITE)) {
+    const h = fs.readFileSync(f, 'utf8');
+    if (!/<(?:img|image)\b[^>]*maps\/img\//.test(h)) continue;
+    const o = h.replace(/<script async src="https:\/\/pagead2[^>]*><\/script>/g, '');
+    if (/pagead2|adsbygoogle/.test(o)) throw new Error('地図のページに広告が残る ' + f);
+    if (o !== h) { fs.writeFileSync(f, o); n++; }
+  }
+  console.log('地図の画像があるので広告を外したページ', n);
+  if (MAP_IMG && n < 200) throw new Error('広告を外したページが少なすぎる ' + n);
+}
 fs.writeFileSync(path.join(SITE, '.nojekyll'), '');
 
 console.log(`装備 ${equip.length}件 / 性能の種類 ${STATS.length}（ペット ${petCount.size}） / データ ${asof.date}`);
