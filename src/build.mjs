@@ -164,6 +164,8 @@ const mobName = n => { n = mobBase(n); return APOS[n] || n; };
 const mobBase = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
 console.log('技を使う系統を足した', mergeSkills(lsb, mobsData));
 // LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
+// 抽選で出るNMの、出た後の待ち（秒）。用語辞典と BG-Wiki の両方が元データと違った物だけ（12/26・236体を照らした）。地図のページと抽選NMの一覧の両方に効く
+for (const [k, cd] of Object.entries({'114|Donnergugi':5400,'194|Desmodont':900,'200|Hovering Hotpot':600,'212|Baobhan Sith':5400,'89|Kotan-kor Kamuy':5400})) if (mobsData.nmInfo && mobsData.nmInfo[k]) mobsData.nmInfo[k].cd = cd;
 const wikiNmAdded = addWikiNms(mobsData, { ROOT, items, zones: zonesW, mobName });
 console.log('ウィキから足したNM', wikiNmAdded);
 // ドロップの並びを固定する（12/1）：mobs.json の並びは取り込みの度に入れ替わり、毎日の作り直しで約320ページが「変わった」扱い（lastmod が進む）になっていた。
