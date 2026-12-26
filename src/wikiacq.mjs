@@ -20,7 +20,7 @@ function load(DATA) {
   const zoneBy = new Map(); for (const z of zones.values()) if (z.en && z.ja && z.ja !== 'unknown' && !zoneBy.has(znorm(z.en))) zoneBy.set(znorm(z.en), z.id);
   const items = fs.existsSync(path.join(DATA, 'items.lua')) ? readLua(path.join(DATA, 'items.lua')) : new Map();
   const itemJa = new Map(); for (const it of items.values()) for (const k of [it.en, it.enl]) if (k && it.ja && it.ja !== '.' && it.category !== 'Gil' && !itemJa.has(low(k))) itemJa.set(low(k), it.ja);
-  cache = { data: rd('obtain.json') || {}, zw: rd('wiki_zones.json') || { helm: {}, merchants: [] }, zoneBy, itemJa };
+  cache = { data: rd('obtain.json') || {}, zw: rd('wiki_zones.json') || { helm: {}, merchants: [] }, zoneBy, itemJa, fix: rd('shop_price_fix.json') || {} };
   return cache;
 }
 const zid = (zoneBy, name) => { const k = znorm(String(name).replace(/&amp;/g, '&')); return zoneBy.has(k) ? zoneBy.get(k) : null; };
@@ -55,7 +55,7 @@ const SHOP_SEC = /^(\[\[)?(merchants?|guild merchants?|guild vendor|guild item m
 const SKIP_ROW = /\b(event|festival|campaign|egg hunt|sunbreeze|starlight|mog bonanza|only during)\b/i;
 const NOT_NPC = /^(file|category|image|de|fr|ja|standard merchant|guild merchant|merchant|chocobo)\b|:/i;
 export function wikiShopRows(DATA) {
-  const { data, zoneBy, itemJa } = load(DATA);
+  const { data, zoneBy, itemJa, fix } = load(DATA); // fix：src/shop_price_fix.json（2026-12-26・Addness fc1958b6。用語辞典・外のウィキ・公式で確かめた値段。用語辞典の記事：キット31538・31544、職人ベルト11852、ベヤルドの品28140〜29960、アタッチメント9585〜12225、Aurix 36792・37011・37315）
   const rows = [];
   for (const [sid, secs] of Object.entries(data)) {
     const id = Number(sid);
@@ -77,6 +77,8 @@ export function wikiShopRows(DATA) {
       }
     }
   }
+  // 値段が読めない品と、ウィキの値段が古い品（old）だけ、手で確かめた値段を当てる（数＝ギル、字＝ギル以外）
+  for (const r of rows) if (((!r.price && !r.label) || fix.old?.includes(+r.id)) && r.id in fix) { if (typeof fix[r.id] === 'number') r.price = fix[r.id]; else r.label = fix[r.id]; }
   return rows;
 }
 

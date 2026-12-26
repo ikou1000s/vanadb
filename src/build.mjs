@@ -271,7 +271,7 @@ const acqHtml = id => {
 // 検索結果の説明文（meta description）用の、入手方法の短い要約（例「入手：お店（120ギル〜・3店）・Goblin Thugほか5種のドロップ。」）
 // 店の条件を短く（2026-12-26：一覧の一言と説明文で条件が落ち、誰でも買えるように見えていた）。条件が無ければ ''
 const shopCond = x => x[3] ? '国の順位' + x[3] + '位' + (x[3] > 1 ? 'まで' : 'の時だけ') : /ヴァレリアーノ一座/.test(x[4]) ? '国の順位1位の時だけ' : /支配している時だけ/.test(x[4]) ? '自国がその地方を支配している時だけ' : /会員だけ/.test(x[4]) ? '天晶堂の会員だけ' : /からくり士Lv30以上/.test(x[4]) ? 'からくり士Lv30以上' : (/・([^・]+から)$/.exec(x[4]) || [])[1] ? '合成の位が' + /・([^・]+から)$/.exec(x[4])[1] : '';
-const shopShort = shops => { const free = shops.filter(x => !shopCond(x)), g = (free.some(x => x[2]) ? free : shops).map(x => x[2]).filter(Boolean), lb = g.length ? '' : (shops.find(x => x[6]) || [])[6] || '';
+const shopShort = shops => { const free = shops.filter(x => !shopCond(x)), g = (free.some(x => x[2]) ? free : shops).map(x => x[2]).filter(Boolean), lb = g.length ? '' : ((shops.find(x => x[6]) || [])[6] || '').replace(/^値段は未確認.*/, '').replace(/（(?:品切れ|誰かが|だいじなもの).*$/, '');
   const cs = free.length ? [] : [...new Set(shops.map(shopCond))];
   return 'お店（' + (g.length ? Math.min(...g).toLocaleString() + 'ギル〜・' : lb ? String(lb).trim() + '・' : '') + shops.length + '店' + (cs.length === 1 ? '・' + cs[0] : cs.length ? '・どの店も条件あり' : '') + '）'; };
 // 外のウィキの見出しに、終わった物・催しの間だけの印を付ける。その見出しの中身が全部そうの時だけ

@@ -23,7 +23,7 @@ export function writeVoidwatch({ SITE, DATA, ROOT, items, hasPage, head, foot, e
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="vwl" placeholder="名前・エリア・装備で絞る（例：クフィム島・ヘヴィメタル）"></div>
 <div class="tbl simple2" id="vwl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">場所と手に入る物</div></div>${ROUTE.map(([t, id], g) => { const l = L.filter(x => x.g === g); return `<div class="band" id="${id}" data-band="${esc(t)}">${esc(t)} <span>${l.length}件</span></div>${l.map(row).join('')}`; }).join('')}</div>
 <p class="same">${a('gear/voidwatch.html', 'ヴォイドウォッチの装備を性能で見比べる')}${a('ki/voidwatch.html', 'ヴォイドウォッチのだいじなもの')}${a('abyssea-nm.html', 'アビセアNMの一覧')}${a('contents.html#voidwatch', 'ヴォイドウォッチとは')}</p>
-<p class="note">名前・場所・ジェイド・決まりは「FF11用語辞典」、戦利品は外のウィキ（FFXIclopedia・CC BY-SA 3.0）のNMのページが元です。場所は、${L.length}体のうち${L.filter(x => x.ok).length}体が2つの元で一致し、残りは同じウィキで照らせませんでした。どのNMからも出る素材・薬・魔法の巻物は、全部は載せていません。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>
+<p class="note">名前・場所・ジェイド・決まりは「FF11用語辞典」、戦利品は外のウィキ（FFXIclopedia・CC BY-SA 3.0）のNMのページが元です。真界の6体の装備は、用語辞典とFFXIclopediaの各装備のページの両方で確かめた物です（どちらか1体でなく、2体と同時に戦うBFの戦利品）。場所は、${L.length}体のうち${L.filter(x => x.ok).length}体が2つの元で一致し、残りは同じウィキで照らせませんでした。どのNMからも出る素材・薬・魔法の巻物は、全部は載せていません。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('ヴォイドウォッチ：見つからない', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);

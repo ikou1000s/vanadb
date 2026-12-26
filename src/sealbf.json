@@ -69,7 +69,7 @@
 {"seal":"魔人印章","n":50,"orb":3352,"cap":0,"zone":"ホルレーの岩峰","ja":"第2山岳分隊","en":"Last Orc-Shunned Hero","min":30,"max":6,"mobs":[],"loot":[1452,3163,4173,4175,4690,11454,19791],"src":2},
 {"seal":"魔人印章","n":50,"orb":3352,"cap":0,"zone":"ワールンの祠","ja":"闇黒冶金兵団","en":"Shell Shocked","min":30,"max":6,"mobs":[],"loot":[3984,3985,11453,18540],"src":2},
 {"seal":"魔人印章","n":50,"orb":3352,"cap":0,"zone":"バルガの舞台","ja":"強襲宣教師","en":"Avian Apostates","min":30,"max":6,"mobs":[],"loot":[3142,3571,11455,16630],"src":2},
-{"seal":"魔人印章","n":50,"orb":3352,"cap":0,"zone":"宣託の間","ja":"龍の天秤","en":"Dragon Scales","min":30,"max":6,"mobs":[],"loot":[],"src":0},
+{"seal":"魔人印章","n":50,"orb":3352,"cap":0,"zone":"宣託の間","ja":"龍の天秤","en":"Dragon Scales","min":30,"max":6,"mobs":["Ekhis","Sybaris"],"loot":[11960,11958,4486,4272,783,867,644,646,729,700,692,4199,4205,2496,784,654,745,4213,743,823,803,2534],"src":2},
 {"seal":"魔人印章","n":50,"orb":3352,"cap":0,"zone":"生贄の間","ja":"冥道に棲みしモノ","en":"Whom Wilt Thou Call","min":30,"max":6,"mobs":[],"loot":[11959,11961],"src":2},
 {"seal":"魔人印章","n":50,"orb":3352,"cap":0,"zone":"ヴァズの塔","ja":"夢幻の結末","en":"Empty Aspirations","min":15,"max":6,"mobs":[],"loot":[3515,3519,10763,19775],"src":2},
 {"seal":"魔王印章","n":30,"orb":3454,"cap":0,"zone":"千骸谷","ja":"潜伏蟻地獄","en":"Antagonistic Ambuscade","min":15,"max":6,"mobs":[],"loot":[1702,1966,2198,2304,4827,4887,4996,5080,10802,10820],"src":2},

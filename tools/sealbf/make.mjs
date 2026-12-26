@@ -22,6 +22,7 @@ for (const m of h.matchAll(/<div class="row h\d">([\s\S]*?)<\/div>|<tr[^>]*>([\s
   if (!L && !star) { const w = '[[' + q[3] + ']]'; for (const [id, v] of Object.entries(OB)) if (JSON.stringify(v).includes(w) && !/オーブ$|印章$/.test(JA.get(+id) || 'オーブ')) r.loot.push(+id); if (r.loot.length) r.src = 2; }
   out.push(r); if (L) L.used = 1;
 }
+{ const F = JSON.parse(fs.readFileSync('src/loot_fill.json', 'utf8')).sealbf; for (const r of out) if (!r.loot.length && F[r.ja]) Object.assign(r, F[r.ja]); } // 手で確かめた戦利品（2026-12-26）
 fs.writeFileSync('src/sealbf.json', '[\n' + out.map(x => JSON.stringify(x)).join(',\n') + '\n]\n');
 const c = {}; for (const r of out) c[r.seal + r.n + ' ' + JA.get(r.orb)] = (c[r.seal + r.n + ' ' + JA.get(r.orb)] || 0) + 1;
 console.log(out.length, c, '食い違い', bad, '辞典に無い', [...new Set(lua.values())].filter(x => !x.used).map(x => x.f), '戦利品なし', out.filter(x => !x.loot.length).length, '敵なし', out.filter(x => x.src === 1 && !x.mobs.length).map(x => x.ja), '分なし', out.filter(x => !x.min).map(x => x.ja), [...new Set(out.map(x => x.zone))].join('・'), 'ウィキから', out.filter(x => x.src === 2).map(x => x.ja + x.loot.length).join(' '));
