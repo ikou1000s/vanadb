@@ -126,6 +126,8 @@ const remaOf = new Map(), odyOf = new Set(), jsOf = new Map();
 { const f = path.join(DATA, 'jobsets.json'); if (fs.existsSync(f)) { const D = JSON.parse(fs.readFileSync(f, 'utf8')); const T = { af: 'アーティファクト（AF）', relic: 'レリック装束', empyrean: 'エンピリアン装束' }; for (const k in T) for (const r of D[k] || []) for (const [, v] of [...r[2], ...r[4]]) for (const [, i] of v) jsOf.set(i, [k, T[k]]); } }
 { const f = path.join(DATA, 'odyssey.json'); if (fs.existsSync(f)) { const O = JSON.parse(fs.readFileSync(f, 'utf8')); for (const [, l] of O.sets) for (const [, ids] of l) ids.forEach(i => odyOf.add(i)); for (const [, ids] of O.gear) ids.forEach(i => odyOf.add(i)); } }
 { const f = path.join(DATA, 'rema.json'); if (fs.existsSync(f)) { const R = JSON.parse(fs.readFileSync(f, 'utf8')); const J = { relic: 'レリック', mythic: 'ミシック', empyrean: 'エンピリアン', ergon: 'エルゴン', aeonic: 'イオニック', prime: 'プライム' }; for (const k in J) for (const [, ids] of (R[k] || [])) for (const i of ids) remaOf.set(i, [k, J[k]]); } }
+// レリック・ミシックの Lv80〜99 は、元の資料の入手欄に「クエスト」としか無い。Lv75 の完成品からメイジャンの試練で上げる事を書く（元：FFXIclopedia の Category:Relic Weapons と Category:Trial of the Magians・2026-12-27）
+const magianUp = (id, it) => { const r = remaOf.get(id); return r && /^(?:relic|mythic)$/.test(r[0]) && !it.item_level && it.level >= 80 && it.level <= 99 ? `<p>この段階は、Lv75の${it.ja}を、<b>メイジャンの試練</b>で順に強化した物です。試練は、ル・ルデの庭 H-5 の Magian Moogle から始めます。</p>` : ''; };
 const desc = readLua(path.join(DATA, 'item_descriptions.lua'));
 const jobs = readLua(path.join(DATA, 'jobs.lua'));
 const skills = readLua(path.join(DATA, 'skills.lua'));
@@ -708,7 +710,7 @@ ${nmUseHtml(id)}<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html
 ${SX().fromHtml(id)}${guildHtml(id)}
 ${/* 入手方法がこのページにある時は、辞典を見てくださいの文を出さない（上に辞典へのリンクがある・12/26） */ cutNote(acqHtml(id) || recs.length || absol.html(id) || obt().html(id, false), `<p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${/id="aug-cape"/.test(au.pageHtml.get(id) || '') ? '' : au.pageHtml.has(id) ? (/id="aug-nolan0"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの中身' : /id="aug-(odyssey|nolan)"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの途中のランクの値' : 'と、ほかのオーグメント（オデシーなど）') : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>`)}
 ${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
-${jsOf.has(id) ? `<p class="same"><a href="${BASE}jobsets.html#${jsOf.get(id)[0]}">${jsOf.get(id)[1]}の一覧（ジョブごと）</a></p>` : ''}${odyOf.has(id) ? `<p class="same"><a href="${BASE}odyssey.html">オデシー（シェオル ジェール）の装備の一覧</a></p>` : ''}${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（${remaOf.get(id)[0] === 'aeonic' ? '渡す証と欠片' : '強化の段階ごと'}）</a></p>` : ''}${raiseHtml(it.ja, BASE, id)}${ihenHtml(it.ja, BASE)}
+${jsOf.has(id) ? `<p class="same"><a href="${BASE}jobsets.html#${jsOf.get(id)[0]}">${jsOf.get(id)[1]}の一覧（ジョブごと）</a></p>` : ''}${odyOf.has(id) ? `<p class="same"><a href="${BASE}odyssey.html">オデシー（シェオル ジェール）の装備の一覧</a></p>` : ''}${magianUp(id, it)}${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（${remaOf.get(id)[0] === 'aeonic' ? '渡す証と欠片' : '強化の段階ごと'}）</a></p>` : ''}${raiseHtml(it.ja, BASE, id)}${ihenHtml(it.ja, BASE)}
 ${sameLinks ? `<h2>同じ${cat && cat[3] === 'weapon' ? '種類' : '部位'}（${esc(kind)}）を性能の大きい順で見る</h2><p class="same">${sameLinks}</p>` : ''}
 </main>` + foot;
     fs.writeFileSync(path.join(SITE, 'item', `${id}.html`), html);
