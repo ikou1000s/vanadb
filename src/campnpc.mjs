@@ -25,6 +25,15 @@ export const dropCampNpc = M => {
   const cut = (o, id, n, z) => { if (!o || !o[id]) return; o[id] = o[id].filter(x => !(x[0] === n && +x[1] === z)); if (!o[id].length) delete o[id]; };
   for (const n of ['Tumbling Truffle', 'Peallaidh NI']) { for (const id of [928, 17316, 18139]) cut(M.drops, id, n, 77); cut(M.steal, 17316, n, 77); }
   cut(M.drops, 12480, 'Hedetet', 45);
+  // 4. ジョブと魔法が、実際の動きと合わない NM（2026-12-27・FFXIclopedia の各記事に、使うアビリティや魔法が具体的に書いてある物だけ）。前の値の時だけ直す
+  //    Merrow No.5＝ソウルボイスと歌（元データは青魔道士）／Canis Dirus＝黒魔道士でファイガIIIなど3つ（元データは暗黒騎士）／Bo'Dho Hundredfist＝マイティストライクと百烈拳を使う戦士・モンク（元データは暗黒騎士の魔法の組）／Hee Mida the Meticulous＝狩人なのに忍術の組
+  for (const [k, v] of Object.entries(M.nmInfo || {})) {
+    const n = k.slice(k.indexOf('|') + 1), j = (v.job || [])[0];
+    if (n === 'Merrow No5' && j === 'blu') { v.job = ['brd', 'brd']; v.sp = [373, 376, 382, 387, 392, 397, 420, 422, 432, 434, 442, 466]; }
+    if (k === '182|Canis Dirus' && j === 'drk') { v.job = ['blm', 'rdm']; v.sp = [176, 356, 366]; }
+    if (n === 'BoDho Hundredfist' && j === 'drk') { v.job = ['war', 'mnk']; delete v.sp; }
+    if (n === 'Hee Mida the Meticulous' && j === 'rng' && (v.sp || [])[0] === 322) delete v.sp;
+  }
   if (M.nmInfo) for (const [s, l] of Object.entries(BORROW)) for (const k of l) { const v = M.nmInfo[k]; if (v && v.sk && v.sk[0] === +s) delete v.sk; }
   return M;
 };
