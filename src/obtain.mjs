@@ -16,7 +16,7 @@ const HEAD = {
   'vagary': 'ベガリー', 'skirmish': 'スカーム', 'voidwatch': 'ヴォイドウォッチ', 'abyssea': 'アビセア', 'assault': 'アサルト', 'salvage': 'サルベージ', 'nyzul isle': 'ナイズル島', 'nyzul isle investigation': 'ナイズル島',
   'einherjar': 'エインヘリヤル', 'limbus': 'リンバス', 'campaign': 'カンパニエ', 'wildskeeper reives': 'ワイルドキーパー・レイヴ', 'reives': 'レイヴ', 'coalition assignments': '傭兵の依頼',
   'quest': 'クエスト', 'quests': 'クエスト', 'mission': 'ミッション', 'missions': 'ミッション', 'synthesis': '合成', 'crafting': '合成', 'desynthesis': '合成分解', 'synergy': '錬成',
-  'purchased from': 'お店', 'vendor': 'お店', 'vendors': 'お店', 'npc': 'NPC', 'dropped from': 'ドロップ', 'drop': 'ドロップ', 'drops': 'ドロップ', 'stolen from': 'ぬすむ', 'treasure casket': '宝箱（トレジャーキャスケット）', 'treasure chests': '宝箱', 'chests': '宝箱',
+  'purchased from': 'お店', 'vendor': 'お店', 'vendors': 'お店', 'npc': 'NPC', 'tutorial npc': 'チュートリアルのNPC', 'tutorial npcs': 'チュートリアルのNPC', 'dropped from': 'ドロップ', 'drop': 'ドロップ', 'drops': 'ドロップ', 'stolen from': 'ぬすむ', 'treasure casket': '宝箱（トレジャーキャスケット）', 'treasure chests': '宝箱', 'chests': '宝箱',
   'aeonic weapons': 'イオニックウェポン', 'mythic weapons': 'ミシック', 'relic weapons': 'レリック', 'empyrean weapons': 'エンピリアン', 'ergon weapons': 'エルゴン', 'magian trials': 'メイジャンの試練', 'magian': '魔法試練',
   'reforged artifact armor': 'AF（リフォージ）', 'reforged relic armor': 'レリック装束（リフォージ）', 'reforged empyrean armor': 'エンピリアン装束（リフォージ）', 'reforged artifact armor +2': 'AF＋2（リフォージ）', 'reforged artifact armor +3': 'AF＋3（リフォージ）',
   'reforged relic armor +2': 'レリック装束＋2', 'reforged relic armor +3': 'レリック装束＋3', 'reforged empyrean armor +2': 'エンピリアン装束＋2', 'reforged empyrean armor +3': 'エンピリアン装束＋3',
@@ -273,7 +273,7 @@ export function makeObtain(ctx) {
   // 見せる文字に国や番号が付いたミッション名、★の付いた名前、ウィキだけの呼び名（2026-12-26）
   const MIS_JA = { "san d'oria": 'サンドリア', bastok: 'バストゥーク', windurst: 'ウィンダス', zilart: 'ジラート', promathia: 'プロマシア', 'aht urhgan': 'アトルガン' };
   const KIND = { 'go on a walk': '散歩', 'chocobo raising/go on a walk': '散歩', 'rugged tree bark': '「硬い樹皮」', 'imperial standing accolades': '皇国軍戦績', 'tenshodo merchant': '天晶堂の店', 'standard merchant': 'ふつうの店', 'regional merchant': '地域の特産品の店', 'outpost vendor': 'アウトポストの店', 'guild merchant': 'ギルドの店', 'einherjar merchant': 'エインヘリヤルの店',
-    'unity concord npc': 'ユニティ・コンコードの受付', 'guild. union rep.': 'ギルドポイントの交換係', 'mercenary rank': '傭兵階級', 'gms only': 'GM専用（プレイヤーは手に入らない）', "rhapsodies of vana'diel missions": '「ヴァナ・ディールの星唄」のミッション', 'intermediate tutorial': 'エミネンス・レコードの中級の課題', 'unity concord wanted battle': 'ユニティ・ウォンテッド',
+    'unity concord npc': 'ユニティ・コンコードの受付', 'guild. union rep.': 'ギルドポイントの交換係', 'tutorial npc': 'チュートリアルのNPC', 'mercenary rank': '傭兵階級', 'gms only': 'GM専用（プレイヤーは手に入らない）', "rhapsodies of vana'diel missions": '「ヴァナ・ディールの星唄」のミッション', 'intermediate tutorial': 'エミネンス・レコードの中級の課題', 'unity concord wanted battle': 'ユニティ・ウォンテッド',
     'hot spells': '熱波', 'heat waves': '灼熱波', 'spell interruption rate down': '詠唱中断率ダウン' };
   const qText = (t, text) => {
     const x = (text || t).trim(), tl = low(t);
