@@ -11,6 +11,10 @@ const HAND = {
   'クーポンA-sAF+3': ROE + '「アーティファクトILv119+3」の報酬。AF119+3のどれか1部位と交換できる', 'クーポンA-sRel+3': ROE + '「レリック装束ILv119+3」の報酬。レリック装束119+3のどれか1部位と交換できる',
   'クーポンA-sEmp': ROE + '「エンピリアン装束ILv119」の報酬。エンピリアン装束119のどれか1部位と交換できる', 'クーポンA-sEmp+3': ROE + '「エンピリアン装束ILv119+3」の報酬。エンピリアン装束119+3のどれか1部位と交換できる',
 };
+// 期限のある催しの品（2026-12-26・公式の告知）。期限を過ぎると、毎日の自動作成で期限の文だけが消える。確かめる時は VDB_NOW を付けて組み立てる
+const NOW = process.env.VDB_NOW ? Date.parse(process.env.VDB_NOW) : Date.now(), until = (end, s) => (NOW < Date.parse(end) ? s : '');
+HAND['ボナンザマーブルII'] = 'ノマドモグボナンザの販売期間だけ、Bonanza Moogle から買える' + until('2027-01-08T00:00:00+09:00', '。24.5周年記念の回は販売が終わり、賞品の受け取りは2027年1月7日（木）23:59頃まで');
+HAND['ジュブリーリング'] = until('2027-02-01T00:00:00+09:00', '「冒険者さんずっとずっとありがとうキャンペーン」（2027年1月31日（日）23:59頃まで）の、1回目のログインで1個もらえる。もう持っている時はモグチケット【赤】。捨てると、期間中でももらい直せない');
 let D = null;
 const load = ROOT => D || (D = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'official.json'), 'utf8')));
 const Z = (BASE, id, n) => `<span class="zn"><a href="${BASE}maps/${id}.html">${n}</a></span>`;
