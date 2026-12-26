@@ -169,8 +169,9 @@ const late = x0 => lateEv(cpRow(x0)).replace(/^Alter Ego Extravaganzas?$/, 'フ�
   .replace(/^Price: ?Varies(?: greatly)?$/i, '値段：まちまち').replace(/^Price: ?/, '値段：').replace(/^Varies ・ Many locations ・ Conquest Overseer$/, '各地のガード');
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
+  // 店の名前の下の「Closed on …day」は読む時に落とす（休みは2014年6月に無くなった・12/26）
   const f = path.join(ROOT, 'src', 'obtain.json');
-  const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  const data = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8').replace(/<br\s*\/?>\s*Closed on \w+day/gi, '')) : {};
   const trF = path.join(ROOT, 'src', 'obtain_ja.json');
   const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};
   let trHit = 0, trAll = 0;
