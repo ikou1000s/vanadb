@@ -50,7 +50,7 @@ import { makeAbsolved, GRADE } from './absolved.mjs';
 import { writeWarps } from './warps.mjs';
 import { writeTime } from './time.mjs';
 import { writeCurrency } from './currency.mjs';
-import { writeDig } from './digging.mjs';
+import { writeDig, digUse } from './digging.mjs';
 import { writeRaising, raiseHtml } from './raising.mjs';
 import { writeSeason } from './season.mjs';
 import { writeFame } from './fame.mjs';
@@ -73,7 +73,7 @@ import { writeRegimes } from './regimes.mjs';
 import { writeZnm } from './znm.mjs';
 import { writeGarrison } from './garrison.mjs';
 import { writeMogGarden, mogUse } from './moggarden.mjs';
-import { writeEscutcheon } from './escutcheon.mjs'; import { writeAbjuration, abjUse } from './abjuration.mjs';
+import { writeEscutcheon, escUse } from './escutcheon.mjs'; import { writeAbjuration, abjUse } from './abjuration.mjs';
 import { writeCraftGuild } from './craftguild.mjs';
 import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
@@ -226,7 +226,7 @@ for (const g of gardenData.garden) { gardenCombos.set(g.seed, (gardenCombos.get(
 const GUILD_JA = ['釣り', '木工', '鍛冶', '彫金', '裁縫', '革細工', '骨細工', '錬金術', '調理'];
 const guildOf = new Map();
 { const gF = path.join(DATA, 'guildpoints.json'); if (fs.existsSync(gF)) for (const [g, id, r, p, mx, d] of JSON.parse(fs.readFileSync(gF, 'utf8')).list || []) { if (!guildOf.has(id)) guildOf.set(id, []); guildOf.get(id).push([g, r, p, mx, d]); } }
-const guildHtml = id => { const gs = guildOf.get(id); if (!gs) return ''; return '<h2>ギルドに納品するとギルドポイント</h2><ul class="acq">' + gs.map(([g, r, p, mx, d]) => '<li><b><a href="' + BASE + 'guild.html#g' + g + '">' + GUILD_JA[g] + 'ギルド</a></b> <span class="nl">（' + (CRAFT_RANK_JA[r] || '') + 'の時に求められる品）</span> 1個 ' + p.toLocaleString() + 'ポイント・その日の上限 ' + mx.toLocaleString() + 'ポイント <span class="nl">（求められる品は日替わり：8日のうち' + d + '日）</span></li>').join('') + '</ul><p class="note">ギルドの窓口に、自分の位（' + gs.map(([g]) => GUILD_JA[g]).join('・') + '）の時にその日求められている品を渡すと貰えます。ギルドごと・位ごとの一覧は<a href="' + BASE + 'guild.html">ギルドの納品</a>に。点数は品質の良い物（HQ）ほど上がることがあり、目安です。</p>'; };
+const guildPt = id => { const gs = guildOf.get(id); if (!gs) return ''; return '<h2>ギルドに納品するとギルドポイント</h2><ul class="acq">' + gs.map(([g, r, p, mx, d]) => '<li><b><a href="' + BASE + 'guild.html#g' + g + '">' + GUILD_JA[g] + 'ギルド</a></b> <span class="nl">（' + (CRAFT_RANK_JA[r] || '') + 'の時に求められる品）</span> 1個 ' + p.toLocaleString() + 'ポイント・その日の上限 ' + mx.toLocaleString() + 'ポイント <span class="nl">（求められる品は日替わり：8日のうち' + d + '日）</span></li>').join('') + '</ul><p class="note">ギルドの窓口に、自分の位（' + gs.map(([g]) => GUILD_JA[g]).join('・') + '）の時にその日求められている品を渡すと貰えます。ギルドごと・位ごとの一覧は<a href="' + BASE + 'guild.html">ギルドの納品</a>に。点数は品質の良い物（HQ）ほど上がることがあり、目安です。</p>'; };
 // 外のウィキの入手方法（src/obtain.json）。アイテムのページを作る時に1回だけ用意する
 let _obt = null;
 const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), mapZs }));
@@ -234,6 +234,10 @@ const obt = () => _obt || (_obt = makeObtain({ ROOT, DATA, items, esc, BASE, has
 const _lowJa = new Map(); for (const x of items.values()) if (x.ja && ['Weapon', 'Armor'].includes(x.category)) _lowJa.set(x.ja, Math.min(_lowJa.get(x.ja) ?? 999, x.item_level || x.level || 0));
 const gearLine = i => { const e = items.get(i), t = ((desc.get(i) || {}).ja || '').replace(/\s*\n\s*/g, ' ').trim(); if (!e || !equipById.has(i) || !t || (e.item_level || e.level || 0) > _lowJa.get(e.ja)) return ''; return `<!--how--><div class="nl">${[slotNames(e.slots), e.item_level ? `IL${e.item_level}` : `Lv${e.level}`, jobNames(e.jobs || 0)].filter(Boolean).map(esc).join('・')}<br>${esc(t)}</div><!--/how-->`; };
 let _sf = null; const sfxOf = () => _sf || (_sf = setFx({ items, desc, hasPage: i => equipById.has(i), esc, BASE, SLOT: x => slotNames(x.slots) })); let _jq = null; const jqs = () => { if (!_jq) { _jq = jobQuest({ ROOT, items, JOB_LIST, esc, BASE }); console.log('ジョブのクエスト', JSON.stringify(_jq.counts), '取得が無い', _jq.noGet.join(' ')); } return _jq; }; let _qu = null; const qsu = () => _qu || (_qu = questUse({ ROOT, items, esc, BASE })); let _bf = null; const bfa = () => _bf || (_bf = bfAcq({ ROOT, DATA, zoneJa: zoneJaById })); let _ru = null; const reu = () => _ru || (_ru = roeUse({ items, esc, BASE })); let _mg = null; const mgu = () => _mg || (_mg = mogUse({ items, esc, BASE })); let _nu = null; const nmu = () => _nu || (_nu = nmUse({ ROOT, zoneJa: zoneJaById, items, drops: mobsData.drops, zones: zonesW, mobName, hasPage: i => equipById.has(i) || !['Weapon', 'Armor', 'Gil'].includes((items.get(i) || {}).category), slotOf: e => slotNames(e.slots) })), nmUseHtml = id => nmu().use(id, { items, esc, BASE }) + keyUse(id, { DATA, items, mapZs, zoneJa: zoneJaById, esc, BASE }) + abjUse(id, { items, esc, BASE, known: i => equipById.has(i) && obt().html(i, false).includes('Alphollon') }) + syUse().use(id) + usedIn(id, { items, esc, BASE, has: q => qsu().has(id, q), gear: gearLine }) + qsu().html(id); // 印章BF・ENM・宝箱（src/bfacq.mjs）
+// チョコボ掘り・エスカッションの課題（2026-12-26・Addness 62ef583c。一覧のページにだけ出ていた物）。外のウィキの「チョコボ掘り」の欄がある品は、同じ場所が二重になるので出さない
+let _dg = null; const dgu = () => { if (!_dg) { _dg = digUse({ ROOT, items, esc, BASE, zn: (z, n) => mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('チョコボ掘りの逆引き', _dg.size); } return _dg; };
+const digOnly = id => dgu().has(id) && !obt().kinds(id).some(k => /チョコボ掘り/.test(k));
+let _eu = null; const guildHtml = id => { if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } return guildPt(id) + _eu.html(id); };
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -247,8 +251,10 @@ const acqHtml = id => {
   const gd = gardenOf.get(id);
   if (gd) h += '<h3>栽培で取れる <span class="cnt">' + gd.size + '種</span></h3><ul class="acq">' + [...gd].map(([s, fs_]) => '<li><b><a href="' + BASE + 'item/' + s + '.html">' + esc((items.get(s) || {}).ja || ('#' + s)) + '</a></b> <span class="nl">（与えるクリスタル：' + (fs_.length >= gardenCombos.get(s) ? 'どれでも' : fs_.slice(0, 6).join('／') + (fs_.length > 6 ? ' ほか' + (fs_.length - 6) + '通り' : '')) + '）</span></li>').join('') + '</ul>';
   if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>' + syUse().made(id); }
+  else if (syUse().hasHq(id)) h += '<h3>錬成（シナジー）のHQでできる</h3>' + syUse().hq(id);
   const fw = fishOf.get(id);
   if (fw) h += '<h3>釣りで取れる' + (fw.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => { const sp = [...(fw.spot.get(z) || [])]; return '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span>' + (sp.length ? ' <span class="nl">（' + sp.slice(0, 4).map(esc).join('・') + (sp.length > 4 ? ' ほか' : '') + '）</span>' : '') + '</li>'; }).join('') : '<li class="nl">釣れる場所は元データに無し</li>') + (fw.baits.length ? '<li>掛かるエサ：' + fw.baits.map(b => '<a href="' + BASE + 'item/' + b + '.html">' + esc(items.get(b).ja) + '</a>').join('・') + '</li>' : '') + '</ul><p class="note">' + (fw.skill || fw.skill === 0 ? '釣りスキルの目安 ' + fw.skill + '。' : '') + '竿の大きさと、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
+  if (digOnly(id)) h += dgu().html(id);
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
   h += orvailHtml(id, items.get(id), { zoneJa: zoneJaById, esc, BASE }) + officialHtml(id, { ROOT, esc, BASE, ja: (items.get(id) || {}).ja }) + nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id) + reu().html(id);
   if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
@@ -285,6 +291,7 @@ const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落と�
   if (mgu().has(id)) p.push('モグガーデン');
   if (reu().has(id)) p.push('エミネンス・レコードの報酬');
   if (fishOf.has(id)) p.push('釣り');
+  if (digOnly(id) && (p.length || !obt().kinds(id).length)) p.push('チョコボ掘り');
   return p.length ? '入手：' + p.join('・') + '。' : '';
 };
 // 一覧の行に出す、入手方法の一言（2026-12-23 ボス「簡単にでも入手方法がわかるといいな。結局、用語辞典開いて調べてる」）。

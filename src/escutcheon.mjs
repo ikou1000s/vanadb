@@ -2,6 +2,18 @@
 // 元：src/escutcheon.json（tools/escutcheon/make.mjs）。流れと数は用語辞典、前半の材料・ポイント・担当の人は FFXIclopedia「Escutcheons」と一致、材料は合成レシピのデータとも一致
 import fs from 'node:fs';
 import path from 'node:path';
+const LV = [['Lv1', '溶解:火 衝撃:雷 硬化:氷 振動:水 貫通:光 切断:土 炸裂:風 収縮:闇'], ['Lv2', '核熱:火光 分解:風雷 湾曲:氷水 重力:土闇'], ['Lv3', '光:火風雷光 闇:氷土水闇']].flatMap(([v, t]) => t.split(' ').map(x => [v, ...x.split(':')])); // 下の「努力の極致」の表と同じ
+const ANCHOR = { 木工: 'wood', 鍛冶: 'smith', 彫金: 'gold', 裁縫: 'cloth', 革細工: 'leather', 骨細工: 'bone', 錬金術: 'alchemy', 調理: 'cook' };
+// 品のページの「使い道（エスカッション）」：課題・依頼で作る品と、幻珠（2026-12-26・Addness 62ef583c。escutcheon.html にだけ出ていた約180品のうち、課題・依頼の品と幻珠）
+export function escUse({ items, esc, BASE }) {
+  const D = JSON.parse(fs.readFileSync(new URL('./escutcheon.json', import.meta.url), 'utf8')), M = new Map(), nm = new Map(), add = (id, h) => { if (!M.has(id)) M.set(id, []); M.get(id).push(h); };
+  for (const [id, it] of items) if (it.ja && !nm.has(it.ja)) nm.set(it.ja, id);
+  for (const [c, d] of Object.entries(D)) { const l = `<b><a href="${BASE}escutcheon.html#${ANCHOR[c]}">${c}の盾</a></b>`;
+    for (const [id, n, nq] of d.roe) add(id, `${l} 2回目の強化の課題：${n}回作る${nq ? '（HQは数えない）' : ''}`);
+    for (const [g, , its] of d.gm) for (const [id, n] of its) add(id, `${l} 3回目の強化の依頼「${esc(g)}」：${n}個作る（HQは数えない。同じ組のほかの品になることもある）`); }
+  for (const [v, n, e] of LV) { const id = nm.get(n + 'の幻珠'); if (id) add(id, `<b><a href="${BASE}escutcheon.html#apex">努力の極致</a></b> 4回目の強化で、努力の結晶に精神力をためる時に使う：連携${v}・合わせるクリスタルは${[...e].map(x => (x === '火' ? '炎' : x)).join('・')}`); }
+  return { size: M.size, html: id => (M.has(id) ? `<h2 id="escuse">使い道（エスカッション作り）</h2><ul class="acq">${M.get(id).map(x => `<li>${x}</li>`).join('')}</ul><p class="note">合成職人の盾を育てる時に出る課題・依頼・材料です。流れは <a href="${BASE}escutcheon.html">エスカッションの作り方</a>。</p>` : '') };
+}
 export function writeEscutcheon({ SITE, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const D = JSON.parse(fs.readFileSync(new URL('./escutcheon.json', import.meta.url), 'utf8')), C = Object.keys(D), K = { 木工: ['木', 'wood'], 鍛冶: ['鍛', 'smith'], 彫金: ['彫', 'gold'], 裁縫: ['裁', 'cloth'], 革細工: ['革', 'leather'], 骨細工: ['骨', 'bone'], 錬金術: ['錬', 'alchemy'], 調理: ['調', 'cook'] }, miss = [];
   const NPC = { 木工: 'Luren（北サンドリア E-3）', 鍛冶: 'Ore Guzzler（北サンドリア E-6）・Esvin（大工房 E-7）', 彫金: 'Puyutete（バストゥーク商業区 H-8）', 裁縫: 'Julissois（ウィンダス森の区 G-12）', 革細工: 'Wolden-Bolden（南サンドリア D-9）', 骨細工: 'Tergil（ウィンダス森の区 H-12）', 錬金術: 'Yek Falimeygo（バストゥーク鉱山区 L-7）', 調理: 'Isanie（ウィンダス水の区 E-9）' };

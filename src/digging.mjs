@@ -19,6 +19,31 @@ export function digOfZone(dig, z, { esc, BASE, hasPage }) {
   return `<h3>チョコボの穴掘りで掘れる物 <span class="cnt">${l.length}件</span></h3><ul class="chips">${l.map(y => `<li>${a(y)}</li>`).join('')}</ul><p class="note">マイチョコボの「掬い掘り」は${esc(x.burrow)}、「突っつき掘り」は${esc(x.bore)}の品も掘れます。組の中身と決まりは <a href="${BASE}dig.html#z${z}">チョコボの穴掘り</a> へ。</p>`;
 }
 
+// 品のページの「チョコボ掘りで掘れる」（2026-12-26・Addness 62ef583c。一覧と地図のページにはあるのに、品のページに掘れる場所が無かった約200品）
+// 出す中身は dig.html と同じ：エリアの表・夜間だけ・掬い掘り／突っつき掘りの組・曜日と点で決まる宝石。zn(エリア番号, 名前)：地図のページへのリンクを作る
+export function digUse({ ROOT, items, esc, BASE, zn }) {
+  const dig = loadDig(ROOT), OF = new Map(), byJa = new Map(); for (const [id, x] of items) if (!byJa.has(x.ja)) byJa.set(x.ja, id);
+  const at = id => { if (!OF.has(id)) OF.set(id, { zones: [], burrow: [], bore: [], gems: [] }); return OF.get(id); };
+  for (const x of dig.zones) {
+    for (const [, id, note] of x.items) at(id).zones.push([x.z, x.n, note]);
+    for (const [n, id] of x.night) at(id).zones.push([x.z, x.n, n === '氷の石印' ? '昼間だけ' : '夜間だけ']);
+    for (const k of ['burrow', 'bore']) for (const id of new Set((dig.sets[x[k]] || []).map(y => y[1]))) at(id)[k].push([x.z, x.n]);
+  }
+  const gemZ = dig.zones.filter(x => x.gem > 0).map(x => [x.z, x.n]);
+  if (gemZ.length) for (const [d, ...l] of GEMS) l.forEach((n, i) => { const id = byJa.get(n); if (id) at(id).gems.push([d, i]); });
+  const list = (l, n) => l.slice(0, n).map(([z, t]) => zn(z, t)).join('・') + (l.length > n ? ` ほか${l.length - n}か所` : '');
+  return { has: id => OF.has(id), size: OF.size, html: id => {
+    const o = OF.get(id); if (!o) return '';
+    const by = new Map(); for (const [z, n, t] of o.zones) { if (!by.has(z)) by.set(z, [n, []]); if (t) by.get(z)[1].push(t); }
+    const all = new Set([...by.keys(), ...[...o.burrow, ...o.bore, ...(o.gems.length ? gemZ : [])].map(x => x[0])]), d = [...by];
+    const li = d.slice(0, 20).map(([z, [n, t]]) => `<li><span class="zn">${zn(z, n)}</span>${t.length ? ` <span class="nl">（${esc([...new Set(t)].join('・'))}）</span>` : ''}</li>`);
+    if (d.length > 20) li.push(`<li class="nl">ほか${d.length - 20}か所</li>`);
+    if (o.gems.length) { const t = [...new Set(o.gems.map(g => g[0]))].map(w => `${w}曜日・${o.gems.filter(g => g[0] === w).map(g => `${g[1]}点${g[1] === 4 ? '以上' : ''}`).join('か')}`).join('／'); li.push(`<li><b>宝石として</b> <span class="nl">（ヴァナ・ディール時間の17:00〜5:59。${t}。点は<a href="${BASE}dig.html#gems">月齢と天候で決まる</a>）</span>：${list(gemZ, 40)}</li>`); }
+    for (const [k, t] of [['burrow', '掬い掘り'], ['bore', '突っつき掘り']]) if (o[k].length) li.push(`<li><b>${t}</b> <span class="nl">（覚えたマイチョコボだけ）</span>：${list(o[k], 40)}</li>`);
+    return `<h3>チョコボ掘りで掘れる <span class="cnt">${all.size}か所</span></h3><ul class="acq">${li.join('')}</ul><p class="note">決まりと、ほかの掘れる物は <a href="${BASE}dig.html">チョコボの穴掘り</a>。出やすさは載せていません。</p>`;
+  } };
+}
+
 export function writeDig(ctx) {
   const { ROOT, items, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT } = ctx;
   const dig = loadDig(ROOT); if (!dig.zones.length) return { urls: [], count: 0 };
