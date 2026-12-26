@@ -3,6 +3,7 @@
 // 文を消した所に、字数だけ残す。検索に載せるかの判定（build.mjs）が、注記の長さで変わらないように足し戻す（12/26）
 export const cutNote = (cut, html) => cut ? `<!--n${html.replace(/<[^>]+>/g, '').replace(/\s+/g, '').length}-->` : html;
 export const NOTE_CUT = 42; // 出典の注記を短くした字数
+import { pieces, isAfSec, relicFix } from './reforge.mjs';
 import { fixQuests, JA_FIX } from './quest_fix.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -526,9 +527,10 @@ export function makeObtain(ctx) {
   };
   const html = (id, hasOwn) => { qLinkOn = true; try { return html0(id, hasOwn); } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
   const html0 = (id, hasOwn) => {
-    const secs = data[id]; if (!secs) return '';
+    const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id); let fixed = false;
     const body = secs.map(([hd, ls]) => {
       if (NOT_OBTAIN.test(hd.trim())) return '';
+      if (isAfSec(rf, hd, ls)) return ''; { const l0 = ls; ls = relicFix(rf, ls); if (l0.some((l, i) => l !== ls[i])) fixed = true; } // AFは src/reforge.mjs の表を出す。レリックは個数を2025年5月の公式の数に直す
       // エミネンス・レコードの報酬は、日本語の目標名つきで別に出す（src/roelist.mjs・2026-12-25）。英語の目標名の行は外し、エミネンスとの交換だけ残す
       if (ROE_IDS.has(+id) && /Records.of.Eminence/i.test(hd)) { ls = ls.filter(l => /^\W*\{\{Sparks of Eminence\|/.test(l)); if (!ls.length) return ''; }
       // ウィキの表：{| |} ! の行は外し、|- で行を区切り、| の行のセルを「・」でつなぐ
@@ -594,7 +596,7 @@ export function makeObtain(ctx) {
       return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(wkClean(x))}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
-    const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）</p>`;
+    const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${fixed ? '。素材の個数は、2025年5月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}`;
   };
   const kinds = id => { const secs = data[id]; return secs ? [...new Set(secs.map(([h]) => h && !NOT_OBTAIN.test(h.trim()) && head(h)).filter(Boolean))] : []; };

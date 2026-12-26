@@ -41,7 +41,7 @@ export function writeJobsets(ctx) {
   const rel = 'jobsets.html';
   const html = head(`AF・レリック・エンピリアン装束の一覧（ジョブ専用装束）｜${SITE_SHORT}`, 'FF11のジョブ専用装束（アーティファクト＝AF・レリック装束・エンピリアン装束）をジョブごとに。昔からの版とIL119の版、強化した+1〜+4の性能のページへ。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › AF・レリック・エンピリアン装束</p><h1>AF・レリック・エンピリアン装束 <span class="cnt">${count}品</span></h1>
-<p class="lead">ジョブ専用の装束（アーティファクト＝AF、レリック装束、エンピリアン装束）をジョブごとに並べました。名前を押すと性能のページが開きます。入手や強化の手順は、ここには載せていません。</p>
+<p class="lead">ジョブ専用の装束（アーティファクト＝AF、レリック装束、エンピリアン装束）をジョブごとに並べました。名前を押すと性能のページが開きます。入手や強化の手順は、ここには載せていません。AFの「+2」「+3」に要る物は<a href="${BASE}omen.html#af">オーメンのページ</a>にあります。</p>
 <p class="same">${CATS.map(([k, t]) => `<a href="#${k}">${esc(t)}</a>`).join('')}</p>
 ${secs.join('\n')}
 <h2>関連</h2><p class="same"><a href="${BASE}rema.html">レリック・ミシック・エンピリアンなどの武器</a><a href="${BASE}odyssey.html">オデシーの装備</a></p>

@@ -79,6 +79,7 @@ import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
 import { writeRoeList, roeUse } from './roelist.mjs';
 import { writeSignet } from './signet.mjs';
+import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs';
 import { writeRolls } from './rolls.mjs';
 import { writeFellow } from './fellow.mjs';
 import { writeEnmity } from './enmity.mjs';
@@ -241,14 +242,15 @@ let _sf = null; const sfxOf = () => _sf || (_sf = setFx({ items, desc, hasPage: 
 // チョコボ掘り・エスカッションの課題（2026-12-26・Addness 62ef583c。一覧のページにだけ出ていた物）。外のウィキの「チョコボ掘り」の欄がある品は、同じ場所が二重になるので出さない
 let _dg = null; const dgu = () => { if (!_dg) { _dg = digUse({ ROOT, items, esc, BASE, zn: (z, n) => mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('チョコボ掘りの逆引き', _dg.size); } return _dg; };
 const digOnly = id => dgu().has(id) && !obt().kinds(id).some(k => /チョコボ掘り/.test(k));
-let _eu = null, _tu = null, _mu = null; const guildHtml = id => { if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } if (!_mu) { _mu = miscUse({ items, desc, hasPage: i => equipById.has(i) || (!['Weapon', 'Armor'].includes((items.get(i) || {}).category) && !!(items.get(i) || {}).ja), esc, BASE }); console.log('モグガーデン・作戦書・知識の逆引き', _mu.size, JSON.stringify(_mu.cnt)); } return guildPt(id) + _tu.html(id) + _mu.html(id) + _eu.html(id); };
+let _rf = null; const rfg = () => _rf || (_rf = reforge({ items, esc, BASE, JOB_LIST })); // AFの打ち直し（src/reforge.mjs・2026-12-26）
+let _eu = null, _tu = null, _mu = null; const guildHtml = id => { if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } if (!_mu) { _mu = miscUse({ items, desc, hasPage: i => equipById.has(i) || (!['Weapon', 'Armor'].includes((items.get(i) || {}).category) && !!(items.get(i) || {}).ja), esc, BASE }); console.log('モグガーデン・作戦書・知識の逆引き', _mu.size, JSON.stringify(_mu.cnt)); } return rfg().useHtml(id) + guildPt(id) + _tu.html(id) + _mu.html(id) + _eu.html(id); };
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
   const seen = new Set(); const dl = drops.filter(([m, z]) => { const k = m + '|' + z; if (seen.has(k)) return false; seen.add(k); return true; });
   const steal = mobsData.steal[id] || [];
   const qs = rewardOf.get(id) || [];
-  let h = '';
+  let h = rfg().acq(id);
   if (shops.length) h += '<h3>お店で買える <span class="cnt">' + shops.length + '店</span></h3><ul class="acq">' + shops.slice(0, 20).map(([n, z, p, r, note, w, lb]) =>'<li><b>' + esc(n) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> ' + (p ? p.toLocaleString() + 'ギル' : esc(lb || '値段は未確認')) + (r && r < 3 ? ' <span class="nl">（国の順位' + r + '位まで）</span>' : '') + (note ? ' <span class="nl">（' + esc(note) + '）</span>' : '') + '</li>').join('') + (shops.length > 20 ? '<li class="nl">ほか' + (shops.length - 20) + '店</li>' : '') + '</ul>' + (shops.some(x => x[5]) ? '<p class="note">※の店は、元データに無いため' + WIKI_SRC + 'から足した物です。値段は古い場合があります。</p>' : '');
   const hm = helmOf.get(id) || [];
   if (hm.length) h += '<h3>採集（' + (hm.every(x => x[0] === 'CLAMMING') ? '潮干狩り' : hm.some(x => x[0] === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM') + '）で取れる <span class="cnt">' + hm.length + 'か所</span></h3><ul class="acq">' + hm.map(([t, z, w, wk]) => '<li><b>' + HELM_JA[t] + '</b>' + (wk ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> <span class="nl">（' + (HELM_TOOL[t][0] ? '<a href="' + BASE + 'item/' + HELM_TOOL[t][0] + '.html">' + HELM_TOOL[t][1] + '</a>' : HELM_TOOL[t][1]) + 'を使う' + (w ? '・バケツの重さ' + w : '') + '）</span></li>').join('') + '</ul>' + (hm.some(x => x[3]) ? '<p class="note">※の場所は、元データに無いため' + WIKI_SRC + 'から足した物です。</p>' : '');
@@ -910,7 +912,7 @@ const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'moggarden', 'mogmonster', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
-  ['戦いの知識', ['contents', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
+  ['戦いの知識', ['contents', 'omen', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
   ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'abjuration', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'vague', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
@@ -963,6 +965,7 @@ ex.home = ex.home.replace('</div></section>', () => roP.tile + '</div></section>
 const rlP = writeRoeList({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, zoneBy: (m => n => m.get(n))(new Map([...zonesW].filter(([z]) => z).reverse().map(([z, x]) => [x.ja, z]))) });
 ex.home = ex.home.replace('</div></section>', () => rlP.tile + '</div></section>'); ex.urls.push(...rlP.urls); console.log('エミネンスの目標の一覧', rlP.count);
 const sgP = writeSignet({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => sgP.tile + '</div></section>'); ex.urls.push(...sgP.urls);
+const omP = writeOmen({ SITE, DATA, items, gear: gearLine, rf: rfg(), equip: equipById.keys(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => omP.tile + '</div></section>'); ex.urls.push(...omP.urls); console.log('オーメン', omP.count, 'AFの打ち直し', rfg().n, '使い道', rfg().size);
 const flP = writeFellow({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => flP.tile + '</div></section>'); ex.urls.push(...flP.urls);
 const enP = writeEnmity({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => enP.tile + '</div></section>'); ex.urls.push(...enP.urls);
 const crP = writeRolls({ SITE, ROOT, lsb, jobOf: id => (JOB_LIST.find(j => j.id === id) || {}).ja || '', head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => crP.tile + '</div></section>'); ex.urls.push(...crP.urls);
