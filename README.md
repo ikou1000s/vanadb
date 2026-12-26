@@ -418,3 +418,4 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 入荷の無い店（2026-12-26〜）
 - 「お店で買える」に入れるのは、毎日補充される品だけ。入荷の無い品（誰かが売った時だけ並ぶ）は、LSB の guild_shops.lua の restockRate が 0 の物（data/shops.json の店の `no`）と、外のウィキの `restocked = false／no`・「Not automatically restocked」で見分け、src/wikiacq.mjs の mergedShops が `noStock` に分ける。品のページでは「誰かが売った時だけ並ぶ店」に出す
 - スキル上げ・金策の一覧は shopOf を使うので、ここが間違うと「素材が全部お店で買える」も間違う（直す前は約300件のレシピが誤り）
+- 地図のページの「禁断の口・条件つきで行ける所」：src/zoneway.json（手で回す。元はFF11用語辞典のエリアの記事「隣接エリア」と、アビセア・過去の世界の入口。FFXIclopedia と照らして18か所一致・2026-12-27）。歩いて行ける隣は src/world.json

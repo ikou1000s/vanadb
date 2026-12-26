@@ -69,7 +69,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
   urls.push(`${ORIGIN}/${rel}`);
   // エリアごとの地図ページに足す文：地方・隣のエリア（src/world.json の出入り口）・落とすアイテム（data/mobs.json）・釣れる物（lsb.fish）
   const zoneSet = new Set(zones);
-  const nbOf = new Map();
+  const nbOf = new Map(), ZWAY = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'zoneway.json'), 'utf8')).ways;
   { const wF = path.join(ROOT, 'src', 'world.json'); if (fs.existsSync(wF)) for (const [a, b] of JSON.parse(fs.readFileSync(wF, 'utf8')).links || []) if (a !== b) for (const [x, y] of [[a, b], [b, a]]) { if (!nbOf.has(x)) nbOf.set(x, new Set()); nbOf.get(x).add(y); } }
   // つながり地図（地方ごと）：src/world.json の全部の出入り口（ダンジョン・地図の無いエリアも）で、地方の中のエリアを並べて線で結ぶ
   // 位置：屋外・街は出入り口の座標から（world.json の pos）、ダンジョンなどはつながる所の近くに置き、ばねのように少しずつ動かして重なりを減らす（毎回同じ結果）
@@ -285,6 +285,9 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     h += `<h2>このエリアについて</h2><p>${esc(zname(z))}${zen(z) ? `（${esc(zen(z))}）` : ''}は、${g ? `<a href="${BASE}maps/index.html#mg-${k}">${g[1]}</a>（${g[0]}）` : 'そのほか'}のエリアです。`
       + `${nb.length ? `出入り口でつながる隣のエリアは${nb.length}か所です。` : ''}${(mobZ.get(z) || new Set()).size ? `アイテムを落とすモンスターが${mobZ.get(z).size}種類います。` : ''}${(questZ.get(zkey(zen(z))) || []).length ? `このエリアで受けるクエストは${questZ.get(zkey(zen(z))).length}件です。` : ''}${(shopZ.get(z) || []).length ? `買い物ができるお店は${shopZ.get(z).length}店です。` : ''}${(helmZ.get(z) || []).length ? `${helmZ.get(z).map(x => HELM_JA[x.type]).join('・')}ができます。` : ''}${(() => { const e = (weatherZ.get(z) || []).filter(([w, p]) => WEATHER_EL[w] && p >= 5); return e.length ? `属性の天候は${e.slice(0, 3).map(([w]) => wName(w)).join('・')}がよく出ます。` : ''; })()}</p>`;
     if (nb.length) h += `<h3>隣のエリア <span class="cnt">${nb.length}件</span></h3><ul class="chips">${nb.map(x => `<li>${zoneSet.has(x) ? `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>` : `<span>${esc(zname(x))}</span>`}</li>`).join('')}</ul>${k && worldRegs.has(k) ? `<p class="note"><a href="${BASE}maps/world.html#w-${k}">${esc((groups.get(k) || [, k])[1])}の${WORLD}</a>で、まわりのエリアとのつながりを見られます。</p>` : ''}`;
+    // 禁断の口・条件つきで行ける所（src/zoneway.json）
+    { const ws = ZWAY.flatMap(([a, b, na, nb2]) => a === z ? [[b, na]] : b === z ? [[a, nb2]] : []);
+      if (ws.length) h += `<h3>禁断の口・条件つきで行ける所 <span class="cnt">${ws.length}件</span></h3><ul class="zway">${ws.map(([x, n]) => `<li>${zoneSet.has(x) ? `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>` : esc(zname(x))}${n ? `：${esc(n)}` : ''}</li>`).join('')}</ul>`; }
     h += warpsOfZone(warps, z, BASE);
     // このエリアでできること（data/zones.lua の can_◯◯。エリアの一覧 zones.html と同じ元）
     { const zi = Z.get(z) || {};
