@@ -1322,6 +1322,8 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
         out[rel] = [fp, d];
         lastmod.set(u, d);
       }
+      const gone = Object.keys(prev).filter(k => !out[k]), lost = gone.filter(k => !fs.existsSync(path.join(SITE, k))); // 前回あって今回無いページを、黙って消さずに出す（2026-12-27）
+      if (gone.length) console.log(`前回からサイトマップを外れたページ ${gone.length}（うちページごと無い ${lost.length}）：${(lost.length ? lost : gone).slice(0, 20).join(' ')}`);
       fs.writeFileSync(path.join(SITE, 'lastmod.json'), JSON.stringify(out));
       fs.writeFileSync(path.join(ROOT, 'indexnow.json'), JSON.stringify(Object.keys(prev).length ? chg : [])); // 公開した後に src/indexnow.mjs が送る
       console.log('lastmod：今日変わったページ', changed, '/', lastmod.size);
