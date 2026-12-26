@@ -1,6 +1,6 @@
 // 装備の入手方法（FFXIclopedia・CC BY-SA 3.0 の「How to Obtain」。src/obtain.json・tools/obtain/fetch.mjs）を、日本語の名前に置き換えて出す
 // 見出し（入手の種類）は日本語に、地名・アイテム名・だいじなものは日本語の名前に（地名は地図へリンク）。説明の文は英語のまま。
-import { fixQuests } from './quest_fix.mjs';
+import { fixQuests, JA_FIX } from './quest_fix.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -224,7 +224,9 @@ export function makeObtain(ctx) {
   // 用語の辞書（12/24）：リンクの名前が英語のまま出ていた物を、手元のデータの日本語名で引く。先に入れた名前が勝つ
   // ①ジョブ（data/jobs.lua）②クエスト・ミッション（data/quests.json）③用語辞典で確かめた名前（src/ki_quest_ja.json）④状態・アビリティは下に書いた名前だけ（data/buffs.lua・job_abilities.lua）
   // 入れない物：地域・魔法・状態の名前と重なるクエスト名（Jeuno・Requiem・Fly High）、称号・魔法（モンスターやNPCの名前と重なる）。NPC・モンスターの名前は日本語名のデータが無いので英語のまま
-  const TERM = new Map(), NAMES = new Map(); {
+  // QLINK：名前 → クエスト・ミッションのページの場所（同じ名前が2つ以上ある物はリンクにしない）。MISJA：ミッションの名前（「Bastok Mission 9-2: …」を引く時に使う。2026-12-26）
+  const TERM = new Map(), NAMES = new Map(), QLINK = new Map(), MISJA = new Map(); let qLinkOn = false; {
+    const ql = (en, ja, href) => { const k = low(en), o = QLINK.get(k); QLINK.set(k, o && o.href !== href ? { ja: '', href: '' } : { ja, href }); };
     const put = (en, ja) => { const k = low(en); if (k && ja && !TERM.has(k)) TERM.set(k, ja); };
     const luaF = n => fs.existsSync(path.join(DATA, n)) ? [...readLua(path.join(DATA, n)).values()] : [];
     for (const j of luaF('jobs.lua')) if (j.id > 0 && j.en !== 'Monstrosity') put(j.en, j.ja);
@@ -232,15 +234,49 @@ export function makeObtain(ctx) {
     const qf = path.join(DATA, 'quests.json'); const Q = fs.existsSync(qf) ? fixQuests(JSON.parse(fs.readFileSync(qf, 'utf8'))) : {};
     const wqf = path.join(ROOT, 'src', 'quests_wiki.json'); if (fs.existsSync(wqf)) for (const g of JSON.parse(fs.readFileSync(wqf, 'utf8')).areas || []) for (const x of g.list || []) if (x.en && x.ja && /\s\S+\s/.test(x.en)) put(x.en, x.ja); // 外のウィキから足したクエスト（3語以上の名前だけ。2026-12-26）
     for (const k of ['quests', 'missions']) for (const g of Q[k] || []) for (const x of g.list || []) if (x.en && x.ja && !NOQ.has(low(x.en))) put(x.en, x.ja);
+    for (const g of Q.missions || []) for (const x of g.list || []) if (x.en && x.ja) { MISJA.set(low(x.en), x.ja); ql(x.en, x.ja, `mission/${g.key}.html#r-${encodeURIComponent(g.key + ':' + x.no)}`); }
+    const WQ = fs.existsSync(wqf) ? JSON.parse(fs.readFileSync(wqf, 'utf8')).areas || [] : [];
+    for (const g of [...(Q.quests || []), ...WQ]) for (const x of g.list || []) { const ja = x.ja || JA_FIX[g.key + '|' + x.en]; if (x.en && ja) ql(x.en, ja, `quest/${g.key}.html#r-${encodeURIComponent(g.key + ':' + x.en)}`); }
+    // 2語以下の名前のうち、入手方法の文でクエストとして出ている物（ほかの名前と重ならない事を見た物だけ。2026-12-26）
+    const W2 = new Set(['epiphany', 'unwavering resolve', 'coastal chaos', 'pond probing', 'unlisted qualities', 'further founts', 'courtesy crustacean', 'finding faults', 'mixed signals']);
+    for (const g of WQ) for (const x of g.list || []) { const ja = x.ja || JA_FIX[g.key + '|' + x.en]; if (x.en && ja && W2.has(low(x.en))) put(x.en, ja); }
     const kf = path.join(ROOT, 'src', 'ki_quest_ja.json'); if (fs.existsSync(kf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(kf, 'utf8')))) put(en, ja);
     // ⑤用語辞典で英語名が一致した名前（src/names_ja.json：バトルフィールド・ENM・アビセアのクエスト・公式イベントなど。12/24）
     const nf = path.join(ROOT, 'src', 'names_ja.json'); if (fs.existsSync(nf)) for (const [en, ja] of Object.entries(JSON.parse(fs.readFileSync(nf, 'utf8')))) if (en !== '_説明') { put(en, ja); NAMES.set(low(en), ja); }
+    // バトルフィールド・ENM・上位BFの名前（サイトのBFのページと同じ表。2026-12-26）
+    for (const n of ['sealbf', 'enm', 'isnm', 'hightier']) for (const d of ['src', 'data']) { const bf = path.join(ROOT, d, n + '.json'); if (!fs.existsSync(bf)) continue;
+      const walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (typeof v.en === 'string' && typeof v.ja === 'string' && v.ja) { if (n === 'hightier') put('★' + v.en, '★' + v.ja); else put(v.en, v.ja); } Object.values(v).forEach(walk); } }; walk(JSON.parse(fs.readFileSync(bf, 'utf8'))); }
     const pick = (n, names) => { for (const b of luaF(n)) if (b.en && names.includes(low(b.en))) put(b.en, b.ja); };
     pick('buffs.lua', ['signet', 'sanction', 'sigil', 'ionis', 'allied tags']); pick('job_abilities.lua', ['scavenge']); // ぬすむ・ぶんどるは「Despoiled」のように語尾が付く文があるので入れない
     // サイトのほかの所と同じ言い方（モグハウス・ゴブリンの不思議箱＝src/gobbie.mjs・楽な相手＝訳の文）
     put('Mog House', 'モグハウス'); put('Gobbie Mystery Box', 'ゴブリンの不思議箱'); put('Easy Prey', '楽な相手');
   }
   const MISS = new Map(); if (process.env.OBT_MISS) process.on('exit', () => fs.writeFileSync(process.env.OBT_MISS, [...MISS].sort((x, y) => y[1] - x[1]).map(x => x[1] + '\t' + x[0]).join('\n')));
+  // 日本語名を、クエスト・ミッションのページへのリンクで出す（品のページの入手方法だけ。日本語名が違う物はリンクにしない。2026-12-26）
+  const qA = (en, ja) => { const q = qLinkOn && QLINK.get(low(en)); return q && q.href && q.ja === ja ? `<a href="${BASE}${q.href}">${esc(ja)}</a>` : esc(ja); };
+  // 見せる文字に国や番号が付いたミッション名、★の付いた名前、ウィキだけの呼び名（2026-12-26）
+  const MIS_JA = { "san d'oria": 'サンドリア', bastok: 'バストゥーク', windurst: 'ウィンダス', zilart: 'ジラート', promathia: 'プロマシア', 'aht urhgan': 'アトルガン' };
+  const qText = (t, text) => {
+    const x = (text || t).trim(), tl = low(t);
+    let m = /^(san d'oria|bastok|windurst|zilart|promathia|aht urhgan) mission ([\d-]+)(?::| -) (.+)$/i.exec(x), no = m && m[2], nm = m && m[3], c = m && m[1];
+    if (!m && (m = /^(.+) \((san d'oria|bastok|windurst|zilart|promathia|aht urhgan) mission ([\d-]+)\)$/i.exec(x))) { nm = m[1]; c = m[2]; no = m[3]; }
+    if (m && MISJA.has(low(nm))) return esc(MIS_JA[low(c)] + 'ミッション' + no) + '「' + qA(nm, MISJA.get(low(nm))) + '」';
+    if ((m = /^wotg\d+: (.+)$/i.exec(x)) && MISJA.has(low(m[1]))) return qA(m[1], MISJA.get(low(m[1])));
+    if (/^★/.test(t) && low('★' + x) === tl && (LINK_JA[tl] || TERM.get(tl))) return esc((LINK_JA[tl] || TERM.get(tl)).replace(/^★/, ''));
+    if ((m = /^(.+) \(bcnm\)$/i.exec(t)) && low(m[1]) === low(x) && TERM.has(low(x))) return esc(TERM.get(low(x)));
+    if (/^mine shaft$/i.test(t) && zget(x)) return zoneHtml(x);
+    if (tl === "it's raining mannequins!") return linkHtml("It's Raining Mannequins"); // 用語辞典 7101
+    m = /^a chocobo riding game \((san d'oria|kazham)\)$/i.exec(t); if (m) return esc('迷子のチョコボ（' + (low(m[1]) === 'kazham' ? 'カザム' : 'サンドリア') + '）'); // 用語辞典 8098（三国とカザムの乗り場で受ける、同じクエスト）
+    if (tl === 'slip sliding away') return linkHtml("Slip Slidin' Away"); // 用語辞典 22891。報酬の型紙が同じ
+    if ((m = /^:([^:]+)$/.exec(t)) && low(m[1]) === low(x) && TERM.has(low(x))) return qA(x, TERM.get(low(x))); // [[:The Art of War|…]]
+    if (tl === 'over capacity') return esc('もっと絆パワーですわ！'); // 用語辞典 37157
+    if (tl === 'the voracious resurgence') return esc('蝕世のエンブリオ'); // 用語辞典 37995
+    if (tl === "pirate's chart (quest)") return esc('海賊の海図（クエスト）'); // 用語辞典 1346
+    if (tl === "brigand's chart (quest)") return esc('山師の海図（クエスト）'); // 用語辞典 1345
+    m = /^beastmen treasure \((elshimo lowlands|elshimo uplands|kuzotz) region\)$/i.exec(t); // 用語辞典 7048
+    if (m && low(x) === tl) return esc('獣人財宝（' + { 'elshimo lowlands': 'エルシモ低地', 'elshimo uplands': 'エルシモ高地', kuzotz: 'クゾッツ' }[low(m[1])] + '）');
+    return '';
+  };
   const linkHtml = (target, text) => {
     // 属性・耐性・連携・天候（elPre が付けた印と、ウィキの [[Fire (Element)|Fire]]・[[Darkness (Skillchain)|Darkness]]・[[Darkness|Dark]]。12/24）
     const em = /^(fire|ice|wind|earth|lightning|thunder|water|light|dark|darkness) \((element|resist|skillchain|weather)\)$/i.exec(String(target).replace(/_/g, ' ').trim());
@@ -288,11 +324,12 @@ export function makeObtain(ctx) {
     // 「[[Kindred Spirits II|★Kindred Spirits]]」のように、見せる文字の方が★の部屋名の物は、見せる文字で引く（12/5）
     const lt = text && /^★/.test(text.trim()) && LINK_JA[low(text.trim())]; if (lt) return esc(lt);
     // ここまでで引けなかった名前を、手元の日本語名の表で引く（12/24。ジョブ・クエスト・ミッション・状態・アビリティ。見せる文字が名前そのものの時だけ）
-    if (!text || low(text) === low(t)) { const tj = TERM.get(low(t)); if (tj) return esc(tj); }
+    if (!text || low(text) === low(t)) { const tj = TERM.get(low(t)); if (tj) return qA(t, tj); }
+    { const r = qText(t, text); if (r) return r; }
     if (text && low(text.trim()) !== low(t)) { const tx = text.trim(), a = low(t), b = low(tx);
       if (a.startsWith(b + '/') || a.replace(/#/g, '') === b.replace(/#/g, '') || (b === 'legion' && a === 'maquette abdhaljs-legion')) { const r = linkHtml(tx); if (r !== esc(tx) && r !== esc(tx.replace(/#.*$/, '').trim())) return r; } }
     if (text && NAMES.has(low(text.trim()))) return esc(NAMES.get(low(text.trim())));
-    { const pm = !text && /^(.+?) \((?:[a-z' ]*mission [\d-]+|san d'oria|bastok|windurst|ksnm|bcnm|enm|quest|battlefield)\)$/i.exec(t); const pj = pm && TERM.get(low(pm[1])); if (pj) return esc(pj); }
+    { const pm = !text && /^(.+?) \((?:[a-z' ]*mission [\d-]+|san d'oria|bastok|windurst|ksnm|bcnm|enm|quest|battlefield)\)$/i.exec(t); const pj = pm && TERM.get(low(pm[1])); if (pj) return qA(pm[1], pj); }
     if (process.env.OBT_MISS) { const mk = (text || t).trim(); MISS.set(mk, (MISS.get(mk) || 0) + 1); } // 訳の引けなかったリンクの名前を数える（OBT_MISS=出力先のファイル。12/24）
     return esc(text || t);
   };
@@ -427,7 +464,8 @@ export function makeObtain(ctx) {
     }
     return out;
   };
-  const html = (id, hasOwn) => {
+  const html = (id, hasOwn) => { qLinkOn = true; try { return html0(id, hasOwn); } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
+  const html0 = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return '';
     const body = secs.map(([hd, ls]) => {
       if (NOT_OBTAIN.test(hd.trim())) return '';
