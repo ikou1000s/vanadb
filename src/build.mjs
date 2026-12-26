@@ -204,7 +204,7 @@ const CRAFT_RANK_JA = ['素人', '見習', '徒弟', '下級職人', '名取', '
 const mapZs = new Set(fs.existsSync(path.join(ROOT, 'src', 'maps.json')) ? JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]) : []);
 const shopsM = mergedShops(DATA, items), helmM = mergedHelm(DATA, items);
 console.log('お店', shopsM.stats, 'HELM', helmM.stats);
-for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (s.region ? s.note.replace(/（.*$/, '') : s.guild || s.stock ? s.note : '') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
+for (const s of shopsM.shops) for (const [id, p, r, w, lb] of s.items) { if (!shopOf.has(id)) shopOf.set(id, []); shopOf.get(id).push([s.npc, s.z, p, s.nation ? r : 0, (s.note || '').replace(/（([^（）]*)）$/, '：$1') + (s.guild && r && CRAFT_RANK_JA[r] ? '・' + CRAFT_RANK_JA[r] + 'から' : ''), !!w, lb || '']); }
 // HELM で取れる物（data/helm.json・src/fetch_helm.mjs）：アイテム番号 → [[種類, エリア番号], ...]
 const HELM_JA = { HARVESTING: '収穫', EXCAVATION: '発掘', LOGGING: '伐採', MINING: '採掘', CLAMMING: '潮干狩り' };
 const HELM_TOOL = { HARVESTING: [1020, '草刈鎌'], EXCAVATION: [605, 'つるはし'], LOGGING: [1021, 'まさかり'], MINING: [605, 'つるはし'], CLAMMING: [0, '潮干狩りセット（だいじなもの）'] };
@@ -248,12 +248,22 @@ const acqHtml = id => {
   return h;
 };
 // 検索結果の説明文（meta description）用の、入手方法の短い要約（例「入手：お店（120ギル〜・3店）・Goblin Thugほか5種のドロップ。」）
+// 店の条件を短く（2026-12-26：一覧の一言と説明文で条件が落ち、誰でも買えるように見えていた）。条件が無ければ ''
+const shopCond = x => x[3] ? '国の順位' + x[3] + '位' + (x[3] > 1 ? 'まで' : 'の時だけ') : /ヴァレリアーノ一座/.test(x[4]) ? '国の順位1位の時だけ' : /支配している時だけ/.test(x[4]) ? '自国がその地方を支配している時だけ' : /会員だけ/.test(x[4]) ? '天晶堂の会員だけ' : /からくり士Lv30以上/.test(x[4]) ? 'からくり士Lv30以上' : (/・([^・]+から)$/.exec(x[4]) || [])[1] ? '合成の位が' + /・([^・]+から)$/.exec(x[4])[1] : '';
+const shopShort = shops => { const free = shops.filter(x => !shopCond(x)), g = (free.some(x => x[2]) ? free : shops).map(x => x[2]).filter(Boolean), lb = g.length ? '' : (shops.find(x => x[6]) || [])[6] || '';
+  const cs = free.length ? [] : [...new Set(shops.map(shopCond))];
+  return 'お店（' + (g.length ? Math.min(...g).toLocaleString() + 'ギル〜・' : lb ? String(lb).trim() + '・' : '') + shops.length + '店' + (cs.length === 1 ? '・' + cs[0] : cs.length ? '・どの店も条件あり' : '') + '）'; };
+// 外のウィキの見出しに、終わった物・催しの間だけの印を付ける。その見出しの中身が全部そうの時だけ
+let _obp = null; const obtPlain = () => _obp || (_obp = makeObtain({ ROOT, DATA, items, esc, BASE, hasPage: () => false, mapZs })); // 文を読むだけ用（ページの有無が決まる前から使える）
+const obKinds = id => { const ks = obt().kinds(id); if (!ks.length) return ks; const secs = obtPlain().html(id, false).split('<h4>').slice(1).map(x => { const [h, b] = x.split('</h4>'); return [h.replace(/<[^>]+>/g, ''), [...String(b).matchAll(/<li>(.*?)<\/li>/gs)].map(m => m[1].replace(/<[^>]+>/g, '')).filter(t => !/^値段：/.test(t))]; });
+  return ks.map(k => { const ls = secs.filter(([h]) => h === k || h.startsWith(k + '（')).flatMap(([h, l]) => l.map(t => h.slice(k.length) + t)); if (!ls.length) return k; const all = re => ls.every(t => re.test(t));
+    return all(/GM専用/) ? 'プレイヤーは手に入らない' : all(/から後は手に入らない|GM専用|\d{4}年に終了/) ? k + '（今は手に入らない）' : all(/の間だけ/) ? k + '（催しの間だけ）' : k; }); };
 const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落とすモンスターのエリア名も出す
   const p = [];
   { const os = officialShort(id, ROOT, (items.get(id) || {}).ja); if (os) p.push(os); }
   if (orvailShort(id, items.get(id))) p.push(orvailShort(id, items.get(id)));
   const shops = shopOf.get(id) || [];
-  if (shops.length) { const g = shops.map(x => x[2]).filter(Boolean); p.push('お店（' + (g.length ? Math.min(...g).toLocaleString() + 'ギル〜・' : '') + shops.length + '店）'); }
+  if (shops.length) p.push(shopShort(shops));
   const qs = rewardOf.get(id) || [];
   if (qs.length) p.push('クエスト「' + qs[0][2] + '」' + (qs.length > 1 ? 'ほか' + (qs.length - 1) + '件' : '') + 'の報酬');
   const ms = [...new Set((mobsData.drops[id] || []).map(([m]) => mobName(m)))];
@@ -272,7 +282,7 @@ const acqText = (id, zone) => { // zone：一覧の一言の時だけ、落と�
 // 中身は検索用の要約（acqText）と同じ。無ければ外のウィキの見出し（コンテンツ名など）を3つまで。合成で作れる物は「合成」も
 const acqShort = (id, craft) => {
   const t = acqText(id, true).replace(/^入手：|。$/g, '');
-  const k = t ? [] : obt().kinds(id).slice(0, 3);
+  const k = t ? [] : obKinds(id).slice(0, 3);
   const p = [t, ...k, craft ? '合成' : ''].filter(Boolean);
   return p.length ? `<small class="acq1"><b>入手</b>${esc(p.join('・'))}</small>` : '';
 };
@@ -633,7 +643,7 @@ function writeItemPages() {
     const tbl = list => `<div class="tbl">${tableHead}${list.map(o => rowHtml(o).replace('<div class="r"', `<div class="r${mark(o)}"`)).join('')}</div>`;
     const descText = `${it.ja}（${kind}・Lv${it.level}${it.item_level ? '・IL' + it.item_level : ''}${titleTag.has(id) ? `・No.${id}` : ''}）の性能・装備できるジョブ・${recs.length ? '合成レシピ・' : ''}${variants.length > 1 ? '段階違い・' : ''}${sameLook.length > 1 ? '見た目が同じ装備・' : ''}性能が近い装備。` + text.replace(/\n/g, ' ').slice(0, 70);
     // 入手方法の要約（お店・クエスト・ドロップ等）を末尾に足し、160字で切る
-    const acqT = acqText(id) || (obt().kinds(id).length ? '入手：' + obt().kinds(id).slice(0, 3).join('・') + '。' : '');
+    const acqT = acqText(id) || (obt().kinds(id).length ? '入手：' + obKinds(id).slice(0, 3).join('・') + '。' : '');
     const descTextC = [...(descText + (acqT ? ' ' + acqT : ''))].slice(0, 160).join('');
     const html = head(`${it.ja}${titleTag.has(id) ? `（${titleTag.get(id)}）` : ''}｜${kind}の性能${acqT || recs.length || absol.html(id) || synOf.has(id) || SX().toHtml(id) ? 'と入手方法' : ''}｜${SITE_SHORT}`, descTextC, `${ORIGIN}/item/${id}.html`)
       + `<main class="item"><p class="crumb"><a href="${BASE}">トップ</a> › ${cat ? `<a href="${BASE}list/${cat[0]}.html">${esc(cat[1])}の一覧</a>` : esc(slot)} › ${esc(it.ja)}</p>
