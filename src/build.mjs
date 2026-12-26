@@ -162,9 +162,9 @@ const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '�
 // 敵の名前の後ろに付く、データの中だけの印（ジョブ・past＝過去のエリア・エリアの略号・番号）を外す。アークエンジェルの2文字（EV・GK など）は区別に要るので残す（2026-12-25 に past・略号・番号も外すようにした）
 // 最後に、元のデータで落ちている「'」を戻す（Zadha → Za'Dha。src/mob_apos.json・2026-12-25）
 const APOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_apos.json'), 'utf8'));
-const mobName = n => { n = mobBase(n); return APOS[n] || n.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); }; // 海（アル・タユなど）の敵は決まった形（Om'hpemde など・BG-Wikiで確認・12/26）
+const mobName = n => { n = mobBase(n); return APOS[n] || n.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); }; // 海（アル・タユなど）の敵は決まった形（Om'hpemde・Eo'aern・Aw'aern など・FFXIclopedia の記事名・12/26）
 const mobBase = n => { if (/^Ark Angel /.test(n)) return n; for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
-// 元データの「Indoor aern」は、フ・ゾイの王宮（34）＝Eo'aern、ル・メトの園（35）＝Aw'aern（BG-Wikiの各エリアのページ・12/26）
+// 元データの「Indoor aern」は、フ・ゾイの王宮（34）＝Eo'aern、ル・メトの園（35）＝Aw'aern（FFXIclopedia の Eo'aern・Aw'aern・12/26）
 { const AE = { 34: 'Eoaern', 35: 'Awaern' }, fx = (v, z) => { if (AE[z] && /^Indoor aern\b/.test(v[0])) v[0] = v[0].replace('Indoor aern', AE[z]); };
   for (const t of ['drops', 'steal']) for (const l of Object.values(mobsData[t] || {})) for (const v of l) fx(v, v[1]);
   for (const zs of Object.values(mobsData.fams || {})) for (const [z, l] of Object.entries(zs)) for (const v of l) fx(v, z); }
@@ -404,7 +404,7 @@ const WEAPON_CATS = [
   W('wind', '管楽器', rangeW('管楽器')), W('string', '弦楽器', rangeW('弦楽器')), W('handbell', '風水鈴', rangeW('風水鈴')), W('fishing', '釣り竿', rangeW('釣り')),
   W('ammo', '矢弾', e => e.it.slots === 8), W('grip', 'グリップ', e => e.it.category === 'Weapon' && e.it.slots === 2),
 ];
-// 見た目の固定（ロックスタイル）の一言。武器は、今装備している物と同じ種類の時だけ変わる（BG-Wiki の Style Lock・12/26）。遠隔武器・楽器・釣り竿は、変わるか確かめられる資料が無いので何も書かない
+// 見た目の固定（ロックスタイル）の一言。武器は、今装備している物と同じ種類の時だけ変わる（FF11用語辞典 32930「ロックスタイル」・12/26）。遠隔武器・楽器・釣り竿は、変わるか確かめられる資料が無いので何も書かない
 const RANGED_CATS = new Set(['archery', 'marksmanship', 'throwing', 'wind', 'string', 'handbell', 'fishing']);
 const lookUse = c => !c ? '' : RANGED_CATS.has(c[0]) ? '' : WEAPON_CATS.some(w => w[0] === c[0]) ? '見た目の固定（ロックスタイル）は、今装備している物と同じ種類の武器の時だけ変わります。' : '見た目の固定（ロックスタイル）選びに。';
 const ALL_CATS = [...ARMOR_CATS.map(c => [...c, 'armor']), ...WEAPON_CATS.map(c => [...c, 'weapon'])];
@@ -1109,6 +1109,7 @@ fs.writeFileSync(path.join(SITE, 'about.html'), head(`このサイトについ�
 <li>ミッションの進め方（行く場所・座標・相手）、モグガーデンとモンスター飼育の内容、オーグメントの値の一部（元データに値が無い首の装備やジョブマント・Nolanで強化する免罪装備・Oboro製ジョブ専用装備・スカームの武器と防具・七宝で付ける七支公の装備・リンバスの免罪防具とアウゲー武器・醴泉島の装備・アルビオン・スカームの装備・シニスターレインの報酬・幻光結晶のジョブのマント・レリック装束+2・リンバスの装備・メイジャンの試練の武器・追加シナリオの防具・「とある契約」の武器など、値が違った所）：<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>。転載・改変・引用が自由な文章として公開されている物で、この部分も同じ条件で使えます。</li>
 <li>テキストコマンドの説明：公式のゲームマニュアルを手本に、自分の言葉で書いています。用語の説明の一部は FF11用語辞典を確かめて書き、ページに出典を付けています。NMの名前のカタカナの読みも、FF11用語辞典の記事名の読みからです。</li>
 <li>各ページの「くわしく見る」の外のサイト（FF11用語辞典・BG Wiki・FFXIAH）は、リンクだけで記事の中身は取り込んでいません（FF11用語辞典は、上に書いたオーグメントの値などを除く）。</li>
+<li><a href="https://www.bg-wiki.com/" rel="noopener" target="_blank">BG Wiki</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-NC-SA 3.0</a>）は、ほかの資料で得た数字が合っているかの照合とリンクにだけ使い、文・表・一覧は写していません（例外は、短勁の防御無視のTP2000の値1つです）。</li>
 </ul>
 <details><summary>名前・性能の文のデータのライセンス（BSD 3-Clause）</summary><pre style="white-space:pre-wrap;font-size:.8em">Copyright © 2014 Windower Team
 All rights reserved.

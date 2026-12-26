@@ -1,6 +1,6 @@
 // オートマトンのウェポンスキルの一覧（items/automaton-ws.html・2026-12-25・Addness fc1958b6）
 // スキル・距離は data/automaton.json、名前と連携属性は data/monster_abilities.lua、連携の計算は wspages.mjs の pair（ブログの記事164と同じ順）。
-// 下の表（マニューバ・回数・TP・修正・追加効果）は手で書いた物：BG-Wiki の技ごとのページと、FFXIclopedia の「Automaton Weapon Skills」を読み比べた（2026-12-25）。
+// 下の表（マニューバ・回数・TP・修正・追加効果）は手で書いた物：有志の公開データ（LandSandBoat の automaton/*.lua のアドゥリン以後の値）・FF11用語辞典（マジックモーター 14821・カニバルブレード 9942・ストリングシュレッダー 23812）・FFXIclopedia「Automaton Weapon Skills」（2026-12-26。BG-Wiki は照合だけ）。
 // マニューバは12技とも2つの資料が一致。回数はストリングシュレッダーだけ違う（3回と2回）。n＝回数、t＝TPで変わる物、v＝TP1000/2000/3000の値、m＝修正、x＝追加効果など
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +12,7 @@ const W = {
   2301: { e: '光', n: '1', t: 'ダメージ', v: ['1.5倍', '1.75倍', '2.5倍'], m: 'オートマトンの減っているHP', x: 'オートマトンのHPが減っているほど、ダメージが大きい', sc: ['核熱'] },
   1940: { e: '火', n: '1', t: 'ダメージ', v: ['6.0倍', '8.5倍', '11.0倍'], m: 'STR50%' },
   1941: { e: '雷', n: '2', t: '命中', v: ['+0', '+50', '+100'], m: 'STR30%・DEX30%' },
-  2065: { e: '闇', n: '1', t: 'ダメージ', v: ['16.0倍', '23.5倍', '31.5倍'], m: 'MND100%', x: '与えたダメージの分、HPを吸収する。敵の防御と回避を無視する' },
+  2065: { e: '闇', n: '1', t: 'ダメージ', v: ['16.0倍', '23.5倍', '31.0倍'], m: 'MND100%', x: '与えたダメージの分、HPを吸収する。敵の防御と回避を無視する' },
   2299: { e: '光', n: '3', t: '', v: ['2.66倍', '2.66倍', '2.66倍'], m: 'VIT60%', x: 'スタン。アンデッドにはダメージが大きい' },
   2743: { e: '雷', n: '3（資料によっては2）', t: 'クリティカルの確率', v: ['+20%', '+40%', '+70%'], m: 'VIT50%' },
   1942: { e: '火', n: '1', t: 'ダメージ', v: ['7.0倍', '10.0倍', '13.0倍'], m: 'DEX60%' },
@@ -38,7 +38,7 @@ export function writeAutoWs({ DATA, A, SC_JA, myWs, iname, head, foot, esc, BASE
 ${G.map((g, i) => `<h2 id="f${i}">${fn(g)}</h2><div class="tbl simple2"><div class="r h"><div class="c-n">技（マニューバ）</div><div class="c-fx">中身</div></div>${g.ids.map(id => { const w = W[id], m = mab.get(id), lvv = d.skills[id][0]; return `<div class="r"><div class="c-n"><b>${esc(m.ja)}</b>（${w.e}）<small>${esc(m.en)}</small></div><div class="c-fx">${sk(g)}スキル ${lvv ? `${lvv}以上` : '最初から'}　連携 ${pr(m).map(chip).join(' ')}<br>${w.n}回攻撃・修正 ${w.m}<br>${w.t ? `TPで${w.t}が変わる：${w.v.join('／')}（1000／2000／3000）` : `ダメージ ${w.v[0]}（TPで変わらない）`}${w.x ? `<br>${w.x}` : ''}</div></div>`; }).join('')}</div>`).join('')}
 <h2 id="sc">マスターの格闘WSとつながる連携</h2><p>光・闇と、核熱・分解・湾曲・重力になる組み合わせだけです。からくり士が使える格闘WSで計算しました（マルカラは、ヴァルガプルニカワを装備した時の技です）。</p>
 ${G.map(g => `<h3>${fn(g)}</h3><div class="tbl simple2"><div class="r h"><div class="c-n">オートマトンの技</div><div class="c-fx">つながるマスターの技</div></div>${g.ids.map(id => `<div class="r"><div class="c-n">${esc(mab.get(id).ja)}</div><div class="c-fx"><small>マスターが先</small>${chains(myWs, id, true)}<small>オートマトンが先</small>${chains(myWs, id, false)}</div></div>`).join('')}</div>`).join('')}
-<p class="note">スキルと連携の属性は、有志が公開しているデータの値です。マニューバ・回数・TP・修正は外のウィキ（<a href="https://www.bg-wiki.com/ffxi/Category:Automaton" rel="noopener" target="_blank">BG-Wiki</a>と、<a href="https://ffxiclopedia.fandom.com/wiki/Automaton_Weapon_Skills" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。数値は参考です。</p>
+<p class="note">スキルと連携の属性は、有志が公開しているデータの値です。回数・TP・修正も同じデータと、<a href="https://wiki.ffo.jp/html/14821.html" rel="noopener" target="_blank">FF11用語辞典</a>から。マニューバは外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Automaton_Weapon_Skills" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から。数値は参考です。</p>
 <p class="same"><a href="${BASE}items/automaton-effect.html">アタッチメントの効果の一覧</a><a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a><a href="${BASE}mb.html">連携とマジックバーストの早見表</a><a href="${BASE}job/pup.html">からくり士</a></p></main>` + foot);
   return all.length;
 }

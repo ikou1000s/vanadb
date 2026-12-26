@@ -133,7 +133,7 @@ for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
   // out.wsStat[id] = { m: [[能力, 下, 上]], f: [fTP×3], c/a/k: [クリティカル/命中/攻撃力×3], d: 効果時間がTPで変わる, h: [回復×3] }
   // 2026-12-03 ボス「TPで変わらないと書いてるが基本全部変わる」で足した：ig 防御無視の割合×3、pr 追加効果の確率%×3、am アフターマス、
   // en 敵対心、dr 吸収量、r 範囲（1＝TPで広がる・2＝範囲攻撃だが広がるかの資料なし）
-  // 範囲がTPで広がるのは BG-Wiki に "Radius varies with TP" とある物（2026-12-03 確認。LSBは半径を固定で持つ）
+  // 範囲がTPで広がるのは FF11用語辞典に「TP:攻撃範囲修正」、FFXIclopedia に「radius varies with TP」とある物（2026-12-26 確認。LSBは半径を固定で持つ）
   const RADIUS_TP = new Set(['spinning_attack', 'circle_blade', 'fell_cleave', 'spinning_scythe']);
   const num = s => { s = s.trim(); if (/^-?[\d.]+$/.test(s)) return [Number(s), Number(s)];
     let m = s.match(/^(-?[\d.]+)\s*\+\s*\(?\s*player:getMerit\([^)]*\)\s*\*\s*([\d.]+)\s*\)?$/); if (m) return [Number(m[1]) + Number(m[2]), Number(m[1]) + 5 * Number(m[2])];
@@ -242,7 +242,7 @@ for (const k in out.abch) out.abch[k].sort((a, b) => a[1] - b[1]);
       out.traits.push([tid, job, lv, rank, merit]);
     }
   }
-  // トゥルーショット（104）は元の表に無いので足す（BG-Wiki「True Shot」・2026-12-25）：狩人78・88・98、コルセア85・95
+  // トゥルーショット（104）は元の表に無いので足す（FF11用語辞典 20222・FFXIclopedia「True Shot」・2026-12-26）：狩人78・88・98、コルセア85・95
   if (!out.traits.some(t => t[0] === 104)) for (const [j, ...l] of [[11, 78, 88, 98], [17, 85, 95]]) l.forEach((lv, i) => out.traits.push([104, j, lv, i + 1, 0]));
   if (out.traits.length < 300) throw new Error('ジョブ特性が少なすぎる ' + out.traits.length);
 }

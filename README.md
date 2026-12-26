@@ -56,7 +56,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 | [FFXIclopedia](https://ffxiclopedia.fandom.com/) | CC BY-SA 3.0 | ※印の入手方法・オデシー・モンスター飼育（照合と、思い出で店に並ぶ品）・Nolan・ユニティ・Oboro・Benjamien・Heemo-Weemo・錬成で強化する装備とジョブピアスのオーグメント（src/augwiki.json・tools/augwiki/）・錬成・一部NM（src/wiki_nms.json）・クエストの補足・シナジー・釣り | src/wikiacq.mjs・wikisynth.mjs・fetch_synergy.mjs ほか |
 | [FF11用語辞典](https://wiki.ffo.jp/) | 転載・改変・引用は自由（載せた文も同じ扱いにする） | オーグメントの値の一部（Nolanの免罪装備101品＝src/augnolan.json、スカーム・Oboro製ジョブ専用装備・七宝＝src/augsets.json（tools/augwiki/sets.mjs）、首48品＝tools/augwiki/ffo_necks.json、ジョブマント22品＝src/augcape.json、醴泉島の装備39品＝src/augoseem.json（tools/augwiki/fetch_oseem.mjs）、シニスターレイン36品とジョブのマント22品＝src/augffo.json（tools/augwiki/sr_jse.mjs）、モグガーデンとモンスター飼育＝tools/moggarden/、錬成の一覧＝tools/augwiki/ffo_syn.json、エアリキッドの5品＝tools/augwiki/extract.mjs、食い違いの直し）。自動取得は search.cgi と wiki.cgi を使わず、記事は1秒に1回・同時接続なし（https://wiki.ffo.jp/crawler.html） | tools/augwiki/ |
 | 公式ゲームマニュアル（PlayOnline） | 取り込まない（手本） | テキストコマンドの説明は自分の言葉で書く | src/commands.mjs |
-| FF11用語辞典（wiki.ffo.jp）・BG Wiki・FFXIAH | 取り込まない（リンクだけ） | 「くわしく見る」のリンク。用語辞典は説明を書く時の確かめと出典表示だけ | — |
+| [BG Wiki](https://www.bg-wiki.com/) | CC BY-NC-SA 3.0（営利不可。公式の BGWiki:Copyrights で 2026-12-26 確認） | 照合とリンクだけ。ほかの資料で得た数字が合っているかの照合にだけ使う。文・表・一覧は写さない。BG Wiki だけが元の値は載せない（残り：短勁の防御無視のTP2000の1つ＝src/ws_tp.json） | 取り込まない |
+| FF11用語辞典（wiki.ffo.jp）・FFXIAH | 取り込まない（リンクだけ） | 「くわしく見る」のリンク。用語辞典は説明を書く時の確かめと出典表示だけ | — |
 
 - サイトの本文では出どころの名前を出さず「有志が公開しているデータ」と書く（ブログと同じ・ノウハウ帳 ee4c4b3d 6節）。BSD の著作権表示は記事側の折りたたみで残す。
 - 新しい出どころを足す時は、この表とサイトの about.html#sources に1行足してから公開する。
@@ -268,7 +269,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## 青魔法の「覚えられる敵」（src/blue_acq.json・2026-12-25〜・Addness fc1958b6）
 
 - 元データから「同じ名前の技を使うモンスター」を出せない33種だけ。`node tools/blueacq/make.mjs`（組み立ての後・2秒・手で回す）。敵とエリアの225組のうち170組は data/mobs.json とも一致。条件つきの注記は src/more.mjs の BLUEN。
-- FFXIclopedia に表が無い4種（N.メディテイト・T.アップヒーヴ・A.ライベーション・クルエルジョーク）は、BG-Wiki で確かめて make.mjs に手で書いた（18組中14組が data/mobs.json と一致）。
+- FFXIclopedia に表が無い4種（N.メディテイト・T.アップヒーヴ・A.ライベーション・クルエルジョーク）は、FF11用語辞典と FFXIclopedia と data/mobs.json で確かめて make.mjs に手で書いた（2026-12-26 確かめ直し）。
 
 ## 品のページの錬成（src/synergyuse.mjs・2026-12-25〜・Addness fc1958b6）
 
@@ -307,7 +308,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - `node tools/vague/make.mjs <控えの置き場所> --show`（約20秒・手で回す）。対象は「二刀流効果アップ」など20種類・301品。元データ・外のウィキ・FF11用語辞典の3つのうち、2つ以上が同じ数字の146品だけ載せる。元データと外のウィキだけだと4割ほど食い違う。
 - 用語辞典の記事は tools/missions/ffo_get.mjs で取る（1秒に1回・同時に読まない。約4分）。辞典は +1・+2 を1つの記事にまとめているので、段違いのある品は「ウィキ＝辞典」だけでは決めない。
-- **12/26に54品を手で足した**（BG-Wiki を4つ目の出どころにした。根拠：家PC _work/vague-20261226/evidence.md）。make.mjs は src/vague_fx.json を直に上書きするので、流し直す時は控えを取り、足した分を戻す。
+- **12/26に54品を手で足した**（元は公開データ・FFXIclopedia・用語辞典のどれか。BG-Wiki は照合だけ。根拠：家PC _work/vague-20261226/evidence.md）。make.mjs は src/vague_fx.json を直に上書きするので、流し直す時は控えを取り、足した分を戻す。
 - set.html（装備一式の合計）にも足している（vague.mjs の SUM・vagueSum）。効果の種類を増やす時は SUM にも1行。条件付きの品を足す時は、合計に入れないこと。
 - 残りは「値をまだ確かめていない装備」として名前だけ出す。食い違い64件の値は同じ所の hold.json。「魔法クリティカルヒットダメージアップ」は、中身が%でなく「魔法クリティカルの時に魔攻+N相当」なので、値を「5（魔攻に換算）」と書く（6品。エボンサボは資料が弱いので載せない）。種類を足す時は make.mjs の K と NEAR、vague.mjs の KS。
 
@@ -318,14 +319,14 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - src/instincts.mjs。「◯◯の知識」の品の説明文から、効果とコストを組み立ての時に読む。欲しい効果ごとの上位は WANT に1行足すと増える。
 
 ## オートマトンのウェポンスキル（items/automaton-ws.html・src/autows.mjs・2026-12-25〜・Addness fc1958b6）
-- スキル・連携の属性・マスターの格闘WSとの連携は、組み立てのたびに元データから計算。マニューバ・回数・TP・修正は手で書いた表 W（BG-Wiki と FFXIclopedia を読み比べ）。技が増えると組み立てが止まるので、W に1行足す。
+- スキル・連携の属性・マスターの格闘WSとの連携は、組み立てのたびに元データから計算。マニューバ・回数・TP・修正は手で書いた表 W（公開データ・FF11用語辞典・FFXIclopedia。2026-12-26 確かめ直し）。技が増えると組み立てが止まるので、W に1行足す。
 
 ## 外の一覧との件数の照らし合わせ（2026-12-25）
 - 青魔法・フェイス・マウント・白黒魔法・忍術・風水・WS・頭と両手の装備を、BG-Wiki と FFXIclopedia の分類の一覧と名前で突き合わせた。抜けは無し（見つかった差はオートマトンの技の一覧が無いことだけ → 上のページ）。
 - vague.html に「レジスト◯◯効果アップ」「◯◯キラー効果アップ」などを足す案は見送り：2つの資料で数字が合ったのは362品中21だけ。
 
 ## 揃える効果（コンビネーション）の値（src/setfx.mjs・src/setfx.json・2026-12-25〜）
-- 装備のページの「揃えると付く効果」と、setbonus.html の「2つで〜5つで」。組と値の元は有志の公開データ（LSB の gear_sets）。値は用語辞典「コンビネーション/一覧」・BG-Wiki・FFXIclopedia と照らし、1つだけの物は ※、食い違う物は文で書く。資料の無い組（ルーワ・ンザメ・ネロ・レイレス・スレート）は数字を出さない（分かったら setfx.mjs の NV に足す）
+- 装備のページの「揃えると付く効果」と、setbonus.html の「2つで〜5つで」。組と値の元は有志の公開データ（LSB の gear_sets）。値は用語辞典「コンビネーション/一覧」・FFXIclopedia と照らし（BG-Wiki は照合だけ）、1つだけの物は ※、食い違う物は文で書く。資料の無い組（ルーワ・ンザメ・ネロ・レイレス・スレート）は数字を出さない（分かったら setfx.mjs の NV に足す）
 - 新しい「コンビネーション」の装備が増えると、組の分からない品が6品以上で組み立てが止まる。その時は setfx.mjs の T か NEW に足す
 - 検索に載せる判定の字数には数えない（build.mjs の id="combo"）
 - ホクスニピアスのランク別の値は src/krank.mjs
@@ -334,11 +335,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 2026-12-25：入手方法がリンクだけだった装備59品のうち47品を手で足した（src/obtain.json）。抜けの理由は、ウィキのページ名の違い（Sune-Ate・Laksamana's・Maxixi の (M)(F)・Obtained via などの見出し）。tools/obtain/fetch.mjs は前の分に足す作りだが、取り直した後は site で「入手方法」の欄の中身が空の装備を数えること
 
 ## 抜き取り点検で直した所（2026-12-25 23時台・Addness fc1958b6）
-- 再詠唱（src/recast_fix.json・src/more.mjs）：元のデータは64秒で一周していて、65秒が「1秒」、90秒が「26秒」になる。23個を直した。新しい魔法で再詠唱が妙に短い時は、用語辞典か BG-Wiki の値との差が64秒かを見て、番号:[元の値, 正しい値] を足す。ファイナルスピア（665）は資料が割れるので直していない
+- 再詠唱（src/recast_fix.json・src/more.mjs）：元のデータは64秒で一周していて、65秒が「1秒」、90秒が「26秒」になる。23個を直した。新しい魔法で再詠唱が妙に短い時は、用語辞典の値との差が64秒かを見て、番号:[元の値, 正しい値] を足す。ファイナルスピア（665）は資料が割れるので直していない
 - ギルドの店（src/fetch_shops.mjs の終わり・src/guildshop_npcs.json）：在庫と営業時間のある店42か所。毎日補充される品だけを、ふだんの在庫の時の値段で載せる。値段の式は外のウィキの4品と一致。新しいNPCが増えたら guildshop_npcs.json に足す（z＝エリアのフォルダ名・g＝ギルド・c＝条件・s＝店の呼び方）
 - スキル上げの「いちばん安いお店」は、同じ値段なら三国→ジュノ→白門・アドゥリンの順で選ぶ
 - 2回目の点検（23:30）：クエスト2件の手順の抜け、ミッション1件の「どれか1つ」、アタッチメント4品の値、特性3つ（トゥルーショットの覚えるジョブは src/fetch_lsb.mjs で足す）、フェイス1体のWSなど。アタッチメントは tools/pupfx/make.mjs の終わりにも同じ直しを入れた
-- クエストの手順（src/quest_steps.json）：「持っていく物」にあって手順に出ない品を全部洗い出し、BG-Wiki と照らして38件を直した。段の種類に p（◯◯を置く）を足した。手順に品名を足すと、品のページの見出しが「使い道」→「渡す品」に変わって検索から外れることがあるので、公開の前にサイトマップの前後を比べる（今回の7品は search_keep.json に足した）
+- クエストの手順（src/quest_steps.json）：「持っていく物」にあって手順に出ない品を全部洗い出し、38件を直した（BG-Wiki で気づき、2026-12-26 に FFXIclopedia の各クエストのページに同じ人・品・座標がある事を確かめた）。段の種類に p（◯◯を置く）を足した。手順に品名を足すと、品のページの見出しが「使い道」→「渡す品」に変わって検索から外れることがあるので、公開の前にサイトマップの前後を比べる（今回の7品は search_keep.json に足した）
 
 ## クエストの条件の欄の訳（src/quest_req.mjs・2026-12-26〜・Addness fc1958b6）
 

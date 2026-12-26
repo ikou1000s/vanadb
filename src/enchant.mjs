@@ -1,6 +1,6 @@
 // 使うと効果が出る装備（エンチャント・ストック・経験値の指輪など）→ enchant.html（2026-12-25・Addness fc1958b6）
 // 元は items.lua の max_charges（使用回数）・recast_delay（再使用までの秒）・cast_delay（装備してから使えるまでの秒）と、ゲームの性能の文。
-// 使用回数1の物は何度でも使える（ゲームの表示は「1/1」）。BG-Wiki の Enchantment の説明で確かめた（2026-12-25）
+// 使用回数1の物は何度でも使える（ゲームの表示は「1/1」）。FFXIclopedia の Category:Charged の説明で確かめた（2026-12-26）
 import fs from 'node:fs';
 import path from 'node:path';
 

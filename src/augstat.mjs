@@ -117,7 +117,7 @@ export function writeAugSet({ SITE, pageHtml, catOf, stats, descOf, isRare, comb
   const PART = { 頭: 16, 両手: 64, 両脚: 128, 両足: 256 }, no = {}; for (const id of catOf.keys()) for (const [, w] of descOf(id).matchAll(/([^\s　]*)装備不可(?!能)/g)) { const m = Object.entries(PART).reduce((a, [k, b]) => w.includes(k) ? a | b : a, 0); if (m) no[id] = (no[id] || 0) | m; else console.log('装備不可の部位が読めない', id, w); }
   console.log('ほかの部位に装備できなくなる物', Object.keys(no).length);
   // 揃えると付く効果（src/setfx.mjs の組）：[品, [[数, 番号:値, 足さずに文字で出す分]…], 1つのジョブ専用の品（この品が入っていない組は数えない）]。資料が1つだけの値・召喚獣だけに付く物は、足さずに文字で出す
-  const MUST = new Set([22311, 16005, 16004]); // プロフェテカ・スプレマシーピアス・パラマウントピアス：この品が入って初めて付く組（武器どうしでは付かない・BG-Wiki）
+  const MUST = new Set([16005, 16004]); // スプレマシーピアス・パラマウントピアス：この品が入って初めて付く組。プロフェテカ（22311）は、武器どうしの二刀流でも付くので入れない（用語辞典 40169・2026-12-26）（スプレマシー・パラマウントは「耳と武器」＝用語辞典 23620）
   // 資料によって違う段は、足さずに文字で出す（ルベウスの3つ・4つ、ティールの2〜4つ）
   const SPLIT = { S32: [[3, '', 'ファストキャスト+4%か+10%（資料によって違います）']], S13: [[2, '', 'ファストキャスト+10%（5つ全部の時。2〜4つでも付くかは、資料によって違います）']] };
   const cb = combos.map(g => {
