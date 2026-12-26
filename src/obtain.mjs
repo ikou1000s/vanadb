@@ -167,6 +167,8 @@ const cpRow = x => { const q = x.replace(/&#39;/g, "'"), n = /^(San d'Oria|Basto
 const late = x0 => lateEv(cpRow(x0)).replace(/^Alter Ego Extravaganzas?$/, 'フェイスゲットキャンペーン（2025年2月が最後。今はログインキャンペーンの交換品に数種類ずつ出る）')
   .replace(/\(Alter Ego Extravaganza(?: Set [AB])? only\)/g, '（フェイスゲットキャンペーンの間だけだった）').replace(/Alter Ego Extravaganzas?/g, 'フェイスゲットキャンペーン（2025年2月が最後）')
   .replace(/^Price: ?Varies(?: greatly)?$/i, '値段：まちまち').replace(/^Price: ?/, '値段：').replace(/^Varies ・ Many locations ・ Conquest Overseer$/, '各地のガード');
+// 外のウィキの表の空欄を、読める形にする（2026-12-26）：Lvが「？」の欄と、行の終わりの「・」を消す。敵の名前が無くLvから始まる行は、名前の記載が無いと書く（推測で前の敵につなげない）
+const wkClean = x => String(x).replace(/ ・ [？?](?= ・|\s*$)/g, '').replace(/(?:\s*・\s*)+$/, '').replace(/^(\d{1,3}(?:\s*[-~～]\s*\d{1,3})?) ・ /, '（敵の名前の記載なし）Lv$1 ・ ').replace(/ ・ Various zones$/, ' ・ いろいろなエリア');
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
   // 店の名前の下の「Closed on …day」は読む時に落とす（休みは2014年6月に無くなった・12/26）
@@ -581,7 +583,7 @@ export function makeObtain(ctx) {
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
       const items_ = rows.map(l => ja(l.replace(/^[*#:;]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30);
       if (!items_.length && !hd) return '';
-      return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(x)}</li>`).join('')}</ul>` : ''}`;
+      return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(wkClean(x))}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
     const note = `<p class="note">外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）から。名前と、よく出る説明の文は日本語にしています（訳が無い文は英語のままです）。この欄は同じ CC BY-SA 3.0 で使えます。</p>`;
