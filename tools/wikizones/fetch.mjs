@@ -34,6 +34,8 @@ else {
 }
 
 const itemBy = new Map(); for (const it of items.values()) for (const k of [it.en, it.enl]) if (k && it.category !== 'Gil' && !itemBy.has(k.toLowerCase())) itemBy.set(k.toLowerCase(), it.id);
+// 見出しのひな形だけがあり、実際は採集できない場所（用語辞典 28084・29114 と、エリアのページの「HELM=None」・2026-12-27）
+const NO_HELM = new Set(['LOGGING|15', 'LOGGING|268', 'LOGGING|272', 'HARVESTING|272']);
 const helm = {}, merchants = [];
 const done = new Set(); // 同じ英語名のエリア（航路の昼と海賊の回など）は先の番号だけに
 for (const z of list) {
@@ -47,7 +49,7 @@ for (const z of list) {
     const ids = [];
     // 下のページの {{DropTable|...|items = 名前 (回数), ...}} か、表の [[品]]
     if (sub) { types.add(T); for (const m of [...sub.matchAll(/^\s*([A-Za-z][^(\n,]*?)\s*\(\d+\)\s*,?\s*$/gm), ...sub.matchAll(/\[\[([^\]|#:]+)(?:\|[^\]]*)?\]\]/g)]) { const id = itemBy.get(m[1].trim().toLowerCase()); if (id && !ids.includes(id)) ids.push(id); } }
-    if (types.has(T)) helm[T + '|' + z.id] = ids;
+    if (types.has(T) && !NO_HELM.has(T + '|' + z.id)) helm[T + '|' + z.id] = ids;
   }
   // お店：「NPCs Found Here」の {{TableNPCLine | Name= [[NPC]] | Coordinates= ...pos=K-7... | Type= [[Standard Merchant]] }}
   for (const m of p.matchAll(/\{\{TableNPCLine([^\n]*)/g)) {
