@@ -11,6 +11,8 @@ const SKIP = /(?:tools\/|README|workflow|deploy\.yml|の道具を|道具に|\.mj
 // 広告や検索の都合が混ざった題は、見る人に関係のある所だけにする（12/26）
 const PLAIN = [[/^地図の画像650枚を戻し、.*$/, 'エリアのページの地図の画像を戻した'], [/^(フェイス14体のもらい方を品とつな)ぎ、.*$/, '$1いだ'], [/^(モンスターの耐性の「格」を5系統で補)い、.*$/, '$1った']];
 
+// 作業のメモや外の資料の名前が混ざる行は出さない（2026-12-27。上限400件で直近4日分しか出ていなかったのを、全部読むようにした時に足した）
+const MEMO = /BG-?Wiki|\[\[|外のウィキ|FFXIclopedia|\{\{|\(short\)|→\d+の型|手順書|記法|も固定する/i;
 export function cleanSubject(s) {
   let t = String(s || '').trim();
   for (let i = 0; i < 3; i++) t = t.replace(INNER, '');            // 入れ子の括弧も外れるよう数回
@@ -38,7 +40,7 @@ export function cleanSubject(s) {
   return t.replace('星唄89件', '星唄84件').replace('ダークエスクァイアなど12種', 'ダークエスクァイアなど13種'); // 12/25・12/27 の題の数の書き間違い
 }
 
-export function readLog(ROOT, max = 400) {
+export function readLog(ROOT, max = 5000) {
   const out = execFileSync('git', ['log', '--no-merges', `-n${max}`, '--format=%at%x09%s'], {
     cwd: ROOT, encoding: 'utf8', // 日付はコミットした時の時刻帯（日本時間）のまま
     stdio: ['ignore', 'pipe', 'ignore'],
@@ -49,7 +51,7 @@ export function readLog(ROOT, max = 400) {
     const date = new Date(Number(line.slice(0, k)) * 1000 + 9 * 3600e3).toISOString().slice(0, 10), subj = line.slice(k + 1); // 日本時間の日付
     if (SKIP.test(subj)) continue;
     const text = cleanSubject(subj);
-    if (text.length < 6) continue;
+    if (text.length < 6 || MEMO.test(text)) continue;
     rows.push({ date, text });
   }
   return rows;
