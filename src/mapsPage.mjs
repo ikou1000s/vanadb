@@ -81,8 +81,12 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
   {
     const linked = new Set(W.links.flat());
     const regKeys = new Set([...linked].filter(known).map(regOf));
+    // 地方の中に出入り口のつながりが1本も無い地方（リヴェーヌ岩塊群・アルザダールなど）は自分の図が作れない。そのエリアは、つながる先の地方の図に足す（2026-12-27。前はどの図にも出ていなかった）
+    const drawn = new Set(W.links.filter(([a, b]) => a !== b && known(a) && known(b) && regOf(a) === regOf(b)).map(([a]) => regOf(a)));
     for (const k of regKeys) {
       const own = [...linked].filter(x => known(x) && regOf(x) === k).sort((a, b) => a - b);
+      const guest = drawn.has(k) ? [...new Set(W.links.flatMap(([a, b]) => [[a, b], [b, a]]).filter(([x, y]) => known(x) && known(y) && regOf(x) === k && !drawn.has(regOf(y))).map(([, y]) => y))] : [];
+      own.push(...guest);
       const ownSet = new Set(own);
       if (own.length < 2 || !W.links.some(([a, b]) => ownSet.has(a) && ownSet.has(b))) continue;
       // 塊に分ける（nodes の中の線だけで）→ [塊の番号の Map, 塊の数]
@@ -128,7 +132,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
         for (const x of ids) { if (W.pos[x] && home.has(x) && !ghost.has(x)) { const h0 = home.get(x), p = P.get(x); F.get(x)[0] += (h0[0] - p[0]) * 0.05; F.get(x)[1] += (h0[1] - p[1]) * 0.05; } const f = F.get(x), m = Math.hypot(f[0], f[1]), cap = 300 * t + 20; const s = m > cap ? cap / m : 1; P.get(x)[0] += f[0] * s; P.get(x)[1] += f[1] * s; }
       }
       const alone = (groups.get(k) || [, , []])[2].filter(x => !set.has(x));
-      worldRegs.set(k, { nodes: ids.map(x => ({ id: x, x: P.get(x)[0], y: P.get(x)[1], map: zoneSet.has(x), t: W.types[x] || 'd', via: ghost.has(x) ? regOf(x) : null })), links: ls, out, parts, partsAll, via: [...ghost], alone });
+      worldRegs.set(k, { nodes: ids.map(x => ({ id: x, x: P.get(x)[0], y: P.get(x)[1], map: zoneSet.has(x), t: W.types[x] || 'd', via: ghost.has(x) ? regOf(x) : null })), links: ls, out, parts, partsAll, via: [...ghost], guest, alone });
     }
   }
   const dropZ = new Map(), mobZ = new Map(), nmDrop = new Map();
@@ -386,13 +390,14 @@ ${note}</main>` + foot);
       }).join('');
       return `<svg class="wmap" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${lines}${nodes}</svg>`;
     };
-    const ownN = R => R.nodes.filter(n => !n.via).length;
-    worldN = [...worldRegs.values()].reduce((a, R) => a + ownN(R), 0);
+    const ownN = R => R.nodes.filter(n => !n.via).length - R.guest.length;
+    worldN = new Set([...worldRegs.values()].flatMap(R => R.nodes.filter(n => !n.via).map(n => n.id))).size;
     const secs = order.map(k => { const R = worldRegs.get(k), [era] = REG_JA.get(k) || ['']; const others = [...new Set([...R.out.values()].flatMap(s => [...s]))].filter(o => worldRegs.has(o));
       const viaT = R.via.length ? `（${R.via.map(x => `${esc(zname(x))}（${esc(rja(regOf(x)))}）`).join('・')}を通る所があります。丸と薄い字で描いています）` : '';
       const sum = R.partsAll === 1 ? `この地方のエリアは、出入り口で全部つながっています${viaT}。` : `出入り口のつながりだけでは${R.partsAll}つの塊に分かれます${viaT}。扉・テレポ・船など、出入り口のデータに無い行き方でつながる所です。`;
+      const guestT = R.guest.length ? ` ほかの地方の${R.guest.map(x => `${esc(zname(x))}（${esc(rja(regOf(x)))}）`).join('・')}も、ここから入れるので一緒に描いています。` : '';
       return `<h2 id="w-${k}">${esc(rja(k))} <small class="era">${esc(era)}</small> <span class="cnt">${ownN(R)}エリア</span></h2>`
-        + `<p class="wsum">${sum}${others.length ? ` ほかの地方へ：${others.map(o => `<a href="#w-${o}">${esc(rja(o))}</a>`).join('・')}` : ''}</p>`
+        + `<p class="wsum">${sum}${guestT}${others.length ? ` ほかの地方へ：${others.map(o => `<a href="#w-${o}">${esc(rja(o))}</a>`).join('・')}` : ''}</p>`
         + `<div class="wbox">${svg(k, R)}</div>`
         + (R.alone.length ? `<p class="note">出入り口のデータに無いエリア（階段・昇降機・テレポで行く所や、バトルフィールドなど）：${R.alone.map(x => `<a href="${BASE}maps/${x}.html">${esc(zname(x))}</a>`).join('・')}</p>` : ''); });
     fs.writeFileSync(path.join(SITE, 'maps', 'world.html'), head(`${WORLD}｜地方ごとに、エリアを出入り口のつながりで並べた物｜${SITE_SHORT}`, 'FF11のエリアを地方ごとに、ダンジョンも含めた全部の出入り口のつながりで線で結んだ「' + WORLD + '」。ほかの地方へ出る所も分かります。', `${ORIGIN}/maps/world.html`)

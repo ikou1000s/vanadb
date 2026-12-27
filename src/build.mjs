@@ -210,6 +210,8 @@ const rewardOf = new Map();
 { const FS_ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'fishing_s.json'), 'utf8')), zid = new Map([...zonesW.values()].filter(z => z.ja).reverse().map(z => [z.ja, z.id])); let n = 0;
   for (const f of (lsb.fish || [])) { const x = FS_[f.id]; if (!x || f.where.length) continue; if ((items.get(f.id) || {}).ja !== x.ja || x.zones.some(z => !zid.has(z))) { console.log('釣り場の補い：名前が合わない', f.id); continue; } f.where = x.zones.map(z => [zid.get(z), '']); f.ffoRef = x.ref; n++; } console.log('釣り場の補い', n, '/', Object.keys(FS_).length - 1); }
 const fishOf = new Map();
+const it0 = id => items.get(id);
+const fishTwin = id => { const a = it0(id); for (const k of fishOf.keys()) { const b = it0(k); if (k !== id && b && b.ja === a.ja && b.en === a.en) return k; } return null; };
 const fishRow = f => { const by = new Map(); for (const [z, a] of f.where || []) { if (!by.has(z)) by.set(z, new Set()); if (a && a !== 'Whole Zone') by.get(z).add(spotJa(a)); } const seen = new Map(); for (const z of by.keys()) { const n = zoneJaById(z) || z; if (!seen.has(n)) seen.set(n, z); else for (const a of by.get(z)) by.get(seen.get(n)).add(a); } /* 海賊の出る船は同じ名前の別エリア。1つにまとめる */ return { skill: f.skill, where: [...seen.values()], spot: by, baits: (f.baits || []).map(b => b[0]).filter(b => items.get(b)).slice(0, 5) }; };
 for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, fishRow(f));
 // アドゥリン以後・アビセア・醴泉島などの魚は lsb.fish に無い。釣りの一覧（fishing.html）と同じく外のウィキの欄から足す（2026-12-26・Addness 62ef583c。約50品が「釣り」とだけ出て場所が消えていた）
@@ -279,6 +281,9 @@ const acqHtml = id => {
   if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>' + syUse().made(id); }
   else if (syUse().hasHq(id)) h += '<h3>錬成（シナジー）のHQでできる</h3>' + syUse().hq(id);
   const fw = fishOf.get(id);
+  // 釣りのデータが無い品に、同じ名前で釣れる別番号の品があれば案内する（カッパーフロッグ 5790 → 4515 など。この品が釣れないとは書かない・2026-12-27）
+  const tw = !fw && it0(id) ? fishTwin(id) : null;
+  if (tw) h += '<h3>同じ名前の別の品</h3><ul class="acq"><li><a href="' + BASE + 'item/' + tw + '.html">' + esc(it0(tw).ja) + (it0(tw).stack > 1 ? '（' + it0(tw).stack + '個まで重ねて持てる方）' : '（もう1つの方）') + '</a> <span class="nl">釣れる場所とエサのデータは、こちらの品のページにあります。</span></li></ul>';
   if (fw) h += '<h3>釣りで取れる' + (fw.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => { const sp = [...(fw.spot.get(z) || [])]; return '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span>' + (sp.length ? ' <span class="nl">（' + sp.slice(0, 4).map(esc).join('・') + (sp.length > 4 ? ' ほか' : '') + '）</span>' : '') + '</li>'; }).join('') : '<li class="nl">釣れる場所は元データに無し</li>') + (fw.baits.length ? '<li>掛かるエサ：' + fw.baits.map(b => '<a href="' + BASE + 'item/' + b + '.html">' + esc(items.get(b).ja) + '</a>').join('・') + '</li>' : '') + '</ul><p class="note">' + (fw.skill || fw.skill === 0 ? '釣りスキルの目安 ' + fw.skill + '。' : '') + '竿の大きさと、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (digOnly(id)) h += dgu().html(id);
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
