@@ -4,6 +4,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const YEAR = 2026;
+// 次の年の期間が公式の告知で出たら、イベントごとにここへ足す（12か月分がそろうのを待たない）。例：newyear: [2027, '1月1日〜1月12日', '告知のURL']
+const NEXT = {};
+const yr = id => (NEXT[id] ? NEXT[id][0] : YEAR), tm = (id, term) => (NEXT[id] ? NEXT[id][1] : term);
 const KEY = 'ダイヤルキー#FES';
 // [id, 月, 名前, 検索の呼び名, この年の期間, もとの行事, 説明, [[見出し, 品（、区切り）]]]
 const EV = [
@@ -53,13 +56,13 @@ export function writeSeason({ items, SITE, head, foot, esc, BASE, ORIGIN, SITE_S
   const row = (l, b) => `<div class="r"><div class="c-n">${l}</div><div class="c-fx">${b}</div></div>`;
   const tbl = (a, b, rows) => `<div class="tbl simple2"><div class="r h"><div class="c-n">${a}</div><div class="c-fx">${b}</div></div>${rows.join('')}</div>`;
   const secs = EV.map(([id, m, name, alias, term, from, lead, l]) => `<h2 id="${id}" data-a="${esc(alias)}">${esc(name)}</h2><p>${esc(lead)}</p>
-${tbl('項目', '内容', [row(`${YEAR}年の期間`, term), ...(from ? [row('もとになった行事', esc(from))] : []), ...l.map(([h, s]) => row(esc(h), s.split('、').map(it).join('　')))])}`);
+${tbl('項目', '内容', [row(`${yr(id)}年の期間`, tm(id, term) + (NEXT[id] ? `　<small><a href="${esc(NEXT[id][2])}" target="_blank" rel="noopener">公式の告知</a></small>` : '')), ...(from ? [row('もとになった行事', esc(from))] : []), ...l.map(([h, s]) => row(esc(h), s.split('、').map(it).join('　')))])}`);
   const title = `季節のイベントの時期と関わる装備の一覧（${EV.length}種・星芒祭など）｜${SITE_SHORT}`;
   const html = head(title, `FF11で毎年ほぼ決まった時期に行われる季節のイベント（シーズナルイベント）の一覧。${EV.slice(0, 3).map(e => e[2]).join('・')}から星芒祭まで、時期・内容・関わる装備と調度品。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 季節のイベント</p><h1>季節のイベント <span class="cnt">${EV.length}種</span></h1>
-<p class="lead">毎年ほぼ決まった時期に行われるイベント（シーズナルイベント）を、月の順にまとめました。期間は${YEAR}年の物です。次の年の日にちは変わるので、始まる前に公式の告知を見てください。</p>
+<p class="lead">毎年ほぼ決まった時期に行われるイベント（シーズナルイベント）を、月の順にまとめました。期間は${YEAR}年の物です${Object.keys(NEXT).length ? '（次の年の告知が出たイベントは、年を付けて入れ替えています）' : ''}。次の年の日にちは変わるので、始まる前に公式の告知を見てください。</p>
 <h2>1年の流れ</h2>
-${tbl('時期', `イベント（${YEAR}年の期間）`, EV.map(([id, m, name, , term]) => row(m, `<a href="#${id}">${esc(name)}</a>　<small>${term}</small>`)))}
+${tbl('時期', `イベント（${YEAR}年の期間）`, EV.map(([id, m, name, , term]) => row(m, `<a href="#${id}">${esc(name)}</a>　<small>${NEXT[id] ? NEXT[id][0] + '年 ' : ''}${tm(id, term)}</small>`)))}
 <h2 id="feskey" data-a="フェスティバルダイヤル・ダイヤルキーFES・FES">${esc(KEY)}とフェスティバルダイヤル</h2>
 <p>2025年12月の星芒祭から、季節のイベントの催しで報酬を取り切った後にもう一度クリアすると、「${it(KEY)}」がもらえるようになりました（地球時間の1日に1個まで）。ゴブリンの不思議箱でこの鍵を使うと「フェスティバルダイヤル」を回せて、上位ミッションバトルフィールドや上位召喚獣バトルフィールドの戦利品が出ることがあります。</p>
 <p class="same"><a href="${BASE}contents.html#hightier">上位バトルフィールド</a></p>
