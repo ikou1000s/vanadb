@@ -49,7 +49,7 @@ const AUG_IDS = new Set([11878, 12293, 12602, 12731, 13054, 13200, 13207, 13464,
 const AUG = [[/Pet: Attack, Ranged Attack/g, 'ペット：攻・飛攻'], [/Pet: ?/g, 'ペット：'], [/Spell interruption rate(?: down)? ?-?(\d+)(?:~-(\d+))?%/gi, (m, a, b) => '詠唱中断率-' + a + (b ? '〜-' + b : '') + '%'], [/Enemy Critical Hit Rate/g, '敵のクリティカルヒット率'], [/Conserve MP/g, 'コンサーブMP'], [/Magic Attack Bonus/g, '魔攻'], [/Magic Defense(?: Bonus)?/g, '魔防'], [/Magic Accuracy/g, '魔命'], [/Ranged Accuracy/g, '飛命'], [/Ranged Attack/g, '飛攻'], [/Enha\.mag\. skill/g, '強化魔法スキル'], [/Enfeebling Magic Skill/g, '弱体魔法スキル'], [/Elemental Magic Skill/g, '精霊魔法スキル'], [/Blue Magic Skill/g, '青魔法スキル'], [/Divine Magic(?: Skill)?/g, '神聖魔法スキル'], [/Wind Instrument Skill/g, '管楽器スキル'], [/Great Axe Skill/g, '両手斧スキル'], [/Great Sword Skill/g, '両手剣スキル'], [/Great Katana Skill/g, '両手刀スキル'], [/Polearm Skill/g, '両手槍スキル'], [/Marksmanship Skill/g, '射撃スキル'], [/Archery Skill/g, '弓術スキル'], [/Sword Skill/g, '片手剣スキル'], [/Shield Skill/g, '盾スキル'], [/Club Skill/g, '片手棍スキル'], [/HP recovered while healing/g, 'ヒーリングHP'], [/MP recovered while healing/g, 'ヒーリングMP'], [/Resist Paralyze/g, 'レジストパライズ'], [/Resist Gravity/g, 'レジストグラビティ'], [/Resist Bind/g, 'レジストバインド'], [/Resist Curse/g, 'レジストカーズ'], [/Resist Virus/g, 'レジストウィルス'], [/Resist Silence/g, 'レジストサイレス'], [/Subtle Blow/g, 'モクシャ'], [/Physical Damage Taken/g, '被物理ダメージ'], [/Damage Taken/g, '被ダメージ'], [/Skillchain(?=ダメージ)/g, '連携'], [/Enmity/g, '敵対心'], [/Evasion/g, '回避'], [/Accuracy/g, '命中'], [/Attack/g, '攻'], [/Defense/g, '防'], [/Strength/g, 'STR'], [/Charisma/g, 'CHR'], [/Mind/g, 'MND'], [/Intelligence/g, 'INT'], [/ ?\|\}/g, '']];
 // 英語のまま残っていた名前のうち、日本語名が手元のデータにある物（2026-12-27。組み立て後の全ページから拾った）
 // 元：品・だいじなもの・称号・ウェポンスキル・エリアは data/*.lua、クエスト・ミッション・アサルト・カンパニエopsは data/quests.json と src/quests_wiki.json、催し・BFは src/names_ja.json・src/hightier.json
-// NPCと敵の名前は、日本語版の画面でも英字なので入れない。日本語名を確かめられない物（ミーブル・バローズの Expedition の名前など）も入れない
+// NPCと敵の名前は、日本語版の画面でも英字なので入れない。日本語名を確かめられない物も入れない
 const NAME = [
   ["Fiat Lux (San d'Oria)", '無影大王討伐（王国軍）'], ['Fiat Lux (Bastok)', '無影大王討伐（共和国軍）'], ['Fiat Lux (Windurst)', '無影大王討伐（連邦軍）'], ['Fiat Lux', '無影大王討伐'],
   ["Outer Ra'Kaznar (U)", 'ラ・カザナル宮外郭〔Ｕ〕'], ["Dynamis - San d'Oria (S)", 'デュナミス-サンドリア〔Ｄ〕'], ['Dynamis - Bastok (S)', 'デュナミス-バストゥーク〔Ｄ〕'], ['Dynamis - Windurst (S)', 'デュナミス-ウィンダス〔Ｄ〕'], ['Dynamis - Jeuno (S)', 'デュナミス-ジュノ〔Ｄ〕'],
@@ -77,6 +77,14 @@ const asl = h => h.replace(/(バッジ」(?:<[^>]*>)* ・ (?:<[^>]*>)*)(Requiem|
 // 点の名前（2026-12-27。用語辞典「メナスプラズム」の読み＝Mweya Plasm、「リンバス」の記事と電撃の記事の「テメナス粒子」「アポリオン粒子」）。数字は名前の後ろに置く
 const PT = { mweya: 'メナスプラズム', temenos: 'テメナス粒子', apollyon: 'アポリオン粒子' };
 const ptJa = t => t.replace(/([\d,]*\d)?\s*(?<![A-Za-z])(?:(Mweya) Plasm(?: Corpuscles)?|(Temenos|Apollyon) Units?)(?![A-Za-z])\s*/gi, (m, n, a, b) => PT[(a || b).toLowerCase()] + (n || ''));
+// ミーブル・バローズの階級（2026-12-27。用語辞典「ミーブル・バローズ」と英語のウィキで、各階級の最後に倒すNM10体が全部1対1で合う事から決めた）
+// Goldwing・Izyx＝初級、Silagilith・Grannus＝中級、Surtr・Svaha＝上級、Dreyruk＝準特級、Samursk＝特級、Umagrhk・Melisseus＝破級（1つだけなので番号は出さない）
+const MB = { Adjunct: '初級', Assistant: '中級', Instructor: '上級', Associate: '準特級', 'Associate Researcher': '準特級', Researcher: '特級', 'Researcher Emeritus': '破級' };
+const MZ = { S: 'ソロムグ原野・', B: 'バタリア丘陵・' };
+const mbJa = t => !/Expedition|Emeritus|Adjunct/.test(t) ? t : t
+  .replace(/(?<![A-Za-z] ?)(?:(Researcher Emeritus)(?: Expeditions?)?|(Adjunct|Assistant|Instructor|Associate Researcher|Associate|Researcher) Expeditions?)(?: #?([1-5])(?!\d))?(?: ?[(（](Sauromugue|Batallia)(?: Champaign| Downs)?[)）])?/g,
+    (m, e, k, n, z) => (z ? MZ[z[0]] : '') + MB[e || k] + (e ? (/Exp/.test(m) ? 'プログラム' : '') : 'プログラム' + (n || '')))
+  .replace(/(?<=の)Expeditions?(?=を)/g, 'プログラム').replace(/の Adjunct のプログラム/g, 'の初級プログラム').replace(/(?<=プログラムを、)Goal (?=[1-3]まで)/g, '目標');
 export const acqHit = new Set();
 export function acqLeft(id, h) {
   const one = ONE[id] || [], aug = AUG_IDS.has(+id);
@@ -85,7 +93,7 @@ export function acqLeft(id, h) {
     for (const [a, b] of ALL) if (t.includes(a)) t = t.replaceAll(a, b);
     for (const [a, b] of one) if (t.includes(a)) { t = t.replaceAll(a, b); acqHit.add(id + a); }
     if (aug) for (const [a, b] of AUG) t = t.replace(a, b);
-    t = ptJa(t).replace(NAME_RE, m => NAME_BY.get(m));
+    t = mbJa(ptJa(t)).replace(NAME_RE, m => NAME_BY.get(m));
     return t;
   }).join('');
   return asl(r).replace(/<li>\s*<\/li>/g, '');
