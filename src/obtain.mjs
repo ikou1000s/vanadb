@@ -203,6 +203,7 @@ export function makeObtain(ctx) {
   // 外のウィキの品のページだけが古い・書き間違いの値段（2026-12-26）：21205＝公式 53241 で10分の1・用語辞典28189、9844＝同じウィキの Aurix のページと用語辞典36792・37314、8678＝桁の打ち間違い（用語辞典10435）。20962・21197＝公式 53241 で10分の1（同じ組のフォフロンボウは用語辞典29211で1,300）、21387＝引き下げの前の値段で、今の値段を確かめられていないので消す
   const PFIX = { 21205: ['20,000 [[Bayld]]', '500 [[Bayld]]'], 9844: ["[[Beastmen's Medal]]", "[[Kindred's Medal]]"], 8678: ['222,3000', '222,300'], 20962: ['13,000 bayld', '1,300 bayld'], 21197: ['13,000 bayld', '1,300 bayld'], 21387: ["'''Price: 30,000 [[bayld]]'''", ''] };
   for (const secs of Object.values(data)) for (const sec of secs) sec[1] = sec[1].map(l => /price/i.test(l) ? l.replace(/(\d{1,3})\.(\d{3})(?=\s*(?:-|gil))/gi, '$1,$2') : l); // 「38.190」＝38,190（2026-12-26）
+  for (const sec of data[776] || []) sec[1] = sec[1].map(l => l.replace('[[Royal Jelly]]', '[[Royal Jelly (BCNM)|Royal Jelly]]')); // 印章BFの名前（噂のスライム・src/sealbf.json）。同じ名前の品ロイヤルゼリーに化けていた（2026-12-27）
   for (const [id, [x, y]] of Object.entries(PFIX)) for (const sec of data[id] || []) sec[1] = sec[1].map(l => l.replace(x, y)).filter(Boolean);
   const trF = path.join(ROOT, 'src', 'obtain_ja.json');
   const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};
@@ -327,6 +328,10 @@ export function makeObtain(ctx) {
     if (m && low(x) === tl) return esc('獣人財宝（' + { 'elshimo lowlands': '低地エルシモ', 'elshimo uplands': '高地エルシモ', kuzotz: 'クゾッツ' }[low(m[1])] + '）');
     return '';
   };
+  // 同じ英語名（「Seal of 〜」の of の前を外した名前も）の品に化けるのを止める。空は敵の名前なので英語のまま（ほかの敵と同じ）。
+  // 例：「青龍印章 (NM) ・ ル・オンの庭」と出ていたのは、敵の Seiryu。src/obtain.json で、どれも敵の欄か、品でない意味でだけ使われている事を見た（2026-12-27）
+  const NOT_ITEM = { ...Object.fromEntries(['darrcuiln', 'seiryu', 'suzaku', 'genbu', 'byakko', 'briareus', 'dawon', 'verthandi', 'antares', 'ochu', 'ixtab', 'chigre', 'bonfire', 'ten of cups', ...['five', 'six'].flatMap(n => ['batons', 'coins', 'cups', 'swords'].map(s => `${n} of ${s}`))].map(n => [n, ''])),
+    trust: 'フェイス', ulbuka: 'ウルブカ', accuracy: '命中', deeds: 'ディード' };
   const linkHtml = (target, text) => {
     // 属性・耐性・連携・天候（elPre が付けた印と、ウィキの [[Fire (Element)|Fire]]・[[Darkness (Skillchain)|Darkness]]・[[Darkness|Dark]]。12/24）
     const em = /^(fire|ice|wind|earth|lightning|thunder|water|light|dark|darkness) \((element|resist|skillchain|weather)\)$/i.exec(String(target).replace(/_/g, ' ').trim());
@@ -341,7 +346,7 @@ export function makeObtain(ctx) {
     // 「Relic Sword: Excalibur」（[[:Category:Relic Weapons#3|…]]）→「レリック：エクスカリバー」（用語辞典 21312 レリックウェポン/Relic Weapon。名前は品名の表。段階が複数あるのでリンクにしない。12/4）
     const rl = text && /^relic [a-z ]+: (.+)$/i.exec(text.trim()); const rid = rl && itemBy.get(low(rl[1])); if (rid && (items.get(rid) || {}).ja) return esc('レリック：' + items.get(rid).ja);
     if (isCat && text && low(text) !== low(t)) return esc(text);
-    if (low(t) === 'darrcuiln') return esc(text || t); // ボスの名前。同じ英語名の品（ダラクァルンの導き）に化けるのを止める（12/24）
+    if (NOT_ITEM[low(t)] !== undefined) return esc(NOT_ITEM[low(t)] || text || t);
     const id = itemBy.get(low(t)); if (id) return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc((items.get(id) || {}).ja || t)}</a>` : esc((items.get(id) || {}).ja || t);
     const z = zget(t); if (z) return zoneHtml(t);
     const k = kiBy.get(low(t)); if (k) return `「${esc(k)}」`;

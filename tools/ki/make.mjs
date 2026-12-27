@@ -15,5 +15,6 @@ for (const id in raw) {
   if (!q.length && !m.length && !ob.length) continue;
   out[id] = [q, m, ob]; n++;
 }
+if (out[1591]) out[1591] = [['His Box, His Beloved'], [], []]; // 1143 と英語名が同じで、モグ祭りの夜のミッションの説明が入る。1591 はアビセアのクエストの品（用語辞典 20629・2026-12-27）
 fs.writeFileSync('src/ki_obtain.json', JSON.stringify(out));
 console.log('だいじなものの入手方法', n, '件 →', 'src/ki_obtain.json', (fs.statSync('src/ki_obtain.json').size / 1024 | 0) + 'KB');

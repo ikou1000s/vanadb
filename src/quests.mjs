@@ -34,6 +34,8 @@ export function writeQuests(ctx) {
   const ffile = path.join(path.dirname(DATA), 'src', 'quests_fill.json');
   const F = fs.existsSync(ffile) ? JSON.parse(fs.readFileSync(ffile, 'utf8')).q : {};
   if (Object.keys(F).length) fs.copyFileSync(ffile, path.join(SITE, 'data', 'quests_fill.json')); // CC BY-SA 3.0：補った分のデータも公開する
+  // 「Ripe starfruit」は、英語名が同じで日本語名の違うだいじなものが2つある（1143＝モグ祭りの夜の「熟れた」、1591＝アビセアの「新鮮な」）。このクエストのは後の方（用語辞典 20629・2026-12-27）
+  if ((F['His Box, His Beloved'] || {}).items === 'Ripe starfruit') F['His Box, His Beloved'].items = 'Ripe starfruit (Abyssea)';
   for (const a of Q.quests) for (const q of a.list) { const x = F[q.en]; if (!x) continue; q.fill = {};
     for (const k of ['req', 'prereq', 'reward']) if (!q[k] && x[k]) { q[k] = x[k]; q.fill[k] = 1; }
     for (const k of ['items', 'title', 'next']) if (x[k]) q[k] = x[k]; }
@@ -80,6 +82,7 @@ export function writeQuests(ctx) {
   // だいじなもの（持っていく物の欄。英語名で日本語に）
   const kis = fs.existsSync(path.join(DATA, 'key_items.lua')) ? readLua(path.join(DATA, 'key_items.lua')) : new Map();
   const kiByEn = new Map(); for (const k of kis.values()) if (k.en && k.ja) { const kk = zkey(k.en); if (!kiByEn.has(kk)) kiByEn.set(kk, k.ja); }
+  if (kis.get(1591)) kiByEn.set(zkey('Ripe starfruit (Abyssea)'), kis.get(1591).ja);
   const titleByEn = new Map(); for (const t of titles.values()) if (t.en && t.ja && t.id) { const k = zkey(t.en); if (!titleByEn.has(k)) titleByEn.set(k, t); }
   // クエスト・ミッションで手に入る、だいじなもの・称号（2026-12-23 ボス「クエストとミッションの一覧にも入手方法を」）。
   // だいじなもの・称号の入手方法の表（src/ki_obtain.json・src/title_obtain.json＝FFXIclopedia の各ページのクエスト・ミッションの欄）を逆に引く
