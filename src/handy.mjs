@@ -118,7 +118,7 @@ ${tbl(["盗める品", "エリア：盗める相手"], rows, " wrap")}
 ${jump(SP.map(([id, t], i) => [id, t, g[i].length]).filter(x => x[2]))}
 ${SP.map(([id, t], i) => g[i].length ? `<h2 id="${id}">${esc(t)} <span class="cnt">${g[i].length}体</span></h2>${duo(['NM', 'エリア', 'Lv', '出る条件', '落とす装備'], g[i].sort((a, b) => zsort(a.z, b.z) || a.en.localeCompare(b.en)).map(row), ['', '', 'Lv', '条件', '装備'])}` : '').join('')}
 <p class="same"><a href="${BASE}nm-lottery.html">抽選で湧くNM</a><a href="${BASE}popnm.html">品を渡して出すNM</a><a href="${BASE}weather.html">天候の出やすいエリア</a></p>
-<p class="note">条件は、FF11用語辞典の記事を読んで書きました。一部は有志が公開しているゲームのデータとも照らしましたが、ゲームの中では確かめていません。時間はバージョンアップで短くなった物があり、今と違う所があり得ます。時間で湧くNMは、ここに無い物もあります（エリアのページで見られます）。名前はゲームの中と同じ英語の表記です。レベルと落とす装備は、有志が公開しているデータ（GPL-3.0）と FFXIclopedia（CC BY-SA 3.0）から。</p>`;
+<p class="note">条件は、FF11用語辞典の記事（一部は外のウィキ FFXIclopedia の記事）を読んで書きました。一部は有志が公開しているゲームのデータとも照らしましたが、ゲームの中では確かめていません。時間はバージョンアップで短くなった物があり、今と違う所があり得ます。時間で湧くNMは、ここに無い物もあります（エリアのページで見られます）。名前はゲームの中と同じ英語の表記です。レベルと落とす装備は、有志が公開しているデータ（GPL-3.0）と FFXIclopedia（CC BY-SA 3.0）から。</p>`;
       urls.push(page('nm-special.html', `天候・月・時間で出るNMの一覧（${n}体）`, `FF11の、天候・満月や新月・夜・放置・時間などの条件で出るNM${n}体の一覧。エリア・レベル・出る条件・落とす装備を、条件ごとに。`, '天候・月・時間で出るNMの一覧', body)); out.special = n; console.log('条件で出るNM', n, SP.map((s, i) => s[1] + g[i].length).join('・'));
     }
   }
