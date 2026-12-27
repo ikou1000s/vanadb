@@ -151,9 +151,19 @@ export function writeCommands(ctx) {
   for (const x of ['point', 'sit', 'sitchair', 'jump', 'aim', 'bell']) if (!emotes.includes(x)) emotes.push(x);
   const n = GROUPS.reduce((a, g) => a + g[3].length, 0) + emotes.length;
   const row = ([c, d, ex]) => `<div class="r"><div class="c-n"><code>${esc(c)}</code></div><div class="c-fx">${esc(d)}</div><div class="c-ex">${ex ? `<code>${esc(ex)}</code>` : ''}</div></div>`;
-  const html = head(`テキストコマンドの一覧｜/ma・/equipset・<t>・<wait> など｜${SITE_SHORT}`, 'FF11のテキストコマンド（チャット・バトル・装備・パーティ・メニュー・表示の設定）と、<t> <me> <stpt> などの代名詞、マクロで使う <wait> <hpp> などを、使い方の例つきで一覧。', `${ORIGIN}/commands.html`)
-    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › テキストコマンド</p><h1>テキストコマンド <span class="cnt">${n}件</span></h1>
+  const html = head(`マクロの作り方とテキストコマンドの一覧｜/ma・<t>・<wait> など｜${SITE_SHORT}`, 'FF11のマクロの作り方と、テキストコマンド（チャット・バトル・装備・パーティ・メニュー・表示の設定）と、<t> <me> <stpt> などの代名詞、<wait> <hpp> などマクロ用の書き方を、使い方の例つきで一覧。', `${ORIGIN}/commands.html`)
+    + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › テキストコマンド</p><h1>マクロの作り方とテキストコマンド <span class="cnt">${n}件</span></h1>
 <p class="lead">チャット欄に「/」から打つコマンドと、マクロで使う書き方の一覧です。説明は短くまとめています。細かい使い方（サブコマンドなど）は、<a href="${MANUAL}" rel="noopener" target="_blank">公式のゲームマニュアル</a>の「コマンド／マクロ」で見られます。キーの割り当てやマクロパレットの大きさは<a href="${BASE}config.html">コンフィグ（設定）の項目まとめ</a>にあります。</p>
+<h2 id="make">マクロの作り方</h2>
+<ol>
+<li>メインメニューの「マクロ機能」→「マクロ編集」で、ブック（40冊）とセット（1〜10）を選びます。</li>
+<li>Ctrl＋1〜0、Alt＋1〜0 の20個のボタンから1つ選び、タイトルを半角英数字8文字までで付けます。</li>
+<li>1行に1つずつコマンドを書きます（1行は全角30文字・半角60文字まで）。形は「コマンド（半角スペース）技や魔法の名前（半角スペース）相手」です。例：<code>/ja 挑発 &lt;t&gt;</code></li>
+<li>使う時は、キーボードなら Ctrl か Alt を押しながら数字キー。上の行から順に実行されます。</li>
+<li>ブックやセットは、マクロの中からも切り替えられます。例：<code>/macro book 3</code>・<code>/macro set 1</code></li>
+</ol>
+<p class="note">動かない時は、スペースの抜けとコマンドのつづりを見ます。途中の行から動かないなら、その行の書き方が違っています。くわしくは公式の<a href="${MANUAL}" rel="noopener" target="_blank">ゲームマニュアル</a>の「マクロについて」に。使える書き方は <a href="#c-macro">マクロで使う書き方</a> と <a href="#c-pron">ターゲットの指定</a> にあります。</p>
+<h2 id="list">コマンドの一覧</h2>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="cmd" placeholder="コマンドや説明の一部で絞る（例：equip、装備、ケアル）"></div>
 <nav class="catnav"><div><span class="lbl">種類</span>${GROUPS.map(([k, ja, , l]) => `<a href="#c-${k}">${ja}<span class="cnt">${l.length}</span></a>`).join('')}<a href="#c-emote">感情表現<span class="cnt">${emotes.length}</span></a></div></nav>
 <div class="tbl cmd" id="cmd"><div class="r h"><div class="c-n">コマンド</div><div class="c-fx">何をするか</div><div class="c-ex">例</div></div>

@@ -45,9 +45,9 @@ export function writeMbPage({ spells, SC_JA, esc, BASE, ORIGIN, SITE_SHORT, head
   const seen = new Set(), list = spells.filter(([s]) => !seen.has(s.ja) && seen.add(s.ja)), cats = [...new Set(list.map(x => x[3]))].sort((x, y) => (y === '精霊魔法') - (x === '精霊魔法'));
   if (list.length < 250) throw new Error('MBになる魔法が少なすぎる：' + list.length);
   const cell = el => cats.map(c => [c, list.filter(x => x[2] === el && x[3] === c)]).filter(x => x[1].length).map(([c, l]) => { const h = l.map(x => a(x[0])).join('・'); return l.length > 12 && c !== '精霊魔法' ? `<details class="abmore"><summary>${esc(c)}（${l.length}件）を見る</summary>${h}</details>` : `<b>${esc(c)}</b>　${h}`; }).join('<br>').replace(/<\/details><br>/g, '</details>');
-  write('mb.html', head(`連携とマジックバーストの早見表｜連携の作り方29通りとMBになる魔法｜${SITE_SHORT}`, `FF11の連携14種類の作り方29通りと、マジックバースト（MB）になる属性、その属性の魔法${list.length}件（精霊・神聖・暗黒・弱体・忍術・歌・青魔法）を一覧で。`, `${ORIGIN}/mb.html`)
-    + `<main class="wide">${crumb('連携とマジックバーストの早見表')}<h1>連携とマジックバーストの早見表</h1>
-<p class="lead">連携が出た直後に、その連携に合う属性の魔法を当てるとマジックバースト（MB）になり、ダメージが増えて、敵にも当たりやすくなります。</p>
+  write('mb.html', head(`連携表とマジックバーストの早見表｜連携の作り方29通りとMBになる魔法｜${SITE_SHORT}`, `FF11の連携表。連携14種類の作り方29通りと、マジックバースト（MB）になる属性、その属性の魔法${list.length}件（精霊・神聖・暗黒・弱体・忍術・歌・青魔法）を一覧で。`, `${ORIGIN}/mb.html`)
+    + `<main class="wide">${crumb('連携とマジックバーストの早見表')}<h1>連携表とマジックバーストの早見表</h1>
+<p class="lead">どの属性の技を、どの順で撃つと何の連携になるかの表です。連携が出た直後に、その連携に合う属性の魔法を当てるとマジックバースト（MB）になり、ダメージが増えて、敵にも当たりやすくなります。</p>
 <h2 id="chain">連携の作り方と、MBになる属性 <span class="cnt">29通り</span></h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">連携</div><div class="c-fx">MBになる属性と、作り方（先の技の属性 → 後の技の属性）</div></div>${ORDER.map(r => `<div class="r"><div class="c-n">${chip(r)}<small>レベル${lv(r)}</small></div><div class="c-fx"><b>MB：${MB[r].split('・').map(e => `<a href="#el-${EL.indexOf(e)}">${e}</a>`).join('・')}</b><br>${recipes(r, chip)}</div></div>`).join('')}</div>
 <p class="note">どの技がどの属性を持つかは <a href="${BASE}ws/index.html">ウェポンスキルの一覧</a> で、技ごとに次の相手・前の相手を見られます。</p>

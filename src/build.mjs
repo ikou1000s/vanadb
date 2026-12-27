@@ -944,9 +944,10 @@ ${jqs().html(j)}
 } };
 
 // ── 性能で探す（絞り込み・並べ替え）
-fs.writeFileSync(path.join(SITE, 'search.html'), head(`性能で探す（ヘイスト・ファストキャストなど）｜${SITE_SHORT}`,
-  `FF11の装備${equip.length.toLocaleString()}件を、ジョブ・部位・性能（ヘイスト・ファストキャスト・マジックバーストなど）で絞り込み、大きい順に並べられます。`, `${ORIGIN}/search.html`)
-  + `<main class="finder"><p class="crumb"><a href="${BASE}">トップ</a> › 性能で探す</p><h1>性能で探す</h1>
+fs.writeFileSync(path.join(SITE, 'search.html'), head(`装備検索｜ジョブ・部位・性能（ヘイスト・ファストキャストなど）で探す｜${SITE_SHORT}`,
+  `FF11の装備検索。装備${equip.length.toLocaleString()}件を、ジョブ・部位・性能（ヘイスト・ファストキャスト・マジックバーストなど）で絞り込み、大きい順に並べられます。`, `${ORIGIN}/search.html`)
+  + `<main class="finder"><p class="crumb"><a href="${BASE}">トップ</a> › 性能で探す</p><h1>装備検索 <span class="cnt">性能で探す</span></h1>
+<p class="lead">ジョブ・部位・性能を押すと、FF11の装備${equip.length.toLocaleString()}件から合う物だけが並びます。</p>
 <p class="same"><a href="${BASE}set.html">装備一式の合計を計算する（上限まであといくつ）</a></p>
 <div class="quick"><b>よく使う：</b>${QUICK.map(([label, q]) => `<a href="${BASE}search.html?${q}">${esc(label)}</a>`).join('')}</div>
 <details class="abmore"><summary>性能ごとの一覧（部位別の上位と、ジョブごとの合計）</summary>${statNav(BASE, esc)}</details>${petNav(BASE, esc)}
