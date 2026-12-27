@@ -36,7 +36,8 @@ export function writeRegimes({ SITE, DATA, ROOT, head, foot, esc, BASE, ORIGIN, 
 <div class="r"><div class="c-n">数えられる敵</div><div class="c-fx">経験値が入る敵だけです。弱すぎる相手は数えられません。</div></div>
 <div class="r"><div class="c-n">くり返し</div><div class="c-fx">受ける時に、終わったら自動で同じ訓練をくり返すように選べます。</div></div>
 <div class="r"><div class="c-n">ダンジョンの本</div><div class="c-fx">同じエリアで続けるほど、もらえる量が1回ごとに4%ずつ増え、26回目で2倍になります。戦いが楽になる「一時技能」が付くこともあります。エリアを出るとどちらも元に戻ります。</div></div>
-<div class="r"><div class="c-n">取り消しになる時</div><div class="c-fx">ジョブチェンジをすると取り消しになります。</div></div></div>
+<div class="r"><div class="c-n">取り消しになる時</div><div class="c-fx">ジョブチェンジ（サポートジョブだけでも）をすると取り消しになります。戦闘不能やエリアの移動では、取り消されません。</div></div>
+<div class="r"><div class="c-n">終わった時</div><div class="c-fx">報酬はその場で入り、本へ戻る必要はありません。受けられるのは、一度に1つです。</div></div></div>
 <h2 id="lv" data-a="自主訓練のレベル別・レベル上げの自主訓練・乱獲の自主訓練">レベルから選ぶ</h2>
 <p>目安のレベルの低い方で分け、経験値の多い順に並べています。数字は「エリア・ページ（目安のレベル）経験値」です。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">レベル</div><div class="c-fx">エリアとページ</div></div>${byLv.map(([s, e, l]) => `<div class="r"><div class="c-n"><b>${e >= 150 ? `${s}〜` : `${s}〜${e}`}</b><small>${l.length}ページ</small></div><div class="c-fx">${l.map(p => `<span style="white-space:nowrap"><a href="#z${p.z}">${esc(zja(p.z))}</a> ${p.i + 1}<small>（${p.lo}${p.hi !== p.lo ? `〜${p.hi}` : ''}）${n(p.xp)}</small></span>`).join('　')}</div></div>`).join('')}</div>

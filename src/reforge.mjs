@@ -30,7 +30,7 @@ export function pieces(items) { // 装備の番号 → { kind, job, slot, st, ba
 }
 // 外のウィキの欄（obtain.mjs）から呼ぶ：AF・レリックの+2・+3の打ち直しの節は出さない
 export const isRfSec = (p, hd, ls) => !!p && (p.kind === 'af' ? /Coelestrox|Reforged Artifact Armor \+[23]/i : /Aurix|Reforged Relic Armor \+[23]|Dynamis.Divergence/i).test(hd + ls.join(' '));
-const COEL = '醴泉島（Ethereal Ingress #10 の先）の Coelestrox に、';
+const COEL = '醴泉島（Ethereal Ingress #10 の先。だいじなもの「星唄の煌めき【終奏】」が要ります）の Coelestrox に、';
 export function reforge({ items, esc, BASE, JOB_LIST }) {
   const by = new Map(); for (const [i, x] of items) if (x.ja && !['Weapon', 'Armor'].includes(x.category) && !by.has(x.ja)) by.set(x.ja, i);
   const id = n => { const i = by.get(n); if (!i) throw new Error('打ち直し：品が無い ' + n); return i; }, il = n => `<a href="${BASE}item/${id(n)}.html">${esc(n)}</a>`, q = (n, c) => `${il(n)}${c > 1 ? ` ${c}個` : ''}`;
@@ -42,7 +42,7 @@ export function reforge({ items, esc, BASE, JOB_LIST }) {
     return `<h3 id="reforge">打ち直しで手に入る</h3><p>ル・ルデの庭（G-8）の Aurix に、次の物を渡します。${full(j)}で${p.st === 3 ? '入って、' : ''}${where}${p.st === 2 ? (p.slot === 1 ? 'に1回ずつ入る' : 'に1回入る') : 'で最初のボスを倒すなどする'}と、受けてもらえます。</p><ul class="acq"><li>${gl(p.base)}</li>${p.st === 2 ? `<li>${sh(a1)} 2個</li><li>${il(JOB[j][1])} 1個</li><li>${il(m2)} 1個</li>` : `<li>${sh(a1)} 2個</li><li>${sh(a2)} 2個</li><li>${il(m3)} 2個</li>`}</ul><p>受け取りは、ヴァナ・ディールの次の日です。</p>${more2}`; };
   const acq = i => { const p = P.get(i); if (!p) return ''; if (p.kind === 'relic') return acqR(p); const [c, m, k] = JOB[jk(p.job)], b = p.base ? `<li>${gl(p.base)}</li>` : '';
     if (p.st === 2) return `<h3 id="reforge">打ち直しで手に入る</h3><p>${COEL}次の物を渡します。オーメンに1回入ると受けてもらえます。</p><ul class="acq">${b}<li>${il(c)} ${C2[p.slot]}枚</li><li>${il(m)}</li><li>${il(NMMAT[p.slot][0])}</li></ul><p>手数料はエスカビーズで、ヴァナ・ディールの次の日に受け取るなら10、すぐなら500です。</p>${more}`;
-    return `<h3 id="reforge">打ち直しで手に入る</h3><p>${COEL}2回に分けて渡します。オーメンの中ボスを倒すなどすると受けてもらえます。装備は、2回目が終わるまで戻りません。</p><ul class="acq">${b}<li>1回目：${il(c)} ${C3[p.slot]}枚・${il(k)} 1枚</li><li>2回目：${MAT3[p.slot].map(([n, x]) => q(n, x)).join('・')}</li></ul>${more}`; };
+    return `<h3 id="reforge">打ち直しで手に入る</h3><p>${COEL}2回に分けて渡します。オーメンの中ボスを倒すなどすると受けてもらえます。手数料のエスカビーズは、次の日に受け取るなら1回目200・2回目300、すぐなら10,000・15,000です。装備は、2回目が終わるまで戻りません。</p><ul class="acq">${b}<li>1回目：${il(c)} ${C3[p.slot]}枚・${il(k)} 1枚</li><li>2回目：${MAT3[p.slot].map(([n, x]) => q(n, x)).join('・')}</li></ul>${more}`; };
   const use = new Map(), add = (n, h) => { const i = id(n); use.set(i, (use.get(i) || '') + h); }, jobs = f => Object.entries(JOB).filter(([, v]) => f(v)).map(([k]) => full(k)).join('・');
   for (const [k, [c]] of Object.entries(JOB)) add(c, `<p>${full(k)}のAF「+1」を「+2」に、「+2」を「+3」に打ち直す時に渡します。</p><div class="tw"><table class="grid"><tr><th>部位</th>${SLOT.map(s => `<th>${s}</th>`).join('')}<th>5部位の合計</th></tr><tr><th>+2にする</th>${C2.map(n => `<td>${n}枚</td>`).join('')}<td>19枚</td></tr><tr><th>+3にする</th>${C3.map(n => `<td>${n}枚</td>`).join('')}<td>57枚</td></tr></table></div><p>同じカード5枚を、ほかのジョブのカード1枚と替えてもらえます（Coelestrox）。</p>`);
   for (const k of ['金将', '銀将', '桂馬', '香車', '歩兵']) add(k + 'の小札', `<p>${jobs(v => v[2] === k + 'の小札')}のAF「+2」を「+3」に打ち直す時に、1部位につき1枚渡します。</p>`);
