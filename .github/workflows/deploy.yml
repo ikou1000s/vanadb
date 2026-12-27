@@ -40,6 +40,7 @@ jobs:
       - id: fetch
         if: steps.cache.outputs.cache-hit != 'true'
         continue-on-error: true   # 取得元の不調（503 など）だけで公開を止めない。下で、最後に取れた日のデータに戻す（2026-12-26）
+        timeout-minutes: 5   # ふだんは1分以内。取得元が503を返し続けて12分かかり、次の公開に追い越された（2026-12-28）。時間切れも失敗と同じ扱いで、下の控えに戻る
         run: node src/fetch.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
