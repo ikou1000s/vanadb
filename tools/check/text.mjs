@@ -10,5 +10,6 @@ await Promise.all(Array.from({ length: 48 }, async () => { for (let f; (f = file
   if (/<h[1-4][^>]*>\s*<\/h[1-4]>/.test(b)) add('空の見出し', f); if (/<tbody>\s*<\/tbody>|<ul[^>]*>\s*<\/ul>/.test(b)) add('空の表・一覧', f);
   if (idx) { const ti = (h.match(/<title>([^<]*)/) || [])[1] || '', d = (h.match(/name="description" content="([^"]*)/) || [])[1] || ''; if (ti.length > 75) add('題名が75字超', f, ti); if (d.length < 30) add('説明が30字未満', f, d); if (!/rel="canonical"/.test(h)) add('正規URLなし', f); }
   if (/<img(?![^>]*\balt=)/.test(b)) add('画像の説明なし', f);
+  for (const m of b.matchAll(/<table class="grid">([\s\S]*?)<\/table>/g)) { const c = [...m[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].flatMap(x => x[1].split(/<br[^>]*>/).map(y => y.replace(/<[^>]+>/g, ''))).find(x => x.length >= 28); if (c) { add('スマホで横に隠れる長い表（src/fittable.mjs の fitTables を通す）', f, c.slice(0, 40)); break; } }
 } }));
 console.log('ページ', N); for (const [k, l] of [...hit].sort((a, b) => b[1].length - a[1].length)) { console.log(`■ ${k} ${l.length}件`); for (const x of l.slice(0, 6)) console.log('  ' + x); }

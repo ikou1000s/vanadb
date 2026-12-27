@@ -1,6 +1,7 @@
 // エミネンス・レコードの「成長の目標」と報酬 → roe-goals.html（2026-12-25・Addness fc1958b6）
 // 元：src/roe.json（tools/roe/make.mjs。用語辞典 30979・40250）。自動で受領される決まりは公式の 2026.5.11 バージョンアップ情報
 import fs from 'node:fs';
+import { fitTables } from './fittable.mjs';
 import path from 'node:path';
 export function writeRoe({ SITE, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const D = JSON.parse(fs.readFileSync(new URL('./roe.json', import.meta.url), 'utf8')), ids = new Map(), miss = [], a = (h, t) => `<a href="${BASE}${h}">${t}</a>`;
@@ -27,6 +28,6 @@ export function writeRoe({ SITE, items, hasPage, head, foot, esc, BASE, ORIGIN, 
 <p class="note">「FF11用語辞典」の目標の一覧（2026年12月10日まで）が元です。自動で受領される決まりは、公式の「2026.5.11 バージョンアップ情報」です。公式では、報酬の中身までは確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('成長の目標：見つからない品', [...new Set(miss)].join('、'));
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: n, tile: tile(`${BASE}${rel}`, 'エミネンス・レコードの成長の目標と報酬', n, 'エ', 'ex') };
 }

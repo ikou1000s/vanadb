@@ -5,6 +5,7 @@
 //     割れた物：メタル・ファイバの月の上限（用語辞典と品のページは125・245、FFXIclopedia の Gorpa-Masorpa は5・10）、武器のチケットのガラントリーの上限（1と10）→ 数は出さない
 // 点が変わったら PT・ARM・TOTAL・GET を直す。防具と武器は名前で引くので、無い名前があると組み立てが止まる
 import fs from 'node:fs'; import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 const PART = ['頭', '胴', '手', '脚', '足'];
 // [1章か2章, [難度, コンテンツレベル, ホールマーク, 2人の時のガラントリー]]（3人からは、2人の時の量×(人数−1)。公式 64114 の表と全部一致）
 const GET = [
@@ -126,7 +127,7 @@ ${g(['累計', 'もらえる物'], TOTAL.map(([p, l]) => [n3(p), l === 'MF' ? MF
 <p>防具と指輪の「Ａ．チケット」「Ａ．トークン」は、2023年7月に「Ａ．チット」にまとまりました。今は手に入りませんが、持っている物は今も使えます。</p>
 <p class="same">${a('gear/ambuscade.html', 'アンバスケードの装備一覧')}${a('augment.html#cape', 'ジョブマントの性能')}${a('daily.html', '日課・週課')}${a('roe-list.html', 'エミネンスの目標')}${a('trust.html', 'フェイス')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">始め方・もらえるポイント・強化に要る数と、2025年3月に変わった必要ポイントは、公式のバージョンアップ情報が元です。そのほかの必要ポイント、1か月の上限、焼印の効果、ナゲット・オーブ・アニマ・マターの累計は、「FF11用語辞典」と <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の両方で同じ物を載せました。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   const count = ARM.length * 16 + WEP.length * 5;
   return { urls: [`${ORIGIN}/${rel}`], count, tile: tile(`${BASE}${rel}`, 'アンバスケードの始め方と交換', count, '箱', 'ex') };
 }

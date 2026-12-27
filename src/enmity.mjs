@@ -1,6 +1,7 @@
 // 敵対心（ヘイト）の仕組みと、アビリティ・魔法ごとの数字 → enmity.html（2026-12-25・Addness fc1958b6）
 // 元：src/enmity.json（tools/enmity/make.mjs。公開データ）。仕組みは用語辞典 441・2394・2742・2754。用語辞典に数字がある13個は、10個が一致・3個が20違い
 import fs from 'node:fs'; import path from 'node:path'; import { readLua } from './lua.mjs';
+import { fitTables } from './fittable.mjs';
 export function writeEnmity({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const D = JSON.parse(fs.readFileSync(new URL('./enmity.json', import.meta.url), 'utf8')), S = readLua(path.join(DATA, 'spells.lua')), A = readLua(path.join(DATA, 'job_abilities.lua')), a = (h, t) => `<a href="${BASE}${h}">${t}</a>`, rel = 'enmity.html', num = n => n.toLocaleString('en-US');
   const spl = id => (fs.existsSync(path.join(SITE, 'spell', id + '.html')) ? a(`spell/${id}.html`, esc(S.get(id).ja)) : esc(S.get(id).ja)), g = (h, r) => `<div class="tw"><table class="grid"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(q => `<tr><th>${q[0]}</th>${q.slice(1).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
@@ -24,7 +25,7 @@ ${g(['した事', '増え方'], [['最初に手を出す', '累積200・揮発90
 <h2 id="blue" data-a="青魔法のヘイト・青魔法の敵対心">青魔法 <span class="cnt">合計320以上の${blue.length}種</span></h2>${g(H('青魔法'), blue.map(row(x => spl(x[0]))))}
 <p class="same">${a('merits.html', 'メリットポイント')}${a('caps.html', '能力の上限')}${a('trust.html', 'フェイス')}</p>
 <p class="note">数字は、敵対心の装備が何も無い時の値です。ダメージや回復量で増える分は入っていません。アビリティと魔法の数字は、有志が公開しているデータが元です。「FF11用語辞典」に数字がある13種と比べると、10種が一致し、フラッシュ・スタン・暗黒の3種は20だけ違いました。累積が「1」の物は、資料によっては0です。仕組みと計算式は用語辞典が元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], tile: tile(`${BASE}${rel}`, '敵対心（ヘイト）の仕組みと数字', ab.length + sp.length, '怒', 'ex') };
 }
 // 魔法のページの札「敵対心 累積◯・揮発◯」（2026-12-25）。ダメージ・回復で増える分は別

@@ -1,6 +1,7 @@
 // フェロー（アドベンチャリングフェロー）→ fellow.html（2026-12-25・Addness fc1958b6）
 // 元：用語辞典 772・5759・10980（親密度）・15357（フェローポイント）・31271（作戦書）と各クエストの記事。限界突破の条件のレベルと親密度の上限は FFXIclopedia と一致。ポイントの交換・親密度の条件・戦い方は用語辞典だけ
 import fs from 'node:fs'; import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 export function writeFellow({ SITE, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const a = (h, t) => `<a href="${BASE}${h}">${t}</a>`, rel = 'fellow.html', ids = new Map(); for (const [id, x] of items) if (x.ja && (!ids.has(x.ja) || (!hasPage(ids.get(x.ja)) && hasPage(id)))) ids.set(x.ja, id);
   const il = n => { const id = ids.get(n); if (id == null) throw new Error('フェロー：品が無い ' + n); return hasPage(id) ? a(`item/${id}.html`, esc(n)) : esc(n); };
@@ -33,6 +34,6 @@ ${g(['もらえる物', 'ポイント', 'メモ'], [[`${il('メタモルバル�
 <ul><li>街・飛空艇・バトルフィールドのあるエリア・トゥー・リア・ルモリア・アビセアでは呼べません。昔レベル制限があったダンジョンと、獣人拠点の魔晶石があるエリアも呼べません。</li><li>過去の世界では、ソロムグ原野〔Ｓ〕の禁断の口から一度現代へ戻ると、呼べるようになります。獣人拠点と北国のエリアでは、その後も呼べません。</li><li>アトルガンでは、ワジャーム樹林・バフラウ段丘・ゼオルム火山・エジワ蘿洞・カダーバの浮沼で呼べます。</li><li>アドゥリンでは、フィールドとダンジョン（ララ水道・ヤッセの狩り場・ケイザック古戦場・ヨルシア森林・カミール山麓・ラ・カザナル宮外郭など）で呼べます。</li><li>自分とフェローも入れて、パーティは6人までです。</li><li>一緒にいられるのは90分からです。親密度とフェローポイントで延びます。倒した敵の数でも帰ります。</li><li>レベルシンクやレベル制限を受けると帰ります。</li></ul>
 <p class="same">${a('trust.html', 'フェイスの呼べる数と使い方')}${a('quest/jeuno.html', 'ジュノのクエスト')}${a('exp.html', 'レベル上げと経験値')}</p>
 <p class="note">「FF11用語辞典」の記事が元です。レベル上限のクエストの条件と、親密度の上限は、<a href="https://ffxiclopedia.fandom.com/wiki/Adventuring_Fellow" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）とも一致しました。要る親密度・ポイント・戦い方は、用語辞典だけが元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], tile: tile(`${BASE}${rel}`, 'フェローの始め方とレベル上限', 9, '友', 'ex') };
 }

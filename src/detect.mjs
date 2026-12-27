@@ -1,6 +1,7 @@
 // モンスターの感知（視覚・聴覚・魔法・生命・アビリティ）→ 系統のページの節と mob-detect.html（2026-12-25・Addness fc1958b6）
 // 元：src/detect.json（tools/detect/make.mjs。用語辞典「感知」10720 の表と、公開データの系統ごとの値を照らした）。レベル差の表と強さの言い方は用語辞典 540・484・541 ほか
 import fs from 'node:fs'; import path from 'node:path';
+import { fitTables } from './fittable.mjs';
 const D = JSON.parse(fs.readFileSync(new URL('./detect.json', import.meta.url), 'utf8'));
 const W = { 視: '視覚', 聴: '聴覚', 魔: '魔法', 生: '生命', ア: 'アビリティ' }, HOW = { 視: '前にいると見つかる（インビジで防げる）', 聴: '近くにいると向きに関係なく見つかる（スニークで防げる）', 魔: '近くで魔法を唱えると見つかる', 生: 'HPが減っていると見つかる（インビジとスニークでは防げない）', ア: '近くでアビリティやウェポンスキルを使うと見つかる' }, ORD = [...'視聴魔生ア'];
 const pick = l => ORD.filter(c => (l || []).some(x => x[0] === c)), nm = l => l.map(c => W[c]).join('・') || '記録なし';
@@ -36,7 +37,7 @@ ${g(['言い方（弱い順）', '経験値', '目安'], say)}
 ${ecos.map((e, i) => `<h2 id="d${i}">${esc(e)}</h2>${g(['系統', '視覚', '聴覚', '魔法', '生命', 'アビリティ', '見破り', 'におい', 'メモ'], rows.filter(([m]) => ecoOf(m) === e).map(tr))}`).join('')}
 <p class="same">${a('mob/index.html', 'モンスターの系統の一覧')}${a('level.html', 'レベル上げの場所')}${a('exp.html', 'レベル上げと経験値')}</p>
 <p class="note">「昼」「夜」は、その時間の方が遠くから見つかる敵です。「FF11用語辞典」の感知の表と、有志が公開しているデータを系統ごとに照らしました。食い違う系統は、メモに別の値を書きました。においの追跡、見破り、昼夜の違い、レベル差は用語辞典だけが元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: rows.length, tile: tile(`${BASE}${rel}`, '敵の感知と、絡まれるレベル差', rows.length, '眼', 'ex') };
 }
 
