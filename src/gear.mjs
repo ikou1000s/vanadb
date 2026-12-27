@@ -3,14 +3,15 @@
 // コンテンツ別の元：入手方法（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の見出しと文 ＋ data/contents.json・odyssey.json（用語辞典の記事の名前をゲームのデータと合わせた物）
 // シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
 import { splitSeries, seriesId } from './seriessplit.mjs';
-import { WKR_GEAR } from './reives.mjs';
+import { WKR_GEAR } from './reives.mjs'; import { MB_GEAR } from './burrows.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTable, weaponText } from './settable.mjs';
 
 const GROUPS = [['end', 'IL119が中心のコンテンツ'], ['ado', 'アドゥリン〜エスカの頃'], ['l99', 'アビセア〜Lv99の頃'], ['l75', 'Lv75までの頃'], ['pt', '戦績・ポイントの交換、配布']];
 // [キー, 名前, 呼び名, まとまり, 見出しに当てる正規表現, 文に当てる正規表現（無ければ null）, contents.html の節, contents.json のキー, ひとこと]
-// 見出し・文は、リンクの記号を外して小文字にした物に当てる
+// 見出し・文は、リンクの記号を外して小文字にした物に当てる（' も消える）
+// 見出しが「Dropped By」だけの品は、文の場所の名前で拾う（サルベージの遺構・オーディンの間・ヴェルクの箱。57品が抜けていた・2026-12-28）
 const C = [
   ['sortie', 'ソーティ', 'Sortie・ソーティ装備', 'end', /^sortie/, /\bsortie\b/, 'sortie', [], 'ソーティで手に入る装備と、ソーティの素材で強化する装備（エンピリアン装束+2・+3など）です。'],
   ['odyssey', 'オデシー', 'Odyssey・シェオル・ジェール・オデシー装備', 'end', /^odyssey/, null, 'odyssey', [], 'シェオル ジェールのボスを倒して手に入れる装備です。'],
@@ -27,7 +28,7 @@ const C = [
   ['geas', 'ギアスフェット', 'ギアス・エスカ・醴泉島・Geas Fete', 'ado', /^geas fete|^escha/, null, 'geas', [], 'エスカ-ジ・タ、エスカ-ル・オン、醴泉島のNMの装備です。'],
   ['sinister', 'シニスターレイン', 'Sinister Reign', 'ado', /^sinister reign/, null, 'sinister', [], ''],
   ['vagary', 'ベガリーインスペクター', 'ベガリー・Vagary', 'ado', /^vagary/, null, 'vagary', [], ''],
-  ['incursion', 'インカージョン', 'Incursion', 'ado', /^incursion/, null, 'incursion', [], ''],
+  ['incursion', 'インカージョン', 'Incursion', 'ado', /^incursion/, /velkk coffer/, 'incursion', [], ''],
   ['menace', 'メナスインスペクター', 'メナス・デルヴ・Delve', 'ado', /^delve/, null, 'menace', ['menace'], '戦利品と、メナスプラズムで交換する装備です。'],
   ['skirmish', 'スカーム', 'スカーム武器・スカーム防具・アルビオン・スカーム・Skirmish', 'ado', /^(alluvion )?skirmish|^mellidopt/, null, 'skirmish', ['skirmish'], 'アルビオン・スカームの装備と、強化した物も入っています。'],
   ['wildkeeper', 'ワイルドキーパー・レイヴ', '七支公・WKR・Wildskeeper Reive', 'ado', /^wildskeeper/, /wildskeeper/, 'wildkeeper', [], '七支公の装備です。'],
@@ -39,10 +40,10 @@ const C = [
   ['meeble', 'ミーブル・バローズ', 'ミーブル・Meeble Burrows', 'l99', /meeble burrows/, null, 'meeble', ['meeble'], ''],
   ['echoes', 'ウォークオブエコーズ', 'WoE・Walk of Echoes', 'l99', /^walk of echoes/, null, 'echoes', [], ''],
   ['magian', 'メイジャンの試練', 'メイジャン・マジアン・Trial of the Magians', 'l99', /trials? of the magians|^magian/, null, 'magian', [], '試練で強化して手に入る武器・防具です。'],
-  ['salvage', 'サルベージ', 'サルベージ装備・サルベージII・Salvage', 'l75', /^salvage/, null, 'salvage', ['salvage'], '遺構で落ちる装備と、仕上げた装備（サルベージIIも）です。'],
+  ['salvage', 'サルベージ', 'サルベージ装備・サルベージII・Salvage', 'l75', /^salvage/, /\b(arrapago|bhaflau|silver sea|zhayolm) remnants/, 'salvage', ['salvage'], '遺構で落ちる装備と、仕上げた装備（サルベージIIも）です。'],
   ['nyzul', 'ナイズル島踏査指令', 'ナイズル・Nyzul Isle', 'l75', /^nyzul isle( investigation)?$/, /nyzul isle(?! uncharted| staging)/, 'nyzul', ['nyzul'], ''],
   ['assault', 'アサルト', 'アサルト戦績・Assault', 'l75', /^assaults?( points)?$/, null, 'assault', [], '作戦の宝箱などの装備と、アサルトの戦績で交換する装備です。'],
-  ['einherjar', 'エインヘリヤル', 'エインヘリアル・Einherjar', 'l75', /^einherjar/, null, 'einherjar', [], ''],
+  ['einherjar', 'エインヘリヤル', 'エインヘリアル・Einherjar', 'l75', /^einherjar/, /odins chamber|hazhalm testing grounds|therion ichor/, 'einherjar', [], ''],
   ['besieged', 'ビシージと皇国軍票', 'ビシージ・軍票・皇国軍票・Besieged・Imperial Standing', 'l75', /^besieged|^imperial standing/, null, 'besieged', [], ''],
   ['znm', '花鳥風月（ゼニNM）', 'ZNM・ゼニ・ゼニNM', 'l75', /^znm|zeni notori/, /\bznm\b/, 'zeni', [], ''],
   ['dynamis', 'デュナミス', '裏・旧裏・Dynamis', 'l75', /^dynamis$/, /dynamis(?! ?- ?divergence)(?! - [^\[\]]*\(d\))/, 'dynamis', [], '今のダイバージェンスではない、元からのデュナミスの装備です。レリック装束と、デュナミスの品で強化する装備も入っています。'],
@@ -116,6 +117,8 @@ export function writeGear(ctx) {
 
   // 七支公の装備：入手方法の見出しが「落とす相手」だけでコンテンツ名が無い25品が抜けていたので、レイヴのページの表から足す（2026-12-28）
   { const w = new Set(WKR_GEAR); for (const e of equip) if (w.has(e.it.ja)) sets.get('wildkeeper').add(e.id); }
+  // ミーブル・バローズ：入手方法の元に中身が無いプラーンリングが抜けていたので、進め方のページの表から足す（2026-12-28）
+  { const w = new Set(MB_GEAR); for (const e of equip) if (w.has(e.it.ja)) sets.get('meeble').add(e.id); }
 
   // AF・レリック・エンピリアン装束の強化：入手方法の文にコンテンツ名が無い物があり段階が欠けるので、IL119の段階でそろえて足す
   // （元データの文で確かめた対応：エンピ+2・+3＝ソーティ、レリック+2・+3＝ダイバージェンス、AF+2・+3＝オーメンで出るジョブカード、AF・レリック+4＝リンバス）

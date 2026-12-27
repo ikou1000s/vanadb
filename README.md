@@ -203,6 +203,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 七支公の装備70品は reives.mjs の WKR_GEAR から gear.mjs にも渡す（入手の見出しに「Wildskeeper」が無い25品が、装備一覧から抜けていた）
 - 元は公式の告知（2013〜2026年）と公式のコンテンツガイド・用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（巣に要るスキル・同盟戦績の上限）は、両方を書いている。文と資料の対応は _work の vanadb-reives-20261228/sources.txt。
 
+## ミーブル・バローズの進め方（burrows.html・src/burrows.mjs・2026-12-28〜・Addness fc1958b6）
+- プログラム1〜4は PG（ソロムグ原野20・バタリア丘陵12）、ボスと装備は BOSS、活動値の交換は EX、干物の交換は WORM、魔道紙は PAPER。数が変わるか、品・だいじなもの・技・称号・エリアの名前が data かページに無いと、組み立てが止まる。
+- 装備の性能は gear/meeble.html に置き、写さない。ボスと交換の装備83品は burrows.mjs の MB_GEAR から gear.mjs にも渡す（プラーンリングが装備一覧から抜けていた）
+- 元は公式の告知（2012〜2016年）と公式のコンテンツガイド・用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（支援の段階の上がり方・魔道紙の効果を選べるか・Dreyruk のエリア）は、両方を書いている。文と資料の対応は _work の vanadb-burrows-20261228/sources.txt。
+
 ## スカームの進め方（skirmish.html・src/skirmish.mjs・2026-12-28〜・Addness fc1958b6）
 
 - スカームの4エリアは AREA、胴のランクごとの時間と条件は GOAL、足のランクの支援は LEG、NMとボスは RALA・KAZ、武器は WEP・AWEP、ユデイモンの部品は EUD、ヨルシア森林の味方と敵は VAL・MAL。
