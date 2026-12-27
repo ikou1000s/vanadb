@@ -98,6 +98,8 @@ export function writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, es
 export function writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }) {
   const lua = f => readLua(path.join(DATA, f)), N = lsb.famName, keys = famKeys(lsb, mobsData);
   const MAB = lua('monster_abilities.lua'), Z = lua('zones.lua'), blue = new Map([...lua('spells.lua').values()].filter(s => s.type === 'BlueMagic' && !s.unlearnable && s.ja).map(s => [s.ja, s.id]));
+  // 青魔法は枠の都合で名前を略す（S.ドライバー＝スクリュードライバー）。英語名が同じ技の正式名でも引けるようにする（2026-12-27）
+  { const en = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, ''), by = new Map([...lua('spells.lua').values()].filter(s => blue.get(s.ja) === s.id && s.en).map(s => [en(s.en), s.id])); for (const m of MAB.values()) if (m.ja && m.ja !== '.' && !blue.has(m.ja) && by.has(en(m.en))) blue.set(m.ja, by.get(en(m.en))); }
   const MFX = mobSkillFx([...MAB.values()], lsb && lsb.mabFam); // 技の「どうなるか」（src/mobskill.mjs）
   const mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]));
   if (keys.size < 150) throw new Error('モンスターの系統が少なすぎる：' + keys.size);

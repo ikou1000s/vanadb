@@ -60,7 +60,7 @@ const GROUPS = [
   ]],
   ['gear', '装備・見た目', '', [
     ['/equip', '部位を指定して装備する（名前なしで外す）', '/equip head ニャメヘルム'],
-    ['/equipset', '登録した装備セットに着替える（1〜100）', '/equipset 5'],
+    ['/equipset', '登録した装備セットに着替える（1〜200）', '/equipset 5'],
     ['/lockstyle', '今の見た目を固定する', '/lockstyle on'],
     ['/lockstyleset', '装備セットの見た目で固定する', '/lockstyleset 10'],
     ['/displayhead', '頭の装備を見せる／隠す', ''],
