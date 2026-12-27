@@ -37,7 +37,7 @@ export function writeOdyssey(ctx) {
 ${NM.length ? `<h2 id="nms">シェオル ジェールのNM <span class="cnt">${NM.length}体</span></h2>
 <p class="note">倒すと、だいじなもの「◯◯の記録」が手に入り、ラバオ（G-6）のPilgrim Moogleで右の品が買えるようになります（防具のシリーズが買えるようになるのは上の7体）。買うのにはギルが要り、はじめは1つ200万～750万ギルです。ワールドで倒された数に応じて、最大で90%下がります。NMの一覧は外のウィキ <a href="https://ffxiclopedia.fandom.com/wiki/Category:Odyssey" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）の「Information on ◯◯」のページから、日本語名はゲームのデータのだいじなものの名前から取りました。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">NM（英語）</div><div class="c-fx">記録で買えるようになる品</div></div>${nmRows}</div>` : ''}
-<h2>関連</h2><p class="same"><a href="${BASE}augment.html">オーグメント（追加の性能）</a><a href="${BASE}rema.html">レリック・ミシック・エンピリアンなどの武器</a></p>
+<h2>関連</h2><p class="same"><a href="${BASE}odyssey-guide.html">オデシーの進め方（入る条件・NM・Veng・RP）</a><a href="${BASE}augment.html">オーグメント（追加の性能）</a><a href="${BASE}rema.html">レリック・ミシック・エンピリアンなどの武器</a></p>
 <p class="note">名前の一覧は「FF11用語辞典」の「シェオル ジェール」の記事を参考に、ゲームのデータの名前と合った物だけを載せています。</p>
 </main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);

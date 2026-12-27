@@ -83,7 +83,7 @@ import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
 import { writeRoeList, roeUse } from './roelist.mjs';
 import { writeSignet } from './signet.mjs';
-import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs'; import { writeRelicReforge } from './relicreforge.mjs'; import { writeAmbuscade, ambUse } from './ambuscade.mjs'; import { sortieUse } from './sortieuse.mjs'; import { writeSortie } from './sortie.mjs'; import { writeDiverge } from './diverge.mjs'; import { writeLimbus } from './limbus.mjs'; import { writeDomain } from './domain.mjs'; import { writeNyzul } from './nyzul.mjs'; import { writeEinherjar } from './einherjar.mjs'; import { writeSalvage } from './salvage.mjs'; import { writeMasterLevel } from './masterlevel.mjs';
+import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs'; import { writeRelicReforge } from './relicreforge.mjs'; import { writeAmbuscade, ambUse } from './ambuscade.mjs'; import { sortieUse } from './sortieuse.mjs'; import { writeSortie } from './sortie.mjs'; import { writeDiverge } from './diverge.mjs'; import { writeLimbus } from './limbus.mjs'; import { writeDomain } from './domain.mjs'; import { writeNyzul } from './nyzul.mjs'; import { writeEinherjar } from './einherjar.mjs'; import { writeSalvage } from './salvage.mjs'; import { writeOdysseyGuide } from './odysseyguide.mjs'; import { writeMasterLevel } from './masterlevel.mjs';
 import { writeRolls } from './rolls.mjs';
 import { writeFellow } from './fellow.mjs'; import { writeSubquest, subUse } from './subquest.mjs';
 import { writeEnmity } from './enmity.mjs';
@@ -979,7 +979,7 @@ const MORE_GROUPS = [
   ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'masterlevel', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'moggarden', 'mogmonster', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
-  ['戦いの知識', ['contents', 'ambuscade', 'omen', 'sortie', 'divergence', 'limbus', 'domain', 'nyzul', 'einherjar', 'salvage', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
+  ['戦いの知識', ['contents', 'ambuscade', 'omen', 'sortie', 'divergence', 'limbus', 'domain', 'nyzul', 'einherjar', 'salvage', 'odyssey-guide', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
   ['NM・モンスターから取る', ['nm-adoulin', 'nm-lottery', 'nm-special', 'popnm', 'wanted', 'geas', 'abyssea-nm', 'voidwatch-nm', 'znm', 'roe-nm', 'steal']],
   ['装備の強化・見た目', ['augment', 'relic-reforge', 'abjuration', 'escutcheon', 'craftguild', 'abgear', 'setbonus', 'enchant', 'addeffect', 'condgear', 'vague', 'latent', 'head', 'series-il']],
   ['集める・ペット', ['titles', 'mounts', 'jug-pets', 'monstrosity']],
@@ -1041,6 +1041,7 @@ const dmP = writeDomain({ SITE, ROOT, DATA, items, head, foot, esc, BASE, ORIGIN
 const nyP = writeNyzul({ SITE, ROOT, DATA, items, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => nyP.tile + '</div></section>'); ex.urls.push(...nyP.urls); console.log('ナイズル島 装備', nyP.count, 'ヘッド', nyP.heads);
 const eiP = writeEinherjar({ SITE, DATA, items, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => eiP.tile + '</div></section>'); ex.urls.push(...eiP.urls); console.log('エインヘリヤル ボス', eiP.count, '敵', eiP.mobs);
 const svP = writeSalvage({ SITE, DATA, items, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => svP.tile + '</div></section>'); ex.urls.push(...svP.urls); console.log('サルベージ NM', svP.count, '図案のNM', svP.plans);
+const ogP = writeOdysseyGuide({ SITE, DATA, items, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => ogP.tile + '</div></section>'); ex.urls.push(...ogP.urls); console.log('オデシーの進め方 NM', ogP.count, 'ボス', ogP.bosses);
 const mlP = writeMasterLevel({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => mlP.tile + '</div></section>'); ex.urls.push(...mlP.urls); console.log('マスターレベル 敵', mlP.mobs);
 const ambP = writeAmbuscade({ SITE, DATA, items, rf: rfg(), equip: equipById.keys(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => ambP.tile + '</div></section>'); ex.urls.push(...ambP.urls); console.log('アンバスケード', ambP.count);
 const rrP = writeRelicReforge({ SITE, items, rf: rfg(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => rrP.tile + '</div></section>'); ex.urls.push(...rrP.urls); console.log('レリックの打ち直し', rfg().nR, '使い道', rfg().sizeR);
