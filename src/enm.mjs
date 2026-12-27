@@ -28,6 +28,8 @@ export function writeEnm({ SITE, DATA, ROOT, items, hasPage, head, foot, esc, BA
 <div class="r"><div class="c-n">だいじなもの</div><div class="c-fx">入る人の全員が要ります。勝っても負けても無くなります。</div></div>
 <div class="r"><div class="c-n">次に受けられる時</div><div class="c-fx">同じだいじなものは、前に入ってから地球時間で5日たつともらえます。</div></div>
 <div class="r"><div class="c-n">フェイス</div><div class="c-fx">中では呼べません。</div></div>
+<div class="r"><div class="c-n">先に進めておく物</div><div class="c-fx">場所によっては、プロマシアミッションを進めていないと入れません。だいじなものをもらう相手の所まで行けるかも、先に見ておきます。</div></div>
+<div class="r"><div class="c-n">追憶の一塊・残滓</div><div class="c-fx">三国とヴァズのENMで手に入る「〜追憶の一塊」などは、Venessa に渡すとピアスなどの装備と交換できます。</div></div>
 <div class="r"><div class="c-n">人数</div><div class="c-fx">推奨人数を超えても、18人まで入れます（1人用と同じ種族だけの物を除く）。超えた分だけ、1人あたりの経験値が減ります。</div></div>
 <div class="r"><div class="c-n">戦闘不能</div><div class="c-fx">経験値は減りません。</div></div>
 <div class="r"><div class="c-n">入った時</div><div class="c-fx">レベルが下がり、かけておいた強化とTPは消えます。青魔法は、制限のレベルを超える物がセットから外れたままになるので、終わったら付け直します。</div></div></div>
@@ -42,7 +44,7 @@ export function writeEnm({ SITE, DATA, ROOT, items, hasPage, head, foot, esc, BA
 <div class="r"><div class="c-n">報酬</div><div class="c-fx">経験値、オーグメントの付いた装備、素材の3つの箱です。箱は3分で消えます。手下も倒すと、出る箱が増えます。</div></div></div>
 <div class="tbl simple2" id="anl"><div class="r h"><div class="c-n">NM</div><div class="c-fx">場所と決まり</div></div>${annm}</div>
 <p class="same">${a('gear/enm.html', 'ENMの装備を性能で見比べる')}${a('sealbf.html', '印章BFの一覧')}${a('contents.html', 'バトルコンテンツの入口')}${a('mission/cop.html', 'プロマシアミッション')}</p>
-<p class="note">題・受け方・制限・人数・経験値は「FF11用語辞典」、敵と戦利品は有志が公開しているゲームのデータ（GPL-3.0）が元です。レベル制限と時間は、両方にある${L.filter(r => r.src === 1).length}種類で全部一致しました。※は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の各アイテムの入手方法から拾った物で、抜けがあるかもしれません。場所によっては、プロマシアミッションを進めていないと入れません。ギルと出やすさは載せていません。連合軍戦績NMは「FF11用語辞典」が元で、15体の場所は別のデータと合う事を確かめました。公式では確かめていません。</p>
+<p class="note">題・受け方・制限・人数・経験値は「FF11用語辞典」、敵と戦利品は有志が公開しているゲームのデータ（GPL-3.0）が元です。レベル制限と時間は、両方にある${L.filter(r => r.src === 1).length}種類で全部一致しました。※は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の各アイテムの入手方法から拾った物で、抜けがあるかもしれません。ギルと出やすさは載せていません。連合軍戦績NMは「FF11用語辞典」が元で、15体の場所は別のデータと合う事を確かめました。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('ENM：見つからない名前', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
