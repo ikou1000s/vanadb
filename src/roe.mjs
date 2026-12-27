@@ -20,7 +20,7 @@ export function writeRoe({ SITE, items, hasPage, head, foot, esc, BASE, ORIGIN, 
 <ul><li>始めるには、最初の目標「始まりの軌跡」を受けて、案内人に話します。案内人は、南サンドリア（G-10）の Rolandienne、バストゥーク商業区（E-11）の Isakoth、ウィンダス森の区（J-10）の Fhelm Jobeizat、西アドゥリン（H-11）の Eternal Flame です。</li><li>2026年5月11日から、成長の目標は自動で受領されます。自分で受ける30個の枠は使いません。</li><li>「装備して話す」目標は、その装備を付けたまま案内人に話すと終わります。</li><li>かばんがいっぱいだと、報酬の品は保留になります。空きを作ってから、オファーリストでその目標を選び、「報酬を受け取る」を選びます。</li></ul>
 <h2 id="basic" data-a="エミネンス・レコード 基礎編・始まりの軌跡・チュートリアル 基礎編">基礎編 <span class="cnt">${D.basic.length}件</span></h2>${tb(D.basic)}
 <h2 id="mid" data-a="エミネンス・レコード 応用編・チュートリアル 応用編">応用編 <span class="cnt">${D.mid.length}件</span></h2>${tb(D.mid)}
-<h2 id="adv" data-a="エミネンス・レコード 応用編2・チュートリアル 応用編2">応用編2 <span class="cnt">${D.adv.length}件</span></h2><p>応用編を「アンバスケードをクリアする」まで終えると、目標に出てきます。</p>${tb(D.adv)}
+<h2 id="adv" data-a="エミネンス・レコード 応用編2・チュートリアル 応用編2">応用編2 <span class="cnt">${D.adv.length}件</span></h2><p>応用編を「アンバスケードをクリアする」まで終えると、目標に出てきます。もらったクーポンは、サンドリア港（I-9）・バストゥーク港（L-8）・ウィンダス港（F-6）などの Dealer Moogle に渡して、品と交換します。</p>${tb(D.adv)}
 <h2 id="grow" data-a="クエスト(成長要素解放)・ジョブポイント解放・マスターレベル解放">クエスト（成長要素解放） <span class="cnt">${D.grow.length}件</span></h2>${tb(D.grow)}
 <h2 id="slot" data-a="フェイスアセンド枠・フェイスアセンド枠拡張・セレスタイトの枠を増やす">フェイスアセンドの枠 <span class="cnt">${D.slot.length}件</span></h2><p>${a('trust-ascend.html', 'セレスタイト')}を付ける枠と、枠のレベルを増やす目標です。セレスタイトを使えるようにすると出ます。はじめに受けられるのは「枠拡張1」と「枠#1Lv2」だけです。</p>${tb(D.slot)}
 <p class="same">${a('roe-list.html', 'エミネンス・レコードの目標の一覧')}${a('jobsets.html', 'AF・レリック・エンピリアン装束の一覧')}${a('trust-ascend.html', 'フェイスアセンド')}${a('daily.html', '日課・週課のまとめ')}</p>
