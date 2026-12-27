@@ -197,6 +197,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 装備の性能は gear/sinister.html、オーグメントの値は augment.html#sr に置き、写さない。
 - 元は公式の告知5本（2015年8・9・11月、2018年10月の2本）と用語辞典、照合は FFXIclopedia。公式のコンテンツガイドに項目は無い。BG Wiki は使っていない。文と資料の対応は _work の vanadb-sinister-20261228/sources.txt。
 
+## レイヴの進め方（reives.html・src/reives.mjs・2026-12-28〜・Addness fc1958b6）
+- エリアは AREA（障害物14・巣10）、サバイバルスキルは SKILL、七支公と装備は NK。数が変わるか、品・だいじなもの・技・称号・エリア・クエストの名前が data かページに無いと、組み立てが止まる。
+- 装備の性能は gear/wildkeeper.html、七宝で付く値は augment.html#naakual に置き、写さない。
+- 七支公の装備70品は reives.mjs の WKR_GEAR から gear.mjs にも渡す（入手の見出しに「Wildskeeper」が無い25品が、装備一覧から抜けていた）
+- 元は公式の告知（2013〜2026年）と公式のコンテンツガイド・用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（巣に要るスキル・同盟戦績の上限）は、両方を書いている。文と資料の対応は _work の vanadb-reives-20261228/sources.txt。
+
 ## スカームの進め方（skirmish.html・src/skirmish.mjs・2026-12-28〜・Addness fc1958b6）
 
 - スカームの4エリアは AREA、胴のランクごとの時間と条件は GOAL、足のランクの支援は LEG、NMとボスは RALA・KAZ、武器は WEP・AWEP、ユデイモンの部品は EUD、ヨルシア森林の味方と敵は VAL・MAL。

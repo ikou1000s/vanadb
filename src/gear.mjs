@@ -3,6 +3,7 @@
 // コンテンツ別の元：入手方法（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の見出しと文 ＋ data/contents.json・odyssey.json（用語辞典の記事の名前をゲームのデータと合わせた物）
 // シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
 import { splitSeries, seriesId } from './seriessplit.mjs';
+import { WKR_GEAR } from './reives.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTable, weaponText } from './settable.mjs';
@@ -112,6 +113,9 @@ export function writeGear(ctx) {
   }
   for (const c of C) for (const k of c[7]) for (const [, kind, xs] of (CJ[k] || { rows: [] }).rows) if (kind !== 'zone' && kind !== 'ki') for (const [, ids] of xs) for (const i of ids) if (equipById.has(i)) sets.get(c[0]).add(i);
   if (OD) { for (const [, l] of OD.sets) for (const [, ids] of l) for (const i of ids) if (equipById.has(i)) sets.get('odyssey').add(i); for (const [, ids] of OD.gear) for (const i of ids) if (equipById.has(i)) sets.get('odyssey').add(i); }
+
+  // 七支公の装備：入手方法の見出しが「落とす相手」だけでコンテンツ名が無い25品が抜けていたので、レイヴのページの表から足す（2026-12-28）
+  { const w = new Set(WKR_GEAR); for (const e of equip) if (w.has(e.it.ja)) sets.get('wildkeeper').add(e.id); }
 
   // AF・レリック・エンピリアン装束の強化：入手方法の文にコンテンツ名が無い物があり段階が欠けるので、IL119の段階でそろえて足す
   // （元データの文で確かめた対応：エンピ+2・+3＝ソーティ、レリック+2・+3＝ダイバージェンス、AF+2・+3＝オーメンで出るジョブカード、AF・レリック+4＝リンバス）
