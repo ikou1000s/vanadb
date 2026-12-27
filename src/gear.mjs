@@ -59,6 +59,16 @@ const C = [
   ['bonanza', 'モグボナンザ', 'ボナンザ・Mog Bonanza', 'pt', /^mog bonanza/, null, '', [], ''],
   ['event', '季節のイベント', 'イベント装備・シーズンイベント', 'pt', /^(special|seasonal) events?$|^event$|^festive moogle/, null, '', [], '季節のイベントなど、期間の決まった催しで手に入る（手に入った）装備です。'],
 ];
+// 見出しでは拾えない品（下の writeGear で足す）
+const ALSO = {
+  geas: ['カンデムア', 'アニールドランス', 'ニオビッドストラップ', 'ビリアストルク', 'アカンサトルク', 'デシーバートルク', 'チャネラーストーン', 'フィリドアマント', '霊亀外套', 'スピーカーリング'],
+  hightier: ['アナヘラブレード', 'フェリストリマスク', 'ルリッドミトン', 'マナビスピガッシュ', 'セクメトコルセット', 'パトリシアスリング'],
+  bcnm: ['ミンストレルリング', '錆びた鎚鉾', 'エクスパンジャー', 'モルゲンステルン', 'プラトーンセスタス', '千手院力王', '孫六包丁'],
+  echoes: ['ラコノネックレス', 'エンチャンピアス+1'],
+  maze: ['ノーブルプーレーヌ', 'アイパッチ', 'スペランカーヘルム', 'ケイバーショベル'],
+  wanted: ['守りの指輪'],
+  eminence: ['グリーンイヤリング', 'アクアイヤリング', 'イエローイヤリング', 'ダックリング'],
+};
 // 入手方法ではない見出し（名前の由来・メモ・データ解析）は読まない
 const SKIP = /^(historical background|derivations|notes?|data mining|trivia|wedding masters)/;
 const LINK_FIX = s => s.toLowerCase().replace(/\{\{cl\|/g, '').replace(/\[\[:?category:/g, '').replace(/[\[\]{}']/g, '');
@@ -119,6 +129,8 @@ export function writeGear(ctx) {
   { const w = new Set(WKR_GEAR); for (const e of equip) if (w.has(e.it.ja)) sets.get('wildkeeper').add(e.id); }
   // ミーブル・バローズ：入手方法の元に中身が無いプラーンリングが抜けていたので、進め方のページの表から足す（2026-12-28）
   { const w = new Set(MB_GEAR); for (const e of equip) if (w.has(e.it.ja)) sets.get('meeble').add(e.id); }
+  // 入手方法の見出しにコンテンツ名が無く（「Dropped By」だけ・見出し無し・「Obtained From KSNM」など）抜けていた品。src/obtain.json の文を1品ずつ読んで決めた（2026-12-28）
+  for (const [k, names] of Object.entries(ALSO)) for (const n of names) { const l = equip.filter(e => e.it.ja === n); if (!l.length) throw new Error('装備一覧に足す品が無い ' + n); for (const e of l) sets.get(k).add(e.id); }
 
   // AF・レリック・エンピリアン装束の強化：入手方法の文にコンテンツ名が無い物があり段階が欠けるので、IL119の段階でそろえて足す
   // （元データの文で確かめた対応：エンピ+2・+3＝ソーティ、レリック+2・+3＝ダイバージェンス、AF+2・+3＝オーメンで出るジョブカード、AF・レリック+4＝リンバス）
