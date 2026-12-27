@@ -26,8 +26,10 @@ export const dropCampNpc = M => {
   for (const n of ['Tumbling Truffle', 'Peallaidh NI']) { for (const id of [928, 17316, 18139]) cut(M.drops, id, n, 77); cut(M.steal, 17316, n, 77); }
   cut(M.drops, 12480, 'Hedetet', 45);
   //    NM の印（ドロップの4つ目）が付いていない NM。用語辞典と FFXIclopedia の両方が NM としている、同じ名前・同じエリアの物だけ（2026-12-27。ふつうの敵の印の敵のうち、用語辞典に記事のある127種の記事を読んだ）
-  //    片方だけの物（Bahamut・Mammet-800・デュナミスの石像・Don Poroggo・Gate Widow・Qiqirn Astrologer など）はそのまま
-  const NMK = new Set(['253|Anemic Aloysius', '86|Lambton Worm', '93|Lambton Worm', '129|Lambton Worm', '195|Lich C Magnus', '75|Reactionary Rampart', '61|Giant Orobon', '57|Giant Orobon', '46|Gugru Orobon', '47|Gugru Orobon', '76|Dekka', '15|Guimauve', '73|Jakko', '73|Poroggo Madame', '75|Demented Jalaawa', '46|Northern Piranu', '47|Southern Piranu', '216|Flame Skimmer']);
+  //    用語辞典に無い物は、FFXIclopedia がNMとし、BG Wiki の同じエリアの行でもNMと確かめた物を足した（Bahamut から後ろの15件。両ウィキのNMの分類と全件照らした・2026-12-27）
+  //    片方だけの物（Mammet-800・デュナミスの石像・ゼオルム遺構の First〜Fourth Rampart・Psycheflayer・Hieracosphinx・Mountain Worm など）はそのまま
+  const NMK = new Set(['253|Anemic Aloysius', '86|Lambton Worm', '93|Lambton Worm', '129|Lambton Worm', '195|Lich C Magnus', '75|Reactionary Rampart', '61|Giant Orobon', '57|Giant Orobon', '46|Gugru Orobon', '47|Gugru Orobon', '76|Dekka', '15|Guimauve', '73|Jakko', '73|Poroggo Madame', '75|Demented Jalaawa', '46|Northern Piranu', '47|Southern Piranu', '216|Flame Skimmer',
+    '29|Bahamut', '76|Don Poroggo', '75|Gate Widow', '74|Qiqirn Astrologer', '51|Dark Esquire', '52|Dark Esquire', '61|Dark Esquire', '74|Qiqirn Treasure Hunter', '73|Bull Bugard', '77|Gem Heister Roorooroon', '77|Quick Draw Sasaroon', '77|Stealth Bomber Gagaroon', '75|Wandering Wamoura', '74|Staggering Sapling', '74|Sabotender Maestro']);
   for (const l of Object.values(M.drops || {})) for (const v of l) if (NMK.has(v[1] + '|' + v[0])) v[3] = 1;
   //    この3体は、外のウィキから足す NM の一覧にも入らず、エリアのページの NM の欄に出ないので、名前を足す（足さないと、落とす物がエリアのページから消える）
   for (const [z, n] of [[253, 'Anemic Aloysius'], [216, 'Flame Skimmer'], [57, 'Giant Orobon']]) if (M.nms) { const l = M.nms[z] = M.nms[z] || []; if (!l.includes(n)) l.push(n); }
