@@ -451,7 +451,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## 一覧の抜けを外の一覧と引き算した（2026-12-27・Addness fc1958b6）
 - 印章のオーブを使わないBF（應龍来来・帝龍降臨・将領BF3つ・魔笛を取り返すBF3つ）＝src/itembf.json。sealbf.html の「印章を使わないBF」・品の入手方法と使い道・だいじなもの・地図のNMの欄が、この表から出る。用語辞典（ref＝記事番号）とFFXIclopediaの両方で合った物だけ
-- src/fishing_more.json＝有志のデータにも外のウィキの {{Fishing}} の欄にも入らない魚（ハクリュウ・タイガーシャーク）。必要スキルは2つで確かめられないので空
+- src/fishing_more.json＝有志のデータにも外のウィキの {{Fishing}} の欄にも入らない魚（ハクリュウ・タイガーシャーク・シン）。必要スキルは2つで確かめられないので空。釣りの一覧・品のページ・地図の「釣れる物」に出る
 - src/voidwatch.json の Provenance Watcher は手で足した（kis＝入るのに要るだいじなもの）。tools/nmlist/voidwatch.mjs で作り直す時は消さない
 - 公式イベントの品で入るスペシャルバトルフィールド6つ（用語辞典16145）は、itembf.json の g が event。way＝入り方・rule＝決まり・title＝称号。資料で食い違うか片方だけの事は書かない（スウォーム！の時間は6分と5分、雲霞の如しのレベル、ヒロインズタワーの時間）
 

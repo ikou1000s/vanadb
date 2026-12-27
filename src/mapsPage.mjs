@@ -215,7 +215,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     };
   })();
   const fishZ = new Map();
-  { const { items, hasPage } = ctx; if (items && lsb && lsb.fish) for (const f of lsb.fish) for (const [z] of f.where || []) { const it = items.get(f.id); if (!it || !it.ja || it.ja === '.' || (hasPage && !hasPage(f.id))) continue; if (!fishZ.has(z)) fishZ.set(z, new Map()); fishZ.get(z).set(f.id, it.ja); } }
+  { const { items, hasPage } = ctx; if (items && lsb && lsb.fish) for (const f of [...lsb.fish, ...(ctx.fishHand || [])]) for (const [z] of f.where || []) { const it = items.get(f.id); if (!it || !it.ja || it.ja === '.' || (hasPage && !hasPage(f.id))) continue; if (!fishZ.has(z)) fishZ.set(z, new Map()); fishZ.get(z).set(f.id, it.ja); } }
   // このエリアで受けるクエスト（data/quests.json の受ける場所＝英語のエリア名で突き合わせ）。クエストの一覧の、そのエリアの帯へリンク
   const zkey = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const questZ = new Map();

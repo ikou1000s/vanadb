@@ -215,7 +215,8 @@ const fishTwin = id => { const a = it0(id); for (const k of fishOf.keys()) { con
 const fishRow = f => { const by = new Map(); for (const [z, a] of f.where || []) { if (!by.has(z)) by.set(z, new Set()); if (a && a !== 'Whole Zone') by.get(z).add(spotJa(a)); } const seen = new Map(); for (const z of by.keys()) { const n = zoneJaById(z) || z; if (!seen.has(n)) seen.set(n, z); else for (const a of by.get(z)) by.get(seen.get(n)).add(a); } /* 海賊の出る船は同じ名前の別エリア。1つにまとめる */ return { skill: f.skill, where: [...seen.values()], spot: by, baits: (f.baits || []).map(b => b[0]).filter(b => items.get(b)).slice(0, 5) }; };
 for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, fishRow(f));
 // アドゥリン以後・アビセア・醴泉島などの魚は lsb.fish に無い。釣りの一覧（fishing.html）と同じく外のウィキの欄から足す（2026-12-26・Addness 62ef583c。約50品が「釣り」とだけ出て場所が消えていた）
-for (const f of wikiFish({ DATA, items, zones: zonesW, have: new Set((lsb.fish || []).map(f => f.id)) })) if (!fishOf.has(f.id)) fishOf.set(f.id, { ...fishRow(f), skill: f.skillTxt, wiki: true });
+const fishHand = []; // src/fishing_more.json の魚。地図の「釣れる物」にも出す（2026-12-27）
+for (const f of wikiFish({ DATA, items, zones: zonesW, have: new Set((lsb.fish || []).map(f => f.id)) })) if (f.hand && fishHand.push(f), !fishOf.has(f.id)) fishOf.set(f.id, { ...fishRow(f), skill: f.skillTxt, wiki: true });
 let _sy = null; const syUse = () => { if (!_sy) { _sy = synergyUse({ items, DATA, esc, BASE, gear: i => gearLine(i) }); console.log('錬成の逆引き（材料・できる物）', _sy.size.join('・')); } return _sy; }; // 品のページの「使い道（錬成）」とレシピの中身（2026-12-25）
 // 錬成（シナジー）で作れる物：品番 → いちばん低い錬成スキル（数字が無ければ ''）。synergy.html からの片道だけで、アイテムのページに出ていなかった（2026-12-11 常駐・Addness 62ef583c。調度品のマリナーベッド・ギルドのカウンターなど約50ページの入手方法が空だった）
 const synOf = new Map();
@@ -1002,7 +1003,7 @@ console.log('装備以外', JSON.stringify(more.counts));
 const qs2 = writeQuests({ items, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile });
 console.log('クエスト・ミッション', JSON.stringify(qs2.counts));
 const ex = writeExtra({ mobName, titleAcq: more.titleAcq, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, lsb, latent: { conds: latentConds, group: latentGroup, GROUPS: LATENT_GROUPS } });
-const mp = writeMaps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, items, mobsData, mobName, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
+const mp = writeMaps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, lsb, fishHand, items, mobsData, mobName, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('地図', mp.count);
 const fam2 = writeFamilies({ lsb, mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => fam2.tile + '</div></section>'); ex.urls.push(...fam2.urls); const lv2 = writeLevel({ mobsData, mobName, DATA, ROOT, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
