@@ -581,3 +581,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - WSのページの「どれだけ変わるかはまだ載せられていません」は、そのWSに数字の無い欄がある時だけ出す（前は全ページに出ていた）。
 - 品の一覧が取れない店のNPCが何をしてくれるかは src/npc_sells.json（FFXIclopedia の各NPCの記事を読んで自分の言葉にした事実）。ここに無いNPCだけ「品は未確認」と出る。
 - 13950 エリートベレーの見出し「クエスト「天晶堂での取引II」」は src/augkeys.json を手で直した。tools/augwiki/keys.mjs で作り直すと英語（An Offer You Can't Refuse）に戻るので、直し直すこと（2026-12-27）。
+
+## 公式コンテンツガイドの読み方（2026-12-28）
+
+- playonline.com/ff11/contguide/detail/名前.html は、開いても中身が空（画面で組み立てる作り）。本文は /ff11/contguide/i18n/名前.xml にある。名前の一覧は /ff11/contguide/xml/template.xml
+- 控えと道具：Claud用\_work\ff11-contguide（get.mjs・名前.txt）。29件（abyssea・assault・campaign・dynamis・reives・salvage・delve・alluvion・incursion・burrows など）
+- 公式の告知より古い事がある（作られた時のまま）。後の告知と違う時は、告知を優先する。座標の写し間違いらしい物もある（メナスの紫電 IV・V）
