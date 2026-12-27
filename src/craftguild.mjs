@@ -38,6 +38,7 @@ export function writeCraftGuild({ SITE, DATA, items, hasPage, head, foot, esc, B
 <h2 id="place" data-a="合成ギルド・ギルドの場所・ギルドショップ・ギルドの営業時間・ギルドマスターの場所・ギルドの休み">ギルドの場所の早見表</h2>
 <div class="tw"><table class="grid"><tr><th>合成</th><th>本部</th><th>アトルガン</th><th>店だけ</th></tr>${G.map(g => { const at = g[8].filter(p => typeof p[3] === 'string'), ho = g[8].filter(p => p[3] === 1), sh = g[8].filter(p => p[3] === 0); return `<tr><th><a href="#${g[1]}">${g[0]}</a></th>${[ho, at, sh].map(l => `<td>${l.map(spot).join('<br>') || '—'}</td>`).join('')}</tr>`; }).join('')}</table></div>
 <p>昇級試験は本部だけです。店の休みの日は、2014年6月に無くなりました。漁師ギルドの店は、船の中（機船航路・外洋航路・銀海航路）にもあり、1:00〜23:00に開いています。</p>
+<p>アルザビの店は、街の店の人がビシージで捕虜になっている間は使えません（木工は Chayaya、鍛冶は Kahah Hobichai、彫金は Zafif、裁縫は Allard）。</p>
 <h2 id="support" data-a="合成サポート・ギルドサポート・上級サポート・合成イメージ・マイスター効果・Synthesis Image Support・サポ">合成サポート</h2>
 ${tbl('種類', '効果と、受け方', row('ふつうの支援', 'スキル+1・2分間・無料（釣りは1時間）') + row('上級の支援', `スキル+3・8分間（釣りは +2・2時間）。本部ではギル、アトルガンでは${item('アトルガン青銅貨')}1枚を、担当の人に渡します。`))}
 <div class="tw"><table class="grid"><tr><th>今のランク</th><th>上級の料金（本部）</th></tr>${[...RANKS, '高級職人'].map((r, i) => `<tr><th>${r}</th><td>${(i + 1) * 30}ギル</td></tr>`).join('')}</table></div>

@@ -48,9 +48,9 @@ export function writeZnm({ SITE, DATA, ROOT, items, hasPage, mobsData, mobName, 
 <h2 id="zeni" data-a="ゼニの貯め方・封獣板・獣写器・サンラク・リョウ・浮島への渡り方">ゼニと決まり</h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">知りたい事</div><div class="c-fx">答え</div></div>
 <div class="r"><div class="c-n">始め方</div><div class="c-fx">${zn('アトルガン白門')}（E-8）の Sanraku と Ryo に話します。</div></div>
-<div class="r"><div class="c-n">ゼニの貯め方</div><div class="c-fx">${item('獣写器')}を遠隔武器、${item('獣影板')}を矢弾の所に着けてモンスターを写し、できた「封獣板」を Sanraku に渡します。渡せるのはヴァナ・ディールの1日に10枚までです（${ki('星唄の煌めき【三奏】')}があると制限なし）。</div></div>
+<div class="r"><div class="c-n">ゼニの貯め方</div><div class="c-fx">${item('獣写器')}を遠隔武器、${item('獣影板')}を矢弾の所に着けてモンスターを写し、できた「封獣板」を Sanraku に渡します。どちらも${zn('コロセウム')}の Zandjarl が、ジェトン2個で交換してくれます（獣影板は12枚で2個）。獣写器は12回で使い切りなので、無くなったらもらい直します。渡せるのはヴァナ・ディールの1日に10枚までです（${ki('星唄の煌めき【三奏】')}があると制限なし）。</div></div>
 <div class="r"><div class="c-n">トリガーの値段</div><div class="c-fx">第一段階は1,000、第二段階は2,000と、段階×1,000ゼニが基本です。ほかの人が交換するたびに上がり、時間がたつと下がります。</div></div>
-<div class="r"><div class="c-n">第四段階の場所</div><div class="c-fx">浮島に出ます。${LINES.map(x => `${zn(x[2])}の Engraved Tablet は${ki(x[1])}`).join('、')}で渡れます。塩は1つ500ゼニ（${ki('星唄の煌めき【三奏】')}があると50）で、行く人の全員が要ります。</div></div>
+<div class="r"><div class="c-n">第四段階の場所</div><div class="c-fx">浮島に出ます。${LINES.map(x => `${zn(x[2])}の Engraved Tablet は${ki(x[1])}`).join('、')}で渡れます。塩は1つ500ゼニ（${ki('星唄の煌めき【三奏】')}があると50）で、行く人の全員が要ります。先に Ryo から浮島の話を聞いておかないと、Sanraku の所に塩の項目が出ません。</div></div>
 <div class="r"><div class="c-n">もう一度戦う時</div><div class="c-fx">トリガーを渡す「???」は、NMを倒した1分後にまた出ます。</div></div></div>
 <h2 id="list">NMの一覧</h2>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="znl" placeholder="NM・トリガー・場所・装備で絞る（例：猿酒・ゼオルム火山）"></div>
