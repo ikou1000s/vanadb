@@ -86,7 +86,7 @@ export function writeStart({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT }) 
 ${body}
 <h2 id="tutorial" data-a="チュートリアル・チュートリアルNPC・初心者クエスト・Alaune・Gulldago・Selele・Tutorial">チュートリアルの課題と報酬</h2>
 <p>最初に、門の近くのチュートリアルの人に話しかけます。課題を順に終えると、下の品がもらえます。2026年4月に作り直されたので、前に終えた人ももう一度受けられます。</p>
-<p><b>止まりやすい所</b>：レイジングピアス・デジョンリング・エチャドリングは、もう持っていると報酬を受け取れず、次の課題へ進めません。宅配で別のキャラクターへ送るなどして、一度手元から離してください（捨てる必要はありません）。</p>
+<p><b>止まりやすい所</b>：レイジングピアスとデジョンリングは、もう持っていると報酬を受け取れず、次の課題へ進めない事があります。その時は、持っている物を手放し、エリアを移ってから話しかけ直してください。</p>
 <ul class="chips">${[[230, '南サンドリア', 'G-10・Alaune'], [235, 'バストゥーク商業区', 'D-11・Gulldago'], [241, 'ウィンダス森の区', 'K-10・Selele']].map(([z, n, g]) => `<li><a href="${BASE}maps/${z}.html">${n}</a> <small>${g}</small></li>`).join('')}</ul>
 <div class="tbl simple2"><div class="r h"><div class="c-n">課題</div><div class="c-fx">終える条件と、もらえる物</div></div>${TUT.map(([a, b, c], i) => `<div class="r"><div class="c-n"><b>${i + 1}. ${a}</b></div><div class="c-fx">${b}<div><small>報酬</small> ${c}</div></div></div>`).join('')}</div>
 <h2 id="trial" data-a="フリートライアル・無料・無料体験・体験版・Free Trial・始め方">無料で始める（フリートライアル）</h2>
