@@ -169,7 +169,7 @@ export function writeGear(ctx) {
 <div class="tw"><table class="grid sertbl serall"><thead><tr><th>シリーズ</th><th>ジョブ</th>${BODY5.map(b => `<th>${ALL_CATS.find(c => c[0] === b)[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr data-j="${r.any}"><th><a href="${BASE}${r.s.url}">${esc(r.s.name)}</a><small>${r.top.it.item_level ? 'IL' + r.top.it.item_level : 'Lv' + r.top.it.level}</small></th><td class="jb3">${esc(jobText(r.jobs))}</td>${BODY5.map(b => { const l = r.l.filter(e => slotOf(e) === b); return `<td>${l.length ? cell(l) : '<i>－</i>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
 <p class="note">防具のうち、3部位以上そろうシリーズだけの表です。「+1」などを押すと、その段階の装備が開きます。単品の防具・武器・アクセサリーは、下の一覧にあります。</p>`;
   }
-  const MORE = { limbus: `<p class="same"><a href="${BASE}gear/absolved.html"><b>リンバスの免罪装備だけを見る（${sets.get('absolved').size}件・系統と輝石の表つき）</b></a></p>`, abjuration: `<p class="same"><a href="${BASE}gear/absolved.html">レベレ・アウゲーなど、リンバスの免罪装備はこちら（${sets.get('absolved').size}件）</a></p>` };
+  const MORE = { domain: `<p class="same"><a href="${BASE}domain.html"><b>ドメインベージョンの進み方（1日の上限・交換に要るポイントと日数）</b></a></p>`, limbus: `<p class="same"><a href="${BASE}gear/absolved.html"><b>リンバスの免罪装備だけを見る（${sets.get('absolved').size}件・系統と輝石の表つき）</b></a></p>`, abjuration: `<p class="same"><a href="${BASE}gear/absolved.html">レベレ・アウゲーなど、リンバスの免罪装備はこちら（${sets.get('absolved').size}件）</a></p>` };
   for (const { c, list } of pages) {
     if (c[0] === 'absolved') { absolvedPage(list); continue; }
     const [key, name, alias, , , , sec, , lead] = c;
