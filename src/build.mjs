@@ -663,7 +663,7 @@ function writeItemPages() {
     const c = catOf.get(e.id); if (!c) return [];
     const va = vecOf(e), na = norm(va), ma = new Map(va);
     if (!va.length) return [];
-    return (groups.get(c[0] + '|' + bandOf(e.it)) || []).filter(o => o.id !== e.id && baseOf(o) !== baseOf(e))
+    return (groups.get(c[0] + '|' + bandOf(e.it)) || []).filter(o => o.id !== e.id && baseOf(o) !== baseOf(e) && o.it.jobs & e.it.jobs) // 同じジョブが着けられない物は代わりにならない（2026-12-27）
       .map(o => { const vb = vecOf(o); let dot = 0; for (const [k, x] of vb) if (ma.has(k)) dot += ma.get(k) * x; return [o, dot / (na * norm(vb))]; })
       .filter(([, s]) => s > 0.75).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([o]) => o);
   };
