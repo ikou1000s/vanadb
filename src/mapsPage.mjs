@@ -215,7 +215,8 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     };
   })();
   const fishZ = new Map();
-  { const { items, hasPage } = ctx; if (items && lsb && lsb.fish) for (const f of [...lsb.fish, ...(ctx.fishHand || [])]) for (const [z] of f.where || []) { const it = items.get(f.id); if (!it || !it.ja || it.ja === '.' || (hasPage && !hasPage(f.id))) continue; if (!fishZ.has(z)) fishZ.set(z, new Map()); fishZ.get(z).set(f.id, it.ja); } }
+  const fishW = new Set(); // 外のウィキから取った魚（※を付ける）
+  { const { items, hasPage } = ctx; if (items && lsb && lsb.fish) for (const f of [...lsb.fish, ...(ctx.fishHand || [])]) for (const [z] of f.where || []) { if (!z) continue; if (f.wiki) fishW.add(f.id); const it = items.get(f.id); if (!it || !it.ja || it.ja === '.' || (hasPage && !hasPage(f.id))) continue; if (!fishZ.has(z)) fishZ.set(z, new Map()); fishZ.get(z).set(f.id, it.ja); } }
   // このエリアで受けるクエスト（data/quests.json の受ける場所＝英語のエリア名で突き合わせ）。クエストの一覧の、そのエリアの帯へリンク
   const zkey = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const questZ = new Map();
@@ -317,7 +318,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
         const rw = r ? r.map(x => `エミネンス${x.uc ? '（ユニティ）' : ''}：${[x.sp ? `スパーク${x.sp}` : '', x.xp ? `経験値${x.xp}` : '', ...x.it.map(id => { const it = ctx.items && ctx.items.get(id); return it && it.ja ? it.ja : ''; })].filter(Boolean).join('・')}`).join('／') : '';
         return `<div class="r" data-id="nm-${esc(nmSlug(n))}"><div class="c-n"><b>${esc(n)}</b>${wikiNm.has(z + '|' + n) ? ' <small title="外のウィキ（FFXIclopedia）から">※</small>' : ''}${wikiKind.has(z + '|' + n) ? ` <span class="tag nk">${esc(wikiKind.get(z + '|' + n))}</span>` : ''}${r ? ` <span class="tag roe">エミネンス${r.every(x => x.uc) ? '（ユニティ）' : ''}</span>` : ''}${NY[n] ? `<small class="yomi">${esc(NY[n])}</small>` : ''}${nmInfoHtml(z + '|' + n)}</div><div class="c-fx">${d.slice(0, 8).map(([id, ja]) => `<a href="${BASE}item/${id}.html">${esc(ja)}</a>`).join('・')}${d.length > 8 ? ` ほか${d.length - 8}` : ''}${rw ? `${d.length ? '<br>' : ''}<small>${esc(rw)}</small>` : ''}${!d.length && !rw ? '—' : ''}</div></div>`; }).join('')}</div>`;
     const fi = [...(fishZ.get(z) || new Map())].sort((a, b) => a[0] - b[0]);
-    if (fi.length) h += `<h3>釣れる物 <span class="cnt">${fi.length}件</span></h3><ul class="chips">${fi.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a></li>`).join('')}</ul>`;
+    if (fi.length) h += `<h3>釣れる物 <span class="cnt">${fi.length}件</span></h3><ul class="chips">${fi.map(([id, ja]) => `<li><a href="${BASE}item/${id}.html">${esc(ja)}</a>${fishW.has(id) ? '※' : ''}</li>`).join('')}</ul>${fi.some(([id]) => fishW.has(id)) ? '<p class="note">※は外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）の釣りの欄から。</p>' : ''}`;
     const sh = shopZ.get(z) || [];
     // 同じ店に同じ名前の別の品が並ぶ時（チョコボの卵：温かさの違う3種）は、説明文の最後の1文を添えて見分ける（2026-12-27）
     const sameJa = (l, id, ja) => { if (l.filter(y => y[1] === ja).length < 2) return ''; itemDesc = itemDesc || readLua(path.join(DATA, 'item_descriptions.lua')); const d = String((itemDesc.get(id) || {}).ja || '').split('\n').pop().replace(/。$/, ''); return d ? `（${esc(d)}）` : ''; };
