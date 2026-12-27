@@ -68,6 +68,12 @@ const TIMED = /湧き直す|湧く時に|時間で湧く|夜に出る|どれか1
 for (const x of L) { const k = D.has(x.z + '|' + x.nm) ? x.z + '|' + x.nm : D.has('*|' + x.nm) ? '*|' + x.nm : '', d = D.get(k);
   if (!d) { if (TIMED.test(x.i)) timed++; else left.push(x.z + ' ' + x.nm); continue; } used.add(k); kind[d.k] = (kind[d.k] || 0) + 1;
   const g = JSON.stringify([x.z, d.h, d.q, d.v]); if (!out.has(g)) out.set(g, { z: x.z, h: d.h, en: [], ...(d.q ? { q: d.q } : {}), ...(d.v ? { v: 1 } : {}) }); out.get(g).en.push(x.nm); }
+// 現代の世界のアビセアン（用語辞典 19626・2026-12-27）：顔ぶれと段階は、同じ系統の過去の世界と同じ。ラテーヌ高原・コンシュタット高地・タロンギ大峡谷だけは現代にしか居ない
+const NOW = { 81: [101, 104], 88: [106, 109], 95: [115, 119], 84: [105, 110, 120], 136: [111, 112] };
+for (const [zs, a, b, c, col] of [...VW.map(v => [NOW[v[0][0]], ...v.slice(1)]), [[102, 108, 117], ['Prickly Sheep', 'Void Hare'], ['Chesma', 'Tammuz'], 'Dawon', '灰色']]) for (const z of zs) {
+  const p = (h, en) => out.set('now' + z + h, { z, h, en: [].concat(en), v: 1 });
+  p(jade('無色の') + '（ジェイドは、ル・ルデの庭 G-10 の Assai Nybaem から1,000ギル）', a); p(jade('変色') + '。倒されると、約1時間は出ない', b); p(jade(col + 'の') + '（ジェイドは無くなる）。倒されると、3〜4時間ほどは出ない', c);
+}
 fs.writeFileSync('src/pastnm.json', '[\n' + [...out.values()].map(x => JSON.stringify(x)).join(',\n') + '\n]\n');
 console.log(kind, '足した', Object.values(kind).reduce((a, b) => a + b, 0), '時間・抽選が既に出ている', timed, '残した', left.length, left);
 console.log('当たらなかった決まり', [...D.keys()].filter(k => !used.has(k)).join('、'));
