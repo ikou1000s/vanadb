@@ -679,6 +679,14 @@ function writeItemPages() {
       .map(o => { const vb = nv(o); let dot = 0; for (const [n, x] of vb) if (ma.has(n)) dot += ma.get(n) * x; return [o, dot / (na * norm(vb))]; })
       .filter(([, v]) => v > 0.5).sort((a, b) => b[1] - a[1]).filter(([o]) => !seen.has(baseOf(o)) && seen.add(baseOf(o))).slice(0, 6).map(([o]) => o);
   };
+  // 上の2つの候補を合わせ、性能ごとの桁をそろえた近さで並べ直す（2026-12-27）。HPなど値の大きい性能だけが似ていて中身の違う物（近さ0.4未満）は出さない。段階違いは1つだけ
+  const similarAll = (e, s1) => {
+    const c = catOf.get(e.id); if (!c) return [];
+    const sc = scale(c[0] + '|' + bandOf(e.it)), nv = o => vecOf(o).map(([n, x]) => [n, x / sc.get(n)]), va = nv(e), ma = new Map(va), na = norm(va), seen = new Set([baseOf(e)]);
+    return [...new Set([...s1, ...similar2(e)])]
+      .map(o => { const vb = nv(o); let dot = 0; for (const [n, x] of vb) if (ma.has(n)) dot += ma.get(n) * x; return [o, dot / (na * norm(vb))]; })
+      .filter(([, v]) => v >= 0.4).sort((a, b) => b[1] - a[1]).filter(([o]) => !seen.has(baseOf(o)) && seen.add(baseOf(o))).slice(0, 6).map(([o]) => o);
+  };
   const ffo = ja => `https://wiki.ffo.jp/search.cgi?CCC=%E6%84%9B&amp;Command=Search&amp;qf=${encodeURIComponent(ja)}&amp;order=match&amp;ffotype=title&amp;type=title`;
   const bg = en => `https://www.bg-wiki.com/ffxi/${encodeURIComponent((en || '').replace(/ /g, '_'))}`;
 
@@ -714,7 +722,7 @@ function writeItemPages() {
     const ser0 = bySeries.get(seriesKey(e)) || [], ser1 = moreOf(e).filter(o => !ser0.includes(o)), ser2 = [...ser0, ...ser1];
     const series = (ser1.length && ser2.length > 16 ? moreOf(e) : ser2).filter(o => baseOf(o) !== baseOf(e) || o.id === id);
     const seriesOk = series.length >= 2 && series.length <= 16 && new Set(series.map(o => catOf.get(o.id))).size >= 2;
-    const sim1 = similar(e), sim = sim1.length ? sim1 : similar2(e);
+    const sim1 = similar(e), sim = similarAll(e, sim1);
     const sameLook = (byLook.get(lookKey(id)) || []).slice().sort((a, b) => (a.it.level - b.it.level) || ((a.it.item_level || 0) - (b.it.item_level || 0)) || a.it.ja.localeCompare(b.it.ja, 'ja'));
     const cover = coverOf(id);
     const recs = recipesOf.get(id) || [];
