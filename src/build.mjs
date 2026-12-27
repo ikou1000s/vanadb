@@ -667,6 +667,18 @@ function writeItemPages() {
       .map(o => { const vb = vecOf(o); let dot = 0; for (const [k, x] of vb) if (ma.has(k)) dot += ma.get(k) * x; return [o, dot / (na * norm(vb))]; })
       .filter(([, s]) => s > 0.75).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([o]) => o);
   };
+  // 上で1つも出ない品（性能の種類が多い指・耳・腰など）は、性能ごとの桁をそろえて比べ直す（2026-12-27）。装備できるジョブが重なる物だけ、段階違いは1つだけ
+  const scaleOf = new Map();
+  const scale = k => { if (!scaleOf.has(k)) { const by = new Map(); for (const o of groups.get(k) || []) for (const [n, x] of vecOf(o)) { if (!by.has(n)) by.set(n, []); by.get(n).push(Math.abs(x)); } scaleOf.set(k, new Map([...by].map(([n, l]) => [n, l.sort((a, b) => a - b)[Math.floor((l.length - 1) * 0.9)] || 1]))); } return scaleOf.get(k); };
+  const similar2 = e => {
+    const c = catOf.get(e.id); if (!c) return [];
+    const k = c[0] + '|' + bandOf(e.it), sc = scale(k), nv = o => vecOf(o).map(([n, x]) => [n, x / sc.get(n)]), va = nv(e);
+    if (!va.length) return [];
+    const ma = new Map(va), na = norm(va), seen = new Set([baseOf(e)]);
+    return groups.get(k).filter(o => o.id !== e.id && o.it.jobs & e.it.jobs)
+      .map(o => { const vb = nv(o); let dot = 0; for (const [n, x] of vb) if (ma.has(n)) dot += ma.get(n) * x; return [o, dot / (na * norm(vb))]; })
+      .filter(([, v]) => v > 0.5).sort((a, b) => b[1] - a[1]).filter(([o]) => !seen.has(baseOf(o)) && seen.add(baseOf(o))).slice(0, 6).map(([o]) => o);
+  };
   const ffo = ja => `https://wiki.ffo.jp/search.cgi?CCC=%E6%84%9B&amp;Command=Search&amp;qf=${encodeURIComponent(ja)}&amp;order=match&amp;ffotype=title&amp;type=title`;
   const bg = en => `https://www.bg-wiki.com/ffxi/${encodeURIComponent((en || '').replace(/ /g, '_'))}`;
 
@@ -702,7 +714,7 @@ function writeItemPages() {
     const ser0 = bySeries.get(seriesKey(e)) || [], ser1 = moreOf(e).filter(o => !ser0.includes(o)), ser2 = [...ser0, ...ser1];
     const series = (ser1.length && ser2.length > 16 ? moreOf(e) : ser2).filter(o => baseOf(o) !== baseOf(e) || o.id === id);
     const seriesOk = series.length >= 2 && series.length <= 16 && new Set(series.map(o => catOf.get(o.id))).size >= 2;
-    const sim = similar(e);
+    const sim1 = similar(e), sim = sim1.length ? sim1 : similar2(e);
     const sameLook = (byLook.get(lookKey(id)) || []).slice().sort((a, b) => (a.it.level - b.it.level) || ((a.it.item_level || 0) - (b.it.item_level || 0)) || a.it.ja.localeCompare(b.it.ja, 'ja'));
     const cover = coverOf(id);
     const recs = recipesOf.get(id) || [];
@@ -734,7 +746,7 @@ ${au.pageHtml.get(id) || ''}
 ${nmUseHtml(id)}<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}${SX().toHtml(id)}
 ${SX().fromHtml(id)}${guildHtml(id)}
 ${/* 入手方法がこのページにある時は、辞典を見てくださいの文を出さない（上に辞典へのリンクがある・12/26） */ cutNote(acqHtml(id) || recs.length || absol.html(id) || obt().html(id, false), `<p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${/id="aug-cape"/.test(au.pageHtml.get(id) || '') ? '' : au.pageHtml.has(id) ? (/id="aug-nolan0"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの中身' : /id="aug-(odyssey|nolan)"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの途中のランクの値' : 'と、ほかのオーグメント（オデシーなど）') : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>`)}
-${sim.length ? `<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${tbl(sim)}` : ''}
+${sim.length ? `${sim1.length ? '' : '<!--sim2-->'}<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${sim1.length ? '' : '<p class="note">とても近い装備は無いので、同じ性能を持つ装備を近い順に並べています。</p>'}${tbl(sim)}${sim1.length ? '' : '<!--/sim2-->'}` : ''}
 ${jsOf.has(id) ? `<p class="same"><a href="${BASE}jobsets.html#${jsOf.get(id)[0]}">${jsOf.get(id)[1]}の一覧（ジョブごと）</a></p>` : ''}${odyOf.has(id) ? `<p class="same"><a href="${BASE}odyssey.html">オデシー（シェオル ジェール）の装備の一覧</a></p>` : ''}${magianUp(id, it)}${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（${remaOf.get(id)[0] === 'aeonic' ? '渡す証と欠片' : '強化の段階ごと'}）</a></p>` : ''}${raiseHtml(it.ja, BASE, id)}${ihenHtml(it.ja, BASE)}
 ${sameLinks ? `<h2>同じ${cat && cat[3] === 'weapon' ? '種類' : '部位'}（${esc(kind)}）を性能の大きい順で見る</h2><p class="same">${sameLinks}</p>` : ''}
 </main>` + foot;
@@ -1257,7 +1269,7 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
       const m = u.match(/\/item\/(\d+)\.html$/); if (!m) continue;
       const f = path.join(SITE, 'item', `${m[1]}.html`); if (!fs.existsSync(f)) continue;
       const h = fs.readFileSync(f, 'utf8');
-      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<!--how-->[\s\S]*?<!--\/how-->/g, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+      const body = ((h.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || '').replace(/<h2 id="like">[\s\S]*?(?=<h2|$)/, '').replace(/<!--(how|sim2)-->[\s\S]*?<!--\/\1-->/g, '').replace(/<h2 id="combo">[\s\S]*?<!--\/combo-->/, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
       const [nm = '', cat = ''] = ((h.match(/<title>([^<]*)/) || [])[1] || '').split('｜');
       const name = nm.replace(/の(?:入手方法|作り方|使い道)(?:・(?:作り方|使い道))*$/, '').replace(/（No\.\d+）/, '').trim(); // 題名の「の入手方法・作り方・使い道」（more.mjs）は品名ではない
       pages.push({ u, f, h, id: +m[1], gear: gearSet.has(u), len: body.length + [...h.matchAll(/<!--n(\d+)-->/g)].reduce((a, x) => a + +x[1], 0) + h.split('・日本語に訳して使用。').slice(1).length * NOTE_CUT, cat, name, base: name.replace(/[+＋]\d+$/, '').trim(), use: [...h.matchAll(/<h2[^>]*>([^<]*)/g)].some(x => USE.test(x[1])), set: h.includes('class="box blogsets"') });
