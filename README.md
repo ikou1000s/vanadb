@@ -186,6 +186,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 入口とクエストのNMは AREA、ジェイドは JADE（数はデータと照らす）、アートマは ATMA、弱点の候補は RED・BLUE・YEL。品・だいじなもの・NMが無い時は、組み立てが止まる
 - 元は公式コンテンツガイド（i18n/abyssea.xml）と公式の告知、用語辞典。照合は FFXIclopedia。文と資料の対応・割れている所は _work の vanadb-abyssea-20261228/sources.txt
 
+## インカージョンの進め方（incursion.html・src/incursion.mjs・2026-12-28〜・Addness fc1958b6）
+- NM の表（6体・固有の装備14品）が元。数が変わるか、品・だいじなもの・称号・エリアの名前が data に無いと、組み立てが止まる。
+- 装備は gear/incursion.html、マントに付く値は augment.html#jse に置き、写さない。
+- 元は公式の告知8本（2014〜2017年）・公式のコンテンツガイド・用語辞典・ファミ通.com（2014年11月）、照合は FFXIclopedia。BG Wiki は使っていない。文と資料の対応は _work の vanadb-incursion-20261228/sources.txt。
+
 ## スカームの進め方（skirmish.html・src/skirmish.mjs・2026-12-28〜・Addness fc1958b6）
 
 - スカームの4エリアは AREA、胴のランクごとの時間と条件は GOAL、足のランクの支援は LEG、NMとボスは RALA・KAZ、武器は WEP・AWEP、ユデイモンの部品は EUD、ヨルシア森林の味方と敵は VAL・MAL。

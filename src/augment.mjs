@@ -238,7 +238,7 @@ export function writeAugment(ctx) {
   // シニスターレインの報酬36品と、Detrovio（幻光結晶）で付けるジョブのマント22品（12/25）。値は用語辞典の品ごとの記事。n＝英語の資料（ウィキ）に値の節が無く、照らせていない物／d＝食い違いの注記
   const P = Object.entries(JSON.parse(fs.readFileSync(new URL('./augffo.json', import.meta.url), 'utf8'))).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), srG = P.filter(([, x]) => x.k === 'sr'), jseG = P.filter(([, x]) => x.k === 'jse');
   const chips = l => l.map(x => `<span class="aug">${esc(x)}</span>`).join(' '), refr = ilink(9049);
-  const srP = '「シニスターレイン」の報酬で、オーグメントが付いた物を選べる事があります。付くのは下の候補のうち1つ〜全部で、どれが付くか・値はランダムです。', jseP = `インカージョンのNMが落とす箱から出る物には、はじめから付いている事があります。西アドゥリンのINV.ワークスにいるNPC「Detrovio」に${refr}と一緒に渡して、付け直す事もできます（同盟戦績が必要。元のままにする事も選べますが、結晶は無くなります）。付くのは下の候補のうち1つ〜全部で、どれが付くか・値はランダムです。`;
+  const srP = '「シニスターレイン」の報酬で、オーグメントが付いた物を選べる事があります。付くのは下の候補のうち1つ〜全部で、どれが付くか・値はランダムです。', jseP = `インカージョンのNMが落とす箱から出る物には、はじめからオーグメントが付いています。西アドゥリンのINV.ワークスにいるNPC「Detrovio」に${refr}と一緒に渡して、付け直す事もできます（同盟戦績が必要。元のままにする事も選べますが、結晶は無くなります）。付くのは下の候補のうち1つ〜全部で、どれが付くか・値はランダムです。`;
   for (const [id, x] of P) {
     const sr = x.k === 'sr';
     pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-${x.k}">オーグメント（${sr ? 'シニスターレインの報酬に付く' : '幻光結晶で付ける'}・候補ごとの最大の値）</h2><p class="note">${sr ? srP : jseP}下は<b>${sr ? '確認されている最大の値' : '候補ごとの最大の値'}</b>です。元データ：${FFO(items.get(id).ja, `https://wiki.ffo.jp/html/${x.no}.html`)}。${x.n ? '英語の資料に値の記載が無く、ほかの資料とは照らせていません。' : ''}${x.d || ''}<a href="${BASE}augment.html#${x.k}">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">付き方</div><div class="c-fx">付くオーグメントの候補（最大）</div></div><div class="r"><div class="c-n"><b>1つ〜全部</b></div><div class="c-fx">${chips(x.l)}</div></div></div>`);
