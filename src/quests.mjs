@@ -157,6 +157,7 @@ export function writeQuests(ctx) {
     if ((m = /^mission (\d+-\d+)$/i.exec(x))) return `ミッション${m[1]}`;
     if ((m = /^(.+?) or (.+?) (?:level |lv\.?)(\d+)(?:\+| minimum)?$/i.exec(x) || (m = /^level (\d+)\+? (.+?) or (.+)$/i.exec(x)) && [0, m[2], m[3], m[1]]) && jb(m[1]) && jb(m[2])) return `${jb(m[1])}か${jb(m[2])}がLv${m[3]}以上`;
     if (/^the following areas under allied control:$/i.test(x)) return '次のエリアが連合軍支配の時：';
+    if (/^all areas from one nation's base to the throne room \(s\) under allied control$/i.test(x)) return '三国のどれか1つの拠点から、王の間〔Ｓ〕まで続くエリアの全部が、連合軍支配の時';
     if ((m = /^(.+?) under allied control \(any nation\)$/i.exec(x)) && jaOnlyName(zoneTxt(m[1]))) return esc(zoneTxt(m[1])) + 'が連合軍支配の時';
     if ((m = /^(?:abyssea - )?.+$/i.exec(x)) && /^(.+?)( access)?$/i.test(x)) { const z = x.replace(/^access to | access$/gi, ''); if (jaOnlyName(zoneTxt(z))) return esc(zoneTxt(z)) + (z !== x ? 'に入れること' : ''); }
     if ((h = msName(x.replace(/^(?:.*?mission(?: [\d-]+)?|zm\d+|pm[\d-]+): /i, '')))) return h;
