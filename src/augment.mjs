@@ -137,6 +137,7 @@ export function writeAugment(ctx) {
   for (const id of obo0) pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-oboro0">オーグメント（ジュノ港のOboroで強化）</h2><p class="note">ジュノ港のNPC「Oboro」に頼むと、オーグメントを付けて強化できます。${OBO.neck[1]()}最大の値は、載せてよい元データで確かめられていないので出していません。</p>`);
   // 西アドゥリンの Divainy-Gamainy（スカームの霊石・12/24）。値はランダムなので、候補ごとの最大だけ。組：all＝必ず付く／one＝どれか1つ／opt＝付かないか、どれか1つ／opt2＝2つまで／hq＝+1・+2の石の時だけ候補に入る
   // 値は src/augsets.json の sk（12/25・tools/augwiki/sets.mjs。FF11用語辞典の装備の記事にある「上限と下限」の表。1枠目は必ず付く）
+  const FIX = JSON.parse(fs.readFileSync(new URL('./augfix.json', import.meta.url), 'utf8')); // 見直しで足した値（tools/augwiki/recheck.mjs・2026-12-27）。ほかの json の上から重ねる
   const AS = JSON.parse(fs.readFileSync(new URL('./augsets.json', import.meta.url), 'utf8')), AL = JSON.parse(fs.readFileSync(new URL('./augalluvion.json', import.meta.url), 'utf8'));
   const setV = l => l.map(x => `<span class="aug">${esc(x)}</span>`).join(' '), DGS = ['1枠目（必ず）', '2枠目', '3枠目'];
   const stone = m => `${ilink(m)}（+1・+2もあり）`;
@@ -246,10 +247,10 @@ export function writeAugment(ctx) {
   const ffoT = (l, i) => `<div class="tbl augo" id="${i}"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメントの候補（1つ〜全部・最大）</div></div>
 ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${chips(x.l)}${x.n ? ' <small class="nl">辞典だけが根拠</small>' : ''}</div></div>`).join('')}</div>`;
   // レリック装束（打ち直し品110組・5段＝550品）に、はじめから付いているオーグメント（12/25・tools/augwiki/relic.mjs）。名前は用語辞典、効果（e）はウィキの説明を日本語にした物
-  const RL = JSON.parse(fs.readFileSync(new URL('./augrelic.json', import.meta.url), 'utf8')), rel5 = RL.set.map(() => []); for (const [id, n] of Object.entries(RL.ids)) if (items.get(+id)) rel5[n].push(+id);
+  const RL = JSON.parse(fs.readFileSync(new URL('./augrelic.json', import.meta.url), 'utf8')), rel5 = RL.set.map(() => []); for (const x of RL.set) Object.assign(x, FIX.relic[x.en]); for (const [id, e] of Object.entries(FIX.p2)) RL.p2[id].e = e; for (const [id, n] of Object.entries(RL.ids)) if (items.get(+id)) rel5[n].push(+id);
   const relE = x => (x.e ? esc(x.e) : '<span class="nl">効果の値は未確認</span>'), relName = id => items.get(id).ja, relN = rel5.flat().length;
   for (const [n, x] of RL.set.entries()) for (const id of rel5[n]) {
-    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-relic">オーグメント（はじめから付いている）</h2><p class="note">レリック装束の打ち直し品には、どの段（+1〜+4 も）にも、下のオーグメントがはじめから付いています。選んだり強化したりする物ではありません。「1段」は、そのアビリティなどに振ったメリットポイントの1段階です。名前の元データ：${FFO(items.get(id).ja, `https://wiki.ffo.jp/html/${x.no}.html`)}。効果の説明の元データ：${x.b ? 'FF11用語辞典の、打ち直す前の+2 の記事（同じ名前のオーグメントの説明）' : `${WSRC}を日本語にした物`}（ゲームの中では確かめていません）。<a href="${BASE}augment.html#relic">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">オーグメント</div><div class="c-fx">効果</div></div><div class="r"><div class="c-n"><b>${x.a.map(esc).join('<br>')}</b></div><div class="c-fx">${relE(x)}</div></div></div>`);
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-relic">オーグメント（はじめから付いている）</h2><p class="note">レリック装束の打ち直し品には、どの段（+1〜+4 も）にも、下のオーグメントがはじめから付いています。選んだり強化したりする物ではありません。「1段」は、そのアビリティなどに振ったメリットポイントの1段階です。名前の元データ：${FFO(items.get(id).ja, `https://wiki.ffo.jp/html/${x.no}.html`)}。効果の説明の元データ：${x.b ? `${x.b === 2 ? WSRC : 'FF11用語辞典'}の、打ち直す前の+2 の記事（同じ名前のオーグメントの説明）` : `${WSRC}を日本語にした物`}（ゲームの中では確かめていません）。<a href="${BASE}augment.html#relic">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">オーグメント</div><div class="c-fx">効果</div></div><div class="r"><div class="c-n"><b>${x.a.map(esc).join('<br>')}</b></div><div class="c-fx">${relE(x)}</div></div></div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
   // 打ち直す前のレリック装束+2（100品・メイジャンの試練で付く）と、リンバスの4品（ランク30）。12/25。c＝用語辞典の数字と照合できた物
@@ -264,7 +265,7 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     if (!byItem.has(id)) byItem.set(id, null);
   }
   // メイジャンの試練で強化する武器と首のうち、上の data/aug.json に無い物（12/25・tools/augwiki/magian.mjs）。r＝[最後の試練, 仕上がりの性能, 1 照合できた／0 ウィキに番号が無い／2 ウィキと違う]
-  const mg2 = Object.entries(JSON.parse(fs.readFileSync(new URL('./augmagian.json', import.meta.url), 'utf8'))).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id) && !byW.has(id)).sort((a, b) => iname(a[0]).localeCompare(iname(b[0]), 'ja'));
+  const mg2 = Object.entries(JSON.parse(fs.readFileSync(new URL('./augmagian.json', import.meta.url), 'utf8'))).concat(Object.entries(FIX.magian)).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id) && !byW.has(id)).sort((a, b) => iname(a[0]).localeCompare(iname(b[0]), 'ja'));
   for (const [id, x] of mg2) {
     const wp = items.get(id).category === 'Weapon', odd = x.r.some(y => y[2] === 2), un = x.r.some(y => y[2] === 0);
     pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-mg2">オーグメント（メイジャンの試練で付く・道すじごとの仕上がり）</h2><p class="note">メイジャンの試練を進めると、${x.r.length > 1 ? '選んだ道すじごとに' : ''}毎回同じ値が付きます。下は、この装備のまま進められる<b>最後の試練を終えた時</b>の${wp ? `性能です（${x.r.length === 1 && /^Ｄ\+\d+$/.test(x.r[0][1]) ? '武器のＤに、この分が足されます' : 'Ｄと隔は、付いた後の合計'}。途中の段は省いています）` : 'オーグメントです'}。元データ：${FFO(iname(id), ffoU(x.no))}（${WSRC}の同じ番号の試練と数字を突き合わせています${odd ? '。＊＝値が違う所で、用語辞典の値を載せています' : ''}${un ? '。△＝照らせていない所' : ''}）。<a href="${BASE}augment.html#magian2">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">最後の試練</div><div class="c-fx">${wp ? '仕上がりの性能' : '付くオーグメント'}</div></div>${x.r.map(([t, s, c]) => `<div class="r"><div class="c-n"><b>${t}</b></div><div class="c-fx">${esc(s)}${c === 2 ? '＊' : c ? '' : '△'}</div></div>`).join('')}</div>`);
@@ -287,7 +288,8 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     if (!byItem.has(id)) byItem.set(id, null);
   }
   // 小さな組39品（12/25・tools/augwiki/rest.mjs）。sel＝選べる・tor＝アロイトニック（ランク15）・con＝クエスト「とある契約」（報告された幅）
-  const S0 = Object.entries({ ...JSON.parse(fs.readFileSync(new URL('./augrest.json', import.meta.url), 'utf8')), ...AS.ex }).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), S3 = S0.filter(([, x]) => x.k !== 'none'), S4 = S0.filter(([id, x]) => x.k === 'none' && !pageHtml.has(id)), s3 = k => S3.filter(([, x]) => x.k === k), tonic = Object.values(Object.fromEntries([...items.values()].filter(x => /^アロイトニック/.test(x.ja || '')).map(x => [x.ja, x.id]))).map(i => ilink(i)).join('・');
+  const KJ = JSON.parse(fs.readFileSync(new URL('./augkeys.json', import.meta.url), 'utf8')); // 値が下の表にある品には「未確認」と出さない（2026-12-27）
+  const S0 = Object.entries({ ...JSON.parse(fs.readFileSync(new URL('./augrest.json', import.meta.url), 'utf8')), ...AS.ex, ...FIX.rest }).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id)), S3 = S0.filter(([, x]) => x.k !== 'none'), S4 = S0.filter(([id, x]) => x.k === 'none' && !pageHtml.has(id) && !AL.ids[id] && !(KJ[id] && KJ[id].g)), s3 = k => S3.filter(([, x]) => x.k === k), tonic = Object.values(Object.fromEntries([...items.values()].filter(x => /^アロイトニック/.test(x.ja || '')).map(x => [x.ja, x.id]))).map(i => ilink(i)).join('・');
   for (const [id] of S4) pageHtml.set(id, '<h2 id="aug-none">オーグメント（値は未確認）</h2><p class="note">オーグメントが付く事がある装備です。付く性能と値は、載せてよい元データで確かめられていないので出していません。ご存じの方は、ページの下の「要望・修正・改善を送る」から教えてください。</p>');
   const S3T = { sel: '選べる', tor: 'アロイトニックで強化・最大の値', con: 'クエスト「とある契約」で付く・報告された幅', misc: '報告された幅', mgw: 'メイジャンの試練で付く' };
   const s3P = x => (x.k === 'sel' ? (x.box === 'アルタナミッション' ? 'アルタナミッションの最終章「忘らるる君へ」で受け取る時に、下の1つめと2つめから、1つずつ選んで付けられます。' : `追加シナリオ「${esc(x.box)}」の報酬を受け取る時に、下から2つを選んで付けられます（同じ物を2つは選べません）。変えたい時は、捨ててから取り直します。`)
@@ -295,7 +297,7 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     : x.k === 'mgw' ? 'メイジャンの試練を進めると、毎回同じ値が付きます。下は、この装備のまま進められる<b>最後の試練</b>の値です。'
     : x.k === 'tor' ? `三国にいる「Suspicious Elvaan」などのNPCに${tonic}を渡して強化します（モンストロス・プレッジ）。Type A〜Cは選ぶ方式で、付くのは選んだ1つの分です。下は<b>ランク15（最大）</b>の値です。` : '過去世界のクエスト「とある契約」で付けられます。どれが付くか・値はランダムで、下は<b>これまでに報告された候補と幅</b>です（全部が一度に付くわけではありません）。');
   for (const [id, x] of S3) {
-    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-s3">オーグメント（${S3T[x.k]}）</h2><p class="note">${s3P(x)}元データ：${x.no ? FFO(iname(id), ffoU(x.no)) : `${WSRC}を日本語の表記に直した物（ほかの資料とは照らせていません）`}。<a href="${BASE}augment.html#small">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">${x.k === 'tor' ? '選ぶ型' : x.k === 'sel' ? '選び方' : x.k === 'mgw' ? '最後の試練' : '付き方'}</div><div class="c-fx">オーグメント</div></div>${x.g.map(([t, l]) => `<div class="r"><div class="c-n"><b>${t || (x.k === 'sel' ? '2つ選ぶ' : 'ランダム')}</b></div><div class="c-fx">${chips(l)}</div></div>`).join('')}</div>`);
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-s3">オーグメント（${S3T[x.k]}）</h2><p class="note">${s3P(x)}元データ：${x.no ? FFO(iname(id), ffoU(x.no)) + (x.w ? `。用語辞典に数字が無い性能の幅は、${WSRC}に報告された物` : '') : `${WSRC}を日本語の表記に直した物（ほかの資料とは照らせていません）`}。<a href="${BASE}augment.html#small">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">${x.k === 'tor' ? '選ぶ型' : x.k === 'sel' ? '選び方' : x.k === 'mgw' ? '最後の試練' : '付き方'}</div><div class="c-fx">オーグメント</div></div>${x.g.map(([t, l]) => `<div class="r"><div class="c-n"><b>${t || (x.k === 'sel' ? '2つ選ぶ' : 'ランダム')}</b></div><div class="c-fx">${chips(l)}</div></div>`).join('')}</div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }
   // アルビオン・スカームの装備41品（12/25・tools/augwiki/alluvion.mjs）。石の種類ごとの最高値。ids＝品番 → [表の番号, 武器のＤの上限]
@@ -309,7 +311,7 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
     if (!byItem.has(id)) byItem.set(id, null);
   }
   // 鍵の箱・NM・アビセアで、はじめから付いて出る古い装備（12/25・tools/augwiki/keys.mjs）。ほかの節が既にある品は出さない。g が無い品は、値が分からない物
-  const KY = Object.entries(JSON.parse(fs.readFileSync(new URL('./augkeys.json', import.meta.url), 'utf8'))).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id) && !pageHtml.has(id)), kyV = KY.filter(([, x]) => x.g), kyN = KY.filter(([, x]) => !x.g);
+  const KY = Object.entries(KJ).map(([id, x]) => [+id, x]).filter(([id]) => items.get(id) && !pageHtml.has(id)), kyV = KY.filter(([, x]) => x.g), kyN = KY.filter(([, x]) => !x.g);
   for (const [id, x] of kyV) {
     pageHtml.set(id, `<h2 id="aug-key">オーグメント（鍵の箱やNMなどから出る物に付く・報告された最大の値）</h2><p class="note">店売りや合成の物ではなく、下の所から出た物に、はじめから付いている事があります。どれが付くか・値はランダムで、下は<b>候補ごとの、報告された最大の値</b>です（全部が一度に付くわけではありません。「-」は下がる性能）。元データ：${WSRC}を日本語の表記に直した物（ほかの資料とは照らせていません。NMの名前は英語のまま）。${x.m ? `読み取れない候補が${x.m}つあり、省いています。` : ''}<a href="${BASE}augment.html#keys">オーグメント一覧で見る</a></p><div class="tbl augp"><div class="r h"><div class="c-n">出る所</div><div class="c-fx">付くオーグメントの候補（最大）</div></div>${x.g.map(([h, l]) => `<div class="r"><div class="c-n"><b>${h ? esc(h) : '—'}</b></div><div class="c-fx">${chips(l)}</div></div>`).join('')}</div>`);
     if (!byItem.has(id)) byItem.set(id, null);

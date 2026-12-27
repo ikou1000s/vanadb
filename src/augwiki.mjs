@@ -40,6 +40,7 @@ Object.assign(NAME, { // 錬成（免罪符の断片・四神の印章の欠片�
 Object.assign(NAME, { // アビセアの討伐証と交換する防具の分。ゲーム内の説明文か、用語辞典のその装備の記事にある言い方（歌再詠唱時間はメデーリタムの記事）
   delay: '隔', zanshin: '残心', 'resist petrify': 'レジストペトリ', 'resist charm': 'レジストチャーム', 'resist curse': 'レジストカーズ', 'song recast delay': '歌再詠唱時間', 'magic critical hit damage': '魔法クリティカルヒットダメージ', 'divine magic skill': '神聖魔法スキル', 'blood pact ability delay': '契約の履行使用間隔',
 });
+Object.assign(NAME, { 'club skill': '片手棍スキル', 'great sword skill': '両手剣スキル', slow: 'スロウ' }); // 天晶堂の宝箱から出る首と背の分（2026-12-27。言い方は用語辞典のバリウストルクの記事）
 const WHO = { pet: 'ペット:', avatar: '召喚獣:', automaton: 'オートマトン:', wyvern: '飛竜:', luopan: '羅盤:' };
 export const unknown = new Map(); // 日本語にできなかった性能名（組み立ての記録に出す）
 export const statJa = ([who, n, v]) => {

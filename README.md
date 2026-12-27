@@ -19,6 +19,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 画像は使わない（FF11の画像の利用条件が未確認）。オーグメントは最大値だけ（メイジャン・アビセアの箱＝data/aug.json、オデシー・ノーグのNolan・ユニティ・ジュノ港のOboro・錬成（アブダルスコア・免罪符の断片・印章の欠片）・ソーティのジョブピアス・西アドゥリンのBenjamien（エアリキッド）とHeemo-Weemo（ワークスグリース）・アビセアの討伐証と交換する防具＝src/augwiki.json、アンバスケードのジョブマント＝src/augcape.json、醴泉島の装備（ノーグのOseem）＝src/augoseem.json、シニスターレインの報酬と幻光結晶のジョブのマント＝src/augffo.json、レリック装束（打ち直し品・+2）とリンバスの4品＝src/augrelic.json（tools/augwiki/relic.mjs・名前は用語辞典、効果はウィキと用語辞典）、メイジャンの試練の武器のうち aug.json に無い物＝src/augmagian.json（tools/augwiki/magian.mjs・用語辞典）、そのほか39品＝src/augrest.json（tools/augwiki/rest.mjs・用語辞典）、アルビオン・スカームの装備41品＝src/augalluvion.json（tools/augwiki/alluvion.mjs・用語辞典）、鍵の箱などで出る古い装備＝src/augkeys.json（tools/augwiki/keys.mjs・ウィキ）、Nolanで強化する免罪装備のうちウィキに値が無い101品＝src/augnolan.json（tools/augwiki/nolan_set.mjs・用語辞典の一式の記事）、スカームの武器と防具97品・Oboro製ジョブ専用装備22品・七宝で付ける七支公の装備・リンバスの免罪防具75品とアウゲー武器48品＝src/augsets.json（tools/augwiki/sets.mjs・用語辞典のまとめの記事）。「性能で探す」には混ぜない）。
 - 遊んで確かめる物（ドロップ率・手応え）は載せない（ブログ・攻略サイトの役割）。
 
+## オーグメントの「値は未確認」の見直し（2026-12-27）
+- src/augfix.json（tools/augwiki/recheck.mjs）＝「とある契約」の武器12品・金の帯・イングリム・レリック装束3組の値。元はウィキの装備ページ（tools/augwiki/fetch.mjs の出力）。ほかの aug*.json を作り直しても消えないよう、augment.mjs で上から重ねる
+- tools/augwiki/keys.mjs：箇条書きでなく <br> で並べた表・2つめの表・列に分かれた表も読む。「-3~+6」の最大は +6（前は -6 と出していた）
+- 資料に本当に無い物：アウゲー武器の一部（用語辞典の表が空・ウィキは「情報募集中」）、プライムウェポンの第4・第5段階の物理ダメージ上限、バグアガレーロ、Oboro の武器のＤ
+
 ## オーグメントの性能から探す（2026-12-25〜）
 - augstat.html・augstat.json（src/augstat.mjs・画面は src/augstat.js）。装備ページのオーグメントの節を読み直して作るので、augment.mjs に組を足せば自動で入る。節の行は `<div class="r…"><div class="c-n">型</div><div class="c-fx"><span class="aug">性能+値</span>…` の形にそろえる
 
@@ -496,3 +501,4 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - WSのTP補正で、公開データに無い10技（プライムのWS9つとファストブレードII）の修正とダメージの倍率は src/ws_tp.json の _num（m・f）。元は用語辞典の各記事。ap＝BG Wiki と照らして少し違う物で、「資料で少し違う」と出る。ブリッツ・インペラトル・ドラゴンブロウ・ダグダは用語辞典に数字が無いので「TPで変わる」のまま（BG Wiki だけが元の値は載せない）。
 - WSのページの「どれだけ変わるかはまだ載せられていません」は、そのWSに数字の無い欄がある時だけ出す（前は全ページに出ていた）。
 - 品の一覧が取れない店のNPCが何をしてくれるかは src/npc_sells.json（FFXIclopedia の各NPCの記事を読んで自分の言葉にした事実）。ここに無いNPCだけ「品は未確認」と出る。
+- 13950 エリートベレーの見出し「クエスト「天晶堂での取引II」」は src/augkeys.json を手で直した。tools/augwiki/keys.mjs で作り直すと英語（An Offer You Can't Refuse）に戻るので、直し直すこと（2026-12-27）。
