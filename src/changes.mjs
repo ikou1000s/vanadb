@@ -35,7 +35,7 @@ export function cleanSubject(s) {
   t = t.replace(/^抜き取り点検の?\d+回目：/, ''); // 運営の作業の呼び名は出さない（12/27）
   for (const [a, b] of PLAIN) if (a.test(t)) { t = t.replace(a, b); cutLong = false; }
   if (cutLong) t += '…';
-  return t.replace('星唄89件', '星唄84件'); // 12/25 の題の数の書き間違い
+  return t.replace('星唄89件', '星唄84件').replace('ダークエスクァイアなど12種', 'ダークエスクァイアなど13種'); // 12/25・12/27 の題の数の書き間違い
 }
 
 export function readLog(ROOT, max = 400) {
