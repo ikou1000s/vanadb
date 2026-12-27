@@ -8,7 +8,10 @@ const DATA = path.join(ROOT, 'data');
 const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/sql/';
 // 通信が一時的に切れる（ECONNRESET）ことがあるので、3回まで待って取り直す（2026-11-28）
 const retry = async g => { for (let i = 0; ; i++) { try { return await g(); } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
-const get = async f => { const r = await retry(() => fetch(RAW + f + '.sql')); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
+// 2026-12-27 に LandSandBoat がモンスターとNPCのSQLの表を消した（1acf88c9「Drop the mob and NPC tables」）。使っていた2つは、消える直前の版（1ab73d1）に固定して読む（2026-12-28）
+// 固定した後に増えた分：ふつうの敵の技の組は、data/zones/*/mobs.yaml から fetch_mobs.mjs が拾い、family.mjs が技の系統に足す
+const LAST = { mob_pools: 1, mob_resistances: 1 }, RAW_LAST = 'https://raw.githubusercontent.com/LandSandBoat/server/1ab73d14874e89c0573639bae2693ca9929ed0ea/sql/';
+const get = async f => { const r = await retry(() => fetch((LAST[f] ? RAW_LAST : RAW) + f + '.sql')); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
 // INSERT INTO `t` VALUES (...); の行を配列に（'…' と数値と @記号の式）
 const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m => {
   const out = []; let cur = '', q = false;
