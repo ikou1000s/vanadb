@@ -60,7 +60,9 @@ const C = [
 // 入手方法ではない見出し（名前の由来・メモ・データ解析）は読まない
 const SKIP = /^(historical background|derivations|notes?|data mining|trivia|wedding masters)/;
 const LINK_FIX = s => s.toLowerCase().replace(/\{\{cl\|/g, '').replace(/\[\[:?category:/g, '').replace(/[\[\]{}']/g, '');
-const headKey = s => { const p = LINK_FIX(s).replace(/^:?category:/, '').trim(); return p; };
+// 元の資料の見出しの打ち間違い（Sinster Reign・Gease Fete など）で、コンテンツ別の一覧から漏れていた（2026-12-27）
+const TYPO = [[/^sinster reign/, 'sinister reign'], [/^gease fete/, 'geas fete'], [/^unity (condord|concored)/, 'unity concord'], [/^high tier mission/, 'high-tier mission'], [/^nyzule isle/, 'nyzul isle'], [/^dymamis/, 'dynamis'], [/^zeni notorius/, 'zeni notorious'], [/^relic armpr/, 'relic armor']];
+const headKey = s => TYPO.reduce((p, [r, t]) => p.replace(r, t), LINK_FIX(s).replace(/^:?category:/, '').replace(/^:/, '').trim());
 
 // ジョブ専用装束（AF・レリック・エンピリアンのIL119）は数が多いので別のページに
 const SP = [['il119', 'IL119', (b, j) => b === 0 && !j], ['job119', 'IL119・ジョブ専用装束', (b, j) => b === 0 && j], ['il100', 'IL100〜118', b => b >= 1 && b <= 3], ['lv91', 'Lv91〜99', b => b === 4 || b === 5], ['lv71', 'Lv71〜90', b => b >= 6 && b <= 8], ['lv41', 'Lv41〜70', b => b >= 9 && b <= 11], ['lv1', 'Lv1〜40', b => b >= 12]];

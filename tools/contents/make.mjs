@@ -44,7 +44,7 @@ const names = (t, kind) => {
 const pick = async (id, from, to, kind, only) => {
   const t = sec(await text(id), from, to);
   let l = names(t, kind);
-  if (kind === 'gear' || kind === 'item') l = l.filter(([n]) => linked.get(id).has(n));
+  if (kind === 'gear' || kind === 'item') l = l.filter(([n]) => linked.get(id).has(n) || only === 'line' && linked.get(id).has(n.replace(/\+\d$/, ''))); // 「レーテー水」+1 のように、+の数字がリンクの外にある物も拾う（2026-12-27）
   if (only === 'line') { const L = new Set(t.split('\n')); return l.filter(([n]) => L.has(n)); }
   return only ? l.filter(([n]) => only.includes(n)) : l;
 };
@@ -202,7 +202,7 @@ const SPEC = {
   nyzul2: [26165, [
     ['作戦領域', 'zone', 26165, null, '出現する敵', ['ナイズル島']],
     ['20ブロックごとのHNMが落とす装備', 'gear', 26165, '20ブロック毎にいるHNMからの装備品', '天文盤'],
-    ['装備を強化するだいじなもの（天文盤）', 'ki', 26165, '天文盤', '攻略'],
+    ['装備と交換するだいじなもの（天文盤）', 'ki', 26165, '天文盤', '攻略'],
   ]],
   odyssey: [37953, [
     // 舞台は記事では「ウォークオブエコーズ〔Ｐ〕」で、データの〔Ｐ１〕〔Ｐ２〕のどちらか決められないので載せない（素の「ウォークオブエコーズ」は別のエリア）
@@ -348,5 +348,9 @@ for (const [k, [wiki, rows]] of Object.entries(SPEC)) {
   }
 }
 for (const [k, v] of Object.entries(out)) if (!ONLY.length || ONLY.includes(k)) v.titles = v.wiki.map(i => titles.get(i)).filter(Boolean);
+// 1文字の名前（片手刀「鶯」「雉」）と、+の付く名前・入口の町は、上の拾い方では拾えないので、ここで足す（2026-12-27）
+{ const add = (k, h, n, kind) => { const r = (out[k]?.rows || []).find(x => x[0].startsWith(h)); if (r && !r[2].some(x => x[0] === n)) r[2].push([n, DB[kind].get(n)]); };
+  add('meeble', 'バタリア丘陵の地下洞窟のボス', '鶯', 'gear'); add('menace', '戦利品・メナスプラズムで交換する装備', '雉', 'gear'); add('sortie', '戦利品', '古びた小箱+1', 'item'); add('menace', '戦利品の素材', 'エアリキッド+1', 'item'); add('menace', '戦利品の素材', 'エアリキッド+2', 'item');
+  add('hightier', '舞台（ミッション', 'セルビナ', 'zone'); add('hightier', '舞台（召喚獣', 'セルビナ', 'zone'); }
 fs.writeFileSync('data/contents.json', JSON.stringify(out));
 for (const [k, v] of Object.entries(out)) { console.log('==', k, v.wiki.join(','), v.titles.join('・')); for (const [l, kind, x] of v.rows) console.log('  ', l, kind, x.length, x.map(y => y[0]).join(' ')); }
