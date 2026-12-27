@@ -180,6 +180,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 元は公式の告知8本（2013〜2021年）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。文と資料の対応は _work の vanadb-menace-20261228/menace_sources.txt。
 - 割れている所：閉ざされた領域のウィジャボードに要る紋章、特別報酬に地下空洞のNMの装備が入るか、Sinaa と Plaguevein Bats の「???」の座標、成功した後の残り時間（公式は5分、用語辞典の1つは6分）。
 
+## アビセアの進め方（abyssea-guide.html・src/abysseaguide.mjs・2026-12-28〜・Addness fc1958b6）
+
+- src/abyssea.mjs はNMの一覧（abyssea-nm.html）で別の物。進め方は、NMの一覧とエリアのページを書き出した後に呼ぶ（NMへのリンクを、できたページの id で確かめるため）
+- 入口とクエストのNMは AREA、ジェイドは JADE（数はデータと照らす）、アートマは ATMA、弱点の候補は RED・BLUE・YEL。品・だいじなもの・NMが無い時は、組み立てが止まる
+- 元は公式コンテンツガイド（i18n/abyssea.xml）と公式の告知、用語辞典。照合は FFXIclopedia。文と資料の対応・割れている所は _work の vanadb-abyssea-20261228/sources.txt
+
 ## スカームの進め方（skirmish.html・src/skirmish.mjs・2026-12-28〜・Addness fc1958b6）
 
 - スカームの4エリアは AREA、胴のランクごとの時間と条件は GOAL、足のランクの支援は LEG、NMとボスは RALA・KAZ、武器は WEP・AWEP、ユデイモンの部品は EUD、ヨルシア森林の味方と敵は VAL・MAL。
