@@ -23,11 +23,11 @@ export function writeGarrison({ SITE, DATA, ROOT, items, hasPage, mobsData, mobN
 <p class="lead">獣人が落とす品をアウトポストのガードに渡すと始まる、守備の戦いです。攻めてくる獣人を30分以内に全部倒すと、ギルと装備などがもらえます。</p>
 <h2 id="rule" data-a="ガリスンの始め方・ガリスンの条件・守備隊">決まり</h2>
 <div class="tbl simple2"><div class="r h"><div class="c-n">知りたい事</div><div class="c-fx">答え</div></div>
-<div class="r"><div class="c-n">始め方</div><div class="c-fx">そのエリアの品を、アウトポストのガードにトレードします。ガードの所属国と、渡す人の所属国が同じでないと始まりません。</div></div>
-<div class="r"><div class="c-n">次にできる時</div><div class="c-fx">同じ人が渡せるのは、コンクェストの集計ごとに1回です（FF11用語辞典では同じエリアで1回、FFXIclopediaではエリアに関係なく1回）。日曜の23時30分ごろから集計が終わるまでは、始められません。</div></div>
+<div class="r"><div class="c-n">始め方</div><div class="c-fx">そのエリアの品を、アウトポストのガードにトレードします。ガードの所属国と、渡す人の所属国が同じでないと始まりません。渡す品は Rare Ex で、ほかの人からはもらえないので、渡す人が自分で取ります。</div></div>
+<div class="r"><div class="c-n">次にできる時</div><div class="c-fx">同じ人が渡せるのは、コンクェストの集計ごとに1回です（FF11用語辞典では同じエリアで1回、FFXIclopediaではエリアに関係なく1回）。日曜の23時30分ごろから集計が終わるまでは、始められません。前のガリスンが終わってからしばらくの間も、始められません。</div></div>
 <div class="r"><div class="c-n">参加する人</div><div class="c-fx">渡した人と同じエリアにいるアライアンスの仲間も参加します。渡す人のほかは、所属国の条件はありません。人数が多いほど、敵と味方のNPCも増えます。</div></div>
 <div class="r"><div class="c-n">負けになる時</div><div class="c-fx">味方のNPCが全滅するか、30分が過ぎた時です。途中で戦闘不能やログアウトになった人は、そこで外れます。勝ってもギルはもらえず、リレイズでも戻れません。</div></div>
-<div class="r"><div class="c-n">報酬</div><div class="c-fx">終わったら全員がガードに話しかけます。生き残ったNPCが多いほど、もらえる物が増えます。</div></div></div>
+<div class="r"><div class="c-n">報酬</div><div class="c-fx">終わったら全員がガードに話しかけます（話しかけるまで、レベル制限は解けません）。生き残ったNPCが多いほど、もらえる物が増えます。</div></div></div>
 <h2 id="list">エリアの一覧</h2>
 <div class="tbl simple2" id="grl"><div class="r h"><div class="c-n">エリア</div><div class="c-fx">渡す品と相手</div></div>${caps.map(c => { const l = ZONES.filter(z => z[2] === c); return `<div class="band" id="c${c}" data-band="${cap(c)}">${cap(c)} <span>${l.length}件</span></div><div class="r com"><div class="c-n"><b>戦利品</b></div><div class="c-fx">${(LOOT[c] || []).map(il).filter(Boolean).join('・')}・ギル</div></div>${l.map(row).join('')}`; }).join('')}</div>
 <p class="same">${a('gear/garrison.html', 'ガリスンの装備を性能で見比べる')}${a('sealbf.html', '印章BFの一覧')}${a('enm.html', 'ENMの一覧')}${a('contents.html', 'バトルコンテンツの入口')}</p>
