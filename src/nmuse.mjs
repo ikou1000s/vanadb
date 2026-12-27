@@ -74,6 +74,8 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   const ql = q => `クエスト「${a(`${q[0]}/${q[1]}.html#n-${encodeURIComponent(q[2])}`, esc(q[2]))}」で、`;
   const al = n => `${a('mission/assault.html', 'アサルト')}の「${a('mission/assault.html#n-' + encodeURIComponent(n), esc(n))}」で、`; // as：アサルトの作戦の名前
   for (const x of J('nmhand.json')) M.set('c|' + x.z + '|' + key(x.en), (x.q ? ql(x.q) : x.as ? al(x.as) : '') + esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, n) => { if (!byJa.has(n)) throw new Error('nmhand：品名が無い ' + n); return il(byJa.get(n)); }));
+  // 裏世界の敵（src/dynnm.json・tools/nmlist/dynnm.mjs・2026-12-27）。同じ文の敵を1件にまとめてある
+  for (const x of J('dynnm.json')) for (const n of x.en) { const k = 'c|' + x.z + '|' + key(n); if (!M.has(k)) M.set(k, esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, i) => { if (!byJa.has(i)) throw new Error('dynnm：品名が無い ' + i); return il(byJa.get(i)); })); }
   for (const x of J('nmcontent.json')) { const k = x.z + '|' + key(x.en); if (!M.has('c|' + k)) M.set('c|' + k, CT[x.t](x)); }
   return M;
 }
