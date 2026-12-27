@@ -191,6 +191,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 装備は gear/incursion.html、マントに付く値は augment.html#jse に置き、写さない。
 - 元は公式の告知8本（2014〜2017年）・公式のコンテンツガイド・用語辞典・ファミ通.com（2014年11月）、照合は FFXIclopedia。BG Wiki は使っていない。文と資料の対応は _work の vanadb-incursion-20261228/sources.txt。
 
+## シニスターレインの進め方（sinister.html・src/sinister.mjs・2026-12-28〜・Addness fc1958b6）
+- 烏秋（20978）は、FFXIclopedia の記事名が「Ochu (Katana)」で道具が拾えないので、src/obtain.json と src/augffo.json に手で足した（2026-12-28）。取り直した時は、残っているか見る
+- 相手の表（9組・固有の装備37品・包9つ・盟3つ）が元。数が変わるか、品・だいじなもの・技・称号・エリアの名前が data に無いと、組み立てが止まる。
+- 装備の性能は gear/sinister.html、オーグメントの値は augment.html#sr に置き、写さない。
+- 元は公式の告知5本（2015年8・9・11月、2018年10月の2本）と用語辞典、照合は FFXIclopedia。公式のコンテンツガイドに項目は無い。BG Wiki は使っていない。文と資料の対応は _work の vanadb-sinister-20261228/sources.txt。
+
 ## スカームの進め方（skirmish.html・src/skirmish.mjs・2026-12-28〜・Addness fc1958b6）
 
 - スカームの4エリアは AREA、胴のランクごとの時間と条件は GOAL、足のランクの支援は LEG、NMとボスは RALA・KAZ、武器は WEP・AWEP、ユデイモンの部品は EUD、ヨルシア森林の味方と敵は VAL・MAL。
