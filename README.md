@@ -118,6 +118,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - ウィキのカードの枚数は、2025年5月に公式が減らす前の数のままなので、AFの+2・+3ではウィキの欄を出さない。レリックの+2・+3も同じ（relic-reforge.html・src/relicreforge.mjs。装備220品の「打ち直しで手に入る」と、破片・闇の防具・素材・勲章の「使い道」も reforge.mjs の REL から出る）。
 - 枚数や個数がまた変わったら、reforge.mjs の C2・C3・MAT3・REL を直す。装備の番号の並びが変わると組み立てが止まる。
 
+## ソーティ（sortie.html・src/sortie.mjs・2026-12-27〜・Addness fc1958b6）
+
+- 宝箱の条件・ガリモーフリー・ボスの必ず落とす物の表は src/sortie.mjs の先頭（UP＝上層、DOWN＝下層）。合計の表はここから計算する。宝箱の数が51でなくなると組み立てが止まる。
+- 元は用語辞典 38599 と BG Wiki の Category:Sortie。割れた所はページの中に書いてある（公式は宝箱の条件を出していない）。品の使い道は src/sortieuse.mjs。
+- 文の長い表は dl（tbl simple2）を使う。g（grid）はスマホで横に隠れて読めない。
+
 ## アンバスケード（ambuscade.html・src/ambuscade.mjs・2026-12-26〜・Addness fc1958b6）
 
 - 表は src/ambuscade.mjs の先頭（GET＝もらえる量、GEAR・OTHER＝必要ポイント、TOTAL＝累計、ARM・WEP＝防具と武器）。同じ表から、素材・チット・パルスアームズなど42品のページに「使い道（アンバスケード）」が出る。

@@ -155,7 +155,7 @@ const SECS = [
   ['divergence', 'デュナミス～ダイバージェンス～', 'ダイバージェンス・デュナミスダイバージェンス・ダイバ・ダイバー・デュナミス〔Ｄ〕・デュナミスD・共有エリア・デュナミス共有・Overseer\'s Tombstone・Halphas・Disjoined Elvaan・Mu\'Sha Effigy・Ka\'Rho Fearsinger・Disjoined Galka・Evincing Idol・Fii Pexu the Eternal・Disjoined Tarutaru・Impish Golem・Obstatrix・Disjoined Mithra', '2017年11月から順に追加。デュナミスの4つのエリア（〔Ｄ〕）で戦い、IL119のレリック装束やレリック・ミシック・エンピリアンなどの武器を、さらに強化できるようになります。',
     [['relic-reforge.html', 'レリック装束を「+2」「+3」にする素材（部位・ジョブごと）'], ['jobsets.html#relic', 'レリック装束の一覧'], ['rema.html', 'レリック・ミシック・エンピリアンなどの武器']]],
   ['sortie', 'ソーティ', 'ガリモーフリー・Gallimaufry', '2022年8月に追加。ラ・カザナル宮外郭〔Ｕ〕のエリアを占有して探索するコンテンツで、リファーリア（H-8）のRuspixから「光るカザナルプレート」をもらい、カミール山麓（F-6）の“Diaphanous Transposer”から入ります。1〜6人で、プレートは全員に要ります。アドゥリンミッション第5章「若き指導者」を終え、「星唄の煌めき【終奏】」を持っていることが条件です。次に入れるのは、前に入ってから20時間後です。IL119のエンピリアン装束の強化素材や、プライムウェポンの強化素材が手に入ります。',
-    [['jobsets.html#empyrean', 'エンピリアン装束の一覧'], ['rema.html#prime', 'プライムウェポンの一覧']]],
+    [['sortie.html', 'ソーティの宝箱の条件とガリモーフリー（区画A〜H・七支公の順・ボス）'], ['jobsets.html#empyrean', 'エンピリアン装束の一覧'], ['rema.html#prime', 'プライムウェポンの一覧']]],
 ];
 
 export function writeContents(ctx) {
