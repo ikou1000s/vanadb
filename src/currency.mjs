@@ -29,7 +29,7 @@ export function writeCurrency(ctx) {
 <h2 id="old" data-a="旧通貨・裏貨幣・100貨幣・高額貨幣・銅貨・銀貨・金貨・バイン紙幣・貝貨">旧貨幣</h2>
 <p>通貨がギルに統一される前に、三国がそれぞれ使っていたお金です。おもにデュナミスの敵が落とし、レリックウェポンやレリック装束の強化に使います。1と100の貨幣は、アンバスケードのホールマークとも交換できます。店には売れませんが、競売と宅配には出せます。</p>
 ${tbl('国と単位', '1・100・10,000の貨幣', OLD.map(([k, u, ids]) => [`${k}<small>${u}</small>`, ids.map((id, i) => `${nf(100 ** i)}${u}：${item(id)}`).join('<br>')]))}
-<p class="same"><a href="${BASE}rema.html#relic">レリックウェポンの一覧</a><a href="${BASE}jobsets.html#relic">レリック装束の一覧</a></p>
+<p class="same"><a href="${BASE}dynamis.html">デュナミスの進め方（貨幣の増やし方）</a><a href="${BASE}rema.html#relic">レリックウェポンの一覧</a><a href="${BASE}jobsets.html#relic">レリック装束の一覧</a></p>
 <h2 id="exchange" data-a="旧貨幣の両替・両替NPC・Lootblox・Haggleblix・Antiqix">旧貨幣の両替</h2>
 <p>下の貨幣を100枚トレードすると、ひとつ上の貨幣1枚になります。両替には、だいじなもの「朧なる砂」が要ります。NPCごとに扱う国が決まっています。</p>
 ${tbl('NPCと場所', '両替', OLD.map(([k, u, ids, npc, z, zn, g]) => [`${npc}<small>${zone(z, zn)} ${g}</small>`, `${item(ids[0])} 100枚 → ${item(ids[1])} 1枚<br>${item(ids[1])} 100枚 → ${item(ids[2])} 1枚`]))}

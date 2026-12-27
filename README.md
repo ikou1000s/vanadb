@@ -158,6 +158,13 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 元は公式フォーラム 46530・47900・48563・54524・54498・54500、用語辞典 32908 ほか。照合は FFXIclopedia。BG Wiki は使っていない。
 - 割れている所：Perfidien と Plouton の出し方の2つ目、ハデス用の宝珠の交換に奈落の水が要るか、キャンペーンの交換の数。
 
+## デュナミスの進め方（dynamis.html・src/dynamis.mjs・2026-12-28〜・Addness fc1958b6）
+
+- 昔からある10エリアの方。〔Ｄ〕は divergence.html。両替は currency.html、レリックウェポンの順番と数は rema.html、IL119の打ち直しは relicreforge の側に置き、写さない。
+- 品・だいじなもの・称号・エリアがデータに無い、延長の合計が60分でない、図譜の頁とNMの数が合わない、レリック装束の出るエリアが合わない時は、組み立てが止まる。
+- 元は公式の告知8本（2008〜2015年）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。文と資料の対応は _work の vanadb-dynamis-20261228/dynamis_sources.txt。
+- 割れている所：石像とNMの座標の十数か所（前が用語辞典、後ろが英語）、香木の根と穿孔翼の効き方、クフィムの図譜11頁と12頁。Animated のNMの座標は、ほとんど合わないので載せていない。
+
 ## オデシーの進め方（odyssey-guide.html・src/odysseyguide.mjs・2026-12-28〜・Addness fc1958b6）
 
 - 層は FLOOR・ROAD・WARP・HALO、モグセグメントは SEG、シェオル A・B・C のNM50体は NMS、ジェールのボスは GAOL、ランクのRPは NEXT。
