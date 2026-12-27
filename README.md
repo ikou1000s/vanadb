@@ -172,6 +172,14 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 元は公式の告知13本（2011〜2026年4月）と用語辞典、照合は FFXIclopedia（古い版が多い）。BG Wiki は使っていない。文と資料の対応は _work の vanadb-besieged-20261228/besieged_sources.txt。
 - 割れている所：薬が配り直されるきっかけ、捕虜を助けた報酬、キキルンの傭兵が出る防衛値。
 
+## メナスインスペクターの進め方（menace.html・src/menace.mjs・2026-12-28〜・Addness fc1958b6）
+
+- 6エリアの色・Veil・紋章・ボス・称号・素材・NM5体と「???」の座標は AREA。レリック装束「+2」の素材は src/reforge.mjs の REL から出す。
+- 品・だいじなもの・称号・エリアがデータに無い、NMとボスがエリアのページに居ない、NMの数が変わった、打ち直しの素材を落とすボスが無い時は、組み立てが止まる。
+- 装備は gear/menace.html、強化で付く値は augment.html#air に置き、写さない。
+- 元は公式の告知8本（2013〜2021年）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。文と資料の対応は _work の vanadb-menace-20261228/menace_sources.txt。
+- 割れている所：閉ざされた領域のウィジャボードに要る紋章、特別報酬に地下空洞のNMの装備が入るか、Sinaa と Plaguevein Bats の「???」の座標、成功した後の残り時間（公式は5分、用語辞典の1つは6分）。
+
 ## オデシーの進め方（odyssey-guide.html・src/odysseyguide.mjs・2026-12-28〜・Addness fc1958b6）
 
 - 層は FLOOR・ROAD・WARP・HALO、モグセグメントは SEG、シェオル A・B・C のNM50体は NMS、ジェールのボスは GAOL、ランクのRPは NEXT。
