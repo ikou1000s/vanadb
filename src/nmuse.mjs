@@ -76,6 +76,8 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   for (const x of J('nmhand.json')) M.set('c|' + x.z + '|' + key(x.en), (x.q ? ql(x.q) : x.as ? al(x.as) : '') + esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, n) => { if (!byJa.has(n)) throw new Error('nmhand：品名が無い ' + n); return il(byJa.get(n)); }));
   // 裏世界の敵（src/dynnm.json・tools/nmlist/dynnm.mjs・2026-12-27）。同じ文の敵を1件にまとめてある
   for (const x of J('dynnm.json')) for (const n of x.en) { const k = 'c|' + x.z + '|' + key(n); if (!M.has(k)) M.set(k, esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, i) => { if (!byJa.has(i)) throw new Error('dynnm：品名が無い ' + i); return il(byJa.get(i)); })); }
+  // 過去の世界の敵（src/pastnm.json・tools/nmlist/pastnm.mjs・2026-12-27）。{{ページ|文字}} はサイトの中のリンク
+  for (const x of J('pastnm.json')) for (const n of x.en) { const k = 'c|' + x.z + '|' + key(n); if (!M.has(k)) M.set(k, (x.q ? `${x.q[0] === 'quest' ? 'クエスト' : 'ミッション'}「${a(`${x.q[0]}/${x.q[1]}.html#n-${encodeURIComponent(x.q[2])}`, esc(x.q[2]))}」で、` : '') + esc(x.h).replace(/\{\{([^|}]+)\|([^}]+)\}\}/g, (_, h, t) => a(h, t))); }
   for (const x of J('nmcontent.json')) { const k = x.z + '|' + key(x.en); if (!M.has('c|' + k)) M.set('c|' + k, CT[x.t](x)); }
   return M;
 }
