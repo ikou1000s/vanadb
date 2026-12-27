@@ -165,6 +165,13 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 元は公式の告知8本（2008〜2015年）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。文と資料の対応は _work の vanadb-dynamis-20261228/dynamis_sources.txt。
 - 割れている所：石像とNMの座標の十数か所（前が用語辞典、後ろが英語）、香木の根と穿孔翼の効き方、クフィムの図譜11頁と12頁。Animated のNMの座標は、ほとんど合わないので載せていない。
 
+## ビシージの進め方（besieged.html・src/besieged.mjs・2026-12-28〜・Addness fc1958b6）
+
+- 行軍レベル・兵力・報酬の上限、五蛇将の支援、3つの軍のNM、捕虜、皇都防衛値、魔笛の取り返し方。サンクションは signet.html、装備は gear/besieged.html に置き、写さない。
+- 品・だいじなもの・状態・エリア・五蛇将クエストの名前がデータと合わない時、レベル・五蛇将・捕虜・NMの数が変わった時は、組み立てが止まる。行軍レベルが増えたら、ここを足す。
+- 元は公式の告知13本（2011〜2026年4月）と用語辞典、照合は FFXIclopedia（古い版が多い）。BG Wiki は使っていない。文と資料の対応は _work の vanadb-besieged-20261228/besieged_sources.txt。
+- 割れている所：薬が配り直されるきっかけ、捕虜を助けた報酬、キキルンの傭兵が出る防衛値。
+
 ## オデシーの進め方（odyssey-guide.html・src/odysseyguide.mjs・2026-12-28〜・Addness fc1958b6）
 
 - 層は FLOOR・ROAD・WARP・HALO、モグセグメントは SEG、シェオル A・B・C のNM50体は NMS、ジェールのボスは GAOL、ランクのRPは NEXT。

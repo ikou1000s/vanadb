@@ -32,7 +32,7 @@ ${g(['支配エリアの数', 'リジェネが出る時', 'リフレシュが出
 <h2 id="ionis" data-a="イオニス・イオニスの効果・イオニスの時間・Ionis・ワークスの増築">イオニス</h2>
 <ul><li>場所：西アドゥリン（D-8）の Fleuricette、東アドゥリン（G-6）の Quiri-Aliri。1回10ベヤルドです。</li><li>長さは、資料によって120分と180分に分かれています。町の開拓が進むと延びます。</li><li>効果は、各ワークスの建物がどこまで増築されたかで決まります。今どれが効くかは、上の2人に聞けます。</li></ul>
 ${g(['ワークス', '効果1', '効果2', '効果3', '効果4'], ion)}
-<p class="same">${a('travel.html', '移動手段とワープ')}${a('exp.html', 'レベル上げと経験値')}${a('items/crystal.html', 'クリスタル')}${a('contents.html', 'バトルコンテンツの入口')}</p>
+<p class="same">${a('travel.html', '移動手段とワープ')}${a('exp.html', 'レベル上げと経験値')}${a('items/crystal.html', 'クリスタル')}${a('besieged.html', 'ビシージの進め方')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">「FF11用語辞典」と <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の記事を突き合わせました。サンクションをかけてくれる人の場所は、FFXIclopedia だけが元です。ゲームの中では確かめていません。</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: 4, tile: tile(`${BASE}${rel}`, 'シグネット・サンクション・シギル・イオニス', 4, '印', 'ex') };
