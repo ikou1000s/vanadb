@@ -208,6 +208,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 装備の性能は gear/meeble.html に置き、写さない。ボスと交換の装備83品は burrows.mjs の MB_GEAR から gear.mjs にも渡す（プラーンリングが装備一覧から抜けていた）
 - 元は公式の告知（2012〜2016年）と公式のコンテンツガイド・用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（支援の段階の上がり方・魔道紙の効果を選べるか・Dreyruk のエリア）は、両方を書いている。文と資料の対応は _work の vanadb-burrows-20261228/sources.txt。
 
+## パンクラティオンの進め方（pankration.html・src/pankration.mjs・2026-12-28〜・Addness fc1958b6）
+- 両替は COIN、頭装備は HEAD、係員は CAGE、限界FPは FP、ジョブは JOB、獣性のFPは COST、指示は ORDER。種族（70）・ステージ（4）・指示（9）・獣性の段（10）の数が変わるか、品・だいじなもの・エリア・系統のページが無いか、頭装備の性能や限界FPの計算が合わないと、組み立てが止まる。
+- 公式の名前は「獣性」（Feral Skill）と「テンプラメント」（Temperament）。「フェラル技能」「気性」は検索の言葉だけに入れている。
+- 限界FP・種族ごとのジョブ・獣性のFP・係員の名前・指示の働きは、FFXIclopedia だけが元。日本語の名前を確かめられていない獣性と指示は、中身で書いている。
+- 元は公式の告知（2007年9月）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。未確認は、今の試合の様子・2014年7月のジェトンの不具合が直ったか・第2と第3ステージの場所。文と資料の対応は _work の vanadb-pankration-20261228/sources.txt。
+
 ## コンフリクトと遠征軍の進め方（conflict.html・src/conflict.mjs・2026-12-28〜・Addness fc1958b6）
 - バリスタの試合場は BF、レベル制限は LV、交換券は VOU、襟章と称号は RANK と JOBS、ブレンナーの公式戦は BR、遠征軍の行き先は DEST、ガードは GUARD。日（15）・行き先（13）・ジョブ（22）・交換券（23）の数が変わるか、品・だいじなもの・称号・アビリティ・エリア・獣人の名前がデータに無いと、組み立てが止まる。
 - 出る獣人は、data/mobs.json の「種族＋ジョブ」の名前（Hobgoblin Warrior など）で確かめている。アンティカ（Contantican）は、FFXIclopedia の一覧に無い。獣人旗の場所・ガードの場所・個人戦績の数・バリスタの経験値は、FFXIclopedia だけが元。
