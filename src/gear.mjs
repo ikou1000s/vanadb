@@ -50,7 +50,7 @@ const C = [
   ['abjuration', '免罪装備（免罪符で解呪）', '免罪装備・呪物で解呪する装備・免罪符・アブジュ・アブジュレーション・呪物・Abjuration', 'l75', /^abjuration/, null, '', [], '呪われた装備（呪物）と免罪符を組み合わせて手に入れる装備です。'],
   ['campaign', 'カンパニエと連合軍戦績', 'カンパニエ・連合軍戦績・Campaign・Allied Notes', 'l75', /^campaign|^allied notes/, /allied notes|unions in campaign/, 'campaign', [], ''],
   ['garrison', 'ガリスン', 'Garrison', 'l75', /^garrison/, null, 'garrison', [], ''],
-  ['maze', 'モブリンズメイズモンガー', 'メイズモンガー・MMM・Moblin Maze Mongers', 'l75', /^moblin maze/, null, '', [], ''],
+  ['maze', 'モブリンズメイズモンガー', 'メイズモンガー・MMM・Moblin Maze Mongers', 'l75', /^moblin maze/, null, 'maze', [], ''],
   ['eminence', 'エミネンス・レコード', 'エミネンス・スパークス・Sparks of Eminence', 'pt', /^sparks|^records of eminence|^deeds of heroism/, null, 'eminence', [], 'エミネンスで交換する装備と、目標の報酬でもらえる装備です。'],
   ['conquest', '個人戦績（コンクェスト）', '個人戦績・コンクェスト・Conquest Points', 'pt', /^conquest points/, null, '', [], ''],
   ['login', 'ログインキャンペーン', 'ログインポイント・Login Campaign', 'pt', /login campaign/, null, '', [], ''],
