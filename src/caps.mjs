@@ -40,7 +40,7 @@ const DEF = [
 ];
 const ETC = [
   ['敵対心（装備）', '＋200　／　−50', '1につき、ヘイトの量が1%変わります。', '敵対心'],
-  ['移動速度', '＋60%', '移動速度アップの装備は、一番高い物だけが効きます。歌のマズルカなどの強化は合計＋25%まで。とんずらは、それだけで＋60%になります。', '移動速度%'],
+  ['移動速度', '＋60%', '移動速度アップの装備は、一番高い物だけが効きます。歌のマズルカなどの強化は合計＋25%まで（コルセアのボルターズロールは別の枠で足されます）。とんずらは、それだけで＋60%になります。', '移動速度%'],
 ];
 export function writeCaps({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT }) {
   const rel = 'caps.html', n = ATK.length + PDIF.length + MAG.length + DEF.length + ETC.length;
