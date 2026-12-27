@@ -25,6 +25,12 @@ export const dropCampNpc = M => {
   const cut = (o, id, n, z) => { if (!o || !o[id]) return; o[id] = o[id].filter(x => !(x[0] === n && +x[1] === z)); if (!o[id].length) delete o[id]; };
   for (const n of ['Tumbling Truffle', 'Peallaidh NI']) { for (const id of [928, 17316, 18139]) cut(M.drops, id, n, 77); cut(M.steal, 17316, n, 77); }
   cut(M.drops, 12480, 'Hedetet', 45);
+  //    NM の印（ドロップの4つ目）が付いていない NM。用語辞典と FFXIclopedia の両方が NM としている、同じ名前・同じエリアの物だけ（2026-12-27。ふつうの敵の印の敵のうち、用語辞典に記事のある127種の記事を読んだ）
+  //    片方だけの物（Bahamut・Mammet-800・デュナミスの石像・Don Poroggo・Gate Widow・Qiqirn Astrologer など）はそのまま
+  const NMK = new Set(['253|Anemic Aloysius', '86|Lambton Worm', '93|Lambton Worm', '129|Lambton Worm', '195|Lich C Magnus', '75|Reactionary Rampart', '61|Giant Orobon', '57|Giant Orobon', '46|Gugru Orobon', '47|Gugru Orobon', '76|Dekka', '15|Guimauve', '73|Jakko', '73|Poroggo Madame', '75|Demented Jalaawa', '46|Northern Piranu', '47|Southern Piranu', '216|Flame Skimmer']);
+  for (const l of Object.values(M.drops || {})) for (const v of l) if (NMK.has(v[1] + '|' + v[0])) v[3] = 1;
+  //    この3体は、外のウィキから足す NM の一覧にも入らず、エリアのページの NM の欄に出ないので、名前を足す（足さないと、落とす物がエリアのページから消える）
+  for (const [z, n] of [[253, 'Anemic Aloysius'], [216, 'Flame Skimmer'], [57, 'Giant Orobon']]) if (M.nms) { const l = M.nms[z] = M.nms[z] || []; if (!l.includes(n)) l.push(n); }
   // 4. ジョブと魔法が、実際の動きと合わない NM（2026-12-27・FFXIclopedia の各記事に、使うアビリティや魔法が具体的に書いてある物だけ）。前の値の時だけ直す
   //    Merrow No.5＝ソウルボイスと歌（元データは青魔道士）／Canis Dirus＝黒魔道士でファイガIIIなど3つ（元データは暗黒騎士）／Bo'Dho Hundredfist＝マイティストライクと百烈拳を使う戦士・モンク（元データは暗黒騎士の魔法の組）／Hee Mida the Meticulous＝狩人なのに忍術の組
   for (const [k, v] of Object.entries(M.nmInfo || {})) {

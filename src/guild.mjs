@@ -12,7 +12,9 @@ export function writeGuild(ctx) {
   const ilink = id => (hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(iname(id))}</a>` : esc(iname(id)));
   // ギルド→ランク→アイテム→{pts,max,patterns}
   const tree = new Map();
-  for (const [g, item, rank, pts, max, pat] of lsb.guild) {
+  // 忍手甲・忍手甲改は、元データの2つの型で上限が違う（4＝19,200・8＝19,440。2回以上ある85品でこの2品だけ）。用語辞典「忍手甲」が 19,440 なので、そちらにそろえる（2026-12-27）
+  for (const [g, item, rank, pts, max0, pat] of lsb.guild) {
+    const max = (item === 12716 || item === 13955) && max0 === 19200 ? 19440 : max0;
     if (!items.get(item)) continue;
     const key = `${g}:${rank}:${item}`;
     if (!tree.has(key)) tree.set(key, { g, rank, item, pts, max, pats: new Set() });
