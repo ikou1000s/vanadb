@@ -125,13 +125,13 @@ const GROUPS = [
     ['/logout ・ /shutdown', 'ログアウト・終了', ''],
   ]],
   ['macro', 'マクロで使う書き方', 'マクロの文の中に書くと、その場の値に置き換わったり、待ったりします。', [
-    ['<wait 秒数>', '次の行まで待つ', '/ja 挑発 <t> <wait 2>'],
+    ['<wait 秒数>', '次の行まで待つ（60秒まで）。同じ行で、これより後ろに書いた物は無視されます', '/ja 挑発 <t> <wait 2>'],
     ['<hp> ・ <mp> ・ <tp>', '自分のHP・MP（今/最大）・TP', '/p TP <tp>'],
     ['<hpp> ・ <mpp>', '自分のHP・MPの割合（%）', ''],
     ['<pethpp> ・ <petmpp> ・ <pettp>', 'ペットのHP%・MP%・TP', ''],
     ['<job> ・ <mjob> ・ <sjob>', 'ジョブとレベル', ''],
     ['<pos>', '今いる場所（地図のマス）', '/p 今 <pos> にいます'],
-    ['<call> ・ <ncall> ・ <scall>', '呼び出し音を鳴らす（番号つきで音を選ぶ）', '/p 集合！ <call14>'],
+    ['<call> ・ <ncall> ・ <scall>', 'パーティの会話で呼び出し音を鳴らす（0〜21の番号で音を選ぶ）', '/p 集合！ <call14>'],
     ['<recast=アビリティ名>', 'そのアビリティ・魔法の再使用までの時間', ''],
     ['<focust>', 'フォーカスターゲットにした人', ''],
   ]],
@@ -158,17 +158,17 @@ export function writeCommands(ctx) {
 <ol>
 <li>メインメニューの「マクロ機能」→「マクロ編集」で、ブック（40冊）とセット（1〜10）を選びます。</li>
 <li>Ctrl＋1〜0、Alt＋1〜0 の20個のボタンから1つ選び、タイトルを半角英数字8文字までで付けます。</li>
-<li>1行に1つずつコマンドを書きます（1行は全角30文字・半角60文字まで）。形は「コマンド（半角スペース）技や魔法の名前（半角スペース）相手」です。例：<code>/ja 挑発 &lt;t&gt;</code></li>
+<li>1つのマクロに6行まで、1行に1つずつコマンドを書きます（1行は全角30文字・半角60文字まで）。形は「コマンド（半角スペース）技や魔法の名前（半角スペース）相手」です。例：<code>/ja 挑発 &lt;t&gt;</code></li>
 <li>使う時は、キーボードなら Ctrl か Alt を押しながら数字キー。上の行から順に実行されます。</li>
 <li>ブックやセットは、マクロの中からも切り替えられます。例：<code>/macro book 3</code>・<code>/macro set 1</code></li>
 </ol>
-<p class="note">動かない時は、スペースの抜けとコマンドのつづりを見ます。途中の行から動かないなら、その行の書き方が違っています。くわしくは公式の<a href="${MANUAL}" rel="noopener" target="_blank">ゲームマニュアル</a>の「マクロについて」に。使える書き方は <a href="#c-macro">マクロで使う書き方</a> と <a href="#c-pron">ターゲットの指定</a> にあります。</p>
+<p class="note">動かない時は、スペースの抜けとコマンドのつづりを見ます。途中の行から動かないなら、その行の書き方か、間の空行を見ます。空行があると、そこから下は実行されません。くわしくは公式の<a href="${MANUAL}" rel="noopener" target="_blank">ゲームマニュアル</a>の「マクロについて」に。使える書き方は <a href="#c-macro">マクロで使う書き方</a> と <a href="#c-pron">ターゲットの指定</a> にあります。</p>
 <h2 id="list">コマンドの一覧</h2>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="cmd" placeholder="コマンドや説明の一部で絞る（例：equip、装備、ケアル）"></div>
 <nav class="catnav"><div><span class="lbl">種類</span>${GROUPS.map(([k, ja, , l]) => `<a href="#c-${k}">${ja}<span class="cnt">${l.length}</span></a>`).join('')}<a href="#c-emote">感情表現<span class="cnt">${emotes.length}</span></a></div></nav>
 <div class="tbl cmd" id="cmd"><div class="r h"><div class="c-n">コマンド</div><div class="c-fx">何をするか</div><div class="c-ex">例</div></div>
 ${GROUPS.map(([k, ja, note, l]) => `<div class="band" id="c-${k}" data-band="${ja}">${ja} <span>${l.length}件</span></div>${note ? `<div class="cnote">${esc(note)}</div>` : ''}${l.map(row).join('')}`).join('')}
-<div class="band" id="c-emote" data-band="感情表現">感情表現 <span>${emotes.length}件</span></div><div class="cnote">キャラが動きで気持ちを表します。後ろに「motion」を付けると文を出さずに動きだけ、相手をターゲットしているとその人に向けて行います。</div>
+<div class="band" id="c-emote" data-band="感情表現">感情表現 <span>${emotes.length}件</span></div><div class="cnote">キャラが動きで気持ちを表します。後ろに「motion」を付けると文を出さずに動きだけ（ジョブエモーションでは使えません）、相手をターゲットしているとその人に向けて行います。</div>
 ${emotes.map(e => row([`/${e}`, EMO_JA[e] || emoJob(e), ''])).join('')}</div>
 <p class="note">コマンドの名前と働きは公式のゲームマニュアルを手本にしています（説明文はこのサイトでまとめた物）。外部ツールのコマンドは載せていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
