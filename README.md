@@ -76,7 +76,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## NMの出し方（地図のページ・popnm.html・nm-special.html）
 
 - 作りは src/nmuse.mjs の nmHow。上から順に、コンテンツの一覧（ウォンテッドなど）→ src/qmpop.json → src/questnm.json → src/nmhand.json → src/nmcontent.json を使う。後ろの2つは「条件で出る」としか分からないNMだけに出る。
-- src/nmhand.json＝1体ずつ手で書く表。`{"z":エリア番号,"en":"名前","h":"文"}`。文の中の [[品名]] は品のページへのリンクになり、品名が無いと組み立てが止まる。「渡す」と書いた物は popnm.html と品のページの「使い道」に、天候・月・夜・放置・時間の物は nm-special.html にも自動で出る。`q`＝クエスト・ミッション（[種類, ページ, 題名]）。2026-12-27 に足した307件（ファイルの後ろの方）は、FFXIclopedia の記事だけで書いた物。
+- src/nmhand.json＝1体ずつ手で書く表。`{"z":エリア番号,"en":"名前","h":"文"}`。文の中の [[品名]] は品のページへのリンクになり、品名が無いと組み立てが止まる。「渡す」と書いた物は popnm.html と品のページの「使い道」に、天候・月・夜・放置・時間の物は nm-special.html にも自動で出る。`q`＝クエスト・ミッション（[種類, ページ, 題名]）。2026-12-27 に足した307件（ファイルの後ろの方）は、FFXIclopedia の記事だけで書いた物。その後ろの57件は、FFXIclopedia と用語辞典のどちらかの記事で書いた物。「◯◯以外を渡すと出る」の品名には [[ ]] を付けない（渡す品として popnm.html に逆の意味で載る）。
 - src/nmcontent.json＝遠征軍・ナイズル島・カンパニエなどをまとめて作る（`node tools/nmlist/content.mjs <有志の公開データのフォルダ>`）。
 - src/dynnm.json＝裏世界（デュナミス10エリア。〔Ｄ〕は別）の敵の出し方。`{"z":エリア番号,"h":"文","en":[名前…]}`。`node tools/nmlist/dynnm.mjs <出し方の無い敵の一覧>` で作る（2026-12-27）。nmhand と同じ条件で出る。
 - src/pastnm.json＝過去の世界（〔S〕のエリア）の敵の出し方。`node tools/nmlist/pastnm.mjs <出し方の無い敵の一覧>` で作る（2026-12-27）。q＝クエスト・ミッション、v＝アビセアン（VNM。元データの湧き直しの時間を出さない印）、文の {{ページ|文字}}＝サイトの中のリンク。nmhand と同じ条件で出る。
