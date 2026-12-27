@@ -48,7 +48,7 @@ for (const x of L) {
   else if (nm === 'Vanguard Eye') put(x, 'ふつうの敵', 'はじめから居る敵');
   else if (/^(Vanguard|Kindred) [A-Z]/.test(nm)) { const d = nm === 'Vanguard Dragon' ? null : (DROP[z] || {})[job]; put(x, 'ふつうの敵', re(z) + (d ? `。NM「${d[1]}」を呼び出す[[${d[0]}]]を落とすことがある` : '')); }
   else if (nm.startsWith('Nightmare ') && (NIGHT[z] || []).includes(nm.slice(10))) put(x, 'ふつうの敵', re(z));
-  else if (['Manifest Icon', 'Goblin Replica'].includes(nm) && [39, 40, 41, 187, 188].includes(z)) put(x, 'ふつうの石像', 'はじめから居る石像。目が青い物を倒すと周りの人のHPが、緑の物ならMPが全部回復する');
+  else if (['Manifest Icon', 'Goblin Replica', 'Adamantking Effigy', 'Avatar Icon', 'Serjeant Tombstone'].includes(nm) && [39, 40, 41, 134, 185, 186, 187, 188].includes(z)) put(x, 'ふつうの石像', 'はじめから居る石像。目が青い物を倒すと周りの人のHPが、緑の物ならMPが全部回復する');
   else if (z === 40 && /Lv80〜82/.test(x.i)) put(x, '抽選で出るNM', '抽選で出る（どの敵の代わりに出るかは、資料に書かれていない）');
   else if (z === 134 && /^Lv80〜81 ／ (オーク|クゥダフ|ヤグード|ゴブリン)/.test(x.i)) { const r = x.i.split(' ／ ')[1]; put(x, '抽選で出るNM', `${r}（Vanguard の付く敵）が湧く時に、抽選で代わりに出る`); }
   else if (z === 188 && /ゴブリン/.test(x.i) && !/^Vanguard/.test(nm)) put(x, 'はじめから居るNM', 'はじめから居る。ボスの Goblin Golem を呼び出す[[放浪の玉]]を落とすことがある');

@@ -623,7 +623,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - src/campnpc.mjs：過去の世界の NM の一覧から外す物（Maat・Allied Armored Belfry・Time Bomb・Ace of 〜。どれもカンパニエの味方側）と、別の敵の技の組が仮に入っている NM（BORROW・20体）。BORROW は技の組の先頭の番号も見るので、元データが直れば自動で技が出る
 - src/questname.mjs の QUEST_HAND：クエスト一覧に無いサブクエストなど50品の一言。根拠は用語辞典の記事（アドゥリンの指輪+1の7つは代表の1つの記事と、同じ組の言い方）
 - src/wikiNms.mjs の SPELL：外のウィキと元データで名前が1〜2字違う同じ NM（同じエリアに2行並んでいた）
-- 同じファイルの addWikiNms の先頭：NMの記事の戦利品の欄に抜けていて、品の記事には「落とす」とある物を足す所（十姉妹・2026-12-28）。wiki_nms.json に直に書くと、取り直した時に消える
+- 同じファイルの addWikiNms の先頭：NMの記事の戦利品の欄に抜けていて、品の記事には「落とす」とある物を足す所（十姉妹・2026-12-28）。裏世界の石像3体（Adamantking Effigy・Avatar Icon・Serjeant Tombstone）も、ここで足す。wiki_nms.json に直に書くと、取り直した時に消える
 - src/family.mjs の mergeSkills：どの系統が使うか分からない技に、ゲームのモンストロスの覚える技（data/monstrosity.lua）から系統を足す（40件・色違いと変種は除く）
 - src/family.mjs の FAM_DEL・FAM_ADD：元データで別の敵の技の組が入っている系統（9つ）から技を外し、外の資料で確かめた技を足す（2026-12-27）。NM の分は src/campnpc.mjs の BORROW
 - src/campnpc.mjs の 3.：つなぎ先の番号が別の物になっている NM を直す（2026-12-27）。系統＝Do'Bho Venomtail（172）・Hazhalm Bats（78）・Balrahn（78）、落とす品＝ナイズル島の Tumbling Truffle と Peallaidh（ボムの品）・Hedetet（リザードヘルム+1）。元データが直ったら何もしない。調べ方と残りは _work/vanadb-tsunagi-20261227/list.md

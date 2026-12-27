@@ -38,6 +38,11 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   for (const n of [...NY2.boss.flatMap(r => r[1].map(b => b[0])), ...NY2.head.flatMap(r => r[1].split('・'))]) if (W[n] && !W[n].z.length) W[n].z = ['Nyzul Isle'];
   // NMの記事の戦利品の欄に抜けていて、品の記事には「落とす」とある物（十姉妹・2026-12-28。FFXIclopedia「Jushimatsu」）。wiki_nms.json は取り直すと消えるので、ここで足す
   for (const [n, zn, d] of [['Muyingwa', 'Cirdas Caverns (U)', 'Jushimatsu']]) { const r = ((W[n] || {}).d || []).find(x => x[0] === zn); if (r && !r[1].includes(d)) r[1].push(d); }
+  // 裏世界のふつうの石像3体（2026-12-28）。FFXIclopedia の記事が Notorious Monsters の分類に入っていないので、取り込みから漏れていた。
+  // 足すのは、FFXIclopedia の記事と元データ（mobsData.drops）の両方に居るエリアだけ。戦利品は元データにある物だけ（Avatar Icon は、FFXIclopedia だと砂だけを落とす事になっていて、用語辞典の「石像」とも合わない）
+  { const D = ['Dynamis - Valkurm', 'Dynamis - Buburimu', 'Dynamis - Qufim'], B = 'Dynamis - Beaucedine', coin = ['Gold Beastcoin', 'Mythril Beastcoin'], stone = ['Sparkling Stone', 'Infinity Core'], G = "Ginuva's Theory";
+    for (const [n, job, c, city, dream] of [['Adamantking Effigy', 'Warrior', 'One Byne Bill', 'Dynamis - Bastok', D], ['Avatar Icon', 'Black Mage', 'Tukuku Whiteshell', 'Dynamis - Windurst', []], ['Serjeant Tombstone', 'Black Mage', 'Ordelle Bronzepiece', "Dynamis - San d'Oria", []]])
+      if (!W[n]) W[n] = { z: [city, B, ...dream], d: [[city, [...coin, c, ...stone]], [B, [...coin, c, ...stone, G]], ...dream.map(z => [z, [...coin, c, G]])], job, fam: 'Statue', k: ['dyn'] }; }
   const low = s => String(s || '').trim().toLowerCase();
   const znorm = s => { let k = low(s).replace(/#/g, ''); k = ZALIAS[k] || k; for (const [re, to] of ZPAT) if (re.test(k)) { k = k.replace(re, to); break; } return k.replace(/\s*\(([a-z]\d?)\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, ''); };
   const zoneBy = new Map(); for (const z of zones.values()) if (z.en && z.ja && z.ja !== 'unknown' && !zoneBy.has(znorm(z.en))) zoneBy.set(znorm(z.en), z.id);
