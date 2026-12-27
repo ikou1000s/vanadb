@@ -205,6 +205,8 @@ export function makeObtain(ctx) {
   for (const secs of Object.values(data)) for (const sec of secs) sec[1] = sec[1].map(l => /price/i.test(l) ? l.replace(/(\d{1,3})\.(\d{3})(?=\s*(?:-|gil))/gi, '$1,$2') : l); // 「38.190」＝38,190（2026-12-26）
   for (const sec of data[776] || []) sec[1] = sec[1].map(l => l.replace('[[Royal Jelly]]', '[[Royal Jelly (BCNM)|Royal Jelly]]')); // 印章BFの名前（噂のスライム・src/sealbf.json）。同じ名前の品ロイヤルゼリーに化けていた（2026-12-27）
   for (const [id, [x, y]] of Object.entries(PFIX)) for (const sec of data[id] || []) sec[1] = sec[1].map(l => l.replace(x, y)).filter(Boolean);
+  // 資料によって中身が分かれる品の一言（どちらが正しいかは決めない）。23713＝用語辞典 37035・37134 はジュノ〔Ｄ〕、外のウィキはウィンダス〔Ｄ〕（2026-12-27）
+  const SPLIT = { 23713: '落とすエリアは、資料によってジュノ〔Ｄ〕（FF11用語辞典）とウィンダス〔Ｄ〕（FFXIclopedia）に分かれています。' };
   const trF = path.join(ROOT, 'src', 'obtain_ja.json');
   const TR = fs.existsSync(trF) ? JSON.parse(fs.readFileSync(trF, 'utf8')) : {};
   let trHit = 0, trAll = 0;
@@ -652,7 +654,7 @@ export function makeObtain(ctx) {
       return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(wkClean(x))}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
-    const note = `<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${ambFixed.has(+id) ? '。必要なポイントは、2025年3月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
+    const note = `${SPLIT[id] ? `<p class="note">${SPLIT[id]}</p>` : ''}<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${ambFixed.has(+id) ? '。必要なポイントは、2025年3月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
     return hasOwn ? `<details class="wkobt"><summary>ほかの入手方法（外のウィキから）</summary>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}</details>` : `<h3>入手方法（外のウィキから）</h3>${body.replace(/\*May only be purchased after examining the Ergon Locus at the location listed\./, '＊値段の横の場所にある「エルゴン・ローカス」を調べた後に買えます。')}${note}`;
   };
   // 打ち直し品の見出しは、元が「Quest」だけの物が多い。一覧の一言が「クエスト」だけになり何の事か分からないので、中の1行目（Reforged ◯◯ Armor +N）が品の名前の +N と同じ時は、その名前に替える。
