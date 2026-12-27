@@ -149,6 +149,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - src/detect.mjs・src/detect.json（`node tools/detect/make.mjs <作業フォルダ>`）。用語辞典「感知」の表と公開データを系統ごとに照らす。
 - 地図のページの「襲ってくる」：data/mobs.json の fams の5つ目。`node tools/detect/aggro.mjs <作業フォルダ>` が外のウィキとエリアごとに照らし、食い違いを src/aggro.json に書く（12/25：2,226件中97.2%が一致）。
 
+## クエストの一覧に出ない頼まれごと（subquest.html・2026-12-27〜）
+
+- src/subquest.mjs に手で書いた。元の記事は先頭のコメント。用語辞典とFFXIclopediaで合った事だけ。片方だけは※（用語辞典）・†（FFXIclopedia）。品のページの「使い道」（subUse）も同じファイル。
+- 長い文は table.grid.stack に入れない（スマホで縦に割れ、PCで横にはみ出す。view.mjs の「はみ出し 0」では気づけないので画像を見る）。.tbl.simple2 の .r を使う。
+
 ## フェロー（fellow.html・2026-12-25〜）
 
 - src/fellow.mjs に手で書いた。元の記事は先頭のコメント。

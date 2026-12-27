@@ -85,7 +85,7 @@ import { writeRoeList, roeUse } from './roelist.mjs';
 import { writeSignet } from './signet.mjs';
 import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs'; import { writeRelicReforge } from './relicreforge.mjs'; import { writeAmbuscade, ambUse } from './ambuscade.mjs'; import { sortieUse } from './sortieuse.mjs';
 import { writeRolls } from './rolls.mjs';
-import { writeFellow } from './fellow.mjs';
+import { writeFellow } from './fellow.mjs'; import { writeSubquest, subUse } from './subquest.mjs';
 import { writeEnmity } from './enmity.mjs';
 import { writeOrvail, orvailHtml, orvailShort } from './orvail.mjs';
 import { writeSkill } from './skill.mjs';
@@ -264,7 +264,7 @@ let _dg = null; const dgu = () => { if (!_dg) { _dg = digUse({ ROOT, items, esc,
 const digOnly = id => dgu().has(id) && !obt().kinds(id).some(k => /チョコボ掘り/.test(k));
 let _rf = null; const rfg = () => _rf || (_rf = reforge({ items, esc, BASE, JOB_LIST })); // AFの打ち直し（src/reforge.mjs・2026-12-26）
 let _eu = null, _tu = null, _mu = null; let _so = null; const sou = () => { if (!_so) { _so = sortieUse({ DATA, items, esc, BASE }); console.log('ソーティの使い道', _so.size, 'プライムの強化', _so.n); } return _so; };
-let _ab = null; const guildHtml = id => { if (!_ab) { _ab = ambUse({ items, esc, BASE }); console.log('アンバスケードの使い道', _ab.size); } if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } if (!_mu) { _mu = miscUse({ items, desc, hasPage: i => equipById.has(i) || (!['Weapon', 'Armor'].includes((items.get(i) || {}).category) && !!(items.get(i) || {}).ja), esc, BASE }); console.log('モグガーデン・作戦書・知識の逆引き', _mu.size, JSON.stringify(_mu.cnt)); } return rfg().useHtml(id) + _ab.html(id) + sou().html(id) + guildPt(id) + _tu.html(id) + _mu.html(id) + _eu.html(id); };
+let _su = null, _ab = null; const guildHtml = id => { if (!_ab) { _ab = ambUse({ items, esc, BASE }); console.log('アンバスケードの使い道', _ab.size); } if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } if (!_mu) { _mu = miscUse({ items, desc, hasPage: i => equipById.has(i) || (!['Weapon', 'Armor'].includes((items.get(i) || {}).category) && !!(items.get(i) || {}).ja), esc, BASE }); console.log('モグガーデン・作戦書・知識の逆引き', _mu.size, JSON.stringify(_mu.cnt)); } return rfg().useHtml(id) + _ab.html(id) + sou().html(id) + guildPt(id) + _tu.html(id) + _mu.html(id) + (_su || (_su = subUse({ items, esc, BASE }))).html(id) + _eu.html(id); };
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -1010,6 +1010,7 @@ ex.home = ex.home.replace('</div></section>', () => fam2.tile + '</div></section
 ex.home = ex.home.replace('</div></section>', () => lv2.tile + '</div></section>'); ex.urls.push(...lv2.urls); console.log('レベルから探す', lv2.bands, lv2.rows);
 const ch2 = writeChest({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, mobsData, mobName, tile });
 ex.home = ex.home.replace('</div></section>', () => ch2.tile + '</div></section>'); ex.urls.push(...ch2.urls); const sealb = writeSealbf({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
+const sqP = writeSubquest({ SITE, DATA, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => sqP.tile + '</div></section>'); ex.urls.push(...sqP.urls); console.log('一覧に出ない頼まれごと 1ページ');
 ex.home = ex.home.replace('</div></section>', () => sealb.tile + '</div></section>'); ex.urls.push(...sealb.urls); console.log("印章BF", sealb.count, "戦利品あり", sealb.withLoot);
 const enmP = writeEnm({ SITE, DATA, ROOT, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => enmP.tile + '</div></section>'); ex.urls.push(...enmP.urls); console.log('ENM', enmP.count);
