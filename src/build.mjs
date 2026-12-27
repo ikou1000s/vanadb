@@ -83,7 +83,7 @@ import { officialHtml, officialShort } from './official.mjs';
 import { writeRoe } from './roe.mjs';
 import { writeRoeList, roeUse } from './roelist.mjs';
 import { writeSignet } from './signet.mjs';
-import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs'; import { writeRelicReforge } from './relicreforge.mjs'; import { writeAmbuscade, ambUse } from './ambuscade.mjs'; import { sortieUse } from './sortieuse.mjs'; import { writeSortie } from './sortie.mjs';
+import { reforge } from './reforge.mjs'; import { writeOmen } from './omen.mjs'; import { writeRelicReforge } from './relicreforge.mjs'; import { writeAmbuscade, ambUse } from './ambuscade.mjs'; import { sortieUse } from './sortieuse.mjs'; import { writeSortie } from './sortie.mjs'; import { writeMasterLevel } from './masterlevel.mjs';
 import { writeRolls } from './rolls.mjs';
 import { writeFellow } from './fellow.mjs'; import { writeSubquest, subUse } from './subquest.mjs';
 import { writeEnmity } from './enmity.mjs';
@@ -976,7 +976,7 @@ fs.writeFileSync(path.join(SITE, 'search.html'), head(`装備検索｜ジョブ�
 const ICON = { head: '頭', body: '胴', hands: '手', legs: '脚', feet: '足', neck: '首', waist: '腰', back: '背', ear: '耳', ring: '指', shield: '盾', h2h: '拳', dagger: '短', sword: '剣', gsword: '大', axe: '斧', gaxe: '鉞', scythe: '鎌', polearm: '槍', katana: '刀', gkatana: '太', club: '棍', staff: '杖', archery: '弓', marksmanship: '銃', throwing: '投', wind: '笛', string: '琴', handbell: '鈴', fishing: '竿', ammo: '矢', grip: '握' };
 // トップの「そのほか」の節を、用途ごとの小見出しに分ける（2026-12-23 ボス「その他関係も上手く整理しといて」）。表に無いページは最後の組へ
 const MORE_GROUPS = [
-  ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
+  ['はじめる・育てる', ['start', 'subjob', 'genkai', 'exp', 'masterlevel', 'level', 'training', 'skill', 'caps', 'trust', 'fame', 'storage']],
   ['毎日やる事・イベント・お金', ['daily', 'moggarden', 'mogmonster', 'gobbie', 'currency', 'season']],
   ['移動・場所・時間', ['travel', 'warps', 'zones', 'time', 'weather']],
   ['戦いの知識', ['contents', 'ambuscade', 'omen', 'sortie', 'roe-list', 'roe-once', 'roe-goals', 'hightier', 'sealbf', 'enm', 'garrison', 'signet', 'fellow', 'enmity', 'rolls', 'status', 'buffs', 'index', 'monster-abilities', 'mob-resist', 'mob-detect']],
@@ -1035,6 +1035,7 @@ ex.home = ex.home.replace('</div></section>', () => rlP.tile + '</div></section>
 const sgP = writeSignet({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => sgP.tile + '</div></section>'); ex.urls.push(...sgP.urls);
 const omP = writeOmen({ SITE, DATA, items, gear: gearLine, rf: rfg(), equip: equipById.keys(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => omP.tile + '</div></section>'); ex.urls.push(...omP.urls); console.log('オーメン', omP.count, 'AFの打ち直し', rfg().n, '使い道', rfg().size);
 const soP = writeSortie({ SITE, DATA, items, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => soP.tile + '</div></section>'); ex.urls.push(...soP.urls); console.log('ソーティ 宝箱', soP.count, 'ガリモーフリーの合計', soP.total);
+const mlP = writeMasterLevel({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => mlP.tile + '</div></section>'); ex.urls.push(...mlP.urls); console.log('マスターレベル 敵', mlP.mobs);
 const ambP = writeAmbuscade({ SITE, DATA, items, rf: rfg(), equip: equipById.keys(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => ambP.tile + '</div></section>'); ex.urls.push(...ambP.urls); console.log('アンバスケード', ambP.count);
 const rrP = writeRelicReforge({ SITE, items, rf: rfg(), head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }); ex.home = ex.home.replace('</div></section>', () => rrP.tile + '</div></section>'); ex.urls.push(...rrP.urls); console.log('レリックの打ち直し', rfg().nR, '使い道', rfg().sizeR);
 const flP = writeFellow({ SITE, items, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile }); ex.home = ex.home.replace('</div></section>', () => flP.tile + '</div></section>'); ex.urls.push(...flP.urls);

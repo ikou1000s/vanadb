@@ -124,6 +124,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 元は用語辞典 38599 と BG Wiki の Category:Sortie。割れた所はページの中に書いてある（公式は宝箱の条件を出していない）。品の使い道は src/sortieuse.mjs。
 - 文の長い表は dl（tbl simple2）を使う。g（grid）はスマホで横に隠れて読めない。
 
+## マスターレベル（masterlevel.html・src/masterlevel.mjs・2026-12-27〜・Addness fc1958b6）
+
+- 必要なポイントは NEED（ML i → i+1）。用語辞典 38412 と BG Wiki が50段とも一致。上限が上がったら NEED・OVER と、合計の歯止め（25772566）を直す。
+- Locus・Apex の敵は、組み立てた地図のページから拾う（ZONES のエリア）。地図のページにいるのに拾えない名前があると、組み立てが止まる。
+
 ## アンバスケード（ambuscade.html・src/ambuscade.mjs・2026-12-26〜・Addness fc1958b6）
 
 - 表は src/ambuscade.mjs の先頭（GET＝もらえる量、GEAR・OTHER＝必要ポイント、TOTAL＝累計、ARM・WEP＝防具と武器）。同じ表から、素材・チット・パルスアームズなど42品のページに「使い道（アンバスケード）」が出る。
