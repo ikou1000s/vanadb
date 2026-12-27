@@ -49,7 +49,7 @@ const AUG_IDS = new Set([11878, 12293, 12602, 12731, 13054, 13200, 13207, 13464,
 const AUG = [[/Pet: Attack, Ranged Attack/g, 'ペット：攻・飛攻'], [/Pet: ?/g, 'ペット：'], [/Spell interruption rate(?: down)? ?-?(\d+)(?:~-(\d+))?%/gi, (m, a, b) => '詠唱中断率-' + a + (b ? '〜-' + b : '') + '%'], [/Enemy Critical Hit Rate/g, '敵のクリティカルヒット率'], [/Conserve MP/g, 'コンサーブMP'], [/Magic Attack Bonus/g, '魔攻'], [/Magic Defense(?: Bonus)?/g, '魔防'], [/Magic Accuracy/g, '魔命'], [/Ranged Accuracy/g, '飛命'], [/Ranged Attack/g, '飛攻'], [/Enha\.mag\. skill/g, '強化魔法スキル'], [/Enfeebling Magic Skill/g, '弱体魔法スキル'], [/Elemental Magic Skill/g, '精霊魔法スキル'], [/Blue Magic Skill/g, '青魔法スキル'], [/Divine Magic(?: Skill)?/g, '神聖魔法スキル'], [/Wind Instrument Skill/g, '管楽器スキル'], [/Great Axe Skill/g, '両手斧スキル'], [/Great Sword Skill/g, '両手剣スキル'], [/Great Katana Skill/g, '両手刀スキル'], [/Polearm Skill/g, '両手槍スキル'], [/Marksmanship Skill/g, '射撃スキル'], [/Archery Skill/g, '弓術スキル'], [/Sword Skill/g, '片手剣スキル'], [/Shield Skill/g, '盾スキル'], [/Club Skill/g, '片手棍スキル'], [/HP recovered while healing/g, 'ヒーリングHP'], [/MP recovered while healing/g, 'ヒーリングMP'], [/Resist Paralyze/g, 'レジストパライズ'], [/Resist Gravity/g, 'レジストグラビティ'], [/Resist Bind/g, 'レジストバインド'], [/Resist Curse/g, 'レジストカーズ'], [/Resist Virus/g, 'レジストウィルス'], [/Resist Silence/g, 'レジストサイレス'], [/Subtle Blow/g, 'モクシャ'], [/Physical Damage Taken/g, '被物理ダメージ'], [/Damage Taken/g, '被ダメージ'], [/Skillchain(?=ダメージ)/g, '連携'], [/Enmity/g, '敵対心'], [/Evasion/g, '回避'], [/Accuracy/g, '命中'], [/Attack/g, '攻'], [/Defense/g, '防'], [/Strength/g, 'STR'], [/Charisma/g, 'CHR'], [/Mind/g, 'MND'], [/Intelligence/g, 'INT'], [/ ?\|\}/g, '']];
 // 英語のまま残っていた名前のうち、日本語名が手元のデータにある物（2026-12-27。組み立て後の全ページから拾った）
 // 元：品・だいじなもの・称号・ウェポンスキル・エリアは data/*.lua、クエスト・ミッション・アサルト・カンパニエopsは data/quests.json と src/quests_wiki.json、催し・BFは src/names_ja.json・src/hightier.json
-// NPCと敵の名前は、日本語版の画面でも英字なので入れない。日本語名を確かめられない物（Temenos Units・Mweya Plasm Corpuscles など）も入れない
+// NPCと敵の名前は、日本語版の画面でも英字なので入れない。日本語名を確かめられない物（ミーブル・バローズの Expedition の名前など）も入れない
 const NAME = [
   ["Fiat Lux (San d'Oria)", '無影大王討伐（王国軍）'], ['Fiat Lux (Bastok)', '無影大王討伐（共和国軍）'], ['Fiat Lux (Windurst)', '無影大王討伐（連邦軍）'], ['Fiat Lux', '無影大王討伐'],
   ["Outer Ra'Kaznar (U)", 'ラ・カザナル宮外郭〔Ｕ〕'], ["Dynamis - San d'Oria (S)", 'デュナミス-サンドリア〔Ｄ〕'], ['Dynamis - Bastok (S)', 'デュナミス-バストゥーク〔Ｄ〕'], ['Dynamis - Windurst (S)', 'デュナミス-ウィンダス〔Ｄ〕'], ['Dynamis - Jeuno (S)', 'デュナミス-ジュノ〔Ｄ〕'],
@@ -74,6 +74,9 @@ const NAME_RE = new RegExp([...NAME_BY.keys()].sort((a, b) => b.length - a.lengt
 // アサルトの作戦名（Requiem は状態・敵の名前と重なるので、アサルトの行の形の時だけ）
 const ASSAULT = { Requiem: 'レクイエム作戦', 'Lamia No.13': 'ラミア13号討伐作戦', 'Lamia No. 13': 'ラミア13号討伐作戦', 'Defuse the Threat': '地雷原処理作戦' };
 const asl = h => h.replace(/(バッジ」(?:<[^>]*>)* ・ (?:<[^>]*>)*)(Requiem|Lamia No\. ?13|Defuse the Threat)(?=(?:<[^>]*>)* ・ )/g, (m, a, b) => a + ASSAULT[b]);
+// 点の名前（2026-12-27。用語辞典「メナスプラズム」の読み＝Mweya Plasm、「リンバス」の記事と電撃の記事の「テメナス粒子」「アポリオン粒子」）。数字は名前の後ろに置く
+const PT = { mweya: 'メナスプラズム', temenos: 'テメナス粒子', apollyon: 'アポリオン粒子' };
+const ptJa = t => t.replace(/([\d,]*\d)?\s*(?<![A-Za-z])(?:(Mweya) Plasm(?: Corpuscles)?|(Temenos|Apollyon) Units?)(?![A-Za-z])\s*/gi, (m, n, a, b) => PT[(a || b).toLowerCase()] + (n || ''));
 export const acqHit = new Set();
 export function acqLeft(id, h) {
   const one = ONE[id] || [], aug = AUG_IDS.has(+id);
@@ -82,7 +85,7 @@ export function acqLeft(id, h) {
     for (const [a, b] of ALL) if (t.includes(a)) t = t.replaceAll(a, b);
     for (const [a, b] of one) if (t.includes(a)) { t = t.replaceAll(a, b); acqHit.add(id + a); }
     if (aug) for (const [a, b] of AUG) t = t.replace(a, b);
-    t = t.replace(NAME_RE, m => NAME_BY.get(m));
+    t = ptJa(t).replace(NAME_RE, m => NAME_BY.get(m));
     return t;
   }).join('');
   return asl(r).replace(/<li>\s*<\/li>/g, '');
