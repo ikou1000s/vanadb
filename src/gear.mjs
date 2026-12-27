@@ -3,7 +3,7 @@
 // コンテンツ別の元：入手方法（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の見出しと文 ＋ data/contents.json・odyssey.json（用語辞典の記事の名前をゲームのデータと合わせた物）
 // シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
 import { splitSeries, seriesId } from './seriessplit.mjs';
-import { WKR_GEAR } from './reives.mjs'; import { MB_GEAR } from './burrows.mjs'; import { WOE_GEAR } from './echoes.mjs'; import { LEGION_GEAR } from './legion.mjs';
+import { WKR_GEAR } from './reives.mjs'; import { MB_GEAR } from './burrows.mjs'; import { WOE_GEAR } from './echoes.mjs'; import { LEGION_GEAR } from './legion.mjs'; import { MAZE_GEAR } from './mazemongers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTable, weaponText } from './settable.mjs';
@@ -66,7 +66,7 @@ const ALSO = {
   bcnm: ['ミンストレルリング', '錆びた鎚鉾', 'エクスパンジャー', 'モルゲンステルン', 'プラトーンセスタス', '千手院力王', '孫六包丁'],
   echoes: WOE_GEAR,
   legion: LEGION_GEAR,
-  maze: ['ノーブルプーレーヌ', 'アイパッチ', 'スペランカーヘルム', 'ケイバーショベル'],
+  maze: MAZE_GEAR,
   wanted: ['守りの指輪'],
   eminence: ['グリーンイヤリング', 'アクアイヤリング', 'イエローイヤリング', 'ダックリング'],
 };
