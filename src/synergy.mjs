@@ -10,7 +10,7 @@ const FIX = { 'kholomodumo hide': 'kholomo. hide', 'turbid broth': 'turpid broth
 // 読んだレシピの名前をそろえる。HQの「+1」は、できる物の名前に付ける（ハイポーション+1 など）
 // 錬成の「Expert」は師範（用語辞典 38009・38010・38013 の［錬成：師範］。ほかの合成の Expert は高級職人・2026-12-26）
 // フュエルの量が外のウィキに無く、用語辞典にだけある物［火,氷,風,土,雷,水,光,闇］。鍵は素材を並べた物（2026-12-26）
-const FE_FFO = { 'Ebon Coat+Furia Pigment': [0, 0, 20, 31, 0, 0, 0, 24] /* 18987 */, 'Ebon Cuffs+Furia Pigment': [0, 0, 21, 25, 0, 0, 0, 0] /* 19007 */, 'Furia Pigment+Shikkoku Kote': [0, 0, 21, 0, 0, 0, 0, 26] /* 19004 */, 'Colossal Skull+Corvine Abjuration: Head+Hrafn Coronet': [0, 0, 0, 0, 0, 0, 0, 49] /* 26759 */, 'Corvine Abjuration: Head+Huginn Coronet+Umbral Marrow': [0, 0, 0, 0, 0, 0, 0, 49] /* 26759 */ };
+const FE_FFO = { 'Seal of Seiryu': [0, 0, 65, 0, 0, 0, 0, 0] /* 23815 */, 'Ebon Coat+Furia Pigment': [0, 0, 20, 31, 0, 0, 0, 24] /* 18987 */, 'Ebon Cuffs+Furia Pigment': [0, 0, 21, 25, 0, 0, 0, 0] /* 19007 */, 'Furia Pigment+Shikkoku Kote': [0, 0, 21, 0, 0, 0, 0, 26] /* 19004 */, 'Colossal Skull+Corvine Abjuration: Head+Hrafn Coronet': [0, 0, 0, 0, 0, 0, 0, 49] /* 26759 */, 'Corvine Abjuration: Head+Huginn Coronet+Umbral Marrow': [0, 0, 0, 0, 0, 0, 0, 49] /* 26759 */ };
 const feOf = r => (r.fe.some(x => x) ? r.fe : FE_FFO[r.ings.map(x => x[0]).sort().join('+')] || r.fe);
 const fixRow = l => l.map(r => ({ ...r, fe: feOf(r), cap: /^expert$/i.test(String(r.cap || '').trim()) ? 'Veteran' : r.cap, result: FIX[String(r.result).toLowerCase()] || r.result, ings: r.ings.map(([n, q]) => [FIX[String(n).toLowerCase()] || n, q]), hq: r.hq.map(h => (/^\+\d$/.test(h) ? `${r.result} ${h}` : FIX[String(h).toLowerCase()] || h)) }));
 // 外のウィキの書き間違い（2026-12-27。用語辞典 11018・10866・650 で確かめた）：サンダーパールの燃料の少ない方は「フリギアピアス+1」を使うレシピ、迷企羅凰羽兜の炎は64、ブラスインゴットは2個できる
@@ -23,7 +23,9 @@ export const fixRows = l => { const by = new Map(), low = s => String(s ?? '').t
   for (const r of fixRow(l).map(WFIX)) { if (!r) continue; const k = low(JSON.stringify([r.result, r.cap, r.yield, r.subs, r.ings.map(x => x.join('x')).sort(), r.fe])), o = by.get(k), named = x => x.hq.filter(h => !/^this$/i.test(h)).length; if (!o || named(r) > named(o)) by.set(k, r); }
   return [...by.values()]; };
 // できる数。0＝資料に「?」とあって分からない物（2026-12-27）
-export const yieldTxt = r => (r.yield > 1 ? ` ×${r.yield}` : r.yield === 0 ? ' <span class="nl">（できる数は不明）</span>' : '');
+export const yieldTxt = r => (r.yield > 1 ? ` ×${r.yield}` : r.yield === 0 || (r.yield === 1 && !r.hq.length && (r.hqy || []).some(n => n >= 10)) ? ' <span class="nl">（できる数は不明）</span>' : '');
+// HQ の欄（synergy.html と品のページで同じ物を使う）。同じ品で数だけ増えるHQは、資料で品名の欄が空か「this」になっていて、前は一覧に出ていなかった（2026-12-27。用語辞典 23792・23815〜23817）
+export const hqTxt = (r, link) => (r.hq.length ? r.hq.map((h, i) => (/^this$/i.test(h) ? (r.hqy[i] > 1 ? link(r.result) + ` ×${r.hqy[i]}` : '') : link(h) + (r.hqy[i] > 1 ? ` ×${r.hqy[i]}` : ''))).filter(Boolean).join('・') : (r.hqy || []).map((n, i) => (n > 0 ? `HQ${i + 1}は${n}個` : '')).filter(Boolean).join('・'));
 export const FE = ['火', '氷', '風', '土', '雷', '水', '光', '闇'];
 export const CRAFT = { woodworking: '木工', smithing: '鍛冶', goldsmithing: '彫金', clothcraft: '裁縫', leathercraft: '革細工', bonecraft: '骨細工', alchemy: '錬金術', cooking: '調理', fishing: '釣り' };
 // 英語のランク名 → [その段の始めのスキル値, 日本語]
@@ -45,7 +47,7 @@ export function writeSynergy(ctx) {
   let rows;
   if (wiki.length) {
     const seen = new Set();
-    rows = wiki.filter(r => { const k = JSON.stringify(r); if (seen.has(k)) return false; seen.add(k); return true; }).map(r => ({ cap: String(r.cap || '').trim() ? capNum(r.cap) : 1000, capTxt: capJa(r.cap), res: link(r.result) + yieldTxt(r), ings: r.ings.map(([n, q]) => link(n) + (q > 1 ? ` ×${q}` : '')).join('、'), fe: fewell(r.fe) || '<span class="nl">不明</span>', subs: r.subs.map(([c, v]) => `${esc(CRAFT[c.toLowerCase()] || c)}${v ? ` ${esc(capJa(v))}` : ''}`).join('、'), hq: r.hq.map((h, i) => (/^this$/i.test(h) ? '' : link(h) + (r.hqy[i] > 1 ? ` ×${r.hqy[i]}` : ''))).filter(Boolean).join('、') }));
+    rows = wiki.filter(r => { const k = JSON.stringify(r); if (seen.has(k)) return false; seen.add(k); return true; }).map(r => ({ cap: String(r.cap || '').trim() ? capNum(r.cap) : 1000, capTxt: capJa(r.cap), res: link(r.result) + yieldTxt(r), ings: r.ings.map(([n, q]) => link(n) + (q > 1 ? ` ×${q}` : '')).join('、'), fe: fewell(r.fe) || '<span class="nl">不明</span>', subs: r.subs.map(([c, v]) => `${esc(CRAFT[c.toLowerCase()] || c)}${v ? ` ${esc(capJa(v))}` : ''}`).join('、'), hq: hqTxt(r, link) }));
   } else {
     rows = ((lsb && lsb.synergy) || []).map(r => ({ cap: 0, capTxt: '', res: link('', r.result), ings: r.ings.map(i => link('', i)).join('、'), fe: fewell(r.fe), subs: '', hq: '' }));
   }
