@@ -159,7 +159,10 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     // ウィキ（FFXIclopedia）から足したNM（src/wikiNms.mjs・12/10）。※印を付け、分かる分の落とす物を足す
     if (mobsData && mobsData.nmWiki) for (const [k, ids] of Object.entries(mobsData.nmWiki)) {
       const i = k.indexOf('|'), z = +k.slice(0, i), n = mn(k.slice(i + 1)), kk = z + '|' + n; wikiNm.add(kk); if ((mobsData.nmWikiKind || {})[k]) wikiKind.set(kk, mobsData.nmWikiKind[k]);
-      for (const id of ids) { const it = ctx.items && ctx.items.get(id); if (!it || !it.ja || it.ja === '.' || (ctx.hasPage && !ctx.hasPage(id))) continue; if (!nmDrop.has(kk)) nmDrop.set(kk, new Map()); nmDrop.get(kk).set(id, it.ja); } } }
+      for (const id of ids) { const it = ctx.items && ctx.items.get(id); if (!it || !it.ja || it.ja === '.' || (ctx.hasPage && !ctx.hasPage(id))) continue; if (!nmDrop.has(kk)) nmDrop.set(kk, new Map()); nmDrop.get(kk).set(id, it.ja); } }
+    // 1体ずつ書いた出し方（src/nmhand.json）があるのに、元データにもウィキの一覧にも居ないNMを足す（メナスインスペクターの8体。2026-12-27）。つづりの記号の違いは同じ名前とみなす
+    const nk = n => mn(n).toLowerCase().replace(/[^a-z0-9]/g, '');
+    for (const x of JSON.parse(fs.readFileSync(path.join(ctx.ROOT, 'src', 'nmhand.json'), 'utf8'))) { const l = nmZ.get(x.z) || []; if (!l.some(n => nk(n) === nk(x.en))) { l.push(mn(x.en)); nmZ.set(x.z, l); } } }
   // NMの中身（data/mobs.json の nmInfo＝LandSandBoat の data/zones/*/mobs.yaml。src/fetch_mobs.mjs・12/15）：レベル・系統・ジョブ・湧き方・感知・効かない弱体・技・魔法・称号
   const nmInfoZN = new Map();
   // 元データの湧き直しの時間が、バージョンアップの前の値（か、中身が違う）NMの直し（用語辞典 2550・2549・18179・30977・19659 の各記事で確かめた・12/26）
@@ -186,8 +189,9 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     const titleBy = new Map(); for (const t of TI.values()) if (t.en && t.ja && !titleBy.has(tk(t.en))) titleBy.set(tk(t.en), t);
     const dur = s => s >= 86400 && s % 3600 === 0 ? `${+(s / 86400).toFixed(1)}日` : s >= 3600 ? `${+(s / 3600).toFixed(1)}時間` : `${Math.round(s / 60)}分`;
     const list = (ids, f, max) => { const l = [...new Set(ids.map(f).filter(Boolean))]; return l.slice(0, max).join('・') + (l.length > max ? ` ほか${l.length - max}` : ''); };
+    // 1体ずつ書いた出し方・コンテンツの出し方は、「条件で出る」としか分からない物と、湧き方が何も分からない物（中身の表に居ない・湧き方の欄が無い）に使う（後の方は2026-12-27から）
     return k => {
-      const v = nmInfoZN.get(k), P = POP.get(k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))) || (v && (v.how === 'scr' || v.wsp === 'force') && (POP.get('*|' + pk(k.slice(k.indexOf('|') + 1))) || POP.get('c|' + k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))))) || ''; if (!v) return P ? `<div class="nmi"><span>出し方：${P}</span></div>` : '';
+      const v = nmInfoZN.get(k), P = POP.get(k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))) || ((!v || v.how === 'scr' || v.wsp === 'force' || !(v.how || v.spj || v.re || v.wsp)) && (POP.get('*|' + pk(k.slice(k.indexOf('|') + 1))) || POP.get('c|' + k.slice(0, k.indexOf('|') + 1) + pk(k.slice(k.indexOf('|') + 1))))) || ''; if (!v) return P ? `<div class="nmi"><span>出し方：${P}</span></div>` : '';
       const a = [];
       if (v.lv) a.push(`Lv${v.lv[0]}${v.lv[1] !== v.lv[0] ? `〜${v.lv[1]}` : ''}${v.lvw ? `（別の資料ではLv${v.lvw[0]}${v.lvw[1] !== v.lvw[0] ? `〜${v.lvw[1]}` : ''}）` : ''}`);
       if (v.fam) a.push(famPage.has(v.fam) ? `<a href="${BASE}mob/${v.fam}.html">${esc(famJa(v.fam))}</a>` : esc(famJa(v.fam)));
