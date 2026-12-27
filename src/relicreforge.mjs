@@ -29,7 +29,7 @@ ${g(['素材', '使うジョブ'], [...new Set(Object.values(JOB).map(v => v[1])
 <h2 id="list" data-a="レリック装束の打ち直し一覧・ジョブごとの破片">ジョブと部位の一覧</h2>
 <p>上から、破片・闇の防具・「+2」・「+3」の順です。名前を押すと、品のページが開きます。</p>
 ${g(['ジョブ', ...SLOT], Object.keys(JOB).map(j => [full(j), ...SLOT.map((_, s) => cell(j, s))]))}
-<p class="same">${a('jobsets.html#relic', 'レリック装束の一覧')}${a('omen.html#af', 'AFの打ち直し')}${a('contents.html#divergence', 'ダイバージェンスの入り方')}${a('setbonus.html', '揃えると効果が付く装備')}${a('augment.html', 'オーグメント一覧')}</p>
+<p class="same">${a('jobsets.html#relic', 'レリック装束の一覧')}${a('omen.html#af', 'AFの打ち直し')}${a('divergence.html', 'ダイバージェンスの進み方と戦利品')}${a('setbonus.html', '揃えると効果が付く装備')}${a('augment.html', 'オーグメント一覧')}</p>
 <p class="note">条件・部位とエリア・勲章と替えられる事・減った後の個数は、公式のバージョンアップ情報（2017年11月〜2018年3月・2021年11月・2025年5月）が元です。破片を「+2」で2個使う事、勲章が3枚の事、ジョブで決まる素材は、「FF11用語辞典」と <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）を突き合わせました。部位の素材を落とす相手は、FFXIclopedia が元です。ゲームの中では確かめていません。</p></main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   return { urls: [`${ORIGIN}/${rel}`], count: rf.nR, tile: tile(`${BASE}${rel}`, 'レリック装束を+2・+3にする素材', rf.nR, '破', 'ex') };

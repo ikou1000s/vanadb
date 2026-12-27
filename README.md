@@ -122,7 +122,13 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - 宝箱の条件・ガリモーフリー・ボスの必ず落とす物の表は src/sortie.mjs の先頭（UP＝上層、DOWN＝下層）。合計の表はここから計算する。宝箱の数が51でなくなると組み立てが止まる。
 - 元は用語辞典 38599 と BG Wiki の Category:Sortie。割れた所はページの中に書いてある（公式は宝箱の条件を出していない）。品の使い道は src/sortieuse.mjs。
-- 文の長い表は dl（tbl simple2）を使う。g（grid）はスマホで横に隠れて読めない。
+- 文の長い表は dl（tbl simple2）を使う。g（grid）はスマホで横に隠れて読めない。説明のページを新しく作った時は、書き出しで fitTables（src/fittable.mjs）を通すと自動で折り返す（数の表が積まれて比べにくくなる時は通さない）。tools/check/text.mjs が、残っている長い表を「スマホで横に隠れる長い表」として出す。
+
+## デュナミス～ダイバージェンス～（divergence.html・src/diverge.mjs・2026-12-27〜・Addness fc1958b6）
+
+- エリアごとの値（石像・目の色・ボス・共有が開く時刻）は src/diverge.mjs の Z、NMの名前は NM。ボスとNMの一覧はここだけに置く（contents.html からはリンク）。入るまでの条件は contents.html#divergence、破片と闇の防具の数は relic-reforge.html。
+- 元は用語辞典 36771・36772・36847・36933・37019・36788・37427・37428 と BG Wiki の Category:Dynamis_-_Divergence。割れた所と片方だけの所は、ページの中に書いてある。
+- Aurix の品ぞろえ（首の素材7・結晶22・武器の素材14）は src/obtain.json の文から拾う。数が変わるか、結晶のジョブが用語辞典の表と合わなくなると、組み立てが止まる。
 
 ## マスターレベル（masterlevel.html・src/masterlevel.mjs・2026-12-27〜・Addness fc1958b6）
 
