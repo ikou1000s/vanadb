@@ -11,6 +11,7 @@ export function kiFx({ keyItems, esc, BASE, itemLink, got }) {
   for (const x of J('./abyssea_nm.json')) if (!x.how && !x.it.length) x.ki.forEach((id, i) => put(id, `アビセアのNM「${a(`abyssea-nm.html#z${x.z}-${slug(x.en)}`, x.en)}」を呼び出す時に持っておく物${x.ki.length > 1 ? `（${x.ki.length}種のうちの1つ）` : ''}${x.from && x.from[i] && x.from[i].length && !got(id) ? `。${x.from[i].map(esc).join('・')}を倒すと手に入る` : ''}`));
   for (const x of J('./voidwatch.json')) if (x.ki) put(x.ki, `ヴォイドウォッチの${esc(x.zone)}のNM「${a(`voidwatch-nm.html#v${x.g}-${slug(x.en)}`, x.en)}」と戦うのに使う`);
   for (const r of J('./isnm.json')) put(r.ki, `${esc(r.zone)}の${a('sealbf.html#k' + r.ki, `皇国軍戦績BF「${r.ja}」`)}に入るのに使う（${r.pt.toLocaleString()}点と交換）`);
+  for (const r of J('./itembf.json')) for (const k of r.ki || []) put(k, `${esc(r.zone)}の${a('sealbf.html#b-' + r.id, `バトルフィールド「${r.ja}」`)}に入るのに使う${r.ki.length > 1 ? `（${r.ki.length}つそろえる）` : ''}`);
   const ch = m => { const c = cheers(m); return [c.own.map(esc).join('・'), c.fel.length ? 'フェイス：' + c.fel.map(esc).join('・') : ''].filter(Boolean).join('・'); };
   return id => { const n = (keyItems.get(id) || {}).ja || ''; let h = '';
     const c = /^チャチャルンの応援：(.+)$/.exec(n), o = /^(.+)の思い出$/.exec(n), m = byMon.get((c || o || [])[1]);

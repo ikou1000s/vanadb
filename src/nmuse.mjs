@@ -52,6 +52,7 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   const bf = (ja, mobs, h) => { for (const m of new Set(mobs)) put(ja, m, h + 'に出る'); };
   for (const r of J('sealbf.json')) bf(r.zone, r.mobs, a('sealbf.html#o' + r.orb, `印章BF「${esc(r.ja)}」`));
   for (const r of J('isnm.json')) bf(r.zone, r.mobs, a('sealbf.html#k' + r.ki, `皇国軍戦績BF「${esc(r.ja)}」`));
+  for (const r of J('itembf.json')) bf(r.zone, r.mobs.filter(m => !/^(Earth|Water) Elemental$/.test(m)), a('sealbf.html#b-' + r.id, `バトルフィールド「${esc(r.ja)}」`));
   J('enm.json').forEach((g, i) => { for (const r of g.l) bf(r.zone, r.mobs, a('enm.html#g' + i, `ENM「${esc(r.ja)}」`)); });
   for (const [z, item, c, , boss] of ZONES) { const it = [...items].find(([, x]) => x.ja === item); put(z, boss, `${a('garrison.html#c' + c, 'ガリスン')}の最後のボス${it ? `（始めるには${il(it[0])}を渡す）` : ''}`); }
   // 花鳥風月：エリアは決めず、名前だけで引く（'*|名前'）

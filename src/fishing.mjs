@@ -56,6 +56,11 @@ export function wikiFish({ DATA, items, zones, have }) {
     if (!where.length && !baits.length) continue;
     out.push({ id, skill, skillTxt, size, where, baits: baits.sort((a, b) => b[1] - a[1]), wiki: true });
   }
+  // どちらにも入らなかった魚を、2つの資料で確かめて足した物（src/fishing_more.json）
+  const MORE = JSON.parse(fs.readFileSync(path.join(path.dirname(DATA), 'src', 'fishing_more.json'), 'utf8'));
+  for (const [sid, x] of Object.entries(MORE)) { const id = Number(sid); if (!id || have.has(id) || out.some(o => o.id === id)) continue; if ((items.get(id) || {}).ja !== x.ja) { console.log('釣りの足し物：名前が合わない', id); continue; }
+    const where = x.zones.map(n => [([...zones.values()].find(z => z.ja === n) || {}).id, x.spot]); if (where.some(w => !w[0])) { console.log('釣りの足し物：エリアが無い', id); continue; }
+    out.push({ id, skill: null, skillTxt: '', size: x.size, where, baits: x.baits.map(b => [b, 1]), hand: true, ki: x.ki }); }
   return out;
 }
 
@@ -94,7 +99,7 @@ export function writeFishing(ctx) {
     if (!zl.length) return '<span class="nl">—</span>';
     return zl.slice(0, 8).map(([z, as]) => `${esc(zname(z))}${as.size ? `<small class="en">（${[...new Set([...as].map(spotJa))].slice(0, 3).map(esc).join('・')}${as.size > 3 ? '…' : ''}）</small>` : ''}`).join('、') + (zl.length > 8 ? `<small class="nl">　ほか${zl.length - 8}か所</small>` : '');
   };
-  const rel = 'fishing.html';
+  const rel = 'fishing.html', KN = new Map([...readLua(path.join(DATA, 'key_items.lua')).values()].map(k => [k.id, k.ja]));
   const html = head(`釣りの一覧（${fish.length}種）｜必要スキル・釣れる場所・エサ｜${SITE_SHORT}`,
     `FF11の釣れる魚${fish.length}種を、必要スキルの低い順に。大きさ（小物・大物）、釣れるエリア、よく掛かるエサつき。釣った魚にチェックを付けられます。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 釣り</p><h1>釣り <span class="cnt">${fish.length}種</span></h1>
@@ -102,9 +107,9 @@ export function writeFishing(ctx) {
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="fs" placeholder="魚・エリア・エサの名前で絞る"></div>
 <nav class="bands">${[...groups].map(([g, l]) => `<a href="#${encodeURIComponent(g)}" data-band="${esc(g)}">${esc(g)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl fishing" id="fs" data-ck="fs"><div class="r h"><div class="c-lv">スキル</div><div class="c-n">魚</div><div class="c-sz">大きさ</div><div class="c-fx">釣れる場所</div><div class="c-bt">よく掛かるエサ</div></div>
-${[...groups].map(([g, l]) => `<div class="band" id="${esc(g)}" data-band="${esc(g)}">${esc(g)} <span>${l.length}件</span></div>` + l.map(f => `<div class="r" data-id="${f.id}"><div class="c-lv">${f.wiki ? esc(f.skillTxt || '—') : f.skill}</div><div class="c-n">${ilink(f.id)}${f.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}<small>${esc((items.get(f.id) || {}).en || '')}</small></div><div class="c-sz">${f.size ? '<span class="tag big">大物</span>' : '小物'}</div><div class="c-fx">${whereTxt(f)}</div><div class="c-bt">${f.baits.slice(0, 5).map(([b]) => ilink(b)).join('、') || '<span class="nl">—</span>'}</div></div>`).join('')).join('')}</div>
+${[...groups].map(([g, l]) => `<div class="band" id="${esc(g)}" data-band="${esc(g)}">${esc(g)} <span>${l.length}件</span></div>` + l.map(f => `<div class="r" data-id="${f.id}"><div class="c-lv">${f.wiki || f.hand ? esc(f.skillTxt || '—') : f.skill}</div><div class="c-n">${ilink(f.id)}${f.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}<small>${esc((items.get(f.id) || {}).en || '')}</small></div><div class="c-sz">${f.size ? '<span class="tag big">大物</span>' : '小物'}</div><div class="c-fx">${whereTxt(f)}</div><div class="c-bt">${f.baits.slice(0, 5).map(([b]) => ilink(b)).join('、') || '<span class="nl">—</span>'}</div></div>`).join('')).join('')}</div>
 <h2>釣り竿</h2><div class="tbl simple3"><div class="r h"><div class="c-n">竿</div><div class="c-fx">英語名</div></div>${lsb.rods.filter(r => items.get(r.id)).map(r => `<div class="r"><div class="c-n">${ilink(r.id)}</div><div class="c-fx">${esc(items.get(r.id).en)}</div></div>`).join('')}</div>
-<p class="note">元データ：有志が公開しているデータ。必要スキル・場所・エサの相性は参考です。${fish.some(f => f.ffoRef) ? `${fish.filter(f => f.ffoRef).map(f => esc(iname(f.id))).join('・')}の場所は、元データに無いため「FF11用語辞典」で確かめたエリアです。` : ''}</p>${extra.length ? `<p class="note">※の付いた魚（${fish.filter(f => f.wiki).length}種・主にアドゥリン以後とアビセアの魚）は、外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の釣りの欄から。スキルの「〜?」は目安です。場所の後ろの小さい字は、ウィキにある釣り場の説明（英語のまま）と地図の位置（F-5 など）です。この部分は同じ CC BY-SA 3.0 で使えます。</p>` : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
+<p class="note">元データ：有志が公開しているデータ。必要スキル・場所・エサの相性は参考です。${fish.some(f => f.ffoRef) ? `${fish.filter(f => f.ffoRef).map(f => esc(iname(f.id))).join('・')}の場所は、元データに無いため「FF11用語辞典」で確かめたエリアです。` : ''}${fish.some(f => f.hand) ? `${fish.filter(f => f.hand).map(f => `${ilink(f.id)}は「${esc(KN.get(f.ki) || '')}」`).join('、')}というだいじなものを持っていないと掛かりません（場所とエサは、FF11用語辞典とFFXIclopediaの両方で確かめました）。` : ''}</p>${extra.length ? `<p class="note">※の付いた魚（${fish.filter(f => f.wiki).length}種・主にアドゥリン以後とアビセアの魚）は、外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の釣りの欄から。スキルの「〜?」は目安です。場所の後ろの小さい字は、ウィキにある釣り場の説明（英語のまま）と地図の位置（F-5 など）です。この部分は同じ CC BY-SA 3.0 で使えます。</p>` : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   const home = tile(`${BASE}fishing.html`, '釣り', fish.length, '釣', 'ex');
   return { home, urls: [`${ORIGIN}/${rel}`], count: fish.length };

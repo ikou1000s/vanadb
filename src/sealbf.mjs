@@ -20,11 +20,18 @@ export function writeSealbf({ SITE, DATA, ROOT, items, hasPage, head, foot, esc,
   // 皇国軍戦績で入るBF（ISNM・src/isnm.json）
   const IS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'isnm.json'), 'utf8')), KJ = new Map([...readLua(path.join(DATA, 'key_items.lua')).values()].map(k => [k.id, k.ja])), kis = [...new Set(IS.map(r => r.ki))];
   const isnm = kis.map(k => { const l = IS.filter(r => r.ki === k), t = `${KJ.get(k)}（皇国軍戦績${l[0].pt.toLocaleString('en-US')}・${l[0].cap ? `レベル${l[0].cap}制限` : 'レベル制限なし'}）`; return `<div class="band" id="k${k}" data-band="${esc(t)}">${esc(t)} <span>${l.length}件</span></div>${l.map(row).join('')}`; }).join('');
+  // 印章のオーブを使わないBF（渡す品・だいじなもので入る物・src/itembf.json。2026-12-27。用語辞典と外のウィキの両方で、場所・人数・時間・敵が合った物だけ）
+  const IB = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'itembf.json'), 'utf8')), kiPage = {}; for (const f of fs.readdirSync(path.join(SITE, 'ki'))) for (const m of fs.readFileSync(path.join(SITE, 'ki', f), 'utf8').matchAll(/data-id="(\d+)"/g)) kiPage[m[1]] = f;
+  const kl = (id, t) => { const n = t || KJ.get(id); if (!n) { miss.push('だ' + id); return ''; } return kiPage[id] ? `<a href="${BASE}ki/${kiPage[id]}#r-${id}">${esc(n)}</a>` : esc(n); };
+  const need = r => [r.orb ? `${ilink(r.orb)}（渡す）` : '', r.kt ? kl(r.ki[0], r.kt) : (r.ki || []).map(k => kl(k)).join('・')].filter(Boolean).join('と、');
+  const irow = r => `<div class="r" id="b-${r.id}"><div class="c-n"><b>${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone) + (r.pos ? `（${esc(r.pos)}）` : ''))}${line('要る物', need(r))}${line('決まり', `${r.max}人まで・${r.min}分・レベル制限なし`)}${line('敵', r.mobs.map(m => esc(mobFix(m))).join('・'))}${line('装備', r.loot.filter(wear).map(ilink).join('・'))}${line('そのほか', r.loot.filter(id => !wear(id)).map(ilink).join('・'))}</div></div>`;
+  const IG = [['item', '品を渡して入るBF'], ['gen', '過去の獣人拠点の将領BF'], ['horn', '魔笛を取り返すBF']];
+  const itembf = IG.map(([g, t]) => { const l = IB.filter(r => r.g === g); return `<div class="band" id="g-${g}" data-band="${t}">${t} <span>${l.length}件</span></div>${l.map(irow).join('')}`; }).join('');
   const withLoot = L.filter(r => r.loot.length).length;
   const html = head(`印章BF（BCNM・KSNM）の一覧｜オーブごとの場所・人数・敵・戦利品｜${SITE_SHORT}`, `FF11の印章BF（獣人印章・獣神印章・魔人印章・魔王印章・魔神印章のオーブで入るバトルフィールド）${L.length}種類を、オーブごとに一覧に。場所、人数と時間、レベル制限、出てくる敵、戦利品。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 印章BFの一覧</p><h1>印章BFの一覧 <span class="cnt">${L.length}種類</span></h1>
 <p class="lead">印章を集めて交換した「オーブ」で入るバトルフィールドです。どのオーブでどこへ行けて、何が手に入るかを、オーブごとに並べました。</p>
-<nav class="bands secnav">${G.map(g => `<a href="#o${g.orb}">${esc(name(g))}<span>${g.l.length}</span></a>`).join('')}<a href="#isnm">皇国軍戦績<span>${IS.length}</span></a></nav>
+<nav class="bands secnav">${G.map(g => `<a href="#o${g.orb}">${esc(name(g))}<span>${g.l.length}</span></a>`).join('')}<a href="#isnm">皇国軍戦績<span>${IS.length}</span></a><a href="#itembf">印章を使わないBF<span>${IB.length}</span></a></nav>
 <h2 id="how" data-a="印章の交換・オーブの交換・印章の使い道・Shami">オーブと要る印章の数</h2>
 <p>印章はジュノ港（H-8）の Shami に預け、数がたまるとオーブと交換できます。オーブは、BFの入口でトレードして使います。使い終わっても見た目は変わらないので、終わったらすぐ捨てます。迷ったら Shami に渡すと、使い終わった物だけ引き取ってくれます。レベル制限のある所では、レベルがその数まで下がります。魔神印章のBF（名前の頭に★）は、難易度を5段階から選べます。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">オーブ</div><div class="c-fx">要る印章　／　レベル　／　BFの数</div></div>${sum}</div>
@@ -34,8 +41,11 @@ export function writeSealbf({ SITE, DATA, ROOT, items, hasPage, head, foot, esc,
 <h2 id="isnm" data-a="ISNM・皇国軍戦績BF・皇国軍戦績のBF・白の書・黒の書・皇国軍・白の書・皇国軍・黒の書">皇国軍戦績で入るBF（ISNM） <span class="cnt">${IS.length}種類</span></h2>
 <p>${zone('アトルガン白門')}（F-8）の Shajaf から、皇国軍戦績と交換で「書」をもらって入ります。白の書と黒の書は、同時には持てません。</p>
 <div class="tbl simple2" id="isl"><div class="r h"><div class="c-n">部屋</div><div class="c-fx">場所・敵・戦利品</div></div>${isnm}</div>
+<h2 id="itembf" data-a="應龍来来・帝龍降臨・祈雨石・帝龍の玉・バハムート戦・将領BF・不敗の大帝・不撓の酋帥・不滅の邪神・魔笛奪還・攻略戦・ハルブーン攻略戦・マムーク攻略戦">印章を使わないBF <span class="cnt">${IB.length}種類</span></h2>
+<p>印章のオーブの代わりに、ほかの品やだいじなもので入るバトルフィールドです。</p><ul><li>品を渡して入るBF：要る品は1人が渡せば、アライアンスの全員が入れます。「帝龍降臨」は、入る人の全員が${kl(361)}も持っている必要があります。</li><li>将領BF：過去の獣人拠点の将領NM8体が落とす入れ物を、三国の特命調査官に渡し、8つのだいじなものをそろえて入ります。そろえるのは、入口を開ける1人だけでかまいません。</li><li>魔笛を取り返すBF：ビシージで魔笛を奪われている間だけ入れます。だいじなものが2つとも要り、入ると無くなります。敵3体を全部倒すと、魔笛を取り返せます。</li></ul>
+<div class="tbl simple2" id="ibl"><div class="r h"><div class="c-n">部屋</div><div class="c-fx">場所・要る物・敵・戦利品</div></div>${itembf}</div>
 <p class="same">${a('gear/bcnm.html', '印章BFの装備を性能で見比べる')}${a('contents.html#seal', 'バトルコンテンツの入口')}${a('enm.html', 'ENMの一覧')}${a('chest.html', '宝箱とカギの一覧')}${a('genkai.html', '限界突破クエスト')}</p>
-<p class="note">部屋の名前・人数・時間は「FF11用語辞典」、敵と戦利品は有志が公開しているゲームのデータ（GPL-3.0）が元です。人数・時間・レベル制限は、両方にある${L.filter(r => r.src === 1).length}種類で全部一致しました。※は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の各アイテムの入手方法から拾った物で、抜けがあるかもしれません。ギルと出やすさは載せていません。追加で入る品が後から変わっている事もあります。公式では確かめていません。</p>
+<p class="note">部屋の名前・人数・時間は「FF11用語辞典」、敵と戦利品は有志が公開しているゲームのデータ（GPL-3.0）が元です。人数・時間・レベル制限は、両方にある${L.filter(r => r.src === 1).length}種類で全部一致しました。※は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の各アイテムの入手方法から拾った物で、抜けがあるかもしれません。ギルと出やすさは載せていません。追加で入る品が後から変わっている事もあります。「印章を使わないBF」は、FF11用語辞典とFFXIclopediaの両方にある事だけを載せました（戦利品も、両方にある物だけです）。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('印章BF：見つからないエリア', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);

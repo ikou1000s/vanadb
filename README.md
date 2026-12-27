@@ -449,6 +449,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - リージョンの名前は data/regions.lua の公式名に合わせた（バルドニア・低地エルシモ・高地エルシモ）。data/shops.json の中の「ヴァルドニア」は、次に src/fetch_shops.mjs が動いた時に直る
 - 同じ店に同じ名前の別の品が並ぶ時（チョコボの卵の3種）は、説明文の最後の1文を添える（src/mapsPage.mjs の sameJa）
 
+## 一覧の抜けを外の一覧と引き算した（2026-12-27・Addness fc1958b6）
+- 印章のオーブを使わないBF（應龍来来・帝龍降臨・将領BF3つ・魔笛を取り返すBF3つ）＝src/itembf.json。sealbf.html の「印章を使わないBF」・品の入手方法と使い道・だいじなもの・地図のNMの欄が、この表から出る。用語辞典（ref＝記事番号）とFFXIclopediaの両方で合った物だけ
+- src/fishing_more.json＝有志のデータにも外のウィキの {{Fishing}} の欄にも入らない魚（ハクリュウ・タイガーシャーク）。必要スキルは2つで確かめられないので空
+- src/voidwatch.json の Provenance Watcher は手で足した（kis＝入るのに要るだいじなもの）。tools/nmlist/voidwatch.mjs で作り直す時は消さない
+- まだ載せていない物：公式イベントの品で入るスペシャルバトルフィールド6つ（ヒーローズコンバット・ヒロインズコンバット・雲霞の如し・マーシナリキャンプ・スウォーム！・ヒロインズタワー。用語辞典16145）
+
 ## 敵の名前のつづりをそろえる（2026-12-27）
 
 - data/mobs.json の名前は build.mjs の mobName が直す。src/*.json に書いた敵の名前（印章BF・自主訓練・渡すと呼べるNM・手下）は、出す時に src/mobfix.mjs の mobFix を通す。直す表は同じ src/mob_apos.json。
