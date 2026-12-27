@@ -208,6 +208,11 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 装備の性能は gear/meeble.html に置き、写さない。ボスと交換の装備83品は burrows.mjs の MB_GEAR から gear.mjs にも渡す（プラーンリングが装備一覧から抜けていた）
 - 元は公式の告知（2012〜2016年）と公式のコンテンツガイド・用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（支援の段階の上がり方・魔道紙の効果を選べるか・Dreyruk のエリア）は、両方を書いている。文と資料の対応は _work の vanadb-burrows-20261228/sources.txt。
 
+## レギオンの進め方（legion.html・src/legion.mjs・2026-12-28〜・Addness fc1958b6）
+- 4つの間（敵・陣・装備・免罪符・称号・交換品）は HALL、天衡の間は MUL・MULX、はじめから替えられる指輪は RING。装備の数（82）か免罪符の数が変わるか、品・だいじなもの・技・魔法・称号・エリア・敵の名前が data に無いと、組み立てが止まる（敵は data/mobs.json のエリア183・287。Soaring Corse・Soaring Vampyr・Veiled Sandworm・Veiled Alicorn・Paramount Avatar は mobs.json のNMの一覧に無いので、外してある）。
+- 装備の性能は gear/legion.html に置き、写さない。装備82品は legion.mjs の LEGION_GEAR で出している（トリプルスサブリガと翡翠が、装備一覧から抜けていた）
+- 元は公式フォーラムのバージョンアップ情報（2012〜2026年）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（風の間の螢惑の免罪符・マケットリングを落とす敵・勲章が落ちる時・ウエスクパールの称号・Lofty Zilant の手下・Paramount Avatar の数）は、両方を書いている。文と資料の対応は _work の vanadb-legion-20261228/sources.txt。
+
 ## マスタートライアルの進め方（master.html・src/master.mjs・2026-12-28〜・Addness fc1958b6）
 - 7つの戦い（入る品・入口・調べる所・人数・報酬・称号）は MT。戦いが増えたら MT に足し、敵（FOE）・行き方・注意・「変わった所」も足す。数が変わるか、品・だいじなもの・技・アビリティ・魔法・称号・エリア・敵の名前がデータに無いと、組み立てが止まる（Manifest's Diabolos だけは、データに無い名前として外してある）。
 - 装備の性能は gear/master.html に置き、写さない。装備7品は master.mjs の MT_GEAR で出している
