@@ -304,7 +304,7 @@ ${l.map(([id, x]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id
   const al = Object.entries(AL.ids).map(([id, x]) => [+id, ...x]).filter(([id]) => items.get(id)), alStone = new Map([...items.values()].filter(x => /^(鋭い|細い|薄い|丸い)(白|緑|黒)石(\+2)?$/.test(x.ja || '')).map(x => [x.ja, x.id]));
   const alSt = n => { const i = alStone.get(n + '+2') || alStone.get(n); return i ? ilink(i) : esc(n); };
   const alT = (g, d) => `<div class="tbl augp"><div class="r h"><div class="c-n">渡す石</div><div class="c-fx">付くオーグメントの候補（最高値）</div></div>${Object.entries(AL.g[g].s).map(([st, l]) => `<div class="r"><div class="c-n"><b>${alSt(st)}</b></div><div class="c-fx">${chips(d && /^(鋭い|細い)黒石$/.test(st) ? ['Ｄ+' + d, ...l] : l)}</div></div>`).join('')}</div>`;
-  const alP = '西アドゥリン（J-10）のNPC「Divainy-Gamainy」に石と同盟戦績（ベヤルド）を渡すと付きます。どれが付くか・値はランダムで、石の種類によって付く性能が変わります。下は<b>石ごとの、候補の最高値</b>です（全部が一度に付くわけではありません。別の石や、上位の効果が付く場合もあります）。';
+  const alP = '西アドゥリン（J-10）のNPC「Divainy-Gamainy」に石を渡し、手数料をO.フラッグメントで払うと付きます。どれが付くか・値はランダムで、石の種類によって付く性能が変わります。下は<b>石ごとの、候補の最高値</b>です（全部が一度に付くわけではありません。別の石や、上位の効果が付く場合もあります）。';
   const alY = 'ヨリウム装備の「飛命+20 飛攻+20」は、単独の値（+10）より大きく、元データの書き間違いかもしれません。';
   for (const [id, g, d] of al) {
     pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-al">オーグメント（アルビオン・スカーム・石ごとの最高値）</h2><p class="note">${alP}${g < 5 ? `この表は、${esc(AL.g[g].n)}の5部位に共通です。` : g < 7 ? `Ｄの上限はこの武器の値で、ほかは${esc(AL.g[g].n)}に共通です。` : ''}${g === 0 ? alY : ''}元データ：${g < 5 ? FFO('アルビオン・スカーム防具', AL.arm) : FFO('アルビオン・スカーム武器', AL.wep)}。<a href="${BASE}augment.html#alluvion">オーグメント一覧で見る</a></p>${alT(g, d)}`);
@@ -385,7 +385,7 @@ ${uni.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(
 ${obo.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx">${t ? `<b>Type ${t}</b> ` : ''}${l.flat().map(x => span([x])).join(' ')}</div><div class="c-bt"><small class="nl">最大：</small>ランク${w.r}${w.m ? '・メイン' : ''}</div></div>`).join('')).join('')}${obJ.map(([id, l]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${setV(l)}</div><div class="c-bt"><small class="nl">最大：</small>ランク15</div></div>`).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典の同じランクの値と突き合わせ、違った所と元データに値が無い所は用語辞典の値に合わせています。首のうち元データに値が無い${obo.filter(([, w]) => w.s).length}品は、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の値です（転載・改変・引用が自由な文章として公開されている物で、この分も同じ条件で使えます）。ジョブ専用装備の${obJ.length}品は${obA}の値です。「値は未確認」は、付く事だけが元データにある性能です。</p>
 <h2 id="divainy">西アドゥリンのDivainy-Gamainyで付ける時（${dgv.length}品）</h2>
-<p>スカームの武器・防具などに、西アドゥリン（J-10）のNPC「Divainy-Gamainy」へ霊石と同盟戦績（ベヤルド）を渡して刻む「アーケイン・グリプト」です。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です。1枠目は必ず付き、2枠目・3枠目は候補の中からどれかが付く（付かない事もある）物です。+1・+2の石ほど大きい値が付きやすくなります。石は渡した時に無くなります。同じ色の霊石で付け直すと前の分は上書きされ、違う色の分は残ります。装備をトランスミュートすると、付けた分は消えます。${dgv0.length ? `ほかに${dgv0.length}品は、付く値を確かめられていないので載せていません。` : ''}</p>
+<p>スカームの武器・防具などに、西アドゥリン（J-10）のNPC「Divainy-Gamainy」へ霊石と同盟戦績（ベヤルド）を渡して刻む「アーケイン・グリプト」です。どれが付くか・値はランダムで、下は<b>付く時の最大の値</b>です。1枠目は必ず付き、2枠目・3枠目は候補の中からどれかが付く（付かない事もある）物です。+1・+2の石ほど大きい値が付きやすくなります。石は渡した時に無くなります。同じ色の霊石で付け直すと前の分は上書きされ、違う色の分は残ります。装備をトランスミュートすると、付けた分は消えます。${dgv0.length ? `ほかに${dgv0.length}品は、付く値を確かめられていないので載せていません。` : ''}霊石の集め方は<a href="${BASE}skirmish.html#reiseki">スカームの進め方</a>にあります。</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="dv" placeholder="装備の名前・オーグメント・石で絞る（例：ストアTP、黒霊石）"></div>
 <div class="tbl augo" id="dv"><div class="r h"><div class="c-n">装備</div><div class="c-fx">候補（最大の値）</div><div class="c-bt">渡す石</div></div>
 ${dgv.map(([id, x]) => x.g.map((l, i) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}${i ? '' : `<small>${esc((items.get(id) || {}).en || '')}</small>`}</div><div class="c-fx"><b>${DGS[i]}</b> ${setV(l)}</div><div class="c-bt"><small class="nl">石：</small>${ilink(x.m)}</div></div>`).join('')).join('')}</div>
@@ -439,7 +439,7 @@ ${hw.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(i
 ${dom.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}${w.w === '1' ? ' <small class="nl">用語辞典では未確認</small>' : ''}</div><div class="c-bt"><small class="nl">交換：</small>${TRO[w.b]}の討伐証</div></div>`).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典に値がある物は突き合わせ、大きい方を載せています。「値は未確認」は、付く事だけが元データにある性能です。</p>
 <h2 id="alluvion">アルビオン・スカームの装備（${al.length}品）</h2>
-<p>${alP}</p>
+<p>${alP}石の集め方は<a href="${BASE}skirmish.html#stone">スカームの進め方</a>にあります。</p>
 ${AL.g.map((g, i) => `<details><summary><b>${esc(g.n)}</b></summary><p>${al.filter(x => x[1] === i).map(([id, , d]) => ilink(id) + (d ? `<small class="nl">（Ｄ+${d}）</small>` : '')).join('・')}</p>${alT(i, 0)}</details>`).join('\n')}
 <p class="note">この節の元データ：${FFO('アルビオン・スカーム防具', AL.arm)}・${FFO('アルビオン・スカーム武器', AL.wep)}（転載・改変・引用が自由な文章として公開されている物で、この欄も同じ条件で使えます）。武器の後ろのかっこは、Ｄの上限です（鋭い黒石か細い黒石）。${alY}</p>
 <h2 id="oseem">ノーグのOseemで付ける醴泉島の装備（${oseem.length}品）</h2>
