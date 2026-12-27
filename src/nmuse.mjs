@@ -72,7 +72,8 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   };
   // 1体ずつ書いた物（src/nmhand.json・2026-12-25。公開データの処理と用語辞典の記事の両方で条件を見た）。[[品名]] は品のページへのリンクにする
   const ql = q => `クエスト「${a(`${q[0]}/${q[1]}.html#n-${encodeURIComponent(q[2])}`, esc(q[2]))}」で、`;
-  for (const x of J('nmhand.json')) M.set('c|' + x.z + '|' + key(x.en), (x.q ? ql(x.q) : '') + esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, n) => { if (!byJa.has(n)) throw new Error('nmhand：品名が無い ' + n); return il(byJa.get(n)); }));
+  const al = n => `${a('mission/assault.html', 'アサルト')}の「${a('mission/assault.html#n-' + encodeURIComponent(n), esc(n))}」で、`; // as：アサルトの作戦の名前
+  for (const x of J('nmhand.json')) M.set('c|' + x.z + '|' + key(x.en), (x.q ? ql(x.q) : x.as ? al(x.as) : '') + esc(x.h).replace(/\[\[(.+?)\]\]/g, (_, n) => { if (!byJa.has(n)) throw new Error('nmhand：品名が無い ' + n); return il(byJa.get(n)); }));
   for (const x of J('nmcontent.json')) { const k = x.z + '|' + key(x.en); if (!M.has('c|' + k)) M.set('c|' + k, CT[x.t](x)); }
   return M;
 }

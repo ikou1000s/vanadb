@@ -7,6 +7,7 @@ import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ihenSection } from './event.mjs';
+import { contentNm, NMA } from './contentnm.mjs';
 
 // 公式の 2025.11.10・2025.12.10・2026.1.13 バージョンアップ情報から（2026-12-25）
 // 昔からのデュナミス（data/contents.json に無いので、ここに置く。用語辞典 265・2026-12-26）
@@ -178,7 +179,7 @@ export function writeContents(ctx) {
   for (const [k, name, alias, lead, rel] of SECS) {
     const c = C[k]; if (!c) continue;
     const rows = c.rows.filter(r => r[2].length).map(([label, kind, l]) => { links += l.length; return `<div class="r"><div class="c-n">${esc(label)}</div><div class="c-fx">${l.map(([n, ids]) => link(kind, n, ids)).join('　')}</div></div>`; }).join('');
-    secs.push(`<h2 id="${k}" data-a="${esc(alias)}">${esc(name)}</h2><p>${esc(lead)}</p>${gl(k)}${k === 'limbus' ? gl('absolved') : ''}${k === 'divergence' ? DIVERGE + divNm((n, i) => link('gear', n, [i]), esc, BASE) : k === 'dynamis' ? DYNH : ''}
+    secs.push(`<h2 id="${k}" data-a="${esc([alias, ...(NMA[k] || [])].filter(Boolean).join('・'))}">${esc(name)}</h2><p>${esc(lead)}</p>${gl(k)}${k === 'limbus' ? gl('absolved') : ''}${k === 'divergence' ? DIVERGE + divNm((n, i) => link('gear', n, [i]), esc, BASE) : k === 'dynamis' ? DYNH : contentNm(k, { items, link, esc, BASE })}
 <div class="tbl simple2"><div class="r h"><div class="c-n">項目</div><div class="c-fx">このサイトのページ（${mi('エリアは地図', 'エリアはNM・宝箱など')}、装備・素材は性能のページ）</div></div>${rows}</div>${rel.length ? `<p class="same">${rel.map(([u, t]) => `<a href="${BASE}${u}">${esc(t)}</a>`).join('')}</p>` : ''}`);
   }
   const rel = 'contents.html';

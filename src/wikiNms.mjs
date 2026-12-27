@@ -7,6 +7,7 @@
 // mobsData を直す：nms[エリア] に名前を足し、nmWiki['エリア|名前'] = [落とす物のアイテム番号...]、nmWikiKind['エリア|名前'] = '札' を置く（地図ページで ※印・札・出典の注記に使う）
 import fs from 'node:fs';
 import path from 'node:path';
+import { NY2 } from './contentnm.mjs';
 
 // ウィキの地名の書き方 → data/zones.lua の英語名
 const ZALIAS = {
@@ -33,6 +34,8 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   mobsData.nmWiki = {}; mobsData.nmWikiKind = {};
   if (!fs.existsSync(f) || !mobsData.nms) return 0;
   const W = JSON.parse(fs.readFileSync(f, 'utf8'));
+  // ナイズル島未開領域のボスと「敵のヘッド」は、ウィキの記事のエリアの欄が読めず、どこにも出ていなかった（2026-12-27。用語辞典 26165・FFXIclopedia「Nyzul Isle Uncharted Area Survey」）
+  for (const n of [...NY2.boss.flatMap(r => r[1].map(b => b[0])), ...NY2.head.flatMap(r => r[1].split('・'))]) if (W[n] && !W[n].z.length) W[n].z = ['Nyzul Isle'];
   const low = s => String(s || '').trim().toLowerCase();
   const znorm = s => { let k = low(s).replace(/#/g, ''); k = ZALIAS[k] || k; for (const [re, to] of ZPAT) if (re.test(k)) { k = k.replace(re, to); break; } return k.replace(/\s*\(([a-z]\d?)\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, ''); };
   const zoneBy = new Map(); for (const z of zones.values()) if (z.en && z.ja && z.ja !== 'unknown' && !zoneBy.has(znorm(z.en))) zoneBy.set(znorm(z.en), z.id);
