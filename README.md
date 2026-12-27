@@ -208,6 +208,12 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 装備の性能は gear/meeble.html に置き、写さない。ボスと交換の装備83品は burrows.mjs の MB_GEAR から gear.mjs にも渡す（プラーンリングが装備一覧から抜けていた）
 - 元は公式の告知（2012〜2016年）と公式のコンテンツガイド・用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（支援の段階の上がり方・魔道紙の効果を選べるか・Dreyruk のエリア）は、両方を書いている。文と資料の対応は _work の vanadb-burrows-20261228/sources.txt。
 
+## コンフリクトと遠征軍の進め方（conflict.html・src/conflict.mjs・2026-12-28〜・Addness fc1958b6）
+- バリスタの試合場は BF、レベル制限は LV、交換券は VOU、襟章と称号は RANK と JOBS、ブレンナーの公式戦は BR、遠征軍の行き先は DEST、ガードは GUARD。日（15）・行き先（13）・ジョブ（22）・交換券（23）の数が変わるか、品・だいじなもの・称号・アビリティ・エリア・獣人の名前がデータに無いと、組み立てが止まる。
+- 出る獣人は、data/mobs.json の「種族＋ジョブ」の名前（Hobgoblin Warrior など）で確かめている。アンティカ（Contantican）は、FFXIclopedia の一覧に無い。獣人旗の場所・ガードの場所・個人戦績の数・バリスタの経験値は、FFXIclopedia だけが元。
+- バリスタライセンスの取り方は subquest.html#ballista に置き、重ねない。
+- 元は公式の告知（2002〜2019年）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（テレポのポイント・メリファト山地の休み時間・ジャグナー森林の道具・箱庭のライセンスと予約・ブレンナーの点・獣人旗が同じ所に立つか）は、両方を書いている。文と資料の対応は _work の vanadb-conflict-20261228/sources.txt。
+
 ## モブリンズメイズモンガーの進め方（mazemongers.html・src/mazemongers.mjs・2026-12-28〜・Addness fc1958b6）
 - 9つの課は KA、メイズルーン100種（形・属性・効き目・使える課・手に入れ方）は RUNE、傭兵課の敵と装備は YO、警備課調練室は CH、マーブルで替える装備は SHOP。ルーンの名前は data/item_descriptions.lua の「○○」と読める、から取る。ルーン（100）か装備（48）の数が変わるか、品・だいじなもの・技・魔法・称号・エリア・敵の名前がデータに無いと、組み立てが止まる（敵は src/wiki_nms.json のゴユの空洞。そこに無い名前は NOT）。
 - ルーンの形・属性・値段は、用語辞典と FFXIclopedia を機械で突き合わせて全部合った（_work の vanadb-mmm-20261228/runecheck.mjs）。使える課は FFXIclopedia だけが元。水産課で釣れる魚は、ふつうの魚と別の品（5785〜5809）
