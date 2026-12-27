@@ -1,0 +1,16 @@
+import assert from 'node:assert';
+import { judge, report } from './check.mjs';
+const s = (f, r) => [{ name: 'Run actions/cache/restore@v4', conclusion: 'success' }, { name: 'Run node src/fetch.mjs', conclusion: f }, { name: 'Run actions/cache/restore@v4', conclusion: r }];
+assert.equal(judge(s('success', 'skipped')), '成功');
+assert.equal(judge(s('success', 'success')), '失敗');
+assert.equal(judge(s('success', 'failure')), '失敗');
+assert.equal(judge(s('skipped', 'skipped')), '使い回し');
+assert.equal(judge(s('cancelled', 'skipped')), '中断');
+assert.equal(judge([]), 'なし');
+const now = Date.parse('2026-12-28T00:00:00Z'), h = n => new Date(now - n * 3600e3).toISOString();
+const row = (n, r, event = 'push') => ({ at: h(n), r, event });
+assert.deepEqual(report([row(1, '成功', 'schedule')], now), []);
+assert.match(report([row(1, '失敗'), row(2, '使い回し'), row(3, '失敗', 'schedule'), row(4, '成功')], now)[0], /^取得が2回/);
+assert.equal(report([row(40, '成功', 'schedule')], now).length, 2);
+assert.equal(report([], now).length, 2);
+console.log('試験 すべて通過');
