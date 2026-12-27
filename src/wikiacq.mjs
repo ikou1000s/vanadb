@@ -149,8 +149,10 @@ export const WIKI_SRC = '外のウィキ（<a href="https://ffxiclopedia.fandom.
 
 // ウィキの店の種類（エリアのページの Type）→ 日本語の短い注記。分からない物は英語のまま
 const TYPE_JA = [[/guild/i, 'ギルドの店'], [/map/i, '地図の店'], [/imperial/i, '皇国軍戦績の店'], [/salvage/i, 'サルベージ'], [/bayld/i, 'ベヤルドの店'], [/gobbie mystery/i, 'ゴブリンの不思議箱'], [/outpost/i, 'アウトポストの店'], [/tenshodo/i, '天晶堂'], [/regional/i, '地方の店'], [/abyssite/i, 'アビサイトの店'], [/voidwatch/i, 'ヴォイドウォッチ'], [/coalition/i, '互助会の店'], [/skirmish/i, 'スカーム'], [/library/i, '図書館'], [/omen/i, 'オーメン'], [/boat|ticket/i, '乗船券'], [/rhapsod/i, 'よろず屋'], [/traveling/i, '旅の商人'], [/^(standard |npc )?(merchant|vendor)s?$/i, '']];
+const NPC_SELLS = JSON.parse(fs.readFileSync(new URL('./npc_sells.json', import.meta.url), 'utf8'));
 export function wikiShopNote(s) {
   if (!s.wiki) return s.note || '';
+  if (!s.items.length && NPC_SELLS[s.npc]) return NPC_SELLS[s.npc];
   const t = String(s.type || '').replace(/<br\s*\/?>/gi, ' ').trim();
   const hit = TYPE_JA.find(([re]) => re.test(t));
   const ty = hit ? hit[1] : t;

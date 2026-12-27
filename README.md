@@ -483,3 +483,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 - data/mobs.json の名前は build.mjs の mobName が直す。src/*.json に書いた敵の名前（印章BF・自主訓練・渡すと呼べるNM・手下）は、出す時に src/mobfix.mjs の mobFix を通す。直す表は同じ src/mob_apos.json。
 - 新しい一覧に敵の名前を出す時も mobFix か mobName を通す。通さないと、同じ敵がページごとに違うつづりで出る。
+
+## 「不明」「未確認」の文の見直し（2026-12-27・Addness cb13ecac）
+
+- WSのTP補正で、公開データに無い10技（プライムのWS9つとファストブレードII）の修正とダメージの倍率は src/ws_tp.json の _num（m・f）。元は用語辞典の各記事。ap＝BG Wiki と照らして少し違う物で、「資料で少し違う」と出る。ブリッツ・インペラトル・ドラゴンブロウ・ダグダは用語辞典に数字が無いので「TPで変わる」のまま（BG Wiki だけが元の値は載せない）。
+- WSのページの「どれだけ変わるかはまだ載せられていません」は、そのWSに数字の無い欄がある時だけ出す（前は全ページに出ていた）。
+- 品の一覧が取れない店のNPCが何をしてくれるかは src/npc_sells.json（FFXIclopedia の各NPCの記事を読んで自分の言葉にした事実）。ここに無いNPCだけ「品は未確認」と出る。

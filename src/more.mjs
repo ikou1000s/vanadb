@@ -461,7 +461,7 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
   const varies = v => v && new Set(v).size > 1;
   const WSTP = JSON.parse(fs.readFileSync(new URL('./ws_tp.json', import.meta.url), 'utf8'));
   const wsMod = w => {
-    const x = [21, 22].includes(w.id) ? { m: [['MND', 100, 100]] } : lsb.wsStat && lsb.wsStat[w.id]; // エナジースティール・エナジードレインは元データに修正が無い。用語辞典 686・687 と外のウィキがどちらも MND100%（2026-12-27）
+    const x = [21, 22].includes(w.id) ? { m: [['MND', 100, 100]] } : (WSTP._num[w.id] || {}).m ? WSTP._num[w.id] : lsb.wsStat && lsb.wsStat[w.id]; // エナジースティール・エナジードレインは元データに修正が無い。用語辞典 686・687 と外のウィキがどちらも MND100%（2026-12-27）
     if (!x || !x.m) return '<span class="nl">—</span>';
     return x.m.map(([s, lo, hi]) => `<span class="wm">${s}${lo === hi ? lo : `${lo}〜${hi}`}%${lo === hi ? '' : '<small>メリポ</small>'}</span>`).join('');
   };
@@ -473,7 +473,7 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
     const b = new Set(WSTP[w.id] || []);
     if (!Object.keys(x).length && !b.size) return '<span class="nl">—</span>';
     const t = [];
-    if (varies(x.f)) t.push(['ダメージ', x.f.map(n2).join(' / ')]); else if (b.has('dm')) t.push(['ダメージ', 'TPで変わる']);
+    if (varies(x.f)) t.push(['ダメージ', x.f.map(n2).join(' / ') + (x.ap ? '<small>資料で少し違う</small>' : '')]); else if (b.has('dm')) t.push(['ダメージ', 'TPで変わる']);
     if (varies(x.ig)) t.push(['防御無視', x.ig.map(v => n2(v * 100)).join(' / ') + '%']); else if (b.has('ig')) t.push(['防御無視', 'TPで変わる']);
     if (varies(x.c)) t.push(['クリティカル', x.c.map(v => n2(v <= 1 ? v * 100 : v)).join(' / ') + '%']); else if (b.has('cr')) t.push(['クリティカル', 'TPで変わる']);
     if (varies(x.a)) t.push(['命中', x.a.map(v => (v < 0 ? '−' + n2(-v) : '+' + n2(v))).join(' / ')]); else if (b.has('ac')) t.push(['命中', 'TPで変わる']);
