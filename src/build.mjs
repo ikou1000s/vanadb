@@ -625,6 +625,7 @@ ${nav(k)}
 }
 
 // 1装備1ページ（一覧の表の部品を使うので、ファイルの最後で呼ぶ）
+const femTwin = new Map(); // 男女で品が分かれているだけの装備：女性用の番号→男性用の番号（種族の1行以外ほぼ同じ。検索には男性用のページだけ載せる・2026-12-28）
 function writeItemPages() {
   // 合成のレシピ（有志のサーバー再現データ LandSandBoat の synth_recipes。fetch で data/synth.json）
   // ＋ LSB に無いレシピは外のウィキから（src/wikisynth.mjs・※付き）
@@ -702,8 +703,11 @@ function writeItemPages() {
       const cnt = (f) => { const m = new Map(); for (const o of list) m.set(f(o), (m.get(f(o)) || 0) + 1); return m; };
       const c1 = cnt(o => lvTag(o.it));
       const c2 = cnt(o => lvTag(o.it) + '|' + (o.it.damage || ''));
+      const pair = o => list.filter(x => lvTag(x.it) === lvTag(o.it));
       for (const o of list) {
         let t = lvTag(o.it);
+        const tw = pair(o), male = tw.length === 2 && tw.find(x => x.it.races === 298), female = tw.length === 2 && tw.find(x => x.it.races === 212);
+        if (male && female) { titleTag.set(o.id, o === female ? `${t}・女性用` : t); if (o === female) femTwin.set(o.id, male.id); continue; }
         if (c1.get(t) > 1) t += o.it.damage && c2.get(t + '|' + o.it.damage) === 1 ? `・D${o.it.damage}` : `・No.${o.id}`;
         titleTag.set(o.id, t);
       }
@@ -1316,6 +1320,7 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
     const why = {};
     for (const p of pages) {
       const w = keep.has(p.id) ? ''
+        : femTwin.has(p.id) ? '男女違い'
         : best.get(p.name + '|' + p.cat) !== p ? '同名の重複'
         : /^(?:闇の[面胴手脚足]具|[面胴手脚足]具の破片)：/.test(p.name) ? 'ジョブ違いの破片' // 220品がジョブの字以外ほぼ同じ（12/26）
         : p.set ? '' // ブログの装備セットで実際に使っている装備は、性能の文が短くても探されるので残す（耳・指・背など・12/25）
