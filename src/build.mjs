@@ -709,6 +709,9 @@ function writeItemPages() {
         const tw = pair(o), male = tw.length === 2 && tw.find(x => x.it.races === 298), female = tw.length === 2 && tw.find(x => x.it.races === 212);
         if (male && female) { titleTag.set(o.id, o === female ? `${t}・女性用` : t); if (o === female) femTwin.set(o.id, male.id); continue; }
         if (c1.get(t) > 1) t += o.it.damage && c2.get(t + '|' + o.it.damage) === 1 ? `・D${o.it.damage}` : `・No.${o.id}`;
+        const glow = x => x.text.includes('アフターグロウ');
+        const sd = tw.filter(x => x.it.damage === o.it.damage);
+        if (/・No\./.test(t) && sd.length === 2 && glow(sd[0]) !== glow(sd[1])) t = lvTag(o.it) + (tw.length > 2 && o.it.damage ? `・D${o.it.damage}` : '') + (glow(o) ? '・アフターグロウ' : ''); // 最終段階の武器の、アフターグロウ付きと無しの2品（番号では見分けられない・2026-12-28）
         titleTag.set(o.id, t);
       }
     }
