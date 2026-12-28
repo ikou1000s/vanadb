@@ -206,7 +206,7 @@ ${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(l
   const SK = r => (r.wiki ? '<span class="bd" title="外のウィキから">※ウィキ</span>' : '') + Object.entries(r.skills).map(([k, v]) => `<span class="bd">${esc(k)} ${v && v < 200 ? v : '?'}</span>`).join('');
   // 同じ名前のアイテムは、題名に品番を足して区別する
   const jaCount = new Map();
-  for (const [id] of itemCatOf) { const j = (items.get(id) || {}).ja; jaCount.set(j, (jaCount.get(j) || 0) + 1); }
+  for (const [id, c] of itemCatOf) { const j = (items.get(id) || {}).ja + '|' + c; jaCount.set(j, (jaCount.get(j) || 0) + 1); }
   // 同じ分類で品番の近いアイテム（中身の少ないページにつながりを足す。品番が近い物は同じ時期・同じ系統のことが多い）
   const catIds = new Map();
   for (const [id, c] of itemCatOf) { if (!(items.get(id) || {}).ja) continue; if (!catIds.has(c)) catIds.set(c, []); catIds.get(c).push(id); }
@@ -233,7 +233,7 @@ ${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(l
   for (const [id, c] of itemCatOf) {
     const it = items.get(id), d = ((desc.get(id) || {}).ja || '').trim();
     const near = nearOf(id, c);
-    const tTag = jaCount.get(it.ja) > 1 ? `（No.${id}）` : '';
+    const tTag = jaCount.get(it.ja + '|' + c) > 1 ? `（No.${id}）` : ''; // 種類が違えば題名の種類の名前で見分けられるので、番号は名前も種類も同じ時だけ（2026-12-28）
     const cj = ITEM_CATS.find(x => x[0] === c);
     const made = madeBy.get(id) || [];
     const uses = [...(usedIn.get(id) || [])].filter(x => items.get(x));
