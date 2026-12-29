@@ -41,7 +41,7 @@ export function writeWarps(ctx) {
 <div class="r"><div class="c-n">サバイバルガイド：どこでも</div><div class="c-fx">1,000ギルか50タブ（200ギルか10タブ）</div></div></div>
 <p class="note">クフィム島とトライマライ水路のホームポイントは、元データでは500ギルになっていて、参考にした記事の1,000ギルと合いません。実際の料金は、ワープの前にゲームの画面で確かめてください。</p>
 <div class="row"><label>エリア</label><input type="search" class="tfilter" data-for="whp" placeholder="ホームポイントをエリアの名前で絞る"></div>
-<h2 id="homepoint" data-a="Home Point・ワープ">ホームポイントの場所</h2><p>街や一部のフィールド・ダンジョンにある、水色の大きなクリスタルです。${nz(W.hp)}エリアの${W.hp.length}か所。デジョンや戦闘不能の時に戻る場所も、ここで無料で設定できます。</p>
+<h2 id="homepoint" data-a="Home Point・ワープ・ホームポイントの設定・ホームポイントの変え方・ホームポイントの登録">ホームポイントの場所</h2><p>街や一部のフィールド・ダンジョンにある、水色の大きなクリスタルです。${nz(W.hp)}エリアの${W.hp.length}か所。デジョンや戦闘不能の時に戻る場所も、ここで無料で設定できます。</p>
 ${table('whp', W.hp, x => `<b>#${x[2]}</b> ${spot(x[4], x[5])}${x[3] ? `・${MARK[x[3]]}` : ''}`)}
 <div class="row"><label>エリア</label><input type="search" class="tfilter" data-for="wsg" placeholder="サバイバルガイドをエリアの名前で絞る"></div>
 <h2 id="survival" data-a="Survival Guide・活動支援本・ワープ">サバイバルガイドの場所</h2><p>2013年11月に追加された、黒い本の形のオブジェクトです。${W.sg.length}エリアに1か所ずつあり、ダンジョンでは入口の近くに多くあります。</p>
