@@ -17,7 +17,7 @@ const CATS = [
 // 作り方：サイトの中の、手順や品の出る所のページへつなぐ（2026-12-30。前は「ミシックウェポンの作り方」のリンクで来ても、作り方が何も無かった）。書いてある事は、案内先のページに載っている物だけ
 const l = (B, u, n) => `<a href="${B}${u}">${n}</a>`, wq = (B, en, ja) => l(B, 'quest/whitegate.html#r-' + encodeURIComponent('whitegate:' + en), ja);
 const HOW = {
-  relic: ['レリックウェポンの作り方・レリックの作り方', B => [
+  relic: ['レリックウェポンの作り方・レリックの作り方・レリックの貨幣の枚数・レリックの旧貨幣・レリックに要る品', B => [
     `元の品・「証」・「欠片」は、デュナミスで手に入れます。${l(B, 'dynamis.html#weapon', '武器ごとの、品の出る所')}`,
     `強化には旧貨幣も使います。${l(B, 'currency.html#exchange', '旧貨幣の両替')}・${l(B, 'dynamis.html#weak', '貨幣の増やし方')}`,
     `Lv75まで仕上げたら、${l(B, 'magian.html#relic', 'メイジャンの試練')}でLv99まで上げます。`,
@@ -34,6 +34,10 @@ const HOW = {
   ergon: ['', B => [`クエスト「${l(B, 'quest/adoulin.html#r-' + encodeURIComponent('adoulin:Quiescence'), 'クイエセンス＜裏式＞')}」でエピオラトリー、「${l(B, 'quest/adoulin.html#r-' + encodeURIComponent('adoulin:Saved by the Bell'), '鈴の音色は儚く遠く')}」でイドリスが手に入ります。どちらも、${l(B, 'coalition.html', 'ワークスコール')}を進めて、6つのワークスすべてでレジェンドになる事が、受ける条件の1つです。`]],
   prime: ['', B => [`強化に使う品は、${l(B, 'sortie.html#goal', 'ソーティ')}で手に入ります。`]],
 };
+
+// レリックの段階ごとの品と旧貨幣（src/relic_need.json）。元は用語辞典「レリックウェポン」（21312）。枚数は16種とも BG-Wiki の Relic Weapons と一致（2026-12-30）
+const NEED = JSON.parse(fs.readFileSync(new URL('./relic_need.json', import.meta.url), 'utf8'));
+const COIN = { ルンゴナンゴ翠貝貨: 1450, モニヨン銀貨: 1453, '100バイン紙幣': 1456, リミララ縞貝貨: 1451, ランペール金貨: 1454, '10,000バイン紙幣': 1457 };
 
 export function writeRema(ctx) {
   const { items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage, jobNames } = ctx;
@@ -60,6 +64,16 @@ export function writeRema(ctx) {
     return `<h2 id="${k}"${how && how[0] ? ` data-a="${how[0]}"` : ''}>${esc(full)} <span class="cnt">${k === 'relic' ? list.length / 5 : list.length}種</span></h2>${note ? `<p>${esc(note)}</p>` : ''}${steps ? (steps.length > 1 ? `<p><b>作り方</b></p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol>` : `<p>${steps[0]}</p>`) : ''}
 <div class="tbl simple2"><div class="r h"><div class="c-n">名前（英語・ジョブ）</div><div class="c-fx">Lv・ILごとの性能のページ（D＝攻撃力）</div></div>${rows}</div>`;
   });
+  const idOf = new Map(); for (const [id, it] of items) if (it.ja && !idOf.has(it.ja)) idOf.set(it.ja, id);
+  const lk = n => { const id = COIN[n] || idOf.get(n); if (!id) { console.log('レリックの品：名前が無い', n); return esc(n); } if (COIN[n] && (items.get(id) || {}).ja !== n) console.log('レリックの貨幣：名前が違う', n, (items.get(id) || {}).ja); return hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(n)}</a>` : esc(n); };
+  const coins = s => s.split('，').map(x => { const m = /^(.+?)(\d+)枚$/.exec(x); return `${lk(m[1])} <b>${m[2]}枚</b>`; }).join('・');
+  const need = `<h3 id="relic-need">レリックをLv75にするまでの品と旧貨幣</h3>
+<p>1〜3回目は、ズヴァール城外郭の Switchstix に、武器と品を渡し、続けて旧貨幣を渡します。戻るまでの時間は、1回目がヴァナ・ディールの1日、2回目が地球の2時間、3回目が1時間です。</p>
+<p>4回目は、武器ごとに決まった場所で渡し、その場で受け取れます。場所は、4段階目の武器と欠片を持って Switchstix に話すと分かります。渡した貨幣のうち、3,000枚分は戻ります。</p>
+<p>「○○枚分」は、一番小さい貨幣で数えた時の枚数です。</p>
+<div class="tbl simple2"><div class="r h"><div class="c-n">種類（できる武器）</div><div class="c-fx">渡す品と旧貨幣</div></div>${Object.entries(NEED).map(([k, st]) => { const sum = st.flatMap(x => x.coin.split('，')).reduce((n, x) => { const m = /^(.+?)(\d+)枚$/.exec(x); return n + m[2] * ([1450, 1453, 1456].includes(COIN[m[1]]) ? 100 : 10000); }, 0); return `<div class="r"><div class="c-n">${esc(k)}<small>${esc(st[3].to)}・全部で${sum.toLocaleString()}枚分</small></div><div class="c-fx">${st.map((x, i) => `${i + 1}回目：${x.items.map(lk).join('・')} ＋ ${coins(x.coin)}`).join('<br>')}</div></div>`; }).join('')}</div>
+<p class="note">品は FF11用語辞典、旧貨幣の枚数は用語辞典と BG-Wiki の両方で確かめました（2026年12月30日）。</p>`;
+  secs[0] += need;
   const rel = 'rema.html';
   const html = head(`レリック・ミシック・エンピリアン・エルゴン・イオニック・プライム武器の一覧｜${SITE_SHORT}`, 'FF11のレリック・ミシック・エンピリアン・エルゴン・イオニック・プライムの武器の一覧。Lv75〜IL119まで、強化の段階ごとの性能のページへ。イオニックは渡す証と欠片も。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › レリック・ミシック・エンピリアンなどの武器</p><h1>レリック・ミシック・エンピリアン・エルゴン・イオニック・プライム武器 <span class="cnt">${count}種</span></h1>

@@ -154,7 +154,7 @@ export function writeFind(ctx) {
       const secs = [...fs.readFileSync(path.join(SITE, f), 'utf8').matchAll(/<h2 id="([^"]+)" data-a="([^"]*)">([^<]+)(?:<span class="cnt">[^<]*<\/span>)?<\/h2>/g)];
       // 題の続きに並ぶ節の名前は、ページの行からは外す（同じ語でページの行が節の行と並び、名前の長さしだいで節より上に出るのを防ぐ。「ベガリーインスペクター」など）
       const drop = new Set(secs.flatMap(m => un(m[3]).trim().split('・')));
-      const rs = secs.length ? rest.join('・').split('・').filter(x => !drop.has(x)).join('・') : rest.join('・');
+      const rs = secs.length ? rest.join('・').split('・').filter(x => !drop.has(x)).join('・') : f === 'condgear.html' ? rest.join('／').replace(/・/g, '／') /* 「天候」だけで打った時に、天候の早見表より上に出ないように（2026-12-30） */ : rest.join('・');
       const sub = [ALIAS[f] || '', job, f.startsWith('synth/') ? '合成スキル・合成レシピ・HQ' : '', rs].filter(Boolean).join('・');
       rows.push([2, f, name, sub, kindOf('ページ'), '']);
       if (job && fs.readFileSync(path.join(SITE, f), 'utf8').includes('id="jb-gf"')) rows.push([2, f + '#jb-gf', name + 'のギフト', 'ジョブギフト', kindOf('ページ'), '']); // 2026-12-25

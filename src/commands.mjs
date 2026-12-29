@@ -153,7 +153,7 @@ export function writeCommands(ctx) {
   const row = ([c, d, ex]) => `<div class="r"><div class="c-n"><code>${esc(c)}</code></div><div class="c-fx">${esc(d)}</div><div class="c-ex">${ex ? `<code>${esc(ex)}</code>` : ''}</div></div>`;
   const html = head(`マクロの作り方とテキストコマンドの一覧｜/ma・<t>・<wait> など｜${SITE_SHORT}`, 'FF11のマクロの作り方と、テキストコマンド（チャット・バトル・装備・パーティ・メニュー・表示の設定）と、<t> <me> <stpt> などの代名詞、<wait> <hpp> などマクロ用の書き方を、使い方の例つきで一覧。', `${ORIGIN}/commands.html`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › テキストコマンド</p><h1>マクロの作り方とテキストコマンド <span class="cnt">${n}件</span></h1>
-<p class="lead">チャット欄に「/」から打つコマンドと、マクロで使う書き方の一覧です。説明は短くまとめています。細かい使い方（サブコマンドなど）は、<a href="${MANUAL}" rel="noopener" target="_blank">公式のゲームマニュアル</a>の「コマンド／マクロ」で見られます。キーの割り当てやマクロパレットの大きさは<a href="${BASE}config.html">コンフィグ（設定）の項目まとめ</a>にあります。</p>
+<p class="lead">チャット欄に「/」から打つコマンドと、マクロで使う書き方の一覧です。説明は短くまとめています。細かい使い方（サブコマンドなど）は、<a href="${MANUAL}" rel="noopener" target="_blank">公式のゲームマニュアル</a>の「コマンド／マクロ」で見られます。キーの割り当てやマクロパレットの大きさは<a href="${BASE}config.html">コンフィグ（設定）の項目まとめ</a>にあります。パーティやリンクシェルの操作の順番は<a href="${BASE}social.html">人と遊ぶ時の操作</a>へ。</p>
 <h2 id="make">マクロの作り方</h2>
 <ol>
 <li>メインメニューの「マクロ機能」→「マクロ編集」で、ブック（40冊）とセット（1〜10）を選びます。</li>

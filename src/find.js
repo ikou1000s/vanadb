@@ -79,7 +79,17 @@
     if (!(job ? jobs & (1 << job) : jobs)) return [2, `stat/${slug}.html`, `${ja}の装備の一覧`, `${who}には、数字で書かれた物がありません。ほかの部位・ジョブの分はこちら`, kind, ''];
     return [2, 'search.html?' + [job && 'job=' + job, cat && 'cat=' + cat, 'stat=' + encodeURIComponent(key), dir && 'dir=' + dir].filter(Boolean).join('&'), `${who}で${ja}が付く装備の一覧`, '効果の大きい順・Lvで絞る・比べる', kind, ''];
   };
+  // 「ジュノ 行き方」「ノーグへの行き方」：その場所の行き方の節・その場所の地図（隣のエリアとワープがある）・移動手段のまとめ、の順に出す（2026-12-30。前は同じ字を含むミッションなどが先に出ていた）
+  const way = q => {
+    const m = /^(.+?)(?:ヘ)?ノ?(?:行キ方|イキ方|行ク方法)$/.exec(norm(q)); if (!m) return null;
+    const w = m[1], isMap = r => r[0] === 2 && /^maps\/\d+\.html$/.test(r[1]), top = data.rows.find(r => r[1] === 'travel.html');
+    const maps = data.rows.filter(r => isMap(r) && r.k.includes(w)).sort((x, y) => (y.k === w) - (x.k === w) || (y.k.startsWith(w)) - (x.k.startsWith(w)) || x.k.length - y.k.length);
+    const sec = data.rows.filter(r => String(r[1]).startsWith('travel.html#') && r.g && r.g.some(g => g.endsWith('ノ行キ方') && g.startsWith(w)));
+    if (!maps.length && !sec.length) return null;
+    return [...new Set([...sec, ...maps, top, ...exact(q)].filter(Boolean))];
+  };
   const search = q => {
+    const wy = data && way(q); if (wy) { near = ''; return wy; }
     const s = data && withStat(q); if (s) { near = ''; const b = exact(q); return !b.length ? [s] : /[\s　の]/.test(q.trim()) && s[1].includes('cat=') ? [s, ...b] : [b[0], s, ...b.slice(1)]; } // 続けて書いた語（「MPリング」など）と、ジョブと性能だけの時（「学者 リジェネ」など）は、名前に当たった物を先に
     const g = data && gear(q), a = exact(q); near = ''; if (g) return a.length && a[0].k === norm(q) ? [a[0], g, ...a.slice(1)] : [g, ...a]; if (a.length || !data) return a;
     let b = searchNum(q); if (b.length) { near = '数字を「II」「弐」などの段階に読み替えて探しています。'; return b; }
