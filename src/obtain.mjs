@@ -698,5 +698,10 @@ export function makeObtain(ctx) {
     const nk = ns.filter(n => !/^Talk:|^Discussion page$/.test(n)); // 外のウィキの話し合いのページへのリンクは、入手先ではないので出さない（12/27）
     return nk.length ? '関連：' + nk.join('・') : '';
   };
-  return { html, kinds, secs: id => data[id], kiLine, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
+  // だいじなもの・称号の一言にある「クエスト名」「ミッション名」を、そのクエスト・ミッションの所へのリンクにする（出す時だけ。同じ日本語名が2つ以上ある物と、「◯◯ (Bastok)」のように街ごとに分かれた物はしない。2026-12-30。前は字だけで、免許証からクエストへ行けなかった）
+  let jaHref = null;
+  const linkJa = h => { if (!h) return h;
+    if (!jaHref) { jaHref = new Map(); const ks = [...QLINK.keys()]; for (const [k, { ja, href }] of QLINK) if (ja && href && !ks.some(x => x.startsWith(k + ' ('))) jaHref.set(ja, jaHref.has(ja) && jaHref.get(ja) !== href ? '' : href); }
+    return h.replace(/(?<=クエスト|ミッション|関連：|」・)「([^「」<]+)」/g, (m, n) => { const u = jaHref.get(n.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"')); return u ? `「<a href="${BASE}${u}">${n}</a>」` : m; }); };
+  return { html, linkJa, kinds, secs: id => data[id], kiLine, count: Object.keys(data).length, trStat: () => [trHit, trAll] };
 }

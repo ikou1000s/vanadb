@@ -308,7 +308,7 @@ ${cutNote(acqHtml(id) || HAND[id] || obt().html(id, false) || made.length, `<p c
   const kiNav = cur => `<nav class="catnav"><div><span class="lbl">種類</span>${kiCats.map(c => c === cur ? `<b>${esc(KI_JA[c] || c)}</b>` : `<a href="${BASE}ki/${KI_KEY[c] || 'other'}.html">${esc(KI_JA[c] || c)}</a>`).join('')}</div></nav>`;
   const MS = mapShop({ ROOT: path.join(DATA, '..'), DATA, esc, BASE, keyItems });
   for (const c of kiCats) {
-    const isM = KI_KEY[c] === 'maps', acqOf = id => (isM ? MS.row(id, kiAcq(id)) : kiAcq(id));
+    const isM = KI_KEY[c] === 'maps', acqOf = id => { const h = isM ? MS.row(id, kiAcq(id)) : kiAcq(id); return h && obt().linkJa(h); };
     const list = kiByCat.get(c).sort((a, b) => a.id - b.id), key = KI_KEY[c] || 'other', ja = KI_JA[c] || c;
     const pages = Math.ceil(list.length / PAGE);
     // 名前も英語名も同じ物が2つ以上ある時は「同じ名前が4つ（1つ目）」と出す（別の物として持てるので、まとめない・2026-12-27）
@@ -663,5 +663,5 @@ ${autoSk.table(iname)}
 <section class="box" id="ws"><h2>ウェポンスキル・アビリティ</h2><div class="tiles">${tile(`${BASE}ws/index.html`, 'ウェポンスキル', [...wsBySkill.values()].flat().length, '技', 'w')}${tile(`${BASE}mb.html`, '連携とマジックバーストの早見表', 29, '連', 'w')}${tile(`${BASE}ability/index.html`, 'アビリティ', [...abByType.values()].flat().length, '能', 'w')}</div></section>
 <section class="box" id="ki"><h2>だいじなもの（${[...kiByCat.values()].flat().length.toLocaleString()}件）</h2><div class="tiles">${kiCats.map(c => tile(`${BASE}ki/${KI_KEY[c] || 'other'}.html`, KI_JA[c] || c, kiByCat.get(c).length, (KI_JA[c] || c)[0], 'ki')).join('')}</div></section>`;
   const counts = { foods: foods.length, items: [...itemCount.values()].reduce((a, b) => a + b, 0), ki: [...kiByCat.values()].flat().length, spells: [...spCount.values()].reduce((a, b) => a + b, 0), ws: [...wsBySkill.values()].flat().length, ab: [...abByType.values()].flat().length, trust: spCount.get('trust') || 0 };
-  return { home, urls, counts, itemCatOf, byJob, titleAcq, obtStat: () => (_obt ? _obt.trStat() : [0, 0]) };
+  return { home, urls, counts, itemCatOf, byJob, titleAcq, linkJa: h => (h ? obt().linkJa(h) : h), obtStat: () => (_obt ? _obt.trStat() : [0, 0]) };
 }
