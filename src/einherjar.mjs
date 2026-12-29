@@ -1,7 +1,7 @@
 // エインヘリヤル → einherjar.html（2026-12-28・Addness fc1958b6）
 // 元：公式の告知（PlayOnline 3344＝2008/6、公式フォーラム 24154＝2012/6・29149＝2012/12）、用語辞典 12230・15269・15264・15850〜15852・13163・27099・12409・27136・12373・12203・5113・23262〜23282・2008。照合は FFXIclopedia「Einherjar」と、広間・ボスごとの記事。
 //     BG Wiki は使っていない。割れた所・片方だけの所は、その場所に書く。ボスごとの素材は contents.html#einherjar-nm（src/contentnm.mjs）、装備の性能は gear/einherjar.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { NMA } from './contentnm.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs'; import { NMA } from './contentnm.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元');
 // 区画：[名前, 広間の名前, 満額のアンプル, 羽と交換する品, その品のアンプル]
 const WING = [['第Iウイング', ['ロスヴァイセ', 'グリムゲルデ', 'ジークルーネ'], 960, 'バルキリーの涙', 1000], ['第IIウイング', ['ヘルムヴィーゲ', 'シュヴェルトライテ', 'ヴァルトラウテ'], 1440, 'バルキリーの翼', 2000], ['第IIIウイング', ['オルトリンデ', 'ゲルヒルデ', 'ブリュンヒルデ'], 1920, 'バルキリーの魂', 3000]];
@@ -163,6 +163,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('contents.html#einherjar', 'バトルコンテンツの入口のエインヘリヤル')}${a('gear/einherjar.html', 'エインヘリヤルの装備一覧')}${a('abjuration.html', '免罪符と呪われた装備')}${a('rema.html#mythic', 'ミシックウェポンの作り方')}</p>
 <p class="note">2008年6月・2012年6月・12月の変わった所と、羽の交換、オーディンの間の条件は、公式の告知（${ext('http://www.playonline.com/pcd/verup/ff11/detail/3344/detail.html', '2008年6月')}・${ext('https://forum.square-enix.com/ffxi/threads/24154', '2012年6月')}・${ext('https://forum.square-enix.com/ffxi/threads/29149', '12月')}）が元です。そのほかはFF11用語辞典（${wi(12230, 'エインヘリヤル')}・${wi(15269, 'ウイング')}・${wi(12409, 'アンプル')}・${wi(13163, 'オーディンの間')}・${wi(27099, 'オーディンの間-II')}）が元で、FFXIclopedia（${fx('Einherjar', 'エインヘリヤル')}・${fx('Odin%27s_Chamber', 'オーディンの間')}。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: BOSS.flat().length, mobs: MOB.flat().length, tile: tile(`${BASE}${rel}`, 'エインヘリヤルの進め方と報酬', BOSS.flat().length, '羽', 'ex') };
 }

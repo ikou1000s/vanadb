@@ -1,7 +1,7 @@
 // サルベージ・サルベージII → salvage.html（2026-12-28・Addness fc1958b6）
 // 元：用語辞典 6979・8105・8104・5898・8106・27701〜27704・8993・3778・12655・27634・27697・14444・15376・15859・16067・15695・15068・13301〜13303。照合は FFXIclopedia「Salvage」「Salvage II」と、遺構ごとの8記事、「Remnants Permit」「Pathos of Alzadaal」。
 //     BG Wiki は使っていない。割れた所・片方だけの所は、その場所に書く。真輝管の中身と落とす敵は salvage-cells.html、装備の性能は gear/salvage.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 const PART = ['頭', '胴', '両手', '両脚', '両足'];
 // 旧の装備（用語辞典 14444）：仕上がり → [Lv15, Lv25, Lv35]。部位は PART の順
@@ -264,7 +264,7 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('contents.html#salvage', 'バトルコンテンツの入口のサルベージ')}${a('salvage-cells.html', '真輝管の一覧')}${a('gear/salvage.html', 'サルベージの装備一覧')}${a('mission/assault.html', 'アサルト')}${a('rema.html#mythic', 'ミシックウェポンの作り方')}</p>
 <p class="note">「公式」と書いた所は、公式のコンテンツガイド（${ext('https://www.playonline.com/ff11/contguide/detail/salvage.html', 'サルベージ')}・${ext('https://www.playonline.com/ff11/contguide/detail/h-salvage.html', '上位版')}）が元です。そのほかの元は、FF11用語辞典（${wi(6979, 'サルベージ')}・${wi(8993, '謎の証文')}・${wi(14444, 'サルベージ装備')}・${wi(27634, '図案')}・${wi(8105, 'ゼオルム遺構')}・${wi(8104, 'アラパゴ遺構')}・${wi(5898, 'バフラウ遺構')}・${wi(8106, '銀海遺構')}・${wi(27701, 'ゼオルム遺構-II')}・${wi(27702, 'アラパゴ遺構-II')}・${wi(27704, 'バフラウ遺構-II')}・${wi(27703, '銀海遺構-II')}・${wi(12655, 'Ghanraam')}・${wi(27697, 'Mrohk Sahjuuli')}・${wi(3778, 'アルザダール海底遺跡群')}・${wi(12688, 'Zasshal')}・${wi(8484, 'アルザダールパトス')}・${wi(15376, 'アレキサンドライト')}・${wi(15859, '木綿の巾着')}・${wi(16067, '亜麻の巾着')}・${wi(10938, 'アルザダール海底遺跡群地図')}・${wi(15695, 'Reactionary Rampart')}・${wi(15068, 'Poroggo Madame')}・${wi(7741, 'カード')}・${wi(13303, 'バフラウのカード')}・${wi(13301, 'アラパゴのカード')}・${wi(13302, 'ゼオルムのカード')}）です。FFXIclopedia（${fx('Category:Salvage', 'サルベージ')}・${fx('Salvage_II', 'サルベージII')}と、遺構ごとの記事。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。敵の名前は、ゲームと同じ英語です。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   const nm = new Set(KEYS.flatMap(k => DROP[k].filter(r => !/ふつう|仲間/.test(r[1])).map(r => r[1]))).size;
   return { urls: [`${ORIGIN}/${rel}`], count: nm + nNM, plans: nNM, tile: tile(`${BASE}${rel}`, 'サルベージの進め方と装備', nm + nNM, '遺', 'ex') };
 }

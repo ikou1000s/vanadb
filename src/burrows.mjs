@@ -2,7 +2,7 @@
 // 元：公式の告知（公式フォーラム 27456＝2012/9/25・29149＝12/13・30160＝2013/1/29・31309＝3/27・38752＝12/11・40961／44841／47554＝キャンペーン3回・41306＝干物の数・50941＝2016/7/5）と、公式のコンテンツガイド（burrows）。
 //     用語辞典 27278・27313・27393・27307・27628・27643・27366・27367・31213と、プログラム1つずつの記事（27868〜27899・27409・27410・27438〜27448）。照合は FFXIclopedia の Category:Meeble Burrows・Grimoires・NM（Goldwing・Surtr・Dreyruk・Samursk・Izyx）・魔道紙・交換する装備の記事。BG Wiki は使っていない。
 //     装備の性能は gear/meeble.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 const SO = 'ソロムグ原野', BA = 'バタリア丘陵', L5 = ['初級', '中級', '上級', '準特級', '特級'];
 // プログラム1〜4：[級, 番号, 達成項目1, 2, 3, 付く支援, やる事のこつ]
@@ -190,6 +190,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/meeble.html', 'ミーブル・バローズの装備一覧')}${a('currency.html', '戦績とポイント')}${a('titles.html', '称号')}${a('contents.html#meeble', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${fo(27456, '2012年9月')}・${fo(29149, '12月')}・${fo(30160, '2013年1月')}・${fo(31309, '3月')}・${fo(38752, '12月')}・${fo(50941, '2016年7月')}・${fo(47554, 'キャンペーン')}・${fo(41306, '干物の数')}）と、公式のコンテンツガイドが元です。そのほかはFF11用語辞典（${wi(27278, 'ミーブル・バローズ')}・${wi(27313, 'プログラム')}・${wi(27393, '活動値')}・${wi(27643, 'ワームの干物')}・${wi(27628, '魔道紙')}と、プログラム1つずつの記事）が元で、FFXIclopedia（${fx('Category:Meeble_Burrows', 'Meeble Burrows')}・${fx('Grimoires', 'Grimoires')}・${fx('Goldwing', 'Goldwing')}・${fx('Surtr', 'Surtr')}・${fx('Dreyruk', 'Dreyruk')}・${fx('Samursk', 'Samursk')}・${fx('Izyx', 'Izyx')}など。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。バタリア丘陵の入口は、英語の資料では I-8 ですが、公式の告知に合わせて J-8 にしました。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: PG[SO].length + PG[BA].length, tile: tile(`${BASE}${rel}`, 'ミーブル・バローズの進め方', 10, 'ボス', 'ex') };
 }

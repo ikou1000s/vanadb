@@ -2,7 +2,7 @@
 // 元：公式フォーラムのバージョンアップ情報（22097＝2012/3/27（「レギオンについて」の投稿を含む）・23294＝5/16・24154＝6/14・25811＝7/24・29149＝12/13・31309＝2013/3/27・32908＝4/30・36334＝8/6・46069＝2015/2/19・48563＝9/16・50255＝2016/4/5・51153＝8/3・52094＝2017/2/10・55750＝2019/8/6・55898＝9/10）、公式の記念サイトの年表（2012年）。
 //     用語辞典 26238・26696〜26701・26401・26506・27086・27087・26685・26690・27140〜27144・アブダルスの栞・アブダルスコア・ツボチャージ・免罪符と、装備・技の記事。照合は FFXIclopedia の Legion・Hall of An/Ki/Im/Muru/Mul・Saarlan・Mayuyu・敵の記事。BG Wiki は使っていない。
 //     装備の性能は gear/legion.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // 4つの間：[名前, 節の名前, 英語名, 印の字, 称号, 陣[[敵, 系統のページ, その敵だけの装備]], どの敵からも出る装備, 免罪符の頭, 免罪符の両足, 軍団戦績で開く装備[[名前, 点]]]
 const HALL = [
@@ -220,6 +220,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/legion.html', 'レギオンの装備一覧')}${a('abjuration.html', '免罪装備')}${a('ambuscade.html', 'アンバスケード')}${a('contents.html#legion', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式フォーラムのバージョンアップ情報（${[[22097, '2012年3月'], [23294, '5月'], [24154, '6月'], [25811, '7月'], [29149, '12月'], [31309, '2013年3月'], [32908, '4月'], [36334, '8月'], [46069, '2015年2月'], [48563, '9月'], [50255, '2016年4月'], [51153, '8月'], [52094, '2017年2月'], [55750, '2019年8月'], [55898, '9月']].map(x => fo(...x)).join('・')}）が元です。そのほかはFF11用語辞典（${[[26238, 'レギオン'], [26696, '天の間'], [26697, '地の間'], [26698, '風の間'], [26699, '雲の間'], [26701, '天衡の間'], [26700, '軍団戦績'], [26401, 'アブダルスの模型-レギオン'], [26506, 'レギオン大典の一部'], [26685, 'レギオン勲章'], [26690, 'レギオン凱旋証'], [35252, 'ツボチャージ']].map(x => wi(...x)).join('・')}と、装備・技の記事）が元で、FFXIclopedia（${[['Category:Legion', 'Legion'], ['Hall_of_An', 'Hall of An'], ['Hall_of_Ki', 'Hall of Ki'], ['Hall_of_Im', 'Hall of Im'], ['Hall_of_Muru', 'Hall of Muru'], ['Hall_of_Mul', 'Hall of Mul'], ['Saarlan', 'Saarlan'], ['Mayuyu', 'Mayuyu']].map(x => fx(...x)).join('・')}と、敵・品の記事。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: HALL.length + 1, tile: tile(`${BASE}${rel}`, 'レギオンの進め方', 5, '軍', 'ex') };
 }

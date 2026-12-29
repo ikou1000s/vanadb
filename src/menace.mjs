@@ -2,7 +2,7 @@
 // 元：公式の告知（公式フォーラム 32926＝コンテンツの説明・33142＝地上のNMの時間・33331＝ボスの部屋の開き方・40058＝2014/2/18・46530＝2015/3/26・48563＝2015/9/16・58217＝2021/6/10、公式サイト news22203＝2013/5/9）、
 //     用語辞典 28708・28856・28820・28890〜28893・31199・31209・31211・31212・28849・28848・28859・28858・28841・28842・28834・30105・28906〜28908・31191〜31193。照合は FFXIclopedia「Category:Delve」「Mweya Plasm Corpuscles」「Delve Rewards」「Anomaly Expert」「Yantric planchette」と6体のボス。BG Wiki は使っていない。
 //     装備の一覧と性能は gear/menace.html、強化で付く値は augment.html#air、レリック装束の打ち直しは relic-reforge.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { REL, SLOT } from './reforge.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs'; import { REL, SLOT } from './reforge.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // エリア：[名前, 番号, 色, Veil, Veilの近く, 紋章, ボス, 種族, 称号, だいじなもの, 素材, NM5体（欠片I〜V）[名前, 種族, 「???」の座標]]。前の3つ＝地下空洞、後ろの3つ＝閉ざされた領域
 const AREA = [
@@ -126,6 +126,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/menace.html', 'メナスインスペクターの装備一覧')}${a('augment.html#air', 'エアリキッドで付く性能')}${a('relic-reforge.html', 'レリック装束を+2・+3にする素材')}${a('vagary.html', 'ベガリーインスペクターの進め方')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${fo(32926, 'コンテンツの説明')}・${ext('http://www.playonline.com/ff11/polnews/news22203.shtml', '2013年5月')}・${fo(33142, '地上のNMの時間')}・${fo(33331, 'ボスの部屋の開き方')}・${fo(40058, '2014年2月')}・${fo(46530, '2015年3月')}・${fo(48563, '9月')}・${fo(58217, '2021年6月')}）と、${ext('https://www.playonline.com/ff11/contguide/detail/delve.html', '公式のコンテンツガイド')}が元です。そのほかはFF11用語辞典（${wi(28708, 'メナスインスペクター')}・${wi(28890, '地下空洞')}・${wi(31199, '閉ざされた領域')}・${wi(28849, 'ウィジャボード')}・${wi(28856, 'メナスプラズム')}・${wi(28820, 'エアリキッド')}・${wi(28859, 'Anomaly Expert')}など）が元で、FFXIclopedia（${fx('Category:Delve', 'Delve')}・${fx('Mweya_Plasm_Corpuscles', 'Mweya Plasm')}・${fx('Delve_Rewards', 'Delve Rewards')}・${fx('Anomaly_Expert', 'Anomaly Expert')}など。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。公式のコンテンツの説明は、地下空洞だけの時の物です。閉ざされた領域の人数・レベル・時間も同じ事は、用語辞典で確かめました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: AREA.length, tile: tile(`${BASE}${rel}`, 'メナスインスペクターの進め方', AREA.length, 'エリア', 'ex') };
 }

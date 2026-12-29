@@ -2,7 +2,7 @@
 // 元：公式の告知（公式フォーラム 44089＝2014/9/9・44591＝10/7・45361＝12/10・46069＝2015/2/19・46530＝3/26・47480＝6/25・48563＝9/16・52834＝2017/7/5）、公式のコンテンツガイド、
 //     用語辞典 31752・31904〜31909・31470・32664・31874・31814・31816・31819・31826・31828・31830・31832・31785・11612・32525・35285、ファミ通.com 2014/11/26（ヴァナ・ディール通信.com）。照合は FFXIclopedia の箱6つ・装備14品・Makel-Pakel・Detrovio・Mecistopins Mantle。BG Wiki は使っていない。
 //     装備の一覧と性能は gear/incursion.html、マントに付く値は augment.html#jse に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // NM：[名前, 日本語名, ジョブ, SPアビリティ, だいじなもの, 大箱, 固有の装備, マントのジョブ, 魔法, シルダス洞窟の地図でいう場所]
 const NM = [
@@ -105,6 +105,6 @@ ${dl('時期', '変わった所', [
 <ul><li>小さい「○○の箱」は、持っていれば、今も使えます${EN}。「ヴェルクの箱」は、ゴブリンの不思議箱のアドゥリンダイヤルで出ることもあります。</li><li>「インカージョンキャンペーン」のあいだは、敵を倒した時の箱が1つ増えます。このごろでは、2026年6月と7月にありました${JI}。</li></ul>
 <p class="same">${a('gear/incursion.html', 'インカージョンの装備一覧')}${a('augment.html#jse', 'ジョブマントに付く性能')}${a('menace.html', 'メナスインスペクターの進め方')}${a('skirmish.html', 'スカームの進め方')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${fo(44089, '2014年9月')}・${fo(44591, '10月')}・${fo(45361, '12月')}・${fo(46069, '2015年2月')}・${fo(46530, '3月')}・${fo(47480, '6月')}・${fo(48563, '9月')}・${fo(52834, '2017年7月')}）と、${ext('https://www.playonline.com/ff11/contguide/detail/incursion.html', '公式のコンテンツガイド')}が元です。そのほかはFF11用語辞典（${wi(31752, 'インカージョン')}・${wi(31470, 'Gramk-Droog')}・${wi(31905, 'Ymmr-Ulvid')}・${wi(31907, 'Ignor-Mnt')}・${wi(31906, 'Durs-Vike')}・${wi(31908, 'Tryl-Wuj')}・${wi(31909, 'Liij-Vok')}・${wi(11612, 'ジョブマント')}など）と${ext('https://www.famitsu.com/news/201411/26066387.html', 'ファミ通.com')}が元で、FFXIclopedia（${fx("Gramk-Droog's_Grand_Coffer", '大箱')}・${fx('Makel-Pakel', 'Makel-Pakel')}・${fx('Detrovio', 'Detrovio')}など。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。入口の名前は、公式の中でも「Weatherd Canvas」「Weathered Canvas」の2通り、ワープ装置は「Rusted Transmitter」「Ruseted Transmitter」の2通りの書き方があります。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: NM.length, tile: tile(`${BASE}${rel}`, 'インカージョンの進め方', NM.length, 'NM', 'ex') };
 }

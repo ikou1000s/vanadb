@@ -2,7 +2,7 @@
 // 元：公式の告知（公式フォーラム 31418＝コンテンツの説明・36823＝2013/8/20・38098＝2013/11/5・40058＝2014/2/18・42611＝2014/6/17・43134＝2014/7/8・43705＝2014/8/12・43760＝ユデイモンの部品・44591＝2014/10/7・46069＝2015/2/19・46530＝2015/3/26・47480＝2015/6/25・57007＝2020/7/8・64013＝2026/4/6・33629＝出やすさの返事、公式サイト news22216＝2013/5/11）、
 //     用語辞典 28296・29584・29585・29581・30923（スカーム）、31667・31737・31736・32676（アルビオン・スカーム）、28614・28293・28294・31733・28589（部品）、28678・30951・29437・30649・32675・29389・30671・28952・29547・32807・28644。照合は FFXIclopedia「Category:Skirmish」「Category:Alluvion Skirmish」「Oston」「Lola」「Lorissa」「Ornery Dhole」と各エリア・武器の記事。BG Wiki は使っていない。
 //     装備の一覧と性能は gear/skirmish.html、霊石で付く値は augment.html#divainy・#alluvion に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 const NO = ['I', 'II', 'III', 'IV', 'V'];
 // スカーム：[入口のエリア, 番号, 座標, 中のエリア, 番号, 頭の部品, だいじなもの, コンテンツレベル, 装備, 称号]
@@ -200,6 +200,6 @@ ${dl('時期', '変わった所（公式の告知が元）', [
   ])}
 <p class="same">${a('gear/skirmish.html', 'スカームの装備一覧')}${a('augment.html#divainy', '霊石で付く性能')}${a('augment.html#alluvion', 'アルビオンの石で付く性能')}${a('menace.html', 'メナスインスペクターの進め方')}${a('vagary.html', 'ベガリーインスペクターの進め方')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${fo(31418, 'スカームの説明')}・${ext('http://www.playonline.com/ff11/polnews/news22216.shtml', '2013年5月')}・${fo(36823, '8月')}・${fo(38098, '11月')}・${fo(40058, '2014年2月')}・${fo(42611, '6月')}・${fo(43705, '8月')}・${fo(43760, 'ユデイモンの部品')}・${fo(44591, '10月')}・${fo(46069, '2015年2月')}・${fo(46530, '3月')}・${fo(47480, '6月')}・${fo(57007, '2020年7月')}・${fo(64013, '2026年4月')}・${fo(33629, '出やすさと石の効果')}）と、公式のコンテンツガイド（${ext('https://www.playonline.com/ff11/contguide/detail/skirmishes.html', 'スカーム')}・${ext('https://www.playonline.com/ff11/contguide/detail/alluvion.html', 'アルビオン・スカーム')}）が元です。そのほかはFF11用語辞典（${wi(28296, 'スカーム')}・${wi(29584, 'ララ水道')}・${wi(29585, 'シルダス洞窟')}・${wi(29581, 'ヨルシア森林')}・${wi(30923, 'ラ・カザナル宮外郭')}・${wi(28614, '部品')}・${wi(30951, '霊石')}・${wi(31667, 'アルビオン・スカーム')}・${wi(32676, 'アルビオンのヨルシア森林')}など）が元で、FFXIclopedia（${fx('Category:Skirmish', 'Skirmish')}・${fx('Category:Alluvion_Skirmish', 'Alluvion Skirmish')}・${fx('Oston', 'Oston')}・${fx('Lola', 'Lola')}・${fx('Lorissa', 'Lorissa')}など。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: AREA.length, tile: tile(`${BASE}${rel}`, 'スカームの進め方', AREA.length, 'エリア', 'ex') };
 }

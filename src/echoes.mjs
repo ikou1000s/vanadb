@@ -2,7 +2,7 @@
 // 元：公式のコンテンツガイド（woe）と、公式の告知（playonline 5570＝2010/6/22・5833＝9/9・6024＝12/7、公式フォーラム 15043＝2011/9/20・18131＝12/15・22097＝2012/3/27・31309＝2013/3/27・38098＝11/5・44089＝2014/9/9・44591＝10/7・46530＝2015/3/26・49064＝11/10・51344＝2016/9/6、キャンペーン 22427＝2025/3 など）。
 //     用語辞典 13678・20519・20681・26544・31865・31866・31982・31988・第1〜第15ウォークの記事・コイン・コイン武器・トリックダイス・リミナルレジデ・古い小袋・古い袋・クポフリートの秘術。照合は FFXIclopedia の Walk of Echoes Battlefields・Veridical Conflux 1〜15・ボスの記事・Weapon Skill Trials。BG Wiki は使っていない。
 //     装備の性能は gear/echoes.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // ウォーク：[番号, サージのコンテンツレベル, ボス[[名前, 数]], ボスの種族, ほかの敵[[名前, 数]], 種族, 装備[[通常, サージ]]]
 const WK = [
@@ -165,6 +165,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/echoes.html', 'ウォークオブエコーズの装備一覧')}${a('gear/magian.html', 'メイジャンの試練の装備一覧')}${a('rema.html#empyrean', 'エンピリアンウェポン')}${a('contents.html#echoes', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、${ext('http://www.playonline.com/ff11/contguide/', '公式のコンテンツガイド')}と、公式の告知（${po(5570, '2010年6月')}・${po(5833, '9月')}・${po(6024, '12月')}・${fo(15043, '2011年9月')}・${fo(18131, '12月')}・${fo(22097, '2012年3月')}・${fo(31309, '2013年3月')}・${fo(38098, '11月')}・${fo(44089, '2014年9月')}・${fo(44591, '10月')}・${fo(46530, '2015年3月')}・${fo(49064, '11月')}・${fo(51344, '2016年9月')}・${ext('http://www.playonline.com/pcd/topics/ff11/detail/22427/detail.html', '2025年3月のキャンペーン')}）が元です。そのほかはFF11用語辞典（${wi(13678, 'ウォークオブエコーズ')}・${wi(20519, 'ウォーク')}・${wi(31865, 'サージウォーク')}・${wi(31866, 'エンダウウォーク')}・${wi(26544, '弱点')}・${wi(21272, 'コイン')}・${wi(23684, 'コイン武器')}・${wi(24852, 'トリックダイス')}・${wi(25829, 'リミナルレジデ')}・${wi(20572, '古い小袋')}・${wi(28943, '古い袋')}・${wi(30062, 'クポフリートの秘術')}と、第1〜第15ウォークの記事）が元で、FFXIclopedia（${fx('Category:Walk_of_Echoes_Battlefields', 'Walk of Echoes Battlefields')}・${fx('Veridical_Conflux_1', 'Veridical Conflux 1〜15')}・${fx('Walk_of_Echoes_Weapon_Skill_Trials', 'Weapon Skill Trials')}と、ボスの記事。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: WK.length, tile: tile(`${BASE}${rel}`, 'ウォークオブエコーズの進め方', 15, 'ボス', 'ex') };
 }

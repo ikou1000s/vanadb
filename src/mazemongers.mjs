@@ -2,7 +2,7 @@
 // 元：公式の告知（playonline.com の verup 3960＝2008/12/18 の特設ページ・4376＝2009/4/9・4741＝7/21・5053＝11/10・5334＝2010/3/23・5570＝6/22・5833＝9/9、公式フォーラム 32908＝2013/4/30・36334＝8/6・39557＝2014/1/21・40058＝2/18・41116＝4/8・43705＝8/12・53241＝2017/10/11）。
 //     用語辞典 16734・16761・16787・16788・16800・16754・22020・16789・16751・16759・16799・16798・17734 と、9つの課 17135・17393・17394・17440・17777・17439・16971・18532・20727。照合は FFXIclopedia の Moblin Maze Mongers・Maze Runes・各課・Chatnachoq・Cave Conservation Points ほか。BG Wiki は使っていない。
 //     装備の性能は gear/maze.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // メイズルーン：[番号, 形（マスの数と形）, 属性, 効き目, 使えるバウチャー, 手に入れ方（数字＝モブリンマーブル・箱＝クリアの宝箱・箱L＝「おとしもの」を置いた時の宝箱・初＝はじめにもらう）]。形・属性・値段は、用語辞典と FFXIclopedia を機械で突き合わせて、全部合った。使えるバウチャーは FFXIclopedia だけ
 const el = [['炎', '火'], ['氷', '氷'], ['風', '風'], ['土', '土'], ['雷', '雷'], ['水', '水'], ['光', '光'], ['闇', '闇']];
@@ -365,6 +365,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/maze.html', 'モブリンズメイズモンガーの装備一覧')}${a('items/maze.html', 'メイズモンガーで使う品の一覧')}${a('contents.html#maze', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${[[3960, '2008年12月'], [4376, '2009年4月'], [4741, '7月'], [5053, '11月'], [5334, '2010年3月'], [5570, '6月'], [5833, '9月']].map(x => po(...x)).join('・')}・${[[32908, '2013年4月'], [36334, '8月'], [39557, '2014年1月'], [40058, '2月'], [41116, '4月'], [43705, '8月'], [53241, '2017年10月']].map(x => fo(...x)).join('・')}）が元です。そのほかはFF11用語辞典（${[[16734, 'モブリンズメイズモンガー'], [16761, 'メイズ'], [16787, 'メイズタビュラ'], [16788, 'メイズバウチャー'], [16800, 'メイズルーン'], [16754, 'モブリンマーブル'], [22020, 'おたからポイント'], [17135, '駆除部1課'], [17393, '2課'], [17394, '3課'], [17440, '納品課'], [17777, '人事部研修課'], [17439, '第2営業部'], [16971, '傭兵課'], [18532, '水産課'], [20727, '警備課調練室']].map(x => wi(...x)).join('・')}ほか）が元で、FFXIclopedia（${[['Category:Moblin_Maze_Mongers', 'Moblin Maze Mongers'], ['Category:Maze_Runes', 'Maze Runes'], ['Chatnachoq', 'Chatnachoq'], ['Cave_Conservation_Points', 'Cave Conservation Points']].map(x => fx(...x)).join('・')}と、課ごとの記事。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: all.length, tile: tile(`${BASE}${rel}`, 'メイズモンガーの進め方', 5, '迷', 'ex') };
 }

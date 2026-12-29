@@ -2,7 +2,7 @@
 // 元：公式の告知（公式フォーラム 47900＝2015/8/5・48563＝9/16・49064＝11/10・54498＝2018年10月のお知らせ・54524＝10/10）、用語辞典 34043・38282・34344・34533・34632・36564・34208・34352〜34354・34672・32576・28926。
 //     照合は FFXIclopedia の Sinister Reign・Malobra・Macabre simulacrum・包9つ・装備37品・盟3つ・Deeds of Heroism・Dial Key ANV・Arena Fireflies。公式のコンテンツガイドに、この項目は無い。BG Wiki は使っていない。
 //     装備の性能は gear/sinister.html、オーグメントの値は augment.html#sr に置き、ここには写さない（一覧に無い烏秋の値だけ書く）。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // 相手：[何戦目, 日本語名, 英語の名前, 武器, 防具, 盟, 包, ディードの累計]
 const FOE = [
@@ -156,6 +156,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/sinister.html', 'シニスターレインの装備一覧')}${a('augment.html#sr', '報酬に付くオーグメント')}${a('vagary.html', 'ベガリーインスペクターの進め方')}${a('trust.html', 'フェイス')}${a('contents.html#sinister', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${fo(47900, '2015年8月')}・${fo(48563, '9月')}・${fo(49064, '11月')}・${fo(54498, '2018年10月のお知らせ')}・${fo(54524, '2018年10月')}）が元です。そのほかはFF11用語辞典（${wi(34043, 'シニスターレイン')}・${wi(38282, 'シニスターレイン/攻略')}・${wi(36564, '包')}・${wi(34632, 'Cirrus')}・${wi(34208, '烏秋')}・${wi(34672, 'リクレームマーク')}など）が元で、FFXIclopedia（${fx('Sinister_Reign', 'Sinister Reign')}・${fx('Malobra', 'Malobra')}・${fx('Decanter:_Ingrid', '包')}・${fx('Deeds_of_Heroism', 'ディード')}など。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。入口の名前は、公式の2018年の告知と用語辞典のシニスターレインの記事では「Infernal Transporser」、だいじなものの説明文と英語の資料では「Infernal Transposer」です。このページは、後の方に合わせました。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: FOE.length, tile: tile(`${BASE}${rel}`, 'シニスターレインの進め方', FOE.length, '組', 'ex') };
 }

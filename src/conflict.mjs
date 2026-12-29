@@ -2,7 +2,7 @@
 // 元：公式の告知（2002/11/26・2003/12/16・2004/4/22・2005/4/21「バリスタの仕様変更・追加について」・2006/2/21「ブレンナーについて」（4/18の追記を含む））、公式フォーラムのバージョンアップ情報（30160＝2013/1/29・40656＝2014/3/18・41813＝5/15・47480＝2015/6/25・49424＝12/10・55024＝2019/2/8・55175＝3/11）。
 //     用語辞典 1751・2274・2280・2277・2269・4860・5925・5927・12454・4313・9859・9858・9861・9857・6390・2739・6305・6790・9705・2535・11005・618・9704・23398・2120 と、だいじなものの記事。照合は FFXIclopedia の Ballista・Brenner・Expeditionary Force ほか。BG Wiki は使っていない。
 //     バリスタライセンスの取り方は subquest.html#ballista にあり、ここには重ねない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // バリスタの試合場：[エリア番号, 名前, 日（ヴァナ・ディールの毎月）, 通常アイテム, 試合, 1〜4月, 5〜8月, 9〜12月]
 const BF = [
@@ -301,6 +301,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${sect('subquest.html', 'ballista', 'バリスタライセンスの取り方')}${a('garrison.html', 'ガリスン')}${a('signet.html', 'シグネット')}${a('titles.html', '称号の一覧')}${a('contents.html#conflict', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${[['comnews/200211261911.html', '2002年11月'], ['comnews/200312162201.html', '2003年12月'], ['comnews/200404226037.html', '2004年4月'], ['update/050421er1gb2.html', '2005年4月'], ['pcd/update/ff11/20060221UrTvo2/detail.html', '2006年2月と4月']].map(x => po(...x)).join('・')}）と、公式フォーラムのバージョンアップ情報（${[[30160, '2013年1月'], [40656, '2014年3月'], [41813, '5月'], [47480, '2015年6月'], [49424, '12月'], [55175, '2019年3月']].map(x => fo(...x)).join('・')}）が元です。そのほかはFF11用語辞典（${[[1751, 'コンフリクト'], [2274, 'バリスタ'], [2269, 'ペトラ'], [4860, 'ルーク'], [9859, 'ゲートブリーチ'], [5925, 'バリスタポイント'], [9705, '交換券'], [12454, 'バリスタポイントランキング'], [2535, 'アブダルスの箱庭-ゲルスバ'], [2280, 'ブレンナー'], [2277, 'フランメンブレンナー'], [11005, 'アブダルスの島-プルゴノルゴ'], [618, '遠征軍']].map(x => wi(...x)).join('・')}ほか）が元で、FFXIclopedia（${[['Ballista', 'Ballista'], ['Brenner', 'Brenner'], ['Diorama_Abdhaljs-Ghelsba', 'Diorama Abdhaljs-Ghelsba'], ['Expeditionary_Force', 'Expeditionary Force']].map(x => fx(...x)).join('・')}ほか。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、できるだけ、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: DEST.length, tile: tile(`${BASE}${rel}`, 'コンフリクトと遠征軍の進め方', 5, '旗', 'ex') };
 }

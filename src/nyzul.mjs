@@ -1,7 +1,7 @@
 // ナイズル島踏査指令・ナイズル島未開領域踏査指令 → nyzul.html（2026-12-28・Addness fc1958b6）
 // 元：公式の告知（PlayOnline 2007/3/8・2007/8/28、公式フォーラム 20743＝2012/2・22097＝2012/3・29149＝2012/12・38752＝2013/12・43134＝2014/7・46974＝2015/5）、用語辞典 11114・26165・11734・8518・15862・11195・11196・12390・12391・12392・26430・32586・32033・26209〜26211・26226・26232。照合は FFXIclopedia「Nyzul Isle Investigation」「Nyzul Isle Uncharted Area Survey」ほか。
 //     BG Wiki は使っていない。割れた所・片方だけの所は、その場所に書く。装備の性能は gear/nyzul.html・gear/nyzul2.html、入る手続きは mission/assault.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { NY2 } from './contentnm.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs'; import { NY2 } from './contentnm.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元');
 // トークン（用語辞典 11734 の式。FFXIclopedia の表の数と全部一致）。cost＝始めるブロックの消費、base＝1ブロックの基本値、MEN＝1人あたりの割合（分子・分母）
 const STARTS = Array.from({ length: 20 }, (_, i) => i * 5 + 1), cost = b => (b === 1 ? 0 : b <= 50 ? b * 10 + 440 : (b - 1) * 20), base = b => Math.floor((b - 1) / 5) * 10 + 200;
@@ -215,6 +215,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('contents.html#nyzul', 'バトルコンテンツの入口のナイズル島')}${a('mission/assault.html', 'アサルト作戦の一覧')}${a('gear/nyzul.html', '踏査指令の装備一覧')}${a('gear/nyzul2.html', '未開領域の装備一覧')}${a('rema.html#mythic', 'ミシックウェポンの作り方')}${a('maps/77.html', 'ナイズル島のNM')}</p>
 <p class="note">未開領域の条件と決まり、天文盤の数、ランプの秒数、人数は、公式の告知（${ext('http://www.playonline.com/pcd/update/ff11/20070308WcNCn1/detail.html', '2007年3月')}・${fo(20743, '2012年2月')}・${fo(22097, '3月')}・${fo(29149, '12月')}・${fo(38752, '2013年12月')}・${fo(46974, '2015年5月')}）が元です。そのほかはFF11用語辞典（${ext('https://wiki.ffo.jp/html/11114.html', '踏査指令')}・${ext('https://wiki.ffo.jp/html/26165.html', '未開領域')}・${ext('https://wiki.ffo.jp/html/11734.html', 'トークン')}・${ext('https://wiki.ffo.jp/html/8518.html', 'ヘッド')}）が元で、FFXIclopedia（${ext('https://ffxiclopedia.fandom.com/wiki/Nyzul_Isle_Investigation', '踏査指令')}・${ext('https://ffxiclopedia.fandom.com/wiki/Nyzul_Isle_Uncharted_Area_Survey', '未開領域')}。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: VIGIL.length + BOSS.length * 3 + nNew, heads: h1.length + h2.length, tile: tile(`${BASE}${rel}`, 'ナイズル島の進め方と装備', VIGIL.length + BOSS.length * 3 + nNew, '層', 'ex') };
 }

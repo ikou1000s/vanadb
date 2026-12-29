@@ -1,7 +1,7 @@
 // ドメインベージョン（2019年12月に作り直した後の仕様）→ domain.html（2026-12-28・Addness fc1958b6）
 // 元：公式フォーラムのバージョンアップ情報 56242（2019/12）・56574（2020/3）・59578（2022/6）・59692（2022/7）、用語辞典 34044・37819・34574・34575・23272・37923・34596・34535・37893・37957・8319。照合は FFXIclopedia「Domain Invasion」と NM 4体の記事。
 //     BG Wiki は使っていない。割れた所・片方だけの所は、その場所に書く。装備の性能の一覧は gear/domain.html、ギアスフェットは geas.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元');
 // 回る順：[エリア番号, エリア, 受付のNPC, 場所, NM, 手下, NMの場所, 称号の番号, 称号, 討伐数で交換できる神符]
 const Z = [[288, 'エスカ-ジ・タ', 'Affi', 'F-10', 'Azi Dahaka', 'ドラゴン族（ダハク）', 'H-8', 949, 'アジダハーカ　アナイアレーター', 'リジェネ+'],
@@ -151,6 +151,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('contents.html#domain', 'バトルコンテンツの入口のドメインベージョン')}${a('gear/domain.html', 'ドメインベージョンの装備一覧')}${a('geas.html', 'ギアスフェットNMの一覧')}${a('abjuration.html', '免罪符の一覧')}${a('daily.html', '日課・週課のまとめ')}${a('trust.html', 'フェイスの一覧')}</p>
 <p class="note">ポイントの数・倍率・上限と、スパイクフレイルの割合は、公式の告知（<a href="https://forum.square-enix.com/ffxi/threads/56242" rel="noopener" target="_blank">2019年12月</a>・<a href="https://forum.square-enix.com/ffxi/threads/56574" rel="noopener" target="_blank">2020年3月</a>・<a href="https://forum.square-enix.com/ffxi/threads/59578" rel="noopener" target="_blank">2022年6月</a>・<a href="https://forum.square-enix.com/ffxi/threads/59692" rel="noopener" target="_blank">7月</a>）が元です。そのほかは<a href="https://wiki.ffo.jp/html/34044.html" rel="noopener" target="_blank">FF11用語辞典（ドメインベージョン）</a>が元で、<a href="https://ffxiclopedia.fandom.com/wiki/Domain_Invasion" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: total, tile: tile(`${BASE}${rel}`, 'ドメインベージョン', total, '竜', 'ex') };
 }

@@ -2,7 +2,7 @@
 // 元：公式の告知（2007/9/11「パンクラティオン」）、公式フォーラムのバージョンアップ情報（43134＝2014/7/8 の「確認されている不具合」）。
 //     用語辞典 13119・13118・13115・13126・13125・13136・13137・13156・13154・13113・13114・13116・13117・13120〜13123・10953・11503。照合は FFXIclopedia の Pankration・The Colosseum・Zandjarl・Jetton・Pankration/Pit Monsters・Pankration/Command Platform・Feral Skills Guide by Shoya・Islington's Pankration Guide ほか。BG Wiki は使っていない。
 //     獣性の名前は、用語辞典にある物（STR+25・ジョブ特性・HPmax+15%・物理攻撃力+15% など）のほかは、日本語の名前を確かめられていないので、中身を日本語で説明している。伝声管の9つの指示も同じ。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // ジェトンへの両替：[貨幣, 個]
 const COIN = [['アトルガン青銅貨', 1], ['アトルガン白銀貨', 10], ['アトルガン霊銀貨', 30], ['アトルガン黄金貨', 200]];
@@ -192,6 +192,6 @@ ${dl('時期', '変わった所', [
 <p class="same">${sect('znm.html', 'flow', '花鳥風月の進め方')}${a('mob/index.html', 'モンスターの系統')}${a('mogmonster.html', 'モンスター飼育')}${a('contents.html#pankration', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${ext('http://www.playonline.com/pcd/update/ff11/20070911XIJCq1/detail.html', '2007年9月')}）と、公式フォーラムのバージョンアップ情報（${ext('https://forum.square-enix.com/ffxi/threads/43134', '2014年7月')}）が元です。そのほかはFF11用語辞典（${[[13119, 'パンクラティオン'], [13115, 'ジェトン'], [13154, '封獣'], [13118, '封獣板'], [13126, '魔獣鏡'], [13125, '公式魔獣鏡'], [13136, '獣性'], [13137, 'FP'], [13156, '魔獣'], [13113, '獣写器'], [10953, 'コロセウム'], [11503, '闘獣場']].map(x => wi(...x)).join('・')}ほか）が元で、FFXIclopedia（${[['Category:Pankration', 'Pankration'], ['The_Colosseum', 'The Colosseum'], ['Pankration/Pit_Monsters', 'Pit Monsters'], ['Pankration/Command_Platform', 'Command Platform'], ['Feral_Skills_Guide_by_Shoya', 'Feral Skills Guide'], ['Jetton', 'Jetton'], ['Zandjarl', 'Zandjarl']].map(x => fx(...x)).join('・')}ほか。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、できるだけ、その場所に書いています。ゲームの中では確かめていません。</p>
 </main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: FP.length, tile: tile(`${BASE}${rel}`, 'パンクラティオンの進め方', 4, '獣', 'ex') };
 }

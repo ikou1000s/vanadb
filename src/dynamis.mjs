@@ -2,7 +2,7 @@
 // 元：公式の告知（PlayOnline 3656＝2008/9/9、公式フォーラム 7257＝2011/5/10・11230＝2011/7/12・15043＝2011/9/20・18131＝2011/12/15・40058＝2014/2/18・49424＝2015/12/10）、
 //     用語辞典 265・3024・36800・26543・5993〜5995・3028・3641・3634・3025・3635・3653・3027・3640・3636・23841・23845・2064・25012・38301・15372・15057・24966〜24996・24998〜25003・25159・25176・25113・26127・26227・3471・24045・25819〜25823・25900・4901・4114・5158・25217〜25219・25241・25242・25174・25309〜25312・24041〜24046・24075・25414・25587・25220。
 //     照合は FFXIclopedia「Dynamis」と10エリア・ボス・Trail Markings などの記事。BG Wiki は使っていない。割れた所・片方だけの所は、その場所に書く。装備の性能は gear/dynamis.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // エリア：[鍵, 名前, 地図の番号, 入口の地図の番号, 入口のエリア, 入口の座標, だいじなもの, 延びる石像（10分の4か3か所, 長い方の所, 長い方の分）]
 // 石像の座標で「・」の付く物は、前が用語辞典、後ろが英語の資料
@@ -200,6 +200,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/dynamis.html', 'デュナミスの装備の一覧')}${a('divergence.html', 'デュナミス～ダイバージェンス～')}${a('jobsets.html#relic', 'レリック装束の一覧')}${a('rema.html#relic', 'レリックウェポン')}${a('relic-reforge.html', 'レリック装束の打ち直し')}${a('currency.html', '旧貨幣')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${ext('http://www.playonline.com/pcd/verup/ff11/detail/3656/detail.html', '2008年9月')}・${fo(7257, '2011年5月')}・${fo(11230, '7月')}・${fo(15043, '9月')}・${fo(18131, '12月')}・${fo(40058, '2014年2月')}・${fo(46975, '2015年5月')}・${fo(49424, '2015年12月')}）と、${ext('https://www.playonline.com/ff11/contguide/detail/dynamis.html', '公式のコンテンツガイド')}が元です。そのほかはFF11用語辞典（${wi(265, 'デュナミス')}・${wi(3024, '新裏')}・${wi(26543, '弱点')}・${wi(36800, '歴史')}・${wi(23845, '千魔図譜')}・${wi(25012, '千魔図譜II')}・${wi(15057, '証NM')}・${wi(15372, '欠片NM')}と、エリア・ボス・品のページ）が元で、FFXIclopedia（${fx('Category:Dynamis', 'Dynamis')}と、エリア・ボスのページ。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: AREA.length, tile: tile(`${BASE}${rel}`, 'デュナミスの進め方', AREA.length, '裏', 'ex') };
 }

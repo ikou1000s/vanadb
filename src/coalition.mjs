@@ -3,7 +3,7 @@
 //     用語辞典 28108（ワークスコール）・28576（コールチケット）・30110（実績報酬）・28647（ワークスランク）・28367（コアリション投票）・27994〜27999（6つのワークス）・28648〜28651・28655・28662〜28668・28676（依頼の種類ごと）・30103・30104・28117・28118・29616・31452・30036。
 //     照合は FFXIclopedia の Coalition Assignments・Imprimaturs・Reja Ygridhi・Ergon Locus・Lost Article・Life on the Frontier と、6つの Coalition の記事。BG Wiki は使っていない。
 //     報酬は 2015/9/16 の公式の数字。英語の資料の報酬は、その前の数字のままなので使っていない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 const RANK = ['ルーキー', 'スタッフ', 'パートナー', 'アドバイザー', 'アーティスト', 'チーフ', 'マイスター', 'レジェンド'];
 const Z = { 258: 'ララ水道', 260: 'ヤッセの狩り場', 261: 'ケイザック古戦場', 262: 'エヌティエル水林', 263: 'ヨルシア森林', 265: 'モリマー台地', 266: 'マリアミ渓谷', 267: 'カミール山麓', 268: 'シィの門', 269: 'モーの門', 270: 'シルダス洞窟', 272: 'ドーの門', 273: 'ウォーの門', 274: 'ラ・カザナル宮外郭', 276: 'ラ・カザナル宮内郭' };
@@ -203,6 +203,6 @@ ${g(['時期', '変わった所'], [
 <p class="same">${a('reives.html', 'レイヴの進め方')}${sect('currency.html', 'bayld', '同盟戦績（ベヤルド）')}${sect('fame.html', 'area', '名声')}${a('gear/coalition.html', 'ワークスの装備')}${a('contents.html#coalition', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式フォーラムのバージョンアップ情報（${[[31419, '2013年3月'], [35227, '2013年7月'], [39557, '2014年1月'], [41813, '2014年5月'], [43705, '2014年8月'], [48563, '2015年9月'], [63273, '2025年9月'], [63399, '2025年10月']].map(([i, t]) => ext(`https://forum.square-enix.com/ffxi/threads/${i}`, t)).join('・')}ほか）と、公式サイトのコンテンツガイドが元です。そのほかはFF11用語辞典（${[[28108, 'ワークスコール'], [28576, 'コールチケット'], [30110, '実績報酬'], [28647, 'ワークスランク'], [28367, 'コアリション投票'], [27995, 'パイオニア'], [27996, 'ピースキーパー'], [27998, 'クーリエ'], [27994, 'スカウト'], [27999, 'インベンター'], [27997, 'マッマーズ'], [28663, '地脈調査'], [28668, '開拓応援']].map(x => wi(...x)).join('・')}ほか）が元で、FFXIclopedia（${[['Category:Coalition_Assignments', 'Coalition Assignments'], ['Imprimaturs', 'Imprimaturs'], ['Reja_Ygridhi', 'Reja Ygridhi'], ['Ergon_Locus', 'Ergon Locus'], ['Lost_Article', 'Lost Article']].map(x => fx(...x)).join('・')}ほか。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、できるだけ、その場所に書いています。ゲームの中では確かめていません。</p>
 </main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: all.length, tile: tile(`${BASE}${rel}`, 'ワークスコールの進め方', all.length, '業', 'ex') };
 }

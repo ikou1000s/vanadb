@@ -1,7 +1,7 @@
 // オデシーの進め方（シェオル A・B・C と シェオル ジェール）→ odyssey-guide.html（2026-12-28・Addness fc1958b6）
 // 元：公式フォーラムの更新情報（56574＝2020/3・57007＝2020/7・57244＝2020/9・57420＝2020/11・57649＝2021/1・57656＝2021/1もぎたて・57787＝2021/2・57920＝2021/3・58128＝2021/5・58166＝2021/5/17・59057＝2022/1・60224＝2022/12・60260＝2022/12/19）、用語辞典 37953・37954・37992・38043・38137・37946・38136・38090・38319・28881・37950。照合は FFXIclopedia「Odyssey」と、品・だいじなもの・更新情報の記事。
 //     BG Wiki は使っていない。割れた所・片方だけの所は、その場所に書く。装備とNMの記録で買える品は odyssey.html、オーグメントの値は augment.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // 層：[敵のレベル（2つの資料で一致）, NMを呼ぶ品のはじめの数（用語辞典）]
 const FLOOR = {
@@ -223,6 +223,6 @@ ${dl('時期', '変わった所', [
 <p class="same">${a('odyssey.html', 'オデシーの装備の一覧')}${a('contents.html#odyssey', 'バトルコンテンツの入口のオデシー')}${a('wanted.html', 'ウォンテッド')}${a('augment.html#odyssey', 'オデシーの装備のオーグメント')}</p>
 <p class="note">「公式」と書いた所は、公式フォーラムの更新情報（${fo(56574, '2020年3月')}・${fo(57007, '7月')}・${fo(57244, '9月')}・${fo(57420, '11月')}・${fo(57649, '2021年1月')}・${fo(57787, '2月')}・${fo(57920, '3月')}・${fo(58128, '5月10日')}・${fo(58166, '5月17日')}・${fo(59057, '2022年1月')}・${fo(60224, '12月12日')}・${fo(60260, '12月19日')}）と、${fo(57656, '2021年1月のもぎたてヴァナ・ディール')}が元です。そのほかはFF11用語辞典（${wi(37953, 'オデシー')}・${wi(37954, 'シェオル A')}・${wi(37992, 'シェオル B')}・${wi(38043, 'シェオル C')}・${wi(38137, 'シェオル ジェール')}・${wi(38136, 'モグパケットII')}・${wi(38090, 'モグセグメント')}・${wi(38319, 'モグアンプ')}・${wi(28881, 'リエンフォースポイント')}・${wi(37950, '色褪せた鱗')}）が元で、FFXIclopedia（${fx('Category:Odyssey', 'オデシー')}と、品や更新情報のページ。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。英語の資料の本体は2021年7月で止まっていて、シェオル ジェールの記事がありません。ゲームの中では確かめていません。</p></main>` + foot;
   zn('ウォークオブエコーズ〔Ｐ１〕');
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: all.length, bosses: GAOL.flat().length, tile: tile(`${BASE}${rel}`, 'オデシーの進め方', all.length + GAOL.flat().length, '旅', 'ex') };
 }

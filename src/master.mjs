@@ -2,7 +2,7 @@
 // 元：公式フォーラムのバージョンアップ情報（50528＝2016/5/10・50759＝6/7・50941＝7/5・51344＝9/6・51488＝10/11・52094＝2017/2/10・54298＝2018/8/7・54524＝10/10・61096＝2023/9/11・61168＝10/10・61488＝2024/2/13・61682＝5/13。2016年5月〜2026年12月の全部を見た）、放送のまとめ（50626・51038・51369・61269・61723）、公式の記念サイトの年表。
 //     用語辞典 35563・35620・35705・35745・37388・39162・39239・39268・35252・12772 と、技・エリアの記事。照合は FFXIclopedia の報酬・入る品・Emporox・更新情報の記事（戦いそのものの記事は無い）。BG Wiki は使っていない。
 //     装備の性能は gear/master.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // 戦い：[名前, 節の名前, 追加, 入る物, だいじなものか, ツボチャージ, 入口のエリア[番号, 名前, 地図のページがあるか], 調べる所, 人数, 報酬, 称号, 戦うエリア[番号, 名前]]
 const MT = [
@@ -173,6 +173,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/master.html', 'マスタートライアルの装備一覧')}${a('hightier.html', '上位バトルフィールド')}${a('masterlevel.html', 'マスターレベル')}${a('contents.html#master', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式フォーラムのバージョンアップ情報（${fo(50528, '2016年5月')}・${fo(50759, '6月')}・${fo(50941, '7月')}・${fo(51344, '9月')}・${fo(51488, '10月')}・${fo(52094, '2017年2月')}・${fo(54298, '2018年8月')}・${fo(54524, '10月')}・${fo(55359, '2019年5月')}・${fo(61096, '2023年9月')}・${fo(61168, '10月')}・${fo(61488, '2024年2月')}・${fo(61682, '5月')}）と、放送のまとめ（${fo(50626, '第26回')}・${fo(51038, '第27回')}・${fo(51369, '第28回')}・${fo(61269, '第67回')}・${fo(61723, '第68回')}）、公式の記念サイトの年表（${ext('https://we-are-vanadiel.finalfantasyxi.com/history/?lang=ja&amp;year=2018', '2018年')}・${ext('https://we-are-vanadiel.finalfantasyxi.com/history/?lang=ja&amp;year=2023', '2023年')}・${ext('https://we-are-vanadiel.finalfantasyxi.com/history/?lang=ja&amp;year=2024', '2024年')}）が元です。そのほかはFF11用語辞典（${wi(35563, 'マスタートライアル')}・${wi(35252, 'ツボチャージ')}・${wi(35620, '白と黒')}・${wi(35705, '暗晦の王')}・${wi(35745, '魔障の徒')}・${wi(37388, '宮司からの招待状')}・${wi(39162, '水晶の楽園')}・${wi(39239, '盟約の剣')}・${wi(39268, '天帝の翼')}・${wi(12772, 'フェイス')}と、技・エリアの記事）が元で、FFXIclopedia（${fx('Emporox', 'Emporox')}・${fx('Wing_of_War_(key_item)', 'Wing of War')}と、報酬の武器・技・エリアの記事。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: MT.length, tile: tile(`${BASE}${rel}`, 'マスタートライアルの進め方', 7, '極', 'ex') };
 }

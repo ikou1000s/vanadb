@@ -2,7 +2,7 @@
 // 元：公式の告知（公式フォーラム 31419＝コロナイズの説明・31309＝2013/3/27・32908＝4/30・33939＝評価の変え方・35227＝7/9・36334＝8/6・38098＝11/5・38752＝12/11・39557＝2014/1/21・40058＝2/18・40656＝3/18・41813＝5/15・42611＝6/17・43134＝7/8・44089＝9/9・46069＝2015/2/19・48563＝9/16・57007＝2020/7/8・63273＝2025/9/10・63903＝2026/3/10）と、公式のコンテンツガイド（reives）。
 //     用語辞典 28043・28105〜28107・28646・31286・28111・28144・30518・30950・30110・31748・27169・28368・28679・28680・29020・29021・29671。照合は FFXIclopedia の Category:Reive・Reive Momentum・Survival Skills・Dimmian・Reja Ygridhi・七支公6体・障害物と巣。BG Wiki は使っていない。
 //     装備の性能は gear/wildkeeper.html、七宝で付く値は augment.html#naakual、目標の一覧は roe-list.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // エリア：[名前, 番号, 障害物, 障害物の座標, 巣, 巣の座標, 巣がまた出るまでの分]
 const AREA = [
@@ -186,6 +186,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/wildkeeper.html', 'ワイルドキーパー・レイヴの装備一覧')}${a('augment.html#naakual', '七宝で付けるオーグメント')}${a('menace.html', 'メナスインスペクターの進め方')}${a('skirmish.html', 'スカームの進め方')}${a('currency.html', '戦績とポイント')}${a('contents.html#reive', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${fo(31419, 'コロナイズについて')}・${fo(33939, '評価の変え方')}・${fo(32908, '2013年4月')}・${fo(35227, '7月')}・${fo(36334, '8月')}・${fo(38098, '11月')}・${fo(40058, '2014年2月')}・${fo(41813, '5月')}・${fo(42611, '6月')}・${fo(43134, '7月')}・${fo(57007, '2020年7月')}・${fo(63273, '2025年9月')}・${fo(63903, '2026年3月')}など）と、公式のコンテンツガイドが元です。そのほかはFF11用語辞典（${wi(28043, 'レイヴ')}・${wi(28105, 'コロナイズ・レイヴ')}・${wi(28106, 'レイア・レイヴ')}・${wi(28107, 'ワイルドキーパー・レイヴ')}・${wi(28646, 'コロナイズ・レート')}・${wi(31286, 'レイヴ・トロフィー')}・${wi(30518, '七宝')}・${wi(30950, '七支公装備')}・${wi(27169, '七支公')}など）が元で、FFXIclopedia（${fx('Category:Reive', 'Reive')}・${fx('Reive_Momentum', 'Reive Momentum')}・${fx('Dimmian', 'Dimmian')}・${fx('Category:Naakuals', 'Naakuals')}・${fx('Reja_Ygridhi', 'Reja Ygridhi')}など。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所は、その場所に書いています。フルカンの入口は、用語辞典の七支公とフルカンの記事では H-7 ですが、公式のガイドなどに合わせて H-6 にしました。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: AREA.length, tile: tile(`${BASE}${rel}`, 'レイヴの進め方', 3, '種類', 'ex') };
 }

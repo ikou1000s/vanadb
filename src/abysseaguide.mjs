@@ -2,7 +2,7 @@
 // 元：公式のコンテンツガイド「アビセア」と公式の告知（公式サイト verup 5576＝2010/6/22・9/9の案内、5833＝2010/9/9、6016・6024＝2010/12/7、6233＝2011/2/15、公式フォーラム 7257＝2011/5/10、7824＝2011/5/20、9403＝2011/6/7、11230＝2011/7/12、18131＝2011/12/15、36334＝2013/8/6、48563＝2015/9/16、59057＝2022/1/11）、
 //     用語辞典 20268・20538・23852・20594・19625・20274・20655・26545・21830・20290・22252・22253・21470・21479・21114・19964・20495・22806・29028・22731・22764・22765 と各ジェイドの記事。照合は FFXIclopedia「Category:Abyssea」「Traverser stone」「Visitant (Status Effect)」「Visitant Lights」「Sturdy Pyxis」「Category:Abyssite」「Category:Atma」「Weakness Trigger」「Cruor Prospector」「Category:Dominion Ops」「Category:Bastion」「Rhapsody in Mauve」。BG Wiki は使っていない。
 //     NM1体ずつの出し方と戦利品は abyssea-nm.html、ジェイドの手に入れ方は ki/abyssea.html、クエストの手順は mission/abyssea.html・quest/abyssea.html、装備は gear/abyssea.html・jobsets.html・rema.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // [作品, アビセアのエリア, 番号, 入口のエリア, 番号, 座標, 倒すNM, 装束のジョブ]
 const AREA = [
@@ -186,6 +186,6 @@ ${dl('時期', '変わった所（公式の告知が元）', [
   ])}
 <p class="same">${a('abyssea-nm.html', 'アビセアNMの一覧')}${a('ki/abyssea.html', 'ジェイドの手に入れ方')}${a('mission/abyssea.html', 'クエストの行き先')}${a('gear/abyssea.html', 'アビセアの装備一覧')}${a('jobsets.html#empyrean', 'エンピリアン装束')}${a('rema.html#empyrean', 'エンピリアンウェポン')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、${ext('http://www.playonline.com/ff11/contguide/detail/abyssea.html', '公式のコンテンツガイド')}と公式の告知（${of(5576, '2010年6月の案内')}・${of(5833, '9月')}・${of(6016, '12月の案内')}・${of(6024, '12月')}・${of(6233, '2011年2月')}・${fo(7257, '5月10日')}・${fo(7824, '5月20日')}・${fo(9403, '6月')}・${fo(11230, '7月')}・${fo(18131, '12月')}・${fo(36334, '2013年8月')}・${fo(48563, '2015年9月')}・${fo(59057, '2022年1月')}・${fo(60934, '2023年7月')}）が元です。そのほかはFF11用語辞典（${wi(20268, 'トラバーサー石')}・${wi(20538, 'ビジタント')}・${wi(23852, '発光')}・${wi(20594, 'Sturdy Pyxis')}・${wi(20274, 'クルオ')}・${wi(20655, 'アートマ')}・${wi(26545, '弱点')}・${wi(20290, '幽門石')}・${wi(22252, 'ドミニオン')}・${wi(21470, 'バスティオン')}・${wi(20495, '終焉の来訪者')}・${wi(22806, '達成状況')}・${wi(29028, 'キャンペーン')}など）が元で、FFXIclopedia（${fx('Category:Abyssea', 'Abyssea')}・${fx('Visitant_Lights', 'Visitant Lights')}・${fx('Category:Abyssite', 'Abyssite')}・${fx('Category:Atma', 'Atma')}・${fx('Weakness_Trigger', 'Weakness Trigger')}など。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: AREA.length, tile: tile(`${BASE}${rel}`, 'アビセアの進め方', AREA.length, 'エリア', 'ex') };
 }

@@ -3,7 +3,7 @@
 //     用語辞典 19248（メイジャンの試練）・32731（歴史）・19639（Magian Moogle）・20613（箱）・20265（眼鏡）・19964・21312・15876・23684・25900・21114・32940・22267 と、武器の種類ごとの14の記事。
 //     照合は FFXIclopedia の Trial of the Magians・武器の種類ごとの14の記事・Shield Trials・Instrument Trials・Oboro。BG Wiki は、割れた所の確かめだけに使い、文も数も写していない。
 //     NMの回数・納める数は、用語辞典と英語の資料で同じ（_work の vanadb-magian-20261229/check.mjs）。割れた所は、ページの中に書いている。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // NM：名前 → エリア（地図のページの番号）。はじめの6体は用語辞典とこのサイトの地図で同じ。後の3体（アビセアン12種）は FFXIclopedia の Voidwalker Notorious Monsters とこのサイトの地図で同じ
 const NM = {
@@ -283,6 +283,6 @@ ${g(['時期', '変わった所'], [
 <p class="same">${a('gear/magian.html', 'メイジャンの試練の装備一覧')}${sect('augment.html', 'magian', '試練で付くオーグメント')}${a('rema.html', 'レリック・ミシック・エンピリアン')}${a('echoes.html', 'ウォークオブエコーズの進め方')}${a('abyssea-guide.html', 'アビセアの進め方')}${a('jobsets.html', 'ジョブ専用装束')}${a('contents.html#magian', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式サイトのバージョンアップ情報（${[[5334, '2010年3月'], [5570, '6月'], [5833, '9月'], [6024, '12月'], [6233, '2011年2月']].map(([i, t]) => ext(`http://www.playonline.com/pcd/verup/ff11/detail/${i}/detail.html`, t)).join('・')}）と、公式フォーラム（${[[7257, '2011年5月'], [11230, '7月'], [15043, '9月'], [18131, '12月'], [20743, '2012年2月'], [27456, '9月'], [35227, '2013年7月'], [36334, '8月'], [38098, '11月'], [46069, '2015年2月'], [46530, '3月'], [55647, '2019年7月']].map(([i, t]) => ext(`https://forum.square-enix.com/ffxi/threads/${i}`, t)).join('・')}）が元です。そのほかはFF11用語辞典（${[[19248, 'メイジャンの試練'], [32731, 'メイジャンの試練の歴史'], [19639, 'Magian Moogle'], [20613, 'Splintery Chest'], [20265, 'メイジャンの眼鏡'], [19964, 'エンピリアンウェポン'], [23684, 'コイン武器'], [25900, 'レリック装束+2'], [32940, 'エンピリアン装束109'], [30055, 'Oboro']].map(x => wi(...x)).join('・')}ほか）と、FFXIclopedia（${[['Category:Trial_of_the_Magians', 'Trial of the Magians'], ['Hand-to-Hand_Trials', 'Hand-to-Hand Trials'], ['Staff_Trials', 'Staff Trials'], ['Shield_Trials', 'Shield Trials'], ['Instrument_Trials', 'Instrument Trials'], ['Oboro', 'Oboro']].map(x => fx(...x)).join('・')}ほか。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）を突き合わせました。NM・回数・納める品の数は、2つの資料で突き合わせています。片方だけが元だと分かった所には印を付け、割れている所は、その場所か「分からない事」に書きました。仕組みの細かい説明には、印が無くても、片方の資料にしか無い物が残っているかもしれません。</p>
 </main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: W.length, tile: tile(`${BASE}${rel}`, 'メイジャンの試練の進め方', W.length, '試', 'ex') };
 }

@@ -233,6 +233,9 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - バリスタライセンスの取り方は subquest.html#ballista に置き、重ねない。
 - 元は公式の告知（2002〜2019年）と用語辞典、照合は FFXIclopedia。BG Wiki は使っていない。割れている所（テレポのポイント・メリファト山地の休み時間・ジャグナー森林の道具・箱庭のライセンスと予約・ブレンナーの点・獣人旗が同じ所に立つか）は、両方を書いている。文と資料の対応は _work の vanadb-conflict-20261228/sources.txt。
 
+## 進め方のページの出どころの印（src/srcmark.mjs・2026-12-29〜・Addness fc1958b6）
+- 「（用語辞典だけが元）」「（英語の資料だけが元）」を [辞]・[英] に替え、意味を目次の前に1回だけ出す。書き出しを srcMarks(fitTables(html)) にするだけで、本文の JI・EN は変えない。fitTables(html) の形で書き出す30ファイルに当ててある（印が出るのは25ページ）。assault・augment・campaign・diverge・masterlevel・moggarden・relicreforge・rolls・signet・sortie は書き出しの形が違うので当てていない。
+
 ## モブリンズメイズモンガーの進め方（mazemongers.html・src/mazemongers.mjs・2026-12-28〜・Addness fc1958b6）
 - 9つの課は KA、メイズルーン100種（形・属性・効き目・使える課・手に入れ方）は RUNE、傭兵課の敵と装備は YO、警備課調練室は CH、マーブルで替える装備は SHOP。ルーンの名前は data/item_descriptions.lua の「○○」と読める、から取る。ルーン（100）か装備（48）の数が変わるか、品・だいじなもの・技・魔法・称号・エリア・敵の名前がデータに無いと、組み立てが止まる（敵は src/wiki_nms.json のゴユの空洞。そこに無い名前は NOT）。
 - ルーンの形・属性・値段は、用語辞典と FFXIclopedia を機械で突き合わせて全部合った（_work の vanadb-mmm-20261228/runecheck.mjs）。使える課は FFXIclopedia だけが元。水産課で釣れる魚は、ふつうの魚と別の品（5785〜5809）

@@ -2,7 +2,7 @@
 // 元：公式の告知（公式フォーラム 11230＝2011/7/12・15043＝2011/9/20・54524＝2018/10/10・62241＝2024/11/11・62322＝2024/12/10・62444＝2025/2/12・62600＝2025/4/3・62736＝2025/5/12・62861＝2025/6/10・63173＝2025/8/12・63273＝2025/9/10・63744＝2026/1/13・64013＝2026/4/6）、
 //     用語辞典 34・27766・11109・705・707・708・2021・2022・2024〜2026・2028・11419・39363・39439。照合は FFXIclopedia「Besieged」「Astral Candescence」「Besieged/Enemies in Besieged」「Besieged/Besieged Allies」「Archaic Mirror」。BG Wiki は使っていない。
 //     サンクションの効果は signet.html、魔笛を取り返すBFは sealbf.html、交換の装備は gear/besieged.html、NMの一覧は maps/48.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // 行軍レベル：[レベル, 続けて守った回数, 拠点兵力, 敵のコンテンツレベル, 経験値の上限, エクゼンプラーポイントの上限]
 const LV = [[1, '0〜5', '100・110'], [2, '6〜8', '120'], [3, '9〜11', '130'], [4, '12〜14', '140'], [5, '15〜17', '150'], [6, '18〜20', '160'], [7, '21〜23', '170'], [8, '24〜32', '180・190・200', '', '15,000'], [9, '33〜35', '200', 99, '20,000'], [10, '36〜38', '210', 104, '25,000', '2,500'], [11, '39〜41', '220', 109, '30,000', '5,000'], [12, '42〜44', '230', 114, '35,000', '7,500'], [13, '45〜', '240', 119, '40,000', '10,000']];
@@ -156,6 +156,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/besieged.html', 'ビシージと皇国軍票の装備一覧')}${a('signet.html#sanction', 'サンクション')}${a('sealbf.html#g-horn', '魔笛を取り返すBF')}${a('mission/assault.html', 'アサルトと傭兵階級')}${a('contents.html', 'バトルコンテンツの入口')}</p>
 <p class="note">「公式」と書いた所は、公式の告知（${[[11230, '2011年7月'], [15043, '9月'], [54524, '2018年10月'], [62241, '2024年11月'], [62322, '12月'], [62444, '2025年2月'], [62600, '4月'], [62736, '5月'], [62861, '6月'], [63173, '8月'], [63273, '9月'], [63744, '2026年1月'], [64013, '4月']].map(([i, t]) => fo(i, t)).join('・')}）が元です。そのほかはFF11用語辞典（${wi(34, 'ビシージ')}・${wi(27766, '変遷')}・${wi(11109, '行軍レベル')}・${wi(705, '魔笛')}・${wi(2022, '捕虜')}・${wi(2028, '皇都防衛値')}・${wi(11419, 'テンポラリアイテム')}・${wi(2024, 'マムージャ蕃国軍')}・${wi(2025, 'トロール傭兵団')}・${wi(2026, '死者の軍団')}など）が元で、FFXIclopedia（${fx('Besieged', 'Besieged')}・${fx('Astral_Candescence', 'Astral Candescence')}・${fx('Besieged/Enemies_in_Besieged', '敵')}・${fx('Besieged/Besieged_Allies', '味方')}。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: LV.length, tile: tile(`${BASE}${rel}`, 'ビシージの進め方', LV.length, '段階', 'ex') };
 }

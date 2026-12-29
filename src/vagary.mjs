@@ -1,7 +1,7 @@
 // ベガリーインスペクターの進め方 → vagary.html（2026-12-28・Addness fc1958b6）
 // 元：公式フォーラムの更新情報（46530＝2015/3/26・47900＝2015/8/5・48563＝2015/9/16・54524＝2018/10/10・54498＝2018/10のお知らせ・54500＝2018/10の質問への回答）、用語辞典 32908・33302〜33305・33314・33098・33099〜33105・10179・34839〜34843・37455〜37459・32969・32983・32982・32941・34890。照合は FFXIclopedia「Vagary」と、ボス5体・品・だいじなもの・エンピリアン装束+1の記事。
 //     BG Wiki は使っていない。割れた所・片方だけの所は、その場所に書く。装備は gear/vagary.html、エミネンスの目標は roe-list.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元'), EN = S('英語の資料だけが元'), KO = S('公式');
 // ボス：[名前, 模した相手, 呼び名, 称号, 作れる部位, エンピリアン装束の素材, ほかの素材, レム物語, 記憶の頁の数, 天守で要るミッション]。5列目から後ろは2つの資料で一致。ミッションは公式
 const BOSS = [
@@ -133,6 +133,6 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('gear/vagary.html', 'ベガリーの装備の一覧')}${a('contents.html#vagary', 'バトルコンテンツの入口のベガリー')}${a('jobsets.html#empyrean', 'エンピリアン装束の一覧')}${a('mission/adoulin.html', 'アドゥリンミッション')}</p>
 <p class="note">「公式」と書いた所は、公式フォーラムの更新情報（${fo(46530, '2015年3月')}・${fo(47900, '8月')}・${fo(48563, '9月')}・${fo(54524, '2018年10月')}・${fo(54498, '10月のお知らせ')}）と、${fo(54500, '2018年10月の質問への回答')}が元です。そのほかはFF11用語辞典（${wi(32908, 'ベガリーインスペクター')}・${wi(33302, 'バラモアルート')}・${wi(33303, 'アシュラックルート')}・${wi(33304, 'ドクマクルート')}・${wi(33305, 'Perfidien')}・${wi(33314, 'Plouton')}・${wi(32941, 'エンピリアン装束119')}・${wi(10179, '呪符')}と、だいじなもの・天守のバトルフィールドのページ）が元で、FFXIclopedia（${fx('Vagary', 'Vagary')}と、ボス・品のページ。${ext('https://creativecommons.org/licenses/by-sa/3.0/deed.ja', 'CC BY-SA 3.0')}）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。Perfidien と Plouton の出し方と逃げる条件は、用語辞典では2015年の雑誌の記事が元です。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: BOSS.length, tile: tile(`${BASE}${rel}`, 'ベガリーの進め方', BOSS.length, '魔', 'ex') };
 }

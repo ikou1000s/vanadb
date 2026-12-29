@@ -1,7 +1,7 @@
 // 合成職人の盾（エスカッション）の作り方 → escutcheon.html（2026-12-25・Addness fc1958b6）
 // 元：src/escutcheon.json（tools/escutcheon/make.mjs）。流れと数は用語辞典、前半の材料・ポイント・担当の人は FFXIclopedia「Escutcheons」と一致、材料は合成レシピのデータとも一致
 import fs from 'node:fs';
-import { fitTables } from './fittable.mjs';
+import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 import path from 'node:path';
 const LV = [['Lv1', '溶解:火 衝撃:雷 硬化:氷 振動:水 貫通:光 切断:土 炸裂:風 収縮:闇'], ['Lv2', '核熱:火光 分解:風雷 湾曲:氷水 重力:土闇'], ['Lv3', '光:火風雷光 闇:氷土水闇']].flatMap(([v, t]) => t.split(' ').map(x => [v, ...x.split(':')])); // 下の「努力の極致」の表と同じ
 const ANCHOR = { 木工: 'wood', 鍛冶: 'smith', 彫金: 'gold', 裁縫: 'cloth', 革細工: 'leather', 骨細工: 'bone', 錬金術: 'alchemy', 調理: 'cook' };
@@ -65,6 +65,6 @@ ${C.map(craft).join('')}
 <p class="note">「FF11用語辞典」のエスカッション・職人ポイント・合成（目標）・クロモリ板・Synthesis Focuser II の記事と、FFXIclopedia（<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の Escutcheons が元です。2回目の強化までの材料とポイント、担当の人は両方で一致しました。精魂度の数字は FFXIclopedia だけが元で、1枚目と2枚目の盾の物です（3枚目からは書かれていないので、違う所があり得ます）。3回目からの課題とポイントは用語辞典だけが元です。職人ポイントの合計はこのサイトで足した数です。公式では確かめていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   if (miss.length) console.log('エスカッション：見つからない名前', [...new Set(miss)].join('、'));
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   return { urls: [`${ORIGIN}/${rel}`], count: C.length, tile: tile(`${BASE}${rel}`, 'エスカッション（合成職人の盾）の作り方', C.length, '盾', 'ex') };
 }

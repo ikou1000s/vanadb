@@ -1,7 +1,7 @@
 // リンバス（2025年6月に作り直した後の仕様）→ limbus.html（2026-12-27・Addness fc1958b6）
 // 元：用語辞典 526・1221・1225・39719（歴史）・39682・14583〜14585・14458・14460〜14462・39454〜39459・39706〜39712・39785・39963・40024・40025・40059・40060・39771〜39779、バージョンアップの記事 39447〜40228。照合は FFXIclopedia「Limbus」「Limbus RP Table」「Apollyon NW」ほか。
 //     BG Wiki は照合だけ（値は載せない）。割れた所・片方だけの所は、その場所に書く。入る条件の短いまとめは contents.html#limbus、免罪装備の一覧は gear/absolved.html、ランク30の値は augment.html に置き、ここには写さない。
-import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { fitTables } from './fittable.mjs'; import { srcMarks } from './srcmark.mjs';
 const S = t => `<span class="nl">（${t}）</span>`, JI = S('用語辞典だけが元');
 // フロアごとの敵。テメナスは2026年7月にフロアが減り、配置も変わった後の物（用語辞典 1221）。アポリオンは用語辞典 1225 と FFXIclopedia の区画の記事
 const TEM = [['北塔', [['1階', 'オーク・クゥダフ・ヤグード・ミーブル'], ['2階', 'オーク・クゥダフ・イビルウェポン・ドール'], ['3階', 'ヤグード・ゴブリン・モブリン・イビルウェポン・ドール'], ['4階', 'オーク・クゥダフ・ヤグード・ボム']]],
@@ -152,7 +152,7 @@ ${dl('時期', '変わった所', [
   ])}
 <p class="same">${a('contents.html#limbus', 'バトルコンテンツの入口のリンバス')}${a('gear/limbus.html', 'リンバスの装備一覧')}${a('gear/absolved.html', 'リンバスの免罪装備')}${a('augment.html#limbus', 'リンバスのオーグメント')}${a('jobsets.html', 'ジョブ専用装束の一覧')}${a('divergence.html', 'ダイバージェンス')}${a('omen.html', 'オーメン')}</p>
 <p class="note"><a href="https://wiki.ffo.jp/html/526.html" rel="noopener" target="_blank">FF11用語辞典（リンバス）</a>と、公式の告知をまとめた同じ辞典の記事が元です。<a href="https://ffxiclopedia.fandom.com/wiki/Category:Limbus" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）と突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
+  fs.writeFileSync(path.join(SITE, rel), srcMarks(fitTables(html)));
   const count = LIM1.length * 2 + LIM2.flatMap(r => [r[1], r[2]]).join('・').split('・').length; if (count !== 70) bad('NMの数が合わない ' + count); // 22×2＋13×2
   return { urls: [`${ORIGIN}/${rel}`], floors: fT + fA, count, tile: tile(`${BASE}${rel}`, 'リンバスのフロアと宝箱', fT + fA, '塔', 'ex') };
 }
