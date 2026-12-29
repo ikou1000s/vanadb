@@ -201,6 +201,7 @@ input[type=search]:placeholder-shown{text-overflow:ellipsis}
  .tbl .r.h{display:none}
  .c-n{grid-area:n}.c-lv{grid-area:lv}.c-il{grid-area:il}.c-df{grid-area:df}.c-jb{grid-area:jb;padding-top:0!important}.c-v{grid-area:v;padding-top:0!important}.c-fx{grid-area:fx;padding-top:0!important}
  .c-lv::before{content:"Lv";font-size:10px;color:var(--sub);margin-right:1px}
+ .rods .c-lv::before{content:none} /* 釣り竿の表の1列目は「小物・大物」で、Lvではない（2026-12-30） */
  .c-il:not(:empty)::before{content:"IL";font-size:10px;color:var(--sub);margin-right:1px}
  .jb{grid-template-columns:repeat(22,1.08em);font-size:11px}
  .row>label{width:100%}

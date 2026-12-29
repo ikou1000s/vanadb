@@ -1143,7 +1143,8 @@ const ins = writeInstincts({ items, desc, head, foot, esc, BASE, ORIGIN, SITE, S
 console.log('モンストロスの知識', ins.count, '組', ins.multi, '1つだけ', ins.single, '効果', ins.top);
 console.log('真輝管', cel.count, '遺構', cel.zs.join('・'), '敵の行', cel.all, '両方', cel.both, '公開データだけ', cel.a, 'ウィキだけ', cel.w);
 console.log('合成分解', syx.desynth, '特殊技法', syx.special);
-const fi = writeFishing({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
+const fi = writeFishing({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage: id => equipById.has(id) || more.itemCatOf.has(id),
+  rodGet: id => { const sh = shopOf.get(id) || [], q = rewardOf.get(id) || []; return [...(sh.length ? [shopShort(sh)] : []), ...(q.length ? ['クエスト「' + q[0][2] + '」' + (q.length > 1 ? 'ほか' + (q.length - 1) + '件' : '') + 'の報酬'] : [])]; } });
 console.log('釣り', fi.count);
 const au = writeAugment({ ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('オーグメント', au.count);

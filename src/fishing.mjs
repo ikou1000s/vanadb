@@ -80,8 +80,28 @@ const SPOT = {
 };
 export const spotJa = a => SPOT[a] || (/^[\w' ]+ Spring$/.test(a) ? `泉「${a}」` : /^[\w' ]+ Falls$/.test(a) ? `滝「${a}」` : /^[\w' ]+ Pond$/.test(a) ? `池「${a}」` : /^Fountain of /.test(a) ? `泉「${a}」` : /^Oasis of /.test(a) ? `オアシス「${a}」` : a);
 
+// 釣り竿の表（2026-12-30）：竿の名前だけでは選べなかったので、向く魚・材質・折れにくさ・直す合成・手に入れ方を足した。
+// 向く魚・材質・折れにくさは src/fishing_rods.json（2つ以上の資料で合った事だけ）。直す合成と作る合成は data/synth.json、店とクエストは品のページと同じ元（rodGet）
+const HARD = ['', '折れやすい', 'ふつう', '折れにくい', 'とても折れにくい', '折れない'];
+function rodRows({ DATA, items, lsb, esc, ilink, iname, rodGet }) {
+  const ROD = JSON.parse(fs.readFileSync(path.join(path.dirname(DATA), 'src', 'fishing_rods.json'), 'utf8'));
+  const synth = JSON.parse(fs.readFileSync(path.join(DATA, 'synth.json'), 'utf8')).filter(Boolean);
+  const ids = lsb.rods.map(r => r.id).filter(id => items.get(id)), order = Object.keys(ROD).filter(k => k !== '_'); // 数字の見出しは小さい順に読まれるので、並びは下で決める
+  for (const k of order) if (iname(Number(k)) !== ROD[k].ja) console.log('釣り竿：名前が合わない', k);
+  const SZ = { 小物: 0, 大物: 1, 両方: 2 }, strength = new Map(lsb.rods.map(r => [r.id, r.max]));
+  const lv = r => Object.entries(r.skills).map(([k, v]) => k + v).join('・');
+  ids.sort((a, b) => { const x = ROD[a] || {}, y = ROD[b] || {}; return (SZ[x.size] ?? 3) - (SZ[y.size] ?? 3) || (x.hard || 9) - (y.hard || 9) || strength.get(a) - strength.get(b) || b - a; });
+  return ids.map(id => {
+    const x = ROD[id] || {}, rec = synth.filter(r => r.result === id), broken = r => r.ings.length === 1 && /^折れた/.test(iname(r.ings[0][0]));
+    const fix = rec.find(broken), make = rec.filter(r => !broken(r)).sort((a, b) => b.ings.length - a.ings.length)[0];
+    const get = [...rodGet(id), ...(make ? ['合成（' + lv(make) + '）'] : [])];
+    const hard = [HARD[x.hard || 0], fix ? '直す合成：' + lv(fix) : ''].filter(Boolean).join('。');
+    return `<div class="r"><div class="c-lv">${x.size || '—'}</div><div class="c-n">${ilink(id)}<small>${esc(items.get(id).en)}</small></div><div class="c-sz">${x.mat || '—'}</div><div class="c-fx">${esc(hard) || '<span class="nl">—</span>'}</div><div class="c-bt">${esc(get.join('・') || x.get || '') || '<span class="nl">—</span>'}</div></div>`;
+  }).join('');
+}
+
 export function writeFishing(ctx) {
-  const { items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage } = ctx;
+  const { items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, lsb, hasPage, rodGet } = ctx;
   if (!lsb || !lsb.fish || !lsb.fish.length) return { home: '', urls: [], count: 0 };
   const zones = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
   const iname = id => (items.get(id) || {}).ja || `#${id}`;
@@ -100,6 +120,7 @@ export function writeFishing(ctx) {
     return zl.slice(0, 8).map(([z, as]) => `${esc(zname(z))}${as.size ? `<small class="en">（${[...new Set([...as].map(spotJa))].slice(0, 3).map(esc).join('・')}${as.size > 3 ? '…' : ''}）</small>` : ''}`).join('、') + (zl.length > 8 ? `<small class="nl">　ほか${zl.length - 8}か所</small>` : '');
   };
   const rel = 'fishing.html', KN = new Map([...readLua(path.join(DATA, 'key_items.lua')).values()].map(k => [k.id, k.ja]));
+  const easy = fish.filter(f => f.skill != null && f.skill <= 30), easyS = easy.filter(f => !f.size).length;
   const html = head(`釣りの一覧（${fish.length}種）｜必要スキル・釣れる場所・エサ｜${SITE_SHORT}`,
     `FF11の釣れる魚${fish.length}種を、必要スキルの低い順に。大きさ（小物・大物）、釣れるエリア、よく掛かるエサつき。釣った魚にチェックを付けられます。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 釣り</p><h1>釣り <span class="cnt">${fish.length}種</span></h1>
@@ -108,7 +129,9 @@ export function writeFishing(ctx) {
 <nav class="bands">${[...groups].map(([g, l]) => `<a href="#${encodeURIComponent(g)}" data-band="${esc(g)}">${esc(g)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl fishing" id="fs" data-ck="fs"><div class="r h"><div class="c-lv">スキル</div><div class="c-n">魚</div><div class="c-sz">大きさ</div><div class="c-fx">釣れる場所</div><div class="c-bt">よく掛かるエサ</div></div>
 ${[...groups].map(([g, l]) => `<div class="band" id="${esc(g)}" data-band="${esc(g)}">${esc(g)} <span>${l.length}件</span></div>` + l.map(f => `<div class="r" data-id="${f.id}"><div class="c-lv">${f.wiki || f.hand ? esc(f.skillTxt || '—') : f.skill}</div><div class="c-n">${ilink(f.id)}${f.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''}<small>${esc((items.get(f.id) || {}).en || '')}</small></div><div class="c-sz">${f.size ? '<span class="tag big">大物</span>' : '小物'}</div><div class="c-fx">${whereTxt(f)}</div><div class="c-bt">${f.baits.slice(0, 5).map(([b]) => ilink(b)).join('、') || '<span class="nl">—</span>'}</div></div>`).join('')).join('')}</div>
-<h2>釣り竿</h2><div class="tbl simple3"><div class="r h"><div class="c-n">竿</div><div class="c-fx">英語名</div></div>${lsb.rods.filter(r => items.get(r.id)).map(r => `<div class="r"><div class="c-n">${ilink(r.id)}</div><div class="c-fx">${esc(items.get(r.id).en)}</div></div>`).join('')}</div>
+<h2 id="rod" data-a="釣り竿の選び方・釣竿のおすすめ・折れた竿の直し方">釣り竿の選び方</h2><ul><li>最初の1本は、店で安く買える小物用の竿で足ります。必要スキル30までの魚は、${easy.length}種のうち${easyS}種が小物です。</li><li>竿は魚の大きさに合わせます。小物用に大物が掛かると折れやすく、大物用だと小物に逃げられやすくなります。</li><li>木製の竿は魚を早く弱らせますが、粘れる時間が短めです。人工素材の竿は、弱らせるのは遅く、長く粘れます。</li><li>折れた竿は「折れた〜」という品になります。光のクリスタルの合成で直せますが、失敗すると無くなる事があります（太公望の釣竿は、失敗しても残ります）。</li></ul>
+<div class="tbl fishing rods"><div class="r h"><div class="c-lv">向く魚</div><div class="c-n">竿</div><div class="c-sz">材質</div><div class="c-fx">折れにくさ・直す合成</div><div class="c-bt">手に入れ方</div></div>${rodRows({ DATA, items, lsb, esc, ilink, iname, rodGet })}</div>
+<p class="note">竿は、向く魚ごとに、折れやすい順に並べています。「折れない」竿でも、糸は切れます。向く魚・材質・折れにくさは、元データ・<a href="https://wiki.ffo.jp/html/1329.html" rel="noopener" target="_blank">FF11用語辞典「釣り竿」</a>・<a href="https://ffxiclopedia.fandom.com/wiki/Fishing_Gear" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）のうち、2つ以上で合った事だけを載せました（2026-12-30 に確認）。「—」は、資料が割れているか、確かめられない所です。</p>
 <p class="note">元データ：有志が公開しているデータ。必要スキル・場所・エサの相性は参考です。${fish.some(f => f.ffoRef) ? `${fish.filter(f => f.ffoRef).map(f => esc(iname(f.id))).join('・')}の場所は、元データに無いため「FF11用語辞典」で確かめたエリアです。` : ''}ほかの魚の過去のエリアとアビセアの釣り場は、FF11用語辞典とFFXIclopediaの両方にある所だけを足しました。煌魚のカミール山麓は、FF11用語辞典だけが元です。ギガントオクトパスのスキルは資料が割れていて、元データとFFXIclopediaは80、FF11用語辞典は32です。${fish.some(f => f.hand) ? `${fish.filter(f => f.hand && f.ki).map(f => `${ilink(f.id)}は「${esc(KN.get(f.ki) || '')}」`).join('、')}というだいじなものを持っていないと掛かりません。${fish.filter(f => f.hand).map(f => esc(iname(f.id))).join('・')}の場所とエサは、FF11用語辞典とFFXIclopediaの両方で確かめました。` : ''}</p>${extra.length ? `<p class="note">※の付いた魚（${fish.filter(f => f.wiki).length}種・主にアドゥリン以後とアビセアの魚）は、外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の釣りの欄から。スキルの「〜?」は目安です。場所の後ろの小さい字は、ウィキにある釣り場の説明（一部は英語のまま）と地図の位置（F-5 など）です。この部分は同じ CC BY-SA 3.0 で使えます。</p>` : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   const home = tile(`${BASE}fishing.html`, '釣り', fish.length, '釣', 'ex');
