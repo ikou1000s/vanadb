@@ -207,7 +207,7 @@
   function paintRes() { const resBelow = $('count').getBoundingClientRect().top > innerHeight; const any = [...new URLSearchParams(location.search).keys()].some(k => k !== 'cmp'); $('resbar').hidden = !resBelow || !any; $('resbar').textContent = result.length.toLocaleString() + '件 ▼ 結果を見る'; }
   let resWait = 0; const resCheck = () => { if (!resWait) resWait = requestAnimationFrame(() => { resWait = 0; paintRes(); }); }; // 一気に飛んだ時も合うよう、動くたびに位置を見る
   window.addEventListener('scroll', resCheck, { passive: true }); window.addEventListener('resize', resCheck);
-  $('resbar').addEventListener('click', () => $('count').scrollIntoView({ block: 'start' }));
+  $('resbar').addEventListener('click', () => $('q').closest('.row').scrollIntoView({ block: 'start' })); // 名前の欄も見える位置へ（2026-12-30）
   // ── 選んだ装備を横に並べて比べる（6品まで。?cmp=番号,番号 で同じ画面を開ける・2026-12-26）
   const ORD = ['防', ...GENRES.flatMap(([, l]) => l)], ordOf = k => { const i = ORD.indexOf(STATS[k][0]); return i < 0 ? 999 : i; }; // 並びは上のボタンと同じ順
   let cmpSeen = false; // 表が見えている間は、下の「表を見る」を隠す

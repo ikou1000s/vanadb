@@ -52,8 +52,17 @@
   };
   // それでも0件の時、後ろの「一覧」「装備」などを外して探し直す（フェイス一覧→フェイス、オデシー装備→オデシー。2026-12-17）
   const cut = q => q.split(/[\s　]+/).map(w => w.replace(/の?(?:一覧|装備|装束|防具|武器|ウェポン|シリーズ|入手方法|取得方法|おすすめ|オススメ|最強|早見表|使い方|とは|入手|解放|進め方|場所|(?<=..)系|(?:の?効果)?アップ|(?<=..)修正)$/, '')).filter(Boolean).join(' ');
+  // 「シーフ 耳」「忍者の頭装備」のように、ジョブと部位だけの時は、絞り込んだ一覧への行き先を1番目に出す（2026-12-30。前は0件だった）
+  const GJ = [['戦士'], ['モンク'], ['白魔道士', '白魔'], ['黒魔道士', '黒魔'], ['赤魔道士', '赤魔'], ['シーフ'], ['ナイト'], ['暗黒騎士', '暗黒'], ['獣使い'], ['吟遊詩人', '詩人'], ['狩人'], ['侍'], ['忍者'], ['竜騎士'], ['召喚士'], ['青魔道士', '青魔'], ['コルセア'], ['からくり士', 'からくり'], ['踊り子'], ['学者'], ['風水士'], ['魔導剣士']];
+  const GP = { head: ['頭'], neck: ['首'], ear: ['耳', 'ピアス', 'イヤリング'], body: ['胴'], hands: ['両手', '手'], ring: ['指', '指輪', 'リング'], back: ['背', 'マント'], waist: ['腰'], legs: ['両脚', '脚'], feet: ['両足', '足'], shield: ['盾'], ammo: ['矢弾'], dagger: ['短剣'], sword: ['片手剣'], gsword: ['両手剣'] };
+  const gear = q => {
+    const s = norm(q).replace(/ノ?(?:装備|防具)$/, '');
+    for (const [i, js] of GJ.entries()) for (const j0 of js) { const j = norm(j0); if (!s.includes(j)) continue;
+      for (const c in GP) for (const p0 of GP[c]) { const p = norm(p0); if (s === j + p || s === j + 'ノ' + p || s === p + j) return [2, `search.html?job=${i + 1}&cat=${c}`, `${js[0]}が装備できる「${GP[c][0]}」の一覧`, '性能・Lvで絞る・並べ替える・比べる', data.kinds.indexOf('ページ'), '']; } }
+    return null;
+  };
   const search = q => {
-    const a = exact(q); near = ''; if (a.length || !data) return a;
+    const g = data && gear(q), a = exact(q); near = ''; if (g) return a.length && a[0].k === norm(q) ? [a[0], g, ...a.slice(1)] : [g, ...a]; if (a.length || !data) return a;
     let b = searchNum(q); if (b.length) { near = '数字を「II」「弐」などの段階に読み替えて探しています。'; return b; }
     const p = split(q); if (p && p !== q.trim()) { b = exact(p); if (b.length) { near = `同じ名前が無いので、「${p}」で探した物を出しています。`; return b; } }
     const c = cut(split(q.normalize('NFKC').replace(/\([^)]*\)/g, ' ')) || q); if (c && c !== q.trim()) { b = exact(c); if (b.length) { near = `同じ名前が無いので、「${c}」で探した物を出しています。`; return b; } }

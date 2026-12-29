@@ -90,7 +90,7 @@ export function writeAugment(ctx) {
   const ody = Object.entries(W).filter(([id, w]) => w.k === 'odyssey' && items.get(+id)).map(([id, w]) => [+id, w]);
   for (const [id, w] of ody) {
     const types = w.p.length > 1;
-    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-odyssey">オーグメント（オデシーで強化・最大の値）</h2><p class="note">シェオル ジェールのNM「${esc(w.boss)}」との戦いで貯まるポイント（RP）を使って強化した時の、ランク30の値です。${types ? 'Type A〜Dは選ぶ方式で、付くのは選んだ1つの分です。' : '下の性能が全部付きます。'}途中のランクの値は載せていません。元データ：${WSRC}を日本語の表記に直した物。<a href="${BASE}augment.html#odyssey">オーグメント一覧で見る</a></p>`
+    pageHtml.set(id, (pageHtml.get(id) || '') + `<h2 id="aug-odyssey">オーグメント（オデシーで強化・最大の値）</h2><p class="note">シェオル ジェールのNM「${esc(w.boss)}」との戦いで貯まるポイント（RP）を使って強化した時の、ランク30の値です。${types ? 'Type A〜Dは選ぶ方式で、付くのは選んだ1つの分です。' : '下の性能が全部付きます。'}途中のランクの値は載せていません。元データ：${WSRC}を日本語の表記に直した物。<a href="${BASE}odyssey-guide.html#rp">強化に要るRPとギルの表</a>・<a href="${BASE}augment.html#odyssey">オーグメント一覧で見る</a></p>`
       + `<div class="tbl augp"><div class="r h"><div class="c-n">${types ? '選ぶ型' : '強化'}</div><div class="c-fx">付くオーグメント（最大）</div></div>${w.p.map(([t, l]) => `<div class="r"><div class="c-n"><b>${t ? `Type ${t}` : 'ランク30'}</b></div><div class="c-fx">${l.map(span).join(' ')}</div></div>`).join('')}</div>`);
     if (!byItem.has(id)) byItem.set(id, null);
   }

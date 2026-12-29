@@ -837,7 +837,7 @@ for (const [key, ja, , kind] of ALL_CATS) {
     `FF11の${ja}の${kindJa}${list.length.toLocaleString()}件を、IL119からLv1まで帯ごとに一覧。装備できるジョブと性能を1行で見比べられ、ジョブで絞り込めます（${asof.note}）。`, url)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ${kindJa} › ${esc(ja)}</p>
 <h1>${esc(ja)}の${kindJa}一覧 <span class="cnt">${list.length.toLocaleString()}件</span></h1>
-<p class="lead">IL・Lvの高い順に、帯ごとに並べています。ジョブを押すと、そのジョブが装備できる物だけになります。性能の数値で並べ替えたい時は <a href="${searchLink}">性能で探す</a>。</p>
+<p class="lead">IL・Lvの高い順に、帯ごとに並べています。ジョブを押すと、そのジョブが装備できる物だけになります。性能の数値で並べ替えたい時・2つ以上を横に並べて比べたい時は <a href="${searchLink}">性能で探す</a>。</p>
 <p class="note">表の見方：ジョブの欄は22ジョブを1行で、濃い字が装備できるジョブです（全部なら「全ジョブ」）。性能はゲーム内の説明文のままで、オーグメントは入りません。名前を押すと、性能の内訳・入手方法・同じ部位の近い装備、姉妹ブログのセットで使っていればそのセットと記事が出ます。</p>
 ${catNav(key)}
 <nav class="catnav"><div><span class="lbl">このページ</span>${lt.nav}</div></nav>
