@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { enIndex } from './itemkey.mjs';
+import { famKeys, famJa } from './family.mjs';
 
 const HEAD = {
   "17th vana'versary": '17周年の催し', 'physical goods bonus': '商品の特典', '10th anniversary concert': '10周年のコンサート', 'adoulin ring upgrade': 'アドゥリンの指輪の強化',
@@ -582,6 +583,14 @@ export function makeObtain(ctx) {
   // 仕上げに残る決まった形（2026-12-27）：試練の番号・TPボーナス・住所の記号のままの「'」・パンクラティオンの通貨（用語辞典 13115）
   const WTRIAL = { 'Hand-to-Hand': '格闘', Dagger: '短剣', Sword: '片手剣', 'Great Sword': '両手剣', Axe: '片手斧', 'Great Axe': '両手斧', Scythe: '両手鎌', Polearm: '両手槍', Katana: '片手刀', 'Great Katana': '両手刀', Club: '片手棍', Staff: '両手棍', Archery: '弓術', Marksmanship: '射撃', Instrument: '楽器', Feet: '両足' }; // メイジャンの試練の種類（2026-12-27）
   const tidy = h => typeof h === 'string' ? h.replace(/ ?\b[Tt]rials? (\d{1,5})(?!\d)/g, 'メイジャンの試練$1').replace(/\bZeni Notorius Monsters/g, '花鳥風月').replace(/\bZeni(?![a-z])|ゼニー/g, 'ゼニ').replace(/(くわしくは|詳しくは)ZNM/g, '$1花鳥風月').replace(/だいじなものAmber Seal/g, 'だいじなもの「山吹の割符」').replace(/Walk of Echoes Weapon Skill Trials/g, 'ウォークオブエコーズのウェポンスキルの試練').replace(/\b(Hand-to-Hand|Great Sword|Great Axe|Great Katana|Dagger|Sword|Axe|Scythe|Polearm|Katana|Club|Staff|Archery|Marksmanship|Instrument|Feet) Trials\b/g, (m, k) => WTRIAL[k] + 'の試練').replace(/\b([A-Z][A-Za-z']+(?: [A-Z][A-Za-z']+)?) \((119-\d)\)/g, (m, n, l) => { const it = items.get(itemBy.get(low(n))); return it && it.ja ? it.ja + '（' + l + '）' : m; }).replace(/(?:"|&quot;)TP Bonus(?:"|&quot;) ?\+/g, 'TPボーナス+').replace(/TP Bonus: \+ ?/g, 'TPボーナス+').replace(/%27(?=s )/g, '&#39;').replace(/\bjetton(?=×)/g, 'ジェトン').replace('（Lv135〜125）', '（Lv125・135）') : h;
+  // 「次の系統の敵が落とす」の並び（クリスタル8品）は、英語の複数形の系統名を、系統のページ（mob/◯◯.html）の日本語名とリンクに（2026-12-30）。
+  // 単数形にしてページのファイル名に合わせ、合わない物だけ src/fam_en.json で引く。どちらにも無い物は英語のまま
+  const FAM_HD = /^[*#:\s]*Dropped by (?:these|the following monster) families:\s*$/i, FAM_EN = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'fam_en.json'), 'utf8'));
+  let _fk = null; const famPages = () => { if (!_fk) { const J = f => { const p = path.join(DATA, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {}; }; _fk = famKeys(J('lsb.json'), J('mobs.json')); } return _fk; };
+  const famOf = en => { const k = low(en).replace(/[ -]+/g, '_'), x = FAM_EN[en.trim()], f = x ? x.fam : [k, k.replace(/s$/, ''), k.replace(/es$/, ''), k.replace(/ies$/, 'y')].find(y => famPages().has(y)); return f && famPages().has(f) ? { f, ja: x && x.ja } : null; };
+  // h＝訳した1行。名前の所だけを替え、後ろの条件（「of Swords」だけ など）は残す
+  const famRow = (h, cat, show) => { const r = famOf(cat); if (!r) return h; const n = esc(show.replace(/\s*\([^()]*\)\s*$/, '')); if (!h.startsWith(n)) return h;
+    const a = `<a href="${BASE}mob/${r.f}.html">${esc(famJa(r.f))}</a>`; return (r.ja ? `${esc(r.ja)}（${a}の系統）` : a) + h.slice(n.length).replace(/^\s*\(armored\)/, FAM_EN['(armored)']); };
   const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? acqLeft(id, h) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
   const html0 = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id);
@@ -648,7 +657,8 @@ export function makeObtain(ctx) {
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n, at, all) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; if (/^\{\{\s*Augment\b/i.test(v) && /^\s*\{T/.test(all.slice(at + m.length))) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{\s*PAGENAME\s*\}\}$/.test(v) ? esc((items.get(+id) || {}).ja || '') : /^\{\{\s*Rare\b/i.test(v) ? 'Rare' : /^\{\{\s*Exclusive\b/i.test(v) ? 'Ex' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
       };
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
-      const items_ = rows.map(l => ja(l.replace(/^[*#:;]+\s*/, ''))).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30).map(x => /Monster Rearing#Collect Items/i.test(hd) ? MOGMON.get(low(x.replace(/<[^>]*>/g, ''))) || x : x);
+      let fam = false; // 系統の並びの中か
+      const items_ = rows.map(l => { const h = ja(l.replace(/^[*#:;]+\s*/, '')); if (FAM_HD.test(l)) { fam = true; return h; } const m = fam && /^[*#:\s]*\[\[:category:([^\]|]+)(?:\|([^\]]*))?\]\]/i.exec(l); if (!m) { fam = false; return h; } return famRow(h, m[1], m[2] || m[1]); }).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30).map(x => /Monster Rearing#Collect Items/i.test(hd) ? MOGMON.get(low(x.replace(/<[^>]*>/g, ''))) || x : x);
       if (!items_.length && !hd) return '';
       if (hd === 'Fishing' && !items_.length) return '';
       return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(wkClean(x))}</li>`).join('')}</ul>` : ''}`;

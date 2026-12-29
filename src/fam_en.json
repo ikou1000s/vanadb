@@ -1,0 +1,12 @@
+{
+  "_": "外のウィキ（FFXIclopedia）の系統名のうち、単数形にしても mob/◯◯.html のファイル名に合わない物だけ（2026-12-30）。fam＝系統のページ、ja＝系統のページの名前より細かい種類の時だけ、その種類の名前（src/mob_words.json の訳）。根拠は src/wiki_nms.json の系統名と、data/mobs.json で同じ名前の敵が入っている系統",
+  "(armored)": "（鎧を着た種類）",
+  "Djinn": { "fam": "bomb", "ja": "ジン" },
+  "Snolls": { "fam": "bomb", "ja": "スノール" },
+  "Moblins": { "fam": "goblin", "ja": "モブリン" },
+  "Bat Trios": { "fam": "flock_bat" },
+  "Giant Bats": { "fam": "bat" },
+  "Rocs": { "fam": "greater_bird" },
+  "Sabotenders": { "fam": "cactaur" },
+  "Tauri": { "fam": "taurus" }
+}
