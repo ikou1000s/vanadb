@@ -132,7 +132,7 @@
     let e; try { e = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (x) { return; }
     if (!e) return;
     touched = false;
-    [50, 500].forEach(t => setTimeout(() => { const y = e.getBoundingClientRect().top; if (!touched && (y < 0 || y > innerHeight / 2)) e.scrollIntoView(); }, t));
+    [50, 500].forEach(t => setTimeout(() => { const y = e.getBoundingClientRect().top; const m = parseFloat(getComputedStyle(e).scrollMarginTop) || 0; if (!touched && (y < m - 4 || y > innerHeight / 2)) e.scrollIntoView(); /* 貼り付く目次の裏に入った時も合わせ直す（2026-12-29） */ }, t));
   };
   // ── 一覧のページで #r-… の行へ飛んで光らせる（検索から来た時）
   const jump = () => {
