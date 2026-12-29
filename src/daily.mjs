@@ -8,6 +8,7 @@ import { fitTables } from './fittable.mjs';
 // 出典（2026-12-22 確認）：用語辞典 31474・30514・36551・13841・37367・30342・37976・30424・32088・32202・32281・498・29026・29027・35531・37953・38599・28700、
 // BG-wiki「Daily, Weekly, and Monthly Content Guide」「Records of Eminence」「Sparks of Eminence」「Unity Concord」「Conquest」「Repeat Login Campaign」「Ambuscade」「Odyssey」「Mog Garden」。不思議箱の行は src/gobbie.mjs の出典（用語辞典 25840・BG-wiki「Gobbie Mystery Box」）。
 // ドメインポイントの1日の上限は、公式フォーラム 56242（80）と 56574（Mireu の5体以上で100）。0時に戻るのは FFXIclopedia「Domain Invasion」（2026-12-28）。
+// チョコボの宝探しは用語辞典 9173 と FFXIclopedia「The Chocobo Hot and Cold Game」（0時は後者。2026-12-29）。
 // 載せなかった物：ユニティ・ウォンテッド（どちらにも時刻なし）、BG-wikiだけにある物（ディナミス・チョコボ掘り・釣りの回数など）。
 export const GROUPS = [
   ['day', '毎日 0:00 に戻る物', '日課・デイリー・毎日・0時・リアル0時・地球時間',
@@ -21,6 +22,7 @@ export const GROUPS = [
       ['ドメインポイントの1日の上限', '毎日 0:00', '1日に取れるのは80ポイントまで。同じワールドで Mireu を5体以上続けて倒している間は、100ポイントまでです。', 'domain.html#cap'],
       ['ゴブリンの不思議箱のデイリーポイント', '毎日 0:00', '0時をまたぐたびに10ポイントたまります。スペシャルダイヤル（1日1回）と、品を渡してもらえるポイントの上限（1日50）も0時に戻ります。', 'gobbie.html#point'],
       ['モグガーデンの星のきらめき・漂着物・仕掛け網', '地球時間で1日1回', '星のきらめきは、その日初めて自分のモグガーデンに入った時にもらえます。畑の手入れは何度でもできます。木立・鉱脈の回数と、飼育しているモンスターの世話も、同じ0時に戻ります。', 'moggarden.html'],
+      ['チョコボの宝探し', '地球時間で1日1回', '厩舎の係から「タンジャナの野草」を1日1つもらえます。0時を過ぎると、また受け取れます。使わずに残しておけば、次の日に2回できます。', 'chocobo.html#hunt'],
     ]],
   ['4h', '4時間ごとに替わる物', '期間限定目標・4時間',
     '',
@@ -58,7 +60,7 @@ export const GROUPS = [
     ]],
 ];
 export const NOTES = [
-  'このページの時刻は、FF11用語辞典と BG-wiki の2か所で一致した物を載せています。ドメインポイントだけは、上限の数は公式の告知、0時に戻る事は英語の資料（FFXIclopedia）が元です。ほかの物は、公式の告知とは照らしていない物もあります。',
+  'このページの時刻は、FF11用語辞典と BG-wiki の2か所で一致した物を載せています。ドメインポイントだけは、上限の数は公式の告知、0時に戻る事は英語の資料（FFXIclopedia）が元です。チョコボの宝探しは、1日1回という事は用語辞典と FFXIclopedia、0時に戻る事は FFXIclopedia が元です。ほかの物は、公式の告知とは照らしていない物もあります。',
 ];
 
 export function writeDaily({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT }) {

@@ -210,6 +210,11 @@ const rewardOf = new Map();
 // 元データに場所が無い魚（過去のエリアなど）は src/fishing_s.json の場所を足す。釣りの一覧・地図の「釣れる物」・品のページ・店に売ると高い物が、同じ lsb.fish を読む（2026-12-26）
 { const FS_ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'fishing_s.json'), 'utf8')), zid = new Map([...zonesW.values()].filter(z => z.ja).reverse().map(z => [z.ja, z.id])); let n = 0;
   for (const f of (lsb.fish || [])) { const x = FS_[f.id]; if (!x || f.where.length) continue; if ((items.get(f.id) || {}).ja !== x.ja || x.zones.some(z => !zid.has(z))) { console.log('釣り場の補い：名前が合わない', f.id); continue; } f.where = x.zones.map(z => [zid.get(z), '']); f.ffoRef = x.ref; n++; } console.log('釣り場の補い', n, '/', Object.keys(FS_).length - 1); }
+// 元データに抜けている釣り場とエサを足す（元データには過去のエリアが1つも無い）。src/fishing_add.json（2026-12-29）
+{ const FA_ = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'fishing_add.json'), 'utf8')), zid = new Map([...zonesW.values()].filter(z => z.ja).reverse().map(z => [z.ja, z.id])); let n = 0;
+  for (const f of (lsb.fish || [])) { const x = FA_[f.id]; if (!x) continue; if ((items.get(f.id) || {}).ja !== x.ja || (x.zones || []).some(z => !zid.has(z)) || (x.baits || []).some(b => !items.get(b))) { console.log('釣り場の足し物：名前が合わない', f.id); continue; }
+    const have = new Set(f.where.map(([z]) => (zonesW.get(z) || {}).ja)); for (const z of x.zones || []) if (!have.has(z)) { f.where.push([zid.get(z), (x.spot || {})[z] || '']); n++; }
+    if (x.size != null) f.size = x.size; f.baits = f.baits || []; for (const b of x.baits || []) if (!f.baits.some(y => y[0] === b)) f.baits.push([b, 1]); } console.log('釣り場の足し物', n); }
 const fishOf = new Map();
 const it0 = id => items.get(id);
 const fishTwin = id => { const a = it0(id); for (const k of fishOf.keys()) { const b = it0(k); if (k !== id && b && b.ja === a.ja && b.en === a.en) return k; } return null; };
