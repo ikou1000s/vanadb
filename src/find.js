@@ -112,6 +112,7 @@
         const pos = a >= 0 ? a : b, full = a >= 0 ? r.k : r.e;
         score += full === w || (r.g && r.g.includes(w)) ? 100 : pos === 0 ? 50 : 10; // r.g＝ページ・地図の呼び名を「・」で区切った物。どれかと同じなら名前と同じ扱い（「AF」「白」「FC」でそのページが上に）
       }
+      if (ok && words.length > 1 && r.g && r.g.includes(words.join(''))) score += 200; // 「MP 回復」のように分けて打っても、呼び名「MP回復」の節が先に出るように（2026-12-30）
       if (ok) out.push([score, r]);
     }
     out.sort((x, y) => y[0] - x[0] || x[1][2].length - y[1][2].length || x[1][2].localeCompare(y[1][2], 'ja'));
