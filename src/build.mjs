@@ -1,6 +1,7 @@
 // FF11 装備データベース（試作）を作る
 // 使い方: node src/build.mjs   … data/*.lua（Windower Resources）から site/ を作り直す
 // データの取り込み: node src/fetch.mjs
+import { bgLink } from './bglink.mjs';
 import { splitSeries, seriesId } from './seriessplit.mjs';
 import { joinWrap } from './gametext.mjs';
 import { MAP_IMG, mi, AREA } from './mapimg.mjs';
@@ -690,7 +691,6 @@ function writeItemPages() {
       .filter(([, v]) => v >= 0.4).sort((a, b) => b[1] - a[1]).filter(([o]) => !seen.has(baseOf(o)) && seen.add(baseOf(o))).slice(0, 6).map(([o]) => o);
   };
   const ffo = ja => `https://wiki.ffo.jp/search.cgi?CCC=%E6%84%9B&amp;Command=Search&amp;qf=${encodeURIComponent(ja)}&amp;order=match&amp;ffotype=title&amp;type=title`;
-  const bg = en => `https://www.bg-wiki.com/ffxi/${encodeURIComponent((en || '').replace(/ /g, '_'))}`;
 
   // 同じ名前の装備（レリック等の段階違い）は、題名に Lv/IL（それでも重なればD値→品番）を足して区別する
   const lvTag = it => it.item_level ? `IL${it.item_level}` : `Lv${it.level}`;
@@ -749,7 +749,7 @@ function writeItemPages() {
 <div class="jobsrow"><span class="lbl">装備できるジョブ</span>${jobCells(it.jobs || 0)}</div></section>
 <div class="ingame">${wsLink(lines) || '（性能の文なし）'}</div>${useHtml(it, BASE)}${howHtml(id, text)}${krankHtml(id)}
 ${uses.length ? `<section class="box blogsets"><h2>この装備を使っているセット（姉妹ブログ）</h2><p class="note">実際に組んでいるセットです。場面ごとの組み合わせと選んだ理由は、各記事にあります。</p><ul class="uses">${uses.map(u => `<li><a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a> <span class="k">（${esc(u.parts.join('・'))}）</span></li>`).join('')}</ul></section>` : ''}
-<div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a><a href="${bg(it.en)}" rel="noopener" target="_blank">BG-Wiki（英語）</a><a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
+<div class="extl"><a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る（入手方法・オーグメント）</a>${bgLink(id, it.en)}<a href="https://jp.ffxiah.com/item/${id}" rel="noopener" target="_blank">FFXIAH（競売の相場）</a></div>
 ${statRows ? `<h2>性能の内訳</h2><ul class="stats">${statRows}</ul>` : ''}
 ${Object.keys(st.pet).length ? `<h2>ペットの性能</h2><ul class="stats">${Object.entries(st.pet).map(([k, v]) => fmtStat(k, v)).join('')}</ul>` : ''}
 ${amHtml(id, it, text, (remaOf.get(id) || [])[0])}${sfx.html(id)}${vagueHtml(id, esc, BASE)}${jugPetHtml(id)}
