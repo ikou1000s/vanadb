@@ -36,6 +36,7 @@ import { writeAugment } from './augment.mjs';
 import { writeAugStat, addAugMats, writeAugSet } from './augstat.mjs'; import { writeSetSum } from './setsum.mjs';
 import { writeGuild } from './guild.mjs';
 import { writeFind } from './find.mjs';
+import { writeJumps } from './jump.mjs';
 import { makeYomi } from './yomi.mjs';
 import { addWikiNms } from './wikiNms.mjs';
 import { makeObtain, cutNote, NOTE_CUT } from './obtain.mjs';
@@ -1444,6 +1445,7 @@ retitle({ SITE }); // 装備以外の品の題名を、出来上がった中身�
   }
   console.log('パンくずの構造化データ', n, 'ページ');
 }
+writeJumps(SITE); // 長い品のページとモンスターの系統に、節への目次（2026-12-30）
 // 地図の画像があるページには広告を出さない（公式の利用条件に「営利目的は禁止」があるため・2026-12-26 ボス決定・src/mapimg.mjs）
 // 検索に載せないページと、探す・送るための画面にも出さない（AdSenseの決まり「コンテンツの少ないページ・操作のための画面には置かない」・12/26）
 {
