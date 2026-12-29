@@ -667,3 +667,4 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## 入口ページの「いま開催中」（start.html#now・src/start.mjs の NOW・2026-12-29〜）
 - 始める人・戻る人に効くキャンペーンだけを、終わりの日時つきで書く。過ぎた物は次の組み立てで消え、全部過ぎたら節ごと消える。次のキャンペーンが出たら NOW に足す（元は公式の告知だけ）。
+- src/missions_fill.json の assault:40（キラーロード作戦）の area は、元の FFXIclopedia の欄の誤り（Dvucca Isle）を手で Periqia に直した（2026-12-29）。作り直したら、もう一度直す。
