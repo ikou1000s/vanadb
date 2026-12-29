@@ -664,3 +664,6 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - playonline.com/ff11/contguide/detail/名前.html は、開いても中身が空（画面で組み立てる作り）。本文は /ff11/contguide/i18n/名前.xml にある。名前の一覧は /ff11/contguide/xml/template.xml
 - 控えと道具：Claud用\_work\ff11-contguide（get.mjs・名前.txt）。29件（abyssea・assault・campaign・dynamis・reives・salvage・delve・alluvion・incursion・burrows など）
 - 公式の告知より古い事がある（作られた時のまま）。後の告知と違う時は、告知を優先する。座標の写し間違いらしい物もある（メナスの紫電 IV・V）
+
+## 入口ページの「いま開催中」（start.html#now・src/start.mjs の NOW・2026-12-29〜）
+- 始める人・戻る人に効くキャンペーンだけを、終わりの日時つきで書く。過ぎた物は次の組み立てで消え、全部過ぎたら節ごと消える。次のキャンペーンが出たら NOW に足す（元は公式の告知だけ）。
