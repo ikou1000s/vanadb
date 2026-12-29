@@ -402,11 +402,12 @@ main.wide h2 .cnt{font-size:12.5px;color:var(--sub);font-weight:normal;margin-le
 .hf-ex a:hover{border-color:var(--gold);color:var(--gold);text-decoration:none}
 .hf-ex .hf-n{margin-left:6px;color:var(--dim)}
 .hsug{position:absolute;top:100%;left:0;right:0;margin-top:4px;z-index:50;background:#0f1d3b;border:1px solid var(--edge2);border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.55);max-height:70vh;overflow-y:auto}
-.hsug a{display:grid;grid-template-columns:1fr auto auto;gap:0 6px;align-items:center;padding:7px 10px;color:#dbe6fb;border-top:1px solid rgba(95,130,192,.2)}
+.hsug a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 6px;align-items:center;padding:7px 10px;color:#dbe6fb;border-top:1px solid rgba(95,130,192,.2)}
 .hsug a:first-child{border-top:0}
 .hsug a b{font-size:14px;color:#fff}
 .hsug a small{grid-column:1;grid-row:2;font-size:11px;color:var(--dim)}
 .hsug a .fk,.hsug a .fl{grid-row:1/3;font-size:11.5px;color:var(--sub);border:1px solid var(--edge);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.hsug a .fk,.hsug a .fl{max-width:8em;overflow:hidden;text-overflow:ellipsis} /* 長い分類の札で、名前が縦1文字ずつに潰れるのを防ぐ（2026-12-30） */
 .hsug a .fl{color:var(--gold);border-color:rgba(229,196,107,.4)}
 .hsug a:hover,.hsug a.on{background:var(--hover);text-decoration:none}
 .hsug a.hs-all{display:block;text-align:center;font-size:13px;color:var(--gold);background:rgba(229,196,107,.07)}
@@ -416,7 +417,7 @@ main.wide h2 .cnt{font-size:12.5px;color:var(--sub);font-weight:normal;margin-le
 .findbig input:focus{outline:none;background:#fff;box-shadow:0 0 0 3px rgba(229,196,107,.45)}
 .findbig button{border-width:3px;border-radius:0 12px 12px 0;font-size:17px;padding:0 26px}
 .tbl.find .r{grid-template-columns:minmax(240px,3fr) minmax(120px,1fr) 90px}
-@media (max-width:720px){.top .hfind{margin:8px 0 2px;width:100%}.hfind.big input{height:48px;font-size:16px}.tbl.find .r{grid-template-columns:1fr auto auto}.tbl.find .r.h{display:none}}
+@media (max-width:720px){.top .hfind{margin:8px 0 2px;width:100%}.hfind.big input{height:48px;font-size:16px}.tbl.find .r{grid-template-columns:minmax(0,1fr) fit-content(84px) fit-content(92px)}.tbl.find .r.h{display:none}}
 
 /* 狭い画面の手直し：釣り竿の表を1列に、ジョブ別の表は横に動かしても左の列（部位）を残す */
 @media (max-width:860px){.tbl.simple3 .r{grid-template-columns:1fr;grid-template-areas:none}.tbl.simple3 .c-fx{grid-area:auto;font-size:12px;color:var(--sub)}.tw .grid tr>th:first-child{position:sticky;left:0;z-index:1;background:#16264a;box-shadow:2px 0 4px rgba(0,0,0,.35)}.tw .grid tr:first-child>th:first-child{background:#1b3159}.statpick{min-width:0;flex-basis:100%;grid-template-columns:minmax(0,1fr)}.sg{min-width:0}.sg .chip{white-space:normal;text-align:left}.hfind.big button,.hfind button{padding:0 14px}.hfind.big input{padding-left:40px}}
@@ -704,6 +705,7 @@ details.wkobt>summary{cursor:pointer;font-weight:700;color:#e3ecff}
 /* 一覧の行の、入手方法の一言（build.mjs の acqShort） */
 .c-fx .acq1,.c-n .acq1{display:block;margin-top:3px;font-size:11.5px;color:#a9c4e8}
 .c-fx .acq1 b,.c-n .acq1 b{font-weight:normal;font-size:10.5px;color:var(--gold);border:1px solid var(--gold2);border-radius:4px;padding:0 4px;margin-right:5px}
+details.dmore{display:inline}details.dmore summary{display:inline;cursor:pointer;color:var(--gold)}
 .c-n .acq1.mf{margin-top:2px}.c-n .acq1 .grid{font-size:10.5px}
 .tbl.missions .c-n .acq1 a,.tbl.missions .c-n .acq1 b+a{font-size:inherit;font-weight:400}.tbl.missions .c-n .acq1 small{display:inline;font-size:inherit;margin:0}
 table.grid.wrap td{white-space:normal;text-align:left;font-weight:400;line-height:1.7}table.grid.wrap th{white-space:nowrap}table.grid.wrap{width:100%}
