@@ -265,7 +265,19 @@ export function writeFind(ctx) {
       return hit ? [out, ...alt].join('/') : '';
     };
     for (const r of [...rows, ...xrows]) if (r[0] === 2 && kM.has(r[4]) && !r[3] && !r[6] && /^[\x20-\x7e]+$/.test(r[2])) { const y = mobYomi(r[2]); if (y) { r[6] = y; counts['モンスターの読み'] = (counts['モンスターの読み'] || 0) + 1; } } }
-  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length }));
+  // 「胴 ヘイスト」のように部位（ジョブ）と性能で打った時の行き先（src/find.js の withStat）。[ページ名, 名前, 性能の鍵, 並びの向き（いつもと逆の時だけ）, 呼び名, {部位: その性能が付く装備があるジョブの印}]（2026-12-30）
+  const st = [], itemsFile = path.join(SITE, 'items.json');
+  if (fs.existsSync(itemsFile)) {
+    const { meta, rows: its } = JSON.parse(fs.readFileSync(itemsFile, 'utf8')), at = new Map(meta.stats.map(([n], i) => [n, i])), by = new Map();
+    for (const r of its) if (r[9] && r[13] >= 0) for (const p of r[9].split(',')) { const [i, v] = p.split(':').map(Number); if (!v) continue; const k = i + (v < 0 ? '-' : '+'), m = by.get(k) || by.set(k, {}).get(k), c = meta.cats[r[13]][0]; m[c] = (m[c] || 0) | r[4]; }
+    const MORE = { 'damage-taken': '被ダメ', 'magic-burst': 'MB・マジバ', critical: 'クリティカル・クリ', 'critical-damage': 'クリダメ', 'ws-damage': 'WSダメ', 'enmity-down': '敵対心マイナス', 'movement': '足早' }, NO = new Set(['レジスト', 'アクアベール']);
+    for (const [slug, k, ja, , dir, al] of STAT_PAGES) {
+      const i = at.get(k), m = i == null ? null : by.get(i + (dir < 0 ? '-' : '+')); if (!m) continue;
+      const names = [ja, k.replace(/%$/, ''), ...al.split('・'), ...(MORE[slug] || '').split('・')].filter(x => x && !NO.has(x));
+      st.push([slug, ja, k, (dir < 0) === !!meta.stats[i][2] ? '' : dir < 0 ? 'asc' : 'desc', [...new Set(names.flatMap(x => [x, x.replace(/(?:効果)?(?:装備|アップ|ダウン|ブースト)$/, '')]))].filter(Boolean).join('・'), m]);
+    }
+  }
+  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length, st }));
   fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
   const total = rows.length + xrows.length;

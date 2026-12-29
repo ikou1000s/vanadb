@@ -61,7 +61,26 @@
       for (const c in GP) for (const p0 of GP[c]) { const p = norm(p0); if (s === j + p || s === j + 'ノ' + p || s === p + j) return [2, `search.html?job=${i + 1}&cat=${c}`, `${js[0]}が装備できる「${GP[c][0]}」の一覧`, '性能・Lvで絞る・並べ替える・比べる', data.kinds.indexOf('ページ'), '']; } }
     return null;
   };
+  // 「胴 ヘイスト」「侍のストアTP装備」「シーフ 耳 DA」のように、性能と、部位かジョブ：その性能が大きい順の一覧へ（2026-12-30。前は0件だった）。data.st は src/find.mjs が作る
+  let parts = null;
+  const withStat = q => {
+    if (!data.st) return null;
+    if (!parts) { const longer = (a, b) => b[0].length - a[0].length, seen = new Set();
+      parts = [GJ.flatMap((js, i) => js.map(j => [norm(j), i + 1])).sort(longer), Object.entries(GP).flatMap(([c, ps]) => ps.map(p => [norm(p), c])).sort(longer),
+        data.st.flatMap(s => s[4].split('・').map(n => [norm(n), s])).filter(([n]) => n && !seen.has(n) && seen.add(n)).sort(longer)]; } // 同じ呼び名は先の物（「敵対心」だけなら敵対心アップ）
+    const cutUp = (s, u) => { // s を ジョブ・部位・性能（それぞれ1つまで。順番は自由）に余りなく分ける
+      if (!s) return u;
+      for (let i = 0; i < 3; i++) if (u[i] == null) for (const [n, v] of parts[i]) if (s.startsWith(n)) { const w = u.slice(); w[i] = v; const r = cutUp(s.slice(n.length).replace(/^(?:ガ付ク|付キ)?(?:装備|防具)?ノ?/, ''), w); if (r) return r; }
+      return null;
+    };
+    const u = cutUp(norm(q), [null, null, null]); if (!u || !u[2] || (!u[0] && !u[1])) return null;
+    const [job, cat, [slug, ja, key, dir, , m]] = u, kind = data.kinds.indexOf('ページ'), jobs = cat ? m[cat] || 0 : Object.values(m).reduce((a, b) => a | b, 0);
+    const who = [job && GJ[job - 1][0], cat && '「' + GP[cat][0] + '」'].filter(Boolean).join('の');
+    if (!(job ? jobs & (1 << job) : jobs)) return [2, `stat/${slug}.html`, `${ja}の装備の一覧`, `${who}には、数字で書かれた物がありません。数字の無い物と、ほかの部位・ジョブはこちら`, kind, ''];
+    return [2, 'search.html?' + [job && 'job=' + job, cat && 'cat=' + cat, 'stat=' + encodeURIComponent(key), dir && 'dir=' + dir].filter(Boolean).join('&'), `${who}で${ja}が付く装備の一覧`, '効果の大きい順・Lvで絞る・比べる', kind, ''];
+  };
   const search = q => {
+    const s = data && withStat(q); if (s) { near = ''; const b = exact(q); return !b.length ? [s] : /[\s　の]/.test(q.trim()) && s[1].includes('cat=') ? [s, ...b] : [b[0], s, ...b.slice(1)]; } // 続けて書いた語（「MPリング」など）と、ジョブと性能だけの時（「学者 リジェネ」など）は、名前に当たった物を先に
     const g = data && gear(q), a = exact(q); near = ''; if (g) return a.length && a[0].k === norm(q) ? [a[0], g, ...a.slice(1)] : [g, ...a]; if (a.length || !data) return a;
     let b = searchNum(q); if (b.length) { near = '数字を「II」「弐」などの段階に読み替えて探しています。'; return b; }
     const p = split(q); if (p && p !== q.trim()) { b = exact(p); if (b.length) { near = `同じ名前が無いので、「${p}」で探した物を出しています。`; return b; } }
