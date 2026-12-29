@@ -76,7 +76,7 @@
     const u = cutUp(norm(q), [null, null, null]); if (!u || !u[2] || (!u[0] && !u[1])) return null;
     const [job, cat, [slug, ja, key, dir, , m]] = u, kind = data.kinds.indexOf('ページ'), jobs = cat ? m[cat] || 0 : Object.values(m).reduce((a, b) => a | b, 0);
     const who = [job && GJ[job - 1][0], cat && '「' + GP[cat][0] + '」'].filter(Boolean).join('の');
-    if (!(job ? jobs & (1 << job) : jobs)) return [2, `stat/${slug}.html`, `${ja}の装備の一覧`, `${who}には、数字で書かれた物がありません。数字の無い物と、ほかの部位・ジョブはこちら`, kind, ''];
+    if (!(job ? jobs & (1 << job) : jobs)) return [2, `stat/${slug}.html`, `${ja}の装備の一覧`, `${who}には、数字で書かれた物がありません。ほかの部位・ジョブの分はこちら`, kind, ''];
     return [2, 'search.html?' + [job && 'job=' + job, cat && 'cat=' + cat, 'stat=' + encodeURIComponent(key), dir && 'dir=' + dir].filter(Boolean).join('&'), `${who}で${ja}が付く装備の一覧`, '効果の大きい順・Lvで絞る・比べる', kind, ''];
   };
   const search = q => {
