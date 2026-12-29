@@ -43,6 +43,12 @@ export function writeMore(ctx) {
   const furn = loadFurnishing(DATA);
   const pup = loadPuppet(DATA);
   const pfx = pupFx({ items, esc, BASE });
+  // オートマトンの部品は、かばんに入る品（General）と、付けた後の部品（Automaton）が別の番号で、互いの案内が無かった → 正式な英語名（enl）が同じ組を結ぶ（2026-12-30・117組。略した英語名 en だけは9組で違う）
+  const pupPair = new Map(); { const k = x => (x.enl || x.en || '').toLowerCase(), gen = new Map(); for (const x of items.values()) if (x.category === 'General') { const n = k(x); gen.set(n, gen.has(n) ? null : x.id); }
+    for (const x of items.values()) if (x.category === 'Automaton') { const g = gen.get(k(x)); if (g && items.get(g).ja === x.ja) { pupPair.set(x.id, g); pupPair.set(g, x.id); } } }
+  const pupPairHtml = id => { const o = pupPair.get(id); if (!o || !itemCatOf.has(o)) return ''; const a = t => `<a href="${BASE}item/${o}.html">${t}</a>`;
+    return items.get(id).category === 'Automaton' ? `<p class="note">これはオートマトンに付けた後の部品のページです。手に入れる品と入手方法は ${a(`品物の「${esc(items.get(o).ja)}」`)} にあります。</p>`
+      : `<p>オートマトンに付けられる部品です。属性・容量は ${a(`付けた後の部品「${esc(items.get(o).ja)}」`)} にあります。</p>`; };
   const mfx = medFx({ items, esc, BASE, ilink: x => ilink(x) });
   const autoSk = loadAutoSkills(DATA, items, esc, BASE, [...pup.by.keys()]);
   // ぶんどるで盗んだ時に敵に付く弱体（data/despoil.json・src/fetch_despoil.mjs）
@@ -251,7 +257,7 @@ ${sp ? `<h2>この巻物で覚える魔法</h2><p><a class="bd cat" href="${BASE
 ${gardenBySeed.has(id) ? `<h2>栽培すると取れる物（${gardenBySeed.get(id).length}通り）</h2><p class="note">植木鉢に植えて、育つ途中で与えたクリスタルの組み合わせごとに取れる物です${gardenBySeed.get(id)[0].tree ? '（この種類は2回与えます：1回目→2回目）' : '（1回与えます）'}。「なし」は与えない時。出やすさと数は載せていません。</p><ul class="acq">${gardenBySeed.get(id).map(g => `<li><b>${esc(gardenFeed(g))}</b> ${g.items.map(ilink).join('・')}</li>`).join('')}</ul>` : ''}
 ${despoilHtml(id)}
 ${furn.html(id).replace('効き目の大きさは載せていません。</p>', `効き目の大きさは載せていません。同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">属性・ストレージ・モグハンスで探す</a>。</p>`)}
-${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}${pfx.html(id)}${autoSk.attHtml(id)}
+${pupPairHtml(id)}${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}${pfx.html(id)}${autoSk.attHtml(id)}
 ${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}${autoSk.headHtml(id, `ほかのヘッドの魔法は <a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。`)}
 ${mfx.html(id)}${isCell(id) ? CELL_LINK(BASE) : ''}${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || HAND[id] || obt().html(id, false)) ? `<h2>入手方法</h2>${HAND[id] ? `<ul class="acq">${HAND[id].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
 ${guildHtml(id)}
@@ -435,6 +441,8 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
   // 覚え方の元：LandSandBoat の data/weapon_skills.yaml（lsb.ws[id] = [スキル値, ジョブのビット, メインのみ, 習得が要る]）
   const wsBySkill = new Map();
   for (const w of wss.values()) { if (!w.ja || w.ja === '.') continue; const s = (skills.get(w.skill) || {}).ja || 'その他'; if (!wsBySkill.has(s)) wsBySkill.set(s, []); wsBySkill.get(s).push(w); }
+  // 番号だけが違い、中身がまったく同じWS（剣山獄など5組）は、一覧では若い番号の1行だけにする。ページは残す（2026-12-30）
+  const wsFull = new Map([...wsBySkill].map(([k, l]) => [k, [...l]])); { const seen = new Set(); for (const [k, l] of wsBySkill) wsBySkill.set(k, l.filter(w => { const { id, ...r } = w, n = JSON.stringify(r); return !seen.has(n) && seen.add(n); })); }
   const wsSkills = [...wsBySkill.keys()].sort((a, b) => (wsBySkill.get(a)[0].skill || 99) - (wsBySkill.get(b)[0].skill || 99));
   const scCell = w => [w.skillchain_a, w.skillchain_b, w.skillchain_c].filter(Boolean).map(x => `<span class="sc sc-${esc(x)}">${esc(SC_JA[x] || x)}</span>`).join('');
   const wsKey = s => 'ws-' + (wsBySkill.get(s)[0].skill || 0);
@@ -491,7 +499,7 @@ ${sameT.length ? `<h2>同じ戦闘タイプ（${esc(tt)}）のフェイス <span
     return t.map(([k, v]) => `<span class="tp"><i>${k}</i>${v}</span>`).join('');
   };
   const wsSort = (a, b) => { const x = wsHow(a), y = wsHow(b); return (x[3] - y[3]) || (x[0] - y[0]) || (a.id - b.id); };
-  write('ws/index.html', head(`ウェポンスキルの一覧（${[...wss.values()].length}件）｜覚えるスキル値・使えるジョブ・連携属性｜${SITE_SHORT}`, 'FF11のウェポンスキルを武器の種類ごとに、覚えるスキル値の順で一覧。使えるジョブ、クエスト・メリポ・エンピリアンなどの覚え方、連携属性（光・闇・核熱・分解…）つき。', `${ORIGIN}/ws/index.html`)
+  write('ws/index.html', head(`ウェポンスキルの一覧（${[...wsBySkill.values()].flat().length}件）｜覚えるスキル値・使えるジョブ・連携属性｜${SITE_SHORT}`, 'FF11のウェポンスキルを武器の種類ごとに、覚えるスキル値の順で一覧。使えるジョブ、クエスト・メリポ・エンピリアンなどの覚え方、連携属性（光・闇・核熱・分解…）つき。', `${ORIGIN}/ws/index.html`)
     + `<main class="wide">${crumb('ウェポンスキル')}<h1>ウェポンスキル <span class="cnt">${[...wsBySkill.values()].flat().length}件</span></h1>
 <p class="lead">武器の種類ごとに、覚えるスキル値の順です。印の意味：<span class="tag ab-qu">クエスト</span>クエストで覚える　<span class="tag ab-mp">メリポ</span>メリットポイントで覚える　<span class="tag ab-mo">メインのみ</span>サポートジョブでは使えない　<span class="tag ab-wp">武器で習得</span>エンピリアン・ミシックなどの武器でWSポイントを貯めて覚える　<span class="tag ab-wp">レリック</span><span class="tag ab-wp">専用の武器</span>その武器を持つと使える。名前を押すと、連携になる相手の技と、そのWSの名前が性能に書かれている装備が出ます。連携の作り方とMBになる魔法は <a href="${BASE}mb.html">連携とマジックバーストの早見表</a> にまとめました。</p>
 <nav class="catnav"><div><span class="lbl">武器</span>${wsSkills.map(s => `<a href="#${wsKey(s)}">${esc(s)}</a>`).join('')}</div></nav>
@@ -499,7 +507,7 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
 <p class="src">覚えるスキル値・使えるジョブ・覚え方・修正・TP補正の数字は、有志が公開しているデータから（ピアシングアロー・スプリットショットの防御無視は <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0、短勁の防御無視はBG-Wikiの数字）。何がTPで変わるかは、同じデータと、FF11用語辞典・FFXIclopedia の各WSの説明で確かめています。「TPで変わる」とだけある所は、どれだけ変わるかがまだ分かっていません。修正・TP補正の数字は目安です（資料によって少し違います）。「ダメージ」はダメージの倍率（fTP）、「回復」は回復量の倍率、「防御無視」は敵の防御力を無視する割合です。表に出ていない所でも、TPで変わることがあります。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
 
-  const wsp = writeWsPages({ trustUsers: TP.wsUsers, wss, groups: new Map(wsSkills.map(s => [s, wsBySkill.get(s)])), items, desc, hasPage: id => equipById.has(id) || itemCatOf.has(id), ranks: lsb.ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo });
+  const wsp = writeWsPages({ trustUsers: TP.wsUsers, wss, groups: new Map(wsSkills.map(s => [s, wsFull.get(s).sort(wsSort)])), listed: new Set([...wsBySkill.values()].flat().map(w => w.id)), items, desc, hasPage: id => equipById.has(id) || itemCatOf.has(id), ranks: lsb.ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo });
   console.log('MBになる魔法', writeMbPage({ spells: mbList, SC_JA, esc, BASE, ORIGIN, SITE_SHORT, head, foot, write, crumb }));
   for (const u of wsp.thin) { const i = urls.indexOf(u); if (i >= 0) urls.splice(i, 1); }
   console.log('WSのページ', wsp.count, '装備', wsp.gear, 'ブログ', wsp.blog, '検索に載せない', wsp.thin.length);

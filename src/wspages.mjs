@@ -68,7 +68,7 @@ export function wsLinker(DATA, BASE) {
 }
 
 export function writeWsPages(ctx) {
-  const { wss, groups, items, desc, hasPage, ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo, trustUsers = () => '' } = ctx;
+  const { wss, groups, items, desc, hasPage, ranks, blogUses, JOB_LIST, SC_JA, lsb, wsHow, wsTag, wsMod, wsTp, scCell, jobGrid, wsKey, write, head, foot, esc, BASE, ORIGIN, SITE_SHORT, crumb, ffo, trustUsers = () => '', listed } = ctx;
   const CAPS = JSON.parse(fs.readFileSync(new URL('./skill_caps.json', import.meta.url), 'utf8'));
   const all = [...groups.values()].flat(), kind = new Map(); for (const [k, l] of groups) for (const w of l) kind.set(w.id, k);
   const props = new Map(all.map(w => [w.id, [w.skillchain_a, w.skillchain_b, w.skillchain_c].filter(Boolean).map(x => SC_JA[x] || x)]));
@@ -127,7 +127,7 @@ export function writeWsPages(ctx) {
     // ブログ
     const bl = w.ja.length >= 4 ? [...sets.values()].filter(u => u.set.includes(w.ja)) : []; if (bl.length) n.blog++;
     const blog = bl.length ? `<h2 id="set">ブログの装備セット</h2><p class="same">${bl.map(u => `<a href="${u.url}">${esc(u.job)}：${esc(u.set)}</a>`).join('')}</p>` : '';
-    const sib = groups.get(k).filter(o => o !== w);
+    const sib = groups.get(k).filter(o => o !== w && o.ja !== w.ja && (!listed || listed.has(o.id)));
     const tpc = wsTp(w), unk = [...tpc.matchAll(/<i>([^<]*)<\/i>(?:確率が)?TPで(?:変わる|延びる|増える|広がる)/g)].map(m => m[1]).filter(k => k !== 'アフターマス').map(k => `「${k}」`).join('');
     const bare = !x && !(lsb.wsStat && lsb.wsStat[w.id]); if (bare) thin.push(`${ORIGIN}/ws/${w.id}.html`);
     write(`ws/${w.id}.html`, (bare ? s => s.replace('<head>', '<head>\n<meta name="robots" content="noindex,follow">') : s => s)(head(`${w.ja}（${k}のWS）｜修正・TP補正・連携の相手｜${SITE_SHORT}`, `FF11のウェポンスキル「${w.ja}」（${k}）。${p.length ? `連携属性は${p.join('・')}。` : ''}覚え方、使えるジョブ、修正項目、TP補正${p.length ? `と、連携になる技（次に撃つ技${next.length}件・先に撃つ技${prev.length}件）` : ''}。`, `${ORIGIN}/ws/${w.id}.html`)
