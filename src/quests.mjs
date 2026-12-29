@@ -399,7 +399,7 @@ ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc
   const msFill = (key, x) => { const f = MF[key + ':' + x.no]; if (!f) return '';
     const p = [];
     if (f.npc) { const z = f.zone || f.loc ? locTxt(f.zone || String(f.loc).replace(/\s*\([A-Z]-\d+\)\s*$/, ''), f.loc) : ''; p.push('<b>受ける</b>' + esc(f.npc) + (z && jaOnly(z.replace(/<span class="grid">.*?<\/span>/, '')) ? `（${z}）` : '')); }
-    if (f.req) { const l = parts(f.req, reqTxt); if (l.length) p.push('<b>条件</b>' + l.join('・').replace(/・?または・?/g, 'または').replace(/：・/g, '：').replace(/^または/, '')); }
+    if (f.req) { const l = parts(f.req, reqTxt); if (l.length) p.push(`<b>${key === 'assault' ? 'すすめのレベル' : '条件'}</b>` + l.join('・').replace(/・?または・?/g, 'または').replace(/：・/g, '：').replace(/^または/, '')); }
     if (key === 'assault') { const a = []; if (f.area && jaOnly(esc(zoneTxt(f.area)))) a.push(esc(zoneTxt(f.area))); if (f.members) a.push(esc(f.members) + '人'); if (/^\d+$/.test(f.time || '')) a.push('制限時間' + f.time + '分'); if (a.length) p.push('<b>作戦</b>' + a.join('・')); }
     if (!isStage(key)) { let h = MITEMS[key + ':' + x.no] !== undefined ? named(MITEMS[key + ':' + x.no]) : f.items ? itemsTxt(f.items) : '';
       if (h && !jaOnly(h)) { console.log('ミッションの持っていく物：訳が無い', key + ':' + x.no, f.items); h = ''; }
@@ -422,7 +422,7 @@ ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc
       + `<main class="wide">${crumb(`<a href="${BASE}mission/index.html">ミッション</a>`, esc(m.ja))}<h1>${esc(m.ja)}${stN ? 'の進め方と一覧' : ''} <span class="cnt">${m.list.length}件</span></h1>${mNav(m.key)}${isA ? AS.top : isC ? CP.top : ''}
 <div class="tbl missions" data-ck="ms"><div class="r h"><div class="c-no">番号</div><div class="c-n">ミッション</div><div class="c-x">用語辞典</div></div>
 ${m.list.map((x, i) => `<div class="r" data-id="${esc(m.key + ':' + x.no)}"><div class="c-no">${i + 1}</div><div class="c-n"><b>${esc(x.ja || x.en)}</b><small>${esc(x.en)}</small>${steps(m.key, x)}${fill(x)}${msGot(x, msFill(m.key, x).includes('<b>称号</b>'))}</div><div class="c-x"><a href="${(ST[m.key + ':' + x.no] || {}).n ? `https://wiki.ffo.jp/html/${ST[m.key + ':' + x.no].n}.html` : ffo(x.ja || x.en)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>
-${stN ? stNote : ''}${credit}${isA ? AS.note : isC ? CP.note : ''}${m.list.some(x => msFill(m.key, x)) ? mfNote : ''}${m.list.some(x => msGot(x)) ? gotNote.replace('◆の付いた「称号」', '「称号」') : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
+${stN ? stNote : ''}${credit}${isA ? AS.note : isC ? CP.note : ''}${m.list.some(x => msFill(m.key, x)) ? (isA ? mfNote.replace('「条件」', '「すすめのレベル」') : mfNote) : ''}${m.list.some(x => msGot(x)) ? gotNote.replace('◆の付いた「称号」', '「称号」') : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
   write('mission/index.html', head(`ミッションの一覧（${mTotal}件）｜ストーリーごとのチェックリスト｜${SITE_SHORT}`, `FF11のミッション${mTotal}件をストーリーごとに。三国ミッションから星唄・蝕世のエンブリオまで、行く場所と座標、話す相手、倒す敵、報酬を順番に。`, `${ORIGIN}/mission/index.html`)
     + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>${credit}</main>` + foot);
