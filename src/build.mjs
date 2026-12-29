@@ -544,13 +544,13 @@ function writeLooks() {
     fs.writeFileSync(path.join(SITE, 'looks', `${c[0]}.html`), head(`${c[1]}の見た目で探す（同じ見た目の装備）｜${SITE_SHORT}`,
       `FF11の${c[1]}を、ゲームの中で同じ見た目になる物ごとにまとめた一覧。${multi.length}通りの見た目に2件以上の装備。${lookUse(c)}`, url)
       + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}looks/head.html">見た目で探す</a> › ${esc(c[1])}</p><h1>${esc(c[1])}の見た目で探す <span class="cnt">${gs.length}通り</span></h1>
-<p class="lead">ゲームの中で同じ見た目になる${esc(c[1])}を、まとめて並べています（件数の多い順）。${c[3] === 'weapon' ? lookUse(c) : '見た目の固定（ロックスタイル）で、低いレベルの物や手に入れやすい物を探す時に。'}画像は載せていません。見た目は FF11用語辞典などで確かめてください。種族専用の装備（ヒューム用・ガルカ用など）は、同じ組でもそれぞれの種族の体での見た目です。</p>
-${nav(c[0])}
+<p class="lead">ゲームの中で同じ見た目になる${esc(c[1])}を、まとめて並べています（件数の多い順）。${c[3] === 'weapon' ? lookUse(c) : '見た目の固定（ロックスタイル）で、低いレベルの物や手に入れやすい物を探す時に。'}画像は載せていません。</p>
 <div class="row"><input id="lq" type="search" placeholder="装備の名前で絞る（日本語・英語）"> <span id="lc" class="cnt"></span></div>
+${nav(c[0])}
 <h2>同じ見た目の装備が2件以上 <span class="cnt">${multi.length}通り</span></h2>
 <div id="looks">${multi.map(card).join('')}</div>
 ${single.length ? `<h2>この見た目は1件だけ <span class="cnt">${single.length}件</span></h2><div class="looks1">${single.map(card).join('')}</div>` : ''}
-<p class="note">元データ：有志が公開しているデータの、装備ごとのモデル番号。同じ部位で番号が同じ物を「同じ見た目」としています（参考）。</p>
+<p class="note">元データ：有志が公開しているデータの、装備ごとのモデル番号。同じ部位で番号が同じ物を「同じ見た目」としています（参考）。見た目は FF11用語辞典などで確かめてください。種族専用の装備（ヒューム用・ガルカ用など）は、同じ組でもそれぞれの種族の体での見た目です。</p>
 <script>(function(){var q=document.getElementById('lq'),c=document.getElementById('lc'),cards=[].slice.call(document.querySelectorAll('.look'));function N(s){return(s||'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/[・'’]/g,'')}function f(){var v=N(q.value.trim()),n=0,w=v.split(/[ 　]+/);cards.forEach(function(d){var t=d.Q=d.Q||N(d.getAttribute('data-q')),ok=!v||w.every(function(x){return t.indexOf(x)>=0});d.hidden=!ok;if(ok)n++;});c.textContent=v?n+'通り':'';}q.addEventListener('input',f);setTimeout(f,0);addEventListener('load',function(){setTimeout(f,0)});})();</script>
 </main>` + foot);
   }
@@ -620,8 +620,8 @@ function writeLookSeries() {
       `FF11の防具（頭・胴・両手・両脚・両足）を、シリーズ（一式）ごとに部位を並べ、同じ見た目の装備をまとめた一覧（${ja}・${cs.length}シリーズ）。見た目の固定（ロックスタイル）選びに。`, url)
       + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}looks/head.html">見た目で探す</a> › シリーズ（${ja}）</p><h1>見た目をシリーズで探す <span class="cnt">${ja}・${cs.length}シリーズ</span></h1>
 <p class="lead">防具を、シリーズ（一式）ごとに頭・胴・両手・両脚・両足の順に並べ、その部位と同じ見た目になるほかの装備を下に添えています。見た目が全部同じシリーズは1つにまとめました。画像は載せていません。帯は、シリーズの中でいちばん高いレベル・ILで分けています。</p>
-${nav(k)}
 <div class="row"><input id="lq" type="search" placeholder="シリーズや装備の名前で絞る（日本語・英語）"> <span id="lc" class="cnt"></span></div>
+${nav(k)}
 <div id="looks">${cs.map(card).join('')}</div>
 <p class="note">シリーズは英語名の頭の語が同じで、5部位のうち3部位以上ある物です（例：Fighter's Mask → Fighter）。見た目は、有志が公開しているデータの装備ごとのモデル番号が同じ部位で同じ物を「同じ見た目」としています（参考）。種族専用の装備は、それぞれの種族の体での見た目です。</p>
 <script>(function(){var q=document.getElementById('lq'),c=document.getElementById('lc'),cards=[].slice.call(document.querySelectorAll('.look'));function N(s){return(s||'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/[・'’]/g,'')}function f(){var v=N(q.value.trim()),n=0,w=v.split(/[ 　]+/);cards.forEach(function(d){var t=d.Q=d.Q||N(d.getAttribute('data-q')),ok=!v||w.every(function(x){return t.indexOf(x)>=0});d.hidden=!ok;if(ok)n++;});c.textContent=v?n+'シリーズ':'';}q.addEventListener('input',f);setTimeout(f,0);addEventListener('load',function(){setTimeout(f,0)});if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)t.classList.add('me');}})();</script>

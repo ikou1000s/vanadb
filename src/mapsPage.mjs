@@ -356,12 +356,19 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     const D = [[nm, 'NM'], [chest, '宝箱'], [mob, '敵のレベル', 1], [drop, '落とすアイテム'], [shop && shop.split('・')[0], 'お店'], [helm, '採集で取れる物', 1], [fish, '釣れる物'], [dig, '穴掘りで掘れる物'], [quest, '受けるクエスト'], [visit, '立ち寄るクエスト'], [miss, '進むミッション'], [warp, 'ワープ']].filter(x => x[0] !== null).slice(0, 7).map(x => x[1] + (x[2] ? '' : x[0]));
     return [T, h.includes('<h3>天候の出やすさ') || MAP_IMG ? [...D, '天候の出やすさ'] : D, h.includes('<h3>隣のエリア <')];
   };
+  // ページの中の目次：地図の上に、そのページに出ている節へ飛ぶ入口を出す（題名で「NM・敵のレベル・お店」と言っているのに、スマホでは何画面も下だった。2026-12-30）
+  const JUMP = [['このエリアのNM', 'NM', 'nms'], ['このエリアの敵（レベル順）', '敵', 'mobs'], ['このエリアの宝箱', '宝箱', 'chest'], ['このエリアで落とすアイテム', '落とす物', 'drops'], ['お店で買える物', 'お店', 'shops'], ['このエリアで受けるクエスト', 'クエスト', 'quests'], ['このエリアで進むミッション', 'ミッション', 'missions'], ['採集（', '採集', 'helm'], ['釣れる物', '釣り', 'fish']];
+  const jumpOf = h => {
+    const ls = [];
+    for (const [t, ja, id0] of JUMP) h = h.replace(new RegExp(`<h3([^>]*)>(?=${t})`), (m, at) => { const id = (/ id="([^"]+)"/.exec(at) || [])[1]; ls.push(`<a href="#${id || id0}">${ja}</a>`); return id ? m : `<h3 id="${id0}"${at}>`; });
+    return [h, ls.length > 1 ? `<nav class="catnav"><div>${ls.join('')}</div></nav>\n` : ''];
+  };
   for (const z of zones) {
-    const l = byZone.get(z).sort((a, b) => a[1] - b[1]), about = aboutOf(z), [sT, sD, sN] = sumOf(about);
+    const l = byZone.get(z).sort((a, b) => a[1] - b[1]), about0 = aboutOf(z), [sT, sD, sN] = sumOf(about0), [about, jump] = jumpOf(about0);
     const r2 = `maps/${z}.html`, zt = `${zname(z)}${znCount.get(zname(z)) > 1 && zen(z) ? `（${zen(z)}）` : ''}`; sOf.set(z, sT.length ? sT : sD.includes('天候の出やすさ') ? ['天候'] : []);
     fs.writeFileSync(path.join(SITE, r2), (MAP_IMG ? head(`${zt}の地図${sT.length ? `と${sT.join('・')}` : ''}｜${SITE_SHORT}`, `FF11 ${zname(z)}（${zen(z)}）のゲーム内の地図${l.length > 1 ? `${l.length}枚` : ''}。${sD.join('・')}も載せています。`, `${ORIGIN}/${r2}`)
       : head(`${zt}${sT.length ? `の${sT.slice(0, 4).join('・')}` : 'の天候とできること'}｜${SITE_SHORT}`, `FF11のエリア「${zname(z)}」（${zen(z)}）の${[...sD, ...(sN ? ['隣のエリア'] : []), 'エリアでできること'].join('・')}をまとめています。`, `${ORIGIN}/${r2}`))      + `<main class="wide">${crumb(`<a href="${BASE}maps/index.html">${AREA}</a>`, esc(zname(z)))}<h1>${esc(zname(z))} <span class="cnt">${esc(zen(z))}</span></h1>
-${MAP_IMG ? `<div class="maps">${l.map(([n], i) => `<figure><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" alt="${esc(zname(z))}の地図${l.length > 1 ? ' ' + (i + 1) : ''}"></a>${l.length > 1 ? `<figcaption>地図 ${i + 1} / ${l.length}</figcaption>` : ''}</figure>`).join('')}</div>
+${jump}${MAP_IMG ? `<div class="maps">${l.map(([n], i) => `<figure><a href="${BASE}maps/img/${n}.webp" target="_blank" rel="noopener"><img src="${BASE}maps/img/${n}.webp" width="512" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" alt="${esc(zname(z))}の地図${l.length > 1 ? ' ' + (i + 1) : ''}"></a>${l.length > 1 ? `<figcaption>地図 ${i + 1} / ${l.length}</figcaption>` : ''}</figure>`).join('')}</div>
 ` : ''}${about}
 ${note}</main>` + foot);
     urls.push(`${ORIGIN}/${r2}`);

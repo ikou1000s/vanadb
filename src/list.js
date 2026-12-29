@@ -65,7 +65,9 @@
     bar.className = 'ckbar';
     bar.innerHTML = '<span class="ckuse">☑の使い方<button type="button" data-use="got" title="取った物・済んだ物に☑を付けていく使い方">済んだ物に付ける</button><button type="button" data-use="miss" title="だいたい済んでいる人向け。抜けている物にだけ☑を付けて、抜けだけを並べます。済んだ物の☑とは別に残ります">抜けに付ける</button></span><span class="ckn"></span><button type="button" data-mode="all">全部</button><button type="button" data-mode="todo">まだの物だけ</button><button type="button" data-mode="done">チェック済みだけ</button><span class="ckio"><button type="button" class="cksave" title="このサイトの全部のチェックを1つのファイルに保存します">記録をファイルに保存</button><button type="button" class="ckload" title="保存したファイルからチェックを戻します（今のチェックは消えません）">ファイルから戻す</button><input type="file" accept=".json,application/json" hidden></span><span class="ckh"></span>';
     var first = tables[0];
-    (document.querySelector('.bands:not(.sbands)') || first).insertAdjacentElement('beforebegin', bar);
+    // 目次（.bands）のあるページは、名前で絞る欄 → 目次 → ☑のバー の順（スマホの1画面目に、探す入口を先に出す。2026-12-30）
+    var bnav = document.querySelector('.bands:not(.sbands)');
+    if (bnav) bnav.insertAdjacentElement('afterend', bar); else first.insertAdjacentElement('beforebegin', bar);
     // チェックの記録をファイルに保存・ファイルから戻す（このサイトの全部のページの分をまとめて）
     bar.querySelector('.cksave').addEventListener('click', function () {
       var data = {}, miss = {}, n = 0;

@@ -226,7 +226,7 @@ export function writeFind(ctx) {
       for (const f of fs.readdirSync(mD).sort()) {
         const z = /^(\d+)\.html$/.exec(f); if (!z) continue;
         const html = fs.readFileSync(path.join(mD, f), 'utf8');
-        const i = html.indexOf('<h3>お店で買える物'); if (i < 0) continue;
+        const i = html.search(/<h3[^>]*>お店で買える物/); if (i < 0) continue;
         const end = html.indexOf('<h3', i + 4), part = html.slice(i, end < 0 ? undefined : end);
         const zj = ((Z.get(+z[1]) || {}).ja || '').replace(/^unknown$/, '');
         const seen = new Set();
