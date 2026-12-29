@@ -34,7 +34,9 @@ export function writeCraftGuild({ SITE, DATA, items, hasPage, head, foot, esc, B
   const rel = 'craftguild.html', html = head(`合成ギルドの場所と営業時間・合成サポート・昇級試験の品｜${SITE_SHORT}`, 'FF11の合成ギルドと漁師ギルドの場所、店の営業時間、合成サポートの効果・時間・料金と担当の人、昇級試験でギルドマスターに渡す品を、9つの合成ごとにまとめました。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 合成ギルド</p><h1>合成ギルドの場所と、合成サポート・昇級試験</h1>
 <p class="lead">合成のスキルは、ギルドマスターの昇級試験に受かるたびに、上限が10ずつ上がります。ギルドでは、短い時間だけスキルを上げてもらうこともできます。</p>
-<nav class="bands"><a href="#place">場所</a><a href="#support">合成サポート</a><a href="#exam">昇級試験</a><a href="#return">ランクの返上</a>${G.map(g => `<a href="#${g[1]}">${g[0]}</a>`).join('')}</nav>
+<nav class="bands"><a href="#start">合成の始め方</a><a href="#place">場所</a><a href="#support">合成サポート</a><a href="#exam">昇級試験</a><a href="#return">ランクの返上</a>${G.map(g => `<a href="#${g[1]}">${g[0]}</a>`).join('')}</nav>
+<h2 id="start" data-a="合成の始め方・合成のやり方・合成の仕方・合成の上げ方・クリスタル合成・合成とは">合成の始め方</h2>
+<ol><li>上げたい合成を1つ決めます。どの合成も、同じ人が何種類でもできます。ただし、70を超えて伸ばせる分には<a href="#return">合わせて40までの上限</a>があります。</li><li>レシピに書かれた属性の${a('items/crystal.html', 'クリスタル')}1個と、素材を用意します。はじめは、素材が全部お店で買えるレシピが楽です：${[['wood', '木工'], ['smith', '鍛冶'], ['gold', '彫金'], ['cloth', '裁縫'], ['leather', '革細工'], ['bone', '骨細工'], ['alchemy', '錬金術'], ['cook', '調理']].map(([k, n]) => a(`synth/skillup-${k}.html`, n)).join('・')}</li><li>持ち物のクリスタルを使い、素材を入れて合成します。失敗すると、クリスタルは無くなり、素材も減ることがあります。</li><li>スキルが8・18・28…になったら、ギルドで<a href="#exam">昇級試験</a>を受けます。受からないと、10・20・30…で止まります。</li></ol>
 <h2 id="place" data-a="合成ギルド・ギルドの場所・ギルドショップ・ギルドの営業時間・ギルドマスターの場所・ギルドの休み">ギルドの場所の早見表</h2>
 <div class="tw"><table class="grid"><tr><th>合成</th><th>本部</th><th>アトルガン</th><th>店だけ</th></tr>${G.map(g => { const at = g[8].filter(p => typeof p[3] === 'string'), ho = g[8].filter(p => p[3] === 1), sh = g[8].filter(p => p[3] === 0); return `<tr><th><a href="#${g[1]}">${g[0]}</a></th>${[ho, at, sh].map(l => `<td>${l.map(spot).join('<br>') || '—'}</td>`).join('')}</tr>`; }).join('')}</table></div>
 <p>昇級試験は本部だけです。店の休みの日は、2014年6月に無くなりました。漁師ギルドの店は、船の中（機船航路・外洋航路・銀海航路）にもあり、1:00〜23:00に開いています。</p>

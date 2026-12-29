@@ -14,7 +14,8 @@ export function writeRolls({ SITE, ROOT, lsb, jobOf, head, foot, esc, BASE, ORIG
   const html = head(`ファントムロールの一覧｜ラッキーナンバーと出目ごとの効果（${l.length}種）｜${SITE_SHORT}`, `FF11のコルセアのファントムロール${l.length}種の早見表。ラッキーナンバーとアンラッキーナンバー、出目1〜11の効果の数字、対応するジョブがいる時の上乗せ、覚えるレベルをまとめました。`, `${ORIGIN}/${rel}`)
     + `<style>.grid td.lk{background:rgba(214,178,74,.28)!important}.grid td.ulk{opacity:.6}.rolls td:nth-child(2){white-space:normal;min-width:9em;text-align:left}</style><main class="wide"><p class="crumb">${a('', 'トップ')} › ファントムロールの一覧</p><h1>ファントムロールの一覧 <span class="cnt">${l.length}種</span></h1>
 <p class="lead">コルセアのファントムロールは、サイコロの合計で効果の強さが決まります。合計がラッキーナンバーか11の時に強く、アンラッキーナンバーの時は弱くなります。12以上になるとバストで、効果が消えます。</p>
-<nav class="bands"><a href="#quick">ラッキーナンバー</a>${G.map(([k, n]) => `<a href="#${k}">${n}</a>`).join('')}${plusTbl ? '<a href="#plus">装備の上乗せとバスト</a>' : ''}</nav>
+<nav class="bands"><a href="#learn">覚え方</a><a href="#quick">ラッキーナンバー</a>${G.map(([k, n]) => `<a href="#${k}">${n}</a>`).join('')}${plusTbl ? '<a href="#plus">装備の上乗せとバスト</a>' : ''}</nav>
+<h2 id="learn" data-a="ロールの覚え方・ファントムロールの覚え方・コルセアのロールの覚え方・コルセアのダイス・ダイスの買える所・ダイス">ロールの覚え方</h2><p>ロールの名前が書かれたダイス（「侍のダイス」など）を使うと覚えます。下の表の「覚えるLv」になってから使います。ダイスは、${a('maps/48.html', 'アルザビ')}の Chayaya と、${a('maps/53.html', 'ナシュモ')}の Chichiroon・Jajaroon が売っています。「コルセアのダイス」は、コルセアになるクエスト「${a('quest/whitegate.html#r-whitegate%3ALuck%20of%20the%20Draw', '海鳥は賽を振る')}」でもらえます。値段は、${a('find.html?q=%E3%81%AE%E3%83%80%E3%82%A4%E3%82%B9', '名前で「のダイス」と探す')}と出る品のページにあります。</p>
 <h2 id="quick" data-a="ラッキーナンバー・アンラッキーナンバー・コルセアのロール・ロール一覧・ロール表・出目">ラッキーナンバーの早見表</h2>${quick}
 <h2 id="table">出目ごとの効果</h2><p>金色がラッキー、うすい字がアンラッキーです。「ジョブの上乗せ」は、範囲内のパーティに対応するジョブがいる時に、どの出目にも足される数字です。</p>
 ${G.map(([k, n]) => { const L = l.filter(r => r.g === k); return L.length ? `<h3 id="${k}">${n} <span class="cnt">${L.length}種</span></h3>${tbl(L)}` : ''; }).join('')}

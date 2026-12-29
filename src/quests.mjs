@@ -414,18 +414,34 @@ ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc
   const msGot = (x, noTi) => { const p = []; if (!noTi && gotTi(x.en)) p.push('称号 ' + gotTi(x.en)); if (gotKi(x.en)) p.push('だいじなもの ' + gotKi(x.en)); return p.length ? `<small class="acq1"><b>手に入る</b>${p.join('／')}</small>` : ''; };
   const AS = assaultParts({ ROOT: path.join(DATA, '..'), DATA, SITE, items, hasPage: () => true, esc, BASE });
   const CP = campaign({ ROOT: path.join(DATA, '..'), DATA, readLua, esc });
+  // どこで始まるか（2026-12-30）：各ページの頭と、ミッションの一覧の「始め方」の表に同じ文を出す。元：このサイトの各ミッションの進め方と、FF11用語辞典・BG-Wiki
+  const la = (h, t) => `<a href="${BASE}${h}">${t}</a>`, nat = c => `${c}に所属している時に、街にいるガードと話して受けます。進めると国のランクが上がります。`;
+  const START = {
+    sandy: nat('サンドリア'), bastok: nat('バストゥーク'), windurst: nat('ウィンダス'),
+    roz: `所属国のミッションで闇の王を倒した後、${la('maps/252.html', 'ノーグ')}に入ると始まります。`,
+    cop: `${la('maps/184.html', 'デルクフの塔下層')}（クフィム島から入る）に入ると始まります。続きは、${la('maps/244.html', 'ジュノ上層')}に入った時です。`,
+    toau: `先に、アトルガンへ渡るための「渡航免状」を取ります（${la('travel.html#toau', '取り方')}）。着いたら、${la('maps/50.html', 'アトルガン白門')}（I-10）の Naja Salaheem と話します。`,
+    wotg: `ロランベリー耕地（H-6）・バタリア丘陵（H-5）・ソロムグ原野（K-9）の「${la('travel.html#maw', '禁断の口')}」のどれかを調べると、過去へ飛んで始まります。続きへ進むには、過去の三国のクエスト「${la('quest/crystal.html#r-crystal%3AClaws%20of%20the%20Griffon', 'オーク軍団掃討作戦')}」「${la('quest/crystal.html#r-crystal%3AFires%20of%20Discontent', '静かなる警鐘')}」「${la('quest/crystal.html#r-crystal%3AThe%20Tigress%20Strikes', '禍つ闇、襲来')}」のどれか1つを終えます。`,
+    adoulin: `${la('maps/245.html', 'ジュノ下層')}（H-7）の Darcia と話して「ロゼッタ石」をもらいます。`,
+    rov: `レベル3以上で、三国のモグハウスの隣のエリアに入ると始まります。続きは、${la('maps/248.html', 'セルビナ')}か${la('maps/249.html', 'マウラ')}に入った時です。進めると${la('trust.html#slots', 'フェイスを呼べる数')}が増えます。`,
+    tvr: `星唄ミッションを全部終えると始められます。${la('maps/234.html', 'バストゥーク鉱山区')}から${la('maps/172.html', 'ツェールン鉱山')}へ、歩いて入ります。アトルガンの秘宝とプロマシアの呪縛も、先に終えておくと安心です（途中で必要とする資料と、すすめるだけの資料があります）。`,
+  };
   for (const m of Q.missions) {
     const isA = m.key === 'assault', isC = m.key === 'campaign', fill = x => (isA ? AS.row(x.no, msFill(m.key, x)) : (isC ? CP.row(x.no) : '') + msFill(m.key, x));
     const stN = m.list.filter(x => steps(m.key, x)).length, hj = stN ? 'の進め方と一覧' : isC && CP.n ? 'の任務一覧' : /ミッション$/.test(m.ja) ? 'の一覧' : 'のミッション一覧', al = ALIAS[m.key] ? `（${ALIAS[m.key]}）` : '';
     write(`mission/${m.key}.html`, head(`${m.ja}${al}${hj}（${m.list.length}件）｜${stN ? '行く場所と座標・報酬' : isC && CP.n ? 'やる事・人数・報酬・勲章' : 'チェックリスト'}｜${SITE_SHORT}`,
       `FF11「${m.ja}」${al}の${m.list.length}件を順番に一覧。${stN ? '行く場所と座標、話す相手、倒す敵、報酬を1つずつ。' : isC && CP.n ? 'やる事、人数、経験値と連合軍戦績、必要な勲章を1つずつ。' : ''}進めた物にチェックを付けて、どこまで進んだか確認できます。`, `${ORIGIN}/mission/${m.key}.html`)
-      + `<main class="wide">${crumb(`<a href="${BASE}mission/index.html">ミッション</a>`, esc(m.ja))}<h1>${esc(m.ja)}${stN ? 'の進め方と一覧' : ''} <span class="cnt">${m.list.length}件</span></h1>${mNav(m.key)}${isA ? AS.top : isC ? CP.top : ''}
+      + `<main class="wide">${crumb(`<a href="${BASE}mission/index.html">ミッション</a>`, esc(m.ja))}<h1>${esc(m.ja)}${stN ? 'の進め方と一覧' : ''} <span class="cnt">${m.list.length}件</span></h1>${mNav(m.key)}${START[m.key] ? `<p class="lead"><b>始め方：</b>${START[m.key]}</p>` : ''}${isA ? AS.top : isC ? CP.top : ''}
 <div class="tbl missions" data-ck="ms"><div class="r h"><div class="c-no">番号</div><div class="c-n">ミッション</div><div class="c-x">用語辞典</div></div>
 ${m.list.map((x, i) => `<div class="r" data-id="${esc(m.key + ':' + x.no)}"><div class="c-no">${i + 1}</div><div class="c-n"><b>${esc(x.ja || x.en)}</b><small>${esc(x.en)}</small>${steps(m.key, x)}${fill(x)}${msGot(x, msFill(m.key, x).includes('<b>称号</b>'))}</div><div class="c-x"><a href="${(ST[m.key + ':' + x.no] || {}).n ? `https://wiki.ffo.jp/html/${ST[m.key + ':' + x.no].n}.html` : ffo(x.ja || x.en)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>
 ${stN ? stNote : ''}${credit}${isA ? AS.note : isC ? CP.note : ''}${m.list.some(x => msFill(m.key, x)) ? (isA ? mfNote.replace('「条件」', '「すすめのレベル」') : mfNote) : ''}${m.list.some(x => msGot(x)) ? gotNote.replace('◆の付いた「称号」', '「称号」') : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
   write('mission/index.html', head(`ミッションの一覧（${mTotal}件）｜ストーリーごとのチェックリスト｜${SITE_SHORT}`, `FF11のミッション${mTotal}件をストーリーごとに。三国ミッションから星唄・蝕世のエンブリオまで、行く場所と座標、話す相手、倒す敵、報酬を順番に。`, `${ORIGIN}/mission/index.html`)
-    + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>${credit}</main>` + foot);
+    + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><p class="lead">どこで始まるか、どの順番で進めるかは <a href="#start">ミッションの始め方と、進める順番</a> へ。</p><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>
+<h2 id="start" data-a="ミッションの始め方・ミッションの順番・ミッションを進める順番・ストーリーの順番・メインストーリー・ミッションの受け方・どのミッションから">ミッションの始め方と、進める順番</h2>
+<p>最初は、所属している国のミッションと、${la('mission/rov.html', '星唄')}を進めます。星唄は、途中でほかのミッションを決まった所まで進める必要があるので、止まったら、そこで要るミッションを進めて戻ります。${la('mission/tvr.html', '蝕世のエンブリオ')}は、星唄を全部終えてからです。</p>
+<div class="tbl simple2"><div class="r h"><div class="c-n">ミッション</div><div class="c-fx">始め方</div></div><div class="r"><div class="c-n"><b>三国のミッション</b></div><div class="c-fx">所属している国の街にいるガードと話して受けます。進めると国のランクが上がります。（${la('mission/sandy.html', 'サンドリア')}・${la('mission/bastok.html', 'バストゥーク')}・${la('mission/windurst.html', 'ウィンダス')}）</div></div>${['rov', 'roz', 'cop', 'toau', 'wotg', 'adoulin', 'tvr'].map(k => { const m = Q.missions.find(x => x.key === k); return `<div class="r"><div class="c-n"><a href="${BASE}mission/${k}.html">${esc(m.ja)}</a></div><div class="c-fx">${START[k]}</div></div>`; }).join('')}</div>
+<p>プロマシアの呪縛の最初のイベントを後回しにした時は、そのエリアの「Tales' Beginning」を調べると始められます。</p>${credit}</main>` + foot);
   write('quest/index.html', head(`クエストの一覧（${qTotal}件）｜エリアごとのチェックリスト｜${SITE_SHORT}`, `FF11のクエスト${qTotal}件をエリアごとに。やり忘れの確認に。`, `${ORIGIN}/quest/index.html`)
     + `<main class="wide">${crumb('クエスト')}<h1>クエスト <span class="cnt">${qTotal}件</span></h1><div class="tiles">${Q.quests.map(a => tile(`${BASE}quest/${a.key}.html`, a.ja, a.list.length, a.ja[0], 'qs')).join('')}${tile(`${BASE}mission/index.html`, 'ミッション', mTotal, '任', 'ms')}</div><p class="same"><a href="${BASE}subquest.html">クエストの一覧に出ない頼まれごと（パス・扉のカギ・獣人の財宝・海図）</a><a href="${BASE}fame.html">名声の上げ方と名声ランク（確認NPC・名声が要るクエスト）</a></p>${credit}${wikiNote(Q.quests.reduce((n, a) => n + a.list.filter(q => q.wiki).length, 0))}</main>` + foot);
 
