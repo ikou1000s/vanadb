@@ -1,5 +1,5 @@
 // ソーティ → sortie.html（2026-12-27・Addness fc1958b6）
-// 元：用語辞典 38599 と BG Wiki の Category:Sortie（2026-12-04 の版）を、宝箱の条件・ガリモーフリー・ボスの必ず落とす物で1つずつ並べた。
+// 元：用語辞典 38599。FFXIclopedia「Category:Sortie」「Aminon」とも照らした。BG Wiki にしか無い値は載せない（2026-12-29 に外した）。最初は BG Wiki とも、宝箱の条件・ガリモーフリー・ボスの必ず落とす物で1つずつ並べた。
 //     割れた所・片方だけの所は、表の中に書く。ドロップ率・勝ち方は載せない。使い道の表は src/sortieuse.mjs（品のページ）
 import fs from 'node:fs'; import path from 'node:path';
 const ONE = '<span class="nl">（用語辞典だけが元）</span>', SPLIT = t => `<span class="nl">（${t}）</span>`;
@@ -29,11 +29,11 @@ const UP = [
     ['Chest #C3', '欠片#C', '敵3体を、マジックバーストを1回以上入れてから倒す'],
     ['Chest #C4', '護符#C', '#C3 と同じ倒し方で、さらに3体'],
     ['Chest #C5', '小札#C', '敵を1体以上倒し、Device #C で敵を出し直した本人が、Diaphanous Bitzer #C を調べる'],
-    ['Casket #C1', '', '敵3体を、それぞれ短い時間で倒す' + SPLIT('用語辞典は20秒以内、BG Wiki は15秒以内。どちらも確かめ中')],
+    ['Casket #C1', '', '敵3体を、それぞれ短い時間で倒す' + SPLIT('用語辞典は20秒以内。ほかの資料とは割れている')],
     ['Casket #C2', '', 'ふつうの敵を全部倒す'],
     ['Coffer #C', '', 'Cachaemic Bhoot を、出てから5分以内に倒す。区画Cに入った時から数える']]],
   ['D', '南西', 'シャドウ族（戦・モ・白・黒・赤・シ）', 'Demisang Deleterious', 375, '66〜72', 'Degei', '大冥宮の欠片#H', [
-    ['Chest #D1', '鍵#D', 'Gate #D1 と #D2 を、続けて開ける。順はどちらからでもよい' + SPLIT('間の時間は、用語辞典は3分、BG Wiki は2分まで')],
+    ['Chest #D1', '鍵#D', 'Gate #D1 と #D2 を、続けて開ける。順はどちらからでもよい' + SPLIT('間の時間は、用語辞典と FFXIclopedia が3分')],
     ['Chest #D2', '板#D', 'Diaphanous Device #D のすぐ近くで「カザナル帰巣蝶」を捨てる。捨ててもすぐ戻ってくる' + ONE.replace('用語', 'すぐ戻る事は用語')],
     ['Chest #D3', '欠片#D', '敵3体を、連携を3回続けて（技4つ）つないでから倒す'],
     ['Chest #D4', '護符#D', '#D3 と同じ倒し方で、さらに3体'],
@@ -58,7 +58,7 @@ const DOWN = [
     ['Casket #G1', '', 'Diaphanous Bitzer の近くで、Bitzer をターゲットしたまま30秒待つ'],
     ['Casket #G2', '', 'Gyvewrapped Dullahan を19体（全部）倒す'],
     ['Coffer #G', '', '七支公を バズテヴィア→ロックフィン→ギャブラス→ワクタザ→イグドリア→セフエジ の順に倒す。順を間違えると、また出てくる']]],
-  ['H', 'D', 'シャドウ族（ナ・暗・獣・吟・狩・侍・忍・竜）', 'Haughty Tulittia', 480, '84〜90', 'Aita', 4, 'Aita Abnegater', '8つのジョブの敵を1体ずつ倒す' + SPLIT('BG Wiki は ナ→暗→獣→吟→狩→侍→忍→竜 の順と書いている'), [
+  ['H', 'D', 'シャドウ族（ナ・暗・獣・吟・狩・侍・忍・竜）', 'Haughty Tulittia', 480, '84〜90', 'Aita', 4, 'Aita Abnegater', '8つのジョブの敵を1体ずつ倒す' + SPLIT('FFXIclopedia は、順はどれからでもよいと書いている'), [
     ['Chest #H', '護符#H', 'Haughty Tulittia のHPを、ほかの敵を狙った範囲攻撃の巻き込みで半分くらい減らして倒す'],
     ['Casket #H1', '', '一度区画Hを出て、もう一度入る。戦わなくてよい'],
     ['Casket #H2', '', 'Haughty Paladin を全部倒す'],
@@ -99,7 +99,7 @@ ${dl('欲しい物', '手に入る所', [
 <ol><li>${zone(281, 'リファーリア')}（H-8）の Ruspix から「光るカザナルプレート」をもらいます。</li><li>リーダーが${zone(267, 'カミール山麓')}（F-6。フロンティア・ビバック#4の近く）の Diaphanous Transposer を調べて、「ソーティ」を選びます。</li><li>予約が取れたら、もう一度調べて入ります。</li></ol>
 <p>途中で出たい時は、入ってすぐもらえる「カザナル帰巣蝶」を使います。</p>
 <h3 id="again">次に入れるまでの時間</h3>
-<ul><li>前に入ってから20時間たって、Diaphanous Transposer に近づくと、プレートがまた光ります。Ruspix に会い直さなくても入れます。</li><li>1回入った後に Ruspix と話すと「ラスピックスプレート」がもらえます。20時間を過ぎた後の時間が、5分の1だけたまります。ためられるのは20時間分までです。</li><li>たまった時間が、次に入れるまでの残り時間より多ければ、Ruspix に頼んで、すぐ入れるようにできます。使うのは、足りない分だけです${SPLIT('使う量は BG Wiki だけが元')}。</li></ul>
+<ul><li>前に入ってから20時間たって、Diaphanous Transposer に近づくと、プレートがまた光ります。Ruspix に会い直さなくても入れます。</li><li>1回入った後に Ruspix と話すと「ラスピックスプレート」がもらえます。20時間を過ぎた後の時間が、5分の1だけたまります。ためられるのは20時間分までです。</li><li>たまった時間が、次に入れるまでの残り時間より多ければ、Ruspix に頼んで、すぐ入れるようにできます。</li></ul>
 <h2 id="floor" data-a="ソーティの進み方・Diaphanous Device・Diaphanous Gadget・Diaphanous Bitzer・大冥宮の鍵・大冥宮の板・大冥宮の欠片・大冥宮の護符・大冥宮の小札・大冥宮の破片">進み方</h2>
 <p>上層に区画A〜D、その真下に下層の区画E〜Hがあります。決まった事をすると宝箱が出て、中の道具で次の場所へ進めます。</p>
 ${dl('道具', '使う所と、できる事', [
@@ -120,7 +120,7 @@ ${UP.map(r => `<h3 id="sec-${r[0].toLowerCase()}">区画${r[0]} <span class="cnt
 <p>下層の宝箱は、出た区画の中にいる人だけがもらえます${ONE}。赤箱は、中央の扉が閉まった時に出る七支公を倒すと出ます。扉が閉まる条件は、区画ごとに違います。</p>
 ${DOWN.map(r => `<h3 id="sec-${r[0].toLowerCase()}">区画${r[0]} <span class="cnt">区画${r[1]}の下・${r[2]}</span></h3>${box(r[10])}<p><b>扉が閉まって七支公が出る条件</b>：${r[9]}。</p>`).join('\n')}
 <h3 id="gold2">下層の金箱（Aurum Coffer）と、神符の箱</h3>
-<ul><li><b>金箱</b>：下層の4区画で、ふつうの敵を種類ごとに倒していくと出ます。細かい条件は、資料が割れています。用語辞典は「区画ごとに青箱を1つ以上出し、全部の種類を1体以上」。BG Wiki は、確かめ中として「区画Eは各3体、Fは各2体、Gは各3体、Hは8つのジョブを1体ずつ」。</li><li><b>茶箱（大冥宮の神符）</b>：4つの区画のNM（${DOWN.map(r => r[3]).join('・')}）を全部倒した後に、区画Eの Diaphanous Gadget #? を調べると出ます。神符は、Aminon の攻撃を軽くします。BG Wiki では、調べる人が破片を4つとも持っている必要があります。</li></ul>
+<ul><li><b>金箱</b>：下層の4区画で、ふつうの敵を種類ごとに倒していくと出ます。用語辞典は「区画ごとに青箱を1つ以上出し、全部の種類を1体以上」。</li><li><b>茶箱（大冥宮の神符）</b>：4つの区画のNM（${DOWN.map(r => r[3]).join('・')}）を全部倒した後に、区画Eの Diaphanous Gadget #? を調べると出ます。神符は、Aminon の攻撃を軽くします。</li></ul>
 <h2 id="boss" data-a="ソーティのボス・Ghatjot・Leshonn・Skomora・Degei・Dhartok・Gartell・Triboulex・Aita・Aminon・アミノン・深い闇へ">ボスと、必ず落とす物</h2>
 ${g(['区画', 'ボス', '必ず落とす物', 'ガリモーフリー', '倒した時の称号'], [
     ...UP.map(r => [r[0], r[6], r[7], '2,000', '−']),
@@ -128,7 +128,7 @@ ${g(['区画', 'ボス', '必ず落とす物', 'ガリモーフリー', '倒し�
   ])}
 <p class="note">ガリモーフリーのうち、B・C・D・F・G・H の数は、用語辞典だけが元です。</p>
 <h3 id="aminon">Aminon（区画Eの西の奥）</h3>
-<p>大冥宮の破片を4つそろえて、区画Eの西にある Diaphanous Gadget #? を使うと戦えます。ガリモーフリー30,000がもらえます。BG Wiki では、${il('大冥宮の星')}と${il('古びた小箱+1')}も必ず落とすとなっています。称号は${title('Aminon Apprehender')}です。</p>
+<p>大冥宮の破片を4つそろえて、区画Eの西にある Diaphanous Gadget #? を使うと戦えます。ガリモーフリー30,000がもらえます。${il('大冥宮の星')}と${il('古びた小箱+1')}も必ず落とします${SPLIT('FFXIclopedia だけが元')}。称号は${title('Aminon Apprehender')}です。</p>
 <h3 id="deep">「深い闇へ……」を選んだ時</h3>
 <p>プライムウェポンを第4段階まで強化した人がいると、下層のボスの部屋に入る時に、難しさを選べます。「深い闇へ……」を選ぶとボスの動きが変わり、第4段階の武器を持っている人に${il('メソシデライト')}が出ることがあります。「はい」なら、いつもの動きのままで、メソシデライトは出ません。</p>
 <h2 id="galli" data-a="ガリモーフリー・ガリ・Gallimaufry・ガリモーフリーの稼ぎ方・ガリモーフリーの上限">ガリモーフリーの数</h2>
@@ -139,7 +139,7 @@ ${g(['宝箱', '上層', '下層'], [['茶箱（Chest）', '100', '100'], ['青�
 ${g(['取る物', 'ガリモーフリー'], [['上層の宝箱 全部', n(SUM.chU)], ['下層の宝箱 全部', n(SUM.chD)], ['NM 8体', n(SUM.nm)], ['上層のボス 4体', n(SUM.bU)], ['下層のボス 4体', n(SUM.bD)], ['Aminon', n(SUM.am)], ['<b>合計</b>', `<b>${n(total)}</b>`]])}
 <p class="note">上の表の数を、このサイトで足した物です。ふつうの敵と七支公の分は入れていません。1時間で全部を回れるという意味ではありません。</p>
 <p class="same">${a('gear/sortie.html', 'ソーティの装備一覧')}${a('jobsets.html#empyrean', 'エンピリアン装束の一覧')}${a('rema.html#prime', 'プライムウェポンの一覧')}${a('omen.html', 'オーメンの入り方と戦利品')}${a('contents.html', 'バトルコンテンツの入口')}${a('daily.html', '日課・週課')}</p>
-<p class="note">宝箱の条件・ガリモーフリー・必ず落とす物は、「FF11用語辞典」と <a href="https://www.bg-wiki.com/ffxi/Category:Sortie" rel="noopener" target="_blank">BG Wiki</a> を突き合わせました。片方だけが元の所と、資料が割れている所は、その場所に書いています。公式は、宝箱を出す条件を公開していません。ゲームの中では確かめていません。</p></main>` + foot;
+<p class="note">宝箱の条件・ガリモーフリー・必ず落とす物は、「FF11用語辞典」が元です。<a href="https://ffxiclopedia.fandom.com/wiki/Category:Sortie" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）とも照らしました。片方だけが元の所と、資料が割れている所は、その場所に書いています。公式は、宝箱を出す条件を公開していません。ゲームの中では確かめていません。</p></main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
   const boxes = [...UP, ...DOWN].reduce((s, r) => s + r[r.length - 1].length, 0) + 3;
   if (boxes !== 51) throw new Error('ソーティ：宝箱の数が合わない ' + boxes); // 上層 8×4＋1、下層 4×4＋2
