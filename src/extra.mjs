@@ -10,7 +10,7 @@ import { mobSkillFx } from './mobskill.mjs';
 import { dropCampNpc } from './campnpc.mjs';
 
 export function writeExtra(ctx) {
-  const { mobName, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq, lsb: lsbIn } = ctx;
+  const { BLOG_JOB, mobName, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, items, desc, latent, titleAcq, lsb: lsbIn } = ctx;
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
   const load = f => (fs.existsSync(path.join(DATA, f + '.lua')) ? [...readLua(path.join(DATA, f + '.lua')).values()].filter(x => x.ja && x.ja !== '.') : []);
@@ -93,7 +93,7 @@ export function writeExtra(ctx) {
   counts.merits = merits.length;
   page('merits.html', `メリットポイントの一覧（${merits.length}項目）`, `FF11のメリットポイント${merits.length}項目を、共通の項目とジョブごと（1群・2群）に、効果の説明つきで。`, 'メリットポイント', `${merits.length}項目`,
     `<section class="box"><h2 id="get" data-a="メリポのためかた・メリポ稼ぎ・リミットポイント・リミットブレーカー">メリットポイントのためかた</h2><p>レベル75以上のジョブで敵を倒し、リミットポイントが10,000たまるごとに、メリットポイントが1つもらえます。</p><ul><li>始め方：レベル75になったら、ル・ルデの庭の Nomad Moogle に話しかけて、だいじなもの「リミットブレーカー」をもらいます。割り振りにはこれが要ります。</li><li>ためる：経験値が上限までたまると、自動でリミットポイントに切り替わります。メニューで、先に切り替えることもできます。</li><li>使う：モグハウスかレンタルハウスの中で割り振ります。下げることもできますが、上げるのに使ったポイントは戻りません。</li></ul><p class="src">出典：外のウィキ（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Merit_Points" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）。<a href="https://www.bg-wiki.com/ffxi/Category:Merit_Points" rel="noopener" target="_blank">BG-Wiki</a> と照合して、同じだった物だけ（2026-12-25 に確認）。</p></section>` +
-    `<p class="lead">共通の項目のあとに、ジョブごとに1群・2群をまとめて並べています。</p><nav class="bands">${mSorted.map(([k, [ja, l]]) => `<a href="#m${k}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>
+    `<p class="lead">共通の項目のあとに、ジョブごとに1群・2群をまとめて並べています。</p><p>どれに振るか迷ったら：姉妹ブログの装備の記事の先頭に、管理人が実際に使っている振り方（メリポ振り）を載せています。${JOB_LIST.filter(j => BLOG_JOB[j.ens]).map(j => `<a href="https://ff11ikou.blog.fc2.com/blog-entry-${BLOG_JOB[j.ens]}.html">${esc(j.ja)}</a>`).join('・')}</p><nav class="bands">${mSorted.map(([k, [ja, l]]) => `<a href="#m${k}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl simple2" data-ck="mr"><div class="r h"><div class="c-n">項目</div><div class="c-fx">効果（ゲーム内の表記）</div></div>${mSorted.map(([k, [ja, l]]) => `<div class="band" id="m${k}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}件</span></div>${mBody(l)}`).join('')}</div>`);
 
   // ジョブポイント（ジョブごと）
