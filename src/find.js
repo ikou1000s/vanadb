@@ -82,8 +82,8 @@
   // 「ジュノ 行き方」「ノーグへの行き方」：その場所の行き方の節・その場所の地図（隣のエリアとワープがある）・移動手段のまとめ、の順に出す（2026-12-30。前は同じ字を含むミッションなどが先に出ていた）
   const way = q => {
     const m = /^(.+?)(?:ヘ)?ノ?(?:行キ方|イキ方|行ク方法)$/.exec(norm(q)); if (!m) return null;
-    const w = m[1], isMap = r => r[0] === 2 && /^maps\/\d+\.html$/.test(r[1]), top = data.rows.find(r => r[1] === 'travel.html');
-    const maps = data.rows.filter(r => isMap(r) && r.k.includes(w)).sort((x, y) => (y.k === w) - (x.k === w) || (y.k.startsWith(w)) - (x.k.startsWith(w)) || x.k.length - y.k.length);
+    const w = m[1], z = { トゥーリア: 'ルオンノ庭', 空: 'ルオンノ庭', 海: 'アルタユ', ルモリア: 'アルタユ', 裏世界: 'デュナミス', 裏: 'デュナミス' }[w] || w, isMap = r => r[0] === 2 && /^maps\/\d+\.html$/.test(r[1]), top = data.rows.find(r => r[1] === 'travel.html');
+    const maps = data.rows.filter(r => isMap(r) && r.k.includes(z)).sort((x, y) => (y.k === z) - (x.k === z) || (y.k.startsWith(z)) - (x.k.startsWith(z)) || x.k.length - y.k.length);
     const sec = data.rows.filter(r => String(r[1]).startsWith('travel.html#') && r.g && r.g.some(g => g.endsWith('ノ行キ方') && g.startsWith(w)));
     if (!maps.length && !sec.length) return null;
     return [...new Set([...sec, ...maps, top, ...exact(q)].filter(Boolean))];
