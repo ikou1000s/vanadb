@@ -32,7 +32,7 @@ const HOW = {
     `Lv75の武器から始めて、${l(B, 'magian.html#empyrean', 'メイジャンの試練')}で決まったNMを倒し、品を納めてLv99まで上げます。武器ごとの相手と品は、案内先の表にあります。`,
     `その後、Oboro に${l(B, 'item/4061.html', 'リフトボウルダー')}を300個渡すと、IL119になります。`]],
   ergon: ['', B => [`クエスト「${l(B, 'quest/adoulin.html#r-' + encodeURIComponent('adoulin:Quiescence'), 'クイエセンス＜裏式＞')}」でエピオラトリー、「${l(B, 'quest/adoulin.html#r-' + encodeURIComponent('adoulin:Saved by the Bell'), '鈴の音色は儚く遠く')}」でイドリスが手に入ります。どちらも、${l(B, 'coalition.html', 'ワークスコール')}を進めて、6つのワークスすべてでレジェンドになる事が、受ける条件の1つです。`]],
-  aeonic: ['イオニックNM・イオニックのNM・イオニック必要NM・イオニックウェポンの作り方・イオニックの作り方', B => [`倒すNMの場所と、呼び出すのに要る品は、${l(B, 'geas.html', 'ギアスフェットNMの一覧')}にあります。`]],
+  aeonic: ['イオニックNM・イオニックのNM・イオニック必要NM・イオニック作成・イオニックの作成・イオニックウェポンの作り方・イオニックの作り方', B => [`倒すNMの場所と、呼び出すのに要る品は、${l(B, 'geas.html', 'ギアスフェットNMの一覧')}にあります。`]],
   prime: ['', B => [`強化に使う品は、${l(B, 'sortie.html#goal', 'ソーティ')}で手に入ります。`]],
 };
 

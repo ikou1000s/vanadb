@@ -24,7 +24,7 @@
     炎エレ: 'fireelemental', 火エレ: 'fireelemental', 氷エレ: 'iceelemental', 風エレ: 'airelemental', 土エレ: 'earthelemental', 雷エレ: 'thunderelemental', 水エレ: 'waterelemental', 光エレ: 'lightelemental', 闇エレ: 'darkelemental',
     炎マニューバ: 'ファイアマニューバ', 火マニューバ: 'ファイアマニューバ', 氷マニューバ: 'アイスマニューバ', 風マニューバ: 'ウィンドマニューバ', 土マニューバ: 'アースマニューバ', 雷マニューバ: 'サンダーマニューバ', 水マニューバ: 'ウォータマニューバ', 光マニューバ: 'ライトマニューバ', 闇マニューバ: 'ダークマニューバ', 時間pop: '時間ポップ', コンクエスト: 'コンクェスト', 家具: '調度品',
     // 2026-12-25：プレイヤーの略した言い方で0件だった物
-    デュナd: 'デュナミスd', '4神': '四神', 炎杖: 'ファイアスタッフ', 氷杖: 'アイススタッフ', 風杖: 'ウィンドスタッフ', 土杖: 'アーススタッフ', 雷杖: 'サンダースタッフ', 水杖: 'ウォータスタッフ', 光杖: 'ライトスタッフ', 闇杖: 'ダークスタッフ' };
+    デュナd: 'デュナミスd', オナーマーチ: '栄典ノ戴冠マーチ', '4神': '四神', 炎杖: 'ファイアスタッフ', 氷杖: 'アイススタッフ', 風杖: 'ウィンドスタッフ', 土杖: 'アーススタッフ', 雷杖: 'サンダースタッフ', 水杖: 'ウォータスタッフ', 光杖: 'ライトスタッフ', 闇杖: 'ダークスタッフ' };
   // 「アトルガンクエスト」→「アトルガン クエスト」、「ギフト(青魔道士)」→「ギフト 青魔道士」のように、続けて書いた分類や括弧の所で語を分けて探し直す（0件の時だけ。2026-12-25）
   const split = q => q.normalize('NFKC').replace(/[()/【】『』「」]+/g, ' ').split(/\s+/).map(w => w.replace(/^サポ[戦モ白黒赤シナ暗獣吟狩侍忍竜召青コカか踊学風剣]$/, 'サポートジョブ').replace(/^(.{2,})(クエスト|ミッション|スキル上げ|スキル|レシピ|装備|地図|NM)$/, '$1 $2')).filter(Boolean).join(' ');
   // 空白で区切った語をすべて含む物。分類の名前（「胴」「白魔法」など）にも当たる
@@ -61,6 +61,11 @@
       for (const c in GP) for (const p0 of GP[c]) { const p = norm(p0); if (s === j + p || s === j + 'ノ' + p || s === p + j) return [2, `search.html?job=${i + 1}&cat=${c}`, `${js[0]}が装備できる「${GP[c][0]}」の一覧`, '性能・Lvで絞る・並べ替える・比べる', data.kinds.indexOf('ページ'), '']; } }
     return null;
   };
+  // 「指輪 おすすめ」「背中 装備」のように、部位だけに「おすすめ」などを付けた語：その部位の装備一覧を1番目に（2026-12-30。前は0件か、同じ字を含む別の物が先に出ていた）
+  const part = q => {
+    const m = /^(.+?)ノ?(?:オススメ|候補|装備|防具)(?:ノ?(?:オススメ|候補|一覧))?$/.exec(norm(q)), c = m && (m[1] === '背中' ? 'back' : Object.keys(GP).find(c => GP[c].some(p => norm(p) === m[1])));
+    return c ? data.rows.find(r => r[1] === `list/${c}.html`) : null;
+  };
   // 「胴 ヘイスト」「侍のストアTP装備」「シーフ 耳 DA」のように、性能と、部位かジョブ：その性能が大きい順の一覧へ（2026-12-30。前は0件だった）。data.st は src/find.mjs が作る
   let parts = null;
   const withStat = q => {
@@ -90,8 +95,10 @@
   };
   const search = q => {
     const wy = data && way(q); if (wy) { near = ''; return wy; }
-    const s = data && withStat(q); if (s) { near = ''; const b = exact(q); return !b.length ? [s] : /[\s　の]/.test(q.trim()) && s[1].includes('cat=') ? [s, ...b] : [b[0], s, ...b.slice(1)]; } // 続けて書いた語（「MPリング」など）と、ジョブと性能だけの時（「学者 リジェネ」など）は、名前に当たった物を先に
-    const g = data && gear(q), a = exact(q); near = ''; if (g) return a.length && a[0].k === norm(q) ? [a[0], g, ...a.slice(1)] : [g, ...a]; if (a.length || !data) return a;
+    const q1 = q.trim().replace(/^([白黒赤青])(?=[\s　])/, '$1魔道士'); // 「黒 MB装備」のように、1文字のジョブと性能（空白で区切った時だけ）
+    const s = data && withStat(q1); if (s) { near = ''; const b = exact(q); return !b.length ? [s] : /[\s　の]/.test(q.trim()) && s[1].includes('cat=') ? [s, ...b] : [b[0], s, ...b.slice(1)]; } // 続けて書いた語（「MPリング」など）と、ジョブと性能だけの時（「学者 リジェネ」など）は、名前に当たった物を先に
+    const l = data && part(q); if (l) { near = ''; const b = exact(q); return b.length && b[0].k === norm(q) ? [b[0], l, ...b.slice(1).filter(r => r !== l)] : [l, ...b.filter(r => r !== l)]; }
+    const g = data && gear(q1), a = exact(q); near = ''; if (g) return a.length && a[0].k === norm(q) ? [a[0], g, ...a.slice(1)] : [g, ...a]; if (a.length || !data) return a;
     let b = searchNum(q); if (b.length) { near = '数字を「II」「弐」などの段階に読み替えて探しています。'; return b; }
     const p = split(q); if (p && p !== q.trim()) { b = exact(p); if (b.length) { near = `同じ名前が無いので、「${p}」で探した物を出しています。`; return b; } }
     const c = cut(split(q.normalize('NFKC').replace(/\([^)]*\)/g, ' ')) || q); if (c && c !== q.trim()) { b = exact(c); if (b.length) { near = `同じ名前が無いので、「${c}」で探した物を出しています。`; return b; } }

@@ -378,7 +378,7 @@ ${nol.map(([id, w]) => w.p.map(([t, l], i) => `<div class="r" data-id="${id}"><d
 <div class="tbl augo" id="un"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">強化の素材</div></div>
 ${uni.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(id)}<small>${esc((items.get(id) || {}).en || '')}</small></div><div class="c-fx">${w.p[0][1].map(span).join(' ')}</div><div class="c-bt"><small class="nl">素材：</small>${ilink(w.m)}</div></div>`).join('')}</div>
 <p class="note">この節の元データ：${WSRC}。FF11用語辞典のランク15の値と突き合わせ、違った3品は用語辞典の値に合わせています。</p>
-<h2 id="oboro">ジュノ港のOboroで最大ランクまで強化した時（${obo.length + obJ.length}品）</h2>
+<h2 id="oboro" data-a="ジョブ首の強化・ジョブ首強化・JSE首の強化・JSE首強化・ジョブ専用首の強化">ジュノ港のOboroで最大ランクまで強化した時（${obo.length + obJ.length}品）</h2>
 <p>デュナミス～ダイバージェンス～のジョブ専用の武器と首、WSのダメージが付く武器などです。Type A〜Cがある物は1つを選ぶ方式、無い物は書いてある性能が全部付きます。「メイン」と書いた物は、メインウェポンに装備した時だけ有効です。${obo0.length ? `首のうち${obo0.length}品は、最大の値を確かめられていないので載せていません。` : ''}</p>
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="ob" placeholder="装備の名前・オーグメントで絞る（例：クロセアモース、ストアTP）"></div>
 <div class="tbl augo" id="ob"><div class="r h"><div class="c-n">装備</div><div class="c-fx">付くオーグメント（最大）</div><div class="c-bt">最大ランク</div></div>
@@ -442,7 +442,7 @@ ${dom.map(([id, w]) => `<div class="r" data-id="${id}"><div class="c-n">${ilink(
 <p>${alP}石の集め方は<a href="${BASE}skirmish.html#stone">スカームの進め方</a>にあります。</p>
 ${AL.g.map((g, i) => `<details><summary><b>${esc(g.n)}</b></summary><p>${al.filter(x => x[1] === i).map(([id, , d]) => ilink(id) + (d ? `<small class="nl">（Ｄ+${d}）</small>` : '')).join('・')}</p>${alT(i, 0)}</details>`).join('\n')}
 <p class="note">この節の元データ：${FFO('アルビオン・スカーム防具', AL.arm)}・${FFO('アルビオン・スカーム武器', AL.wep)}（転載・改変・引用が自由な文章として公開されている物で、この欄も同じ条件で使えます）。武器の後ろのかっこは、Ｄの上限です（鋭い黒石か細い黒石）。${alY}</p>
-<h2 id="oseem">ノーグのOseemで付ける醴泉島の装備（${oseem.length}品）</h2>
+<h2 id="oseem" data-a="ダークマターオーグメント・ダークマターのオーグメント">ノーグのOseemで付ける醴泉島の装備（${oseem.length}品）</h2>
 <p>${osHow}</p>
 <p class="note">${osNote}</p>
 <h3>防具（${osA.length}品に共通）</h3>
