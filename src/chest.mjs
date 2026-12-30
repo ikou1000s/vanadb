@@ -48,7 +48,7 @@ export function writeChest({ SITE, DATA, items, hasPage, head, foot, esc, BASE, 
   const loot = new Map(); for (const x of list) for (const id of x.loot) if (!GEM(id)) { if (!loot.has(id)) loot.set(id, []); loot.get(id).push(x); }
   const gear = [...loot].filter(([id]) => ilink(id)).sort((a, b) => a[1][0].lv - b[1][0].lv).map(([id, xs]) => row(ilink(id), [...new Set(xs.map(x => `${zlink(x.z)}<small>（${JA[x.t]}）</small>`))].join('・')));
   const cnt = t => list.filter(x => x.t === t).length, rel = 'chest.html', a = (h, t) => `<a href="${BASE}${h}">${t}</a>`;
-  const html = head(`宝箱とカギの一覧｜箱のカギを落とす敵・中身・地図・AF｜${SITE_SHORT}`, `FF11のダンジョンの宝箱（Treasure Chest・Treasure Coffer）をエリアごとに一覧に。使うカギ、カギを落とす敵、店での値段、中身、手に入る地図、AFの箱開けの場所と、シーフツールでの開け方。`, `${ORIGIN}/${rel}`)
+  const html = head(`宝箱とカギの一覧｜箱のカギを落とす敵・中身・地図・AFの箱｜${SITE_SHORT}`, `FF11のダンジョンの宝箱（Treasure Chest・Treasure Coffer）をエリアごとに一覧に。使うカギ、カギを落とす敵、店での値段、中身、手に入る地図、AFの箱開けの場所と、シーフツールでの開け方。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 宝箱とカギの一覧</p><h1>宝箱とカギの一覧</h1>
 <p class="lead">ダンジョンにある宝箱を、エリアごとに並べました。どのカギで開くか、カギはどの敵が落とすか、何が入っているかが分かります。</p>
 <nav class="bands secnav"><a href="#chest">木箱（Chest）<span>${cnt('CHEST')}</span></a><a href="#coffer">宝箱（Coffer）<span>${cnt('COFFER')}</span></a><a href="#map">地図<span>${maps.length}</span></a><a href="#gear">装備・巻物<span>${gear.length}</span></a><a href="#open">開け方</a></nav>

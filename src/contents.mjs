@@ -6,7 +6,7 @@
 import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ihenSection } from './event.mjs';
+import { ihenSection } from './event.mjs'; import { soloSection } from './solo.mjs';
 import { contentNm, NMA } from './contentnm.mjs';
 
 // 公式の 2025.11.10・2025.12.10・2026.1.13 バージョンアップ情報から（2026-12-25）
@@ -187,7 +187,9 @@ export function writeContents(ctx) {
   const html = head(`バトルコンテンツの一覧（${names.length}種）と手に入る装備の入口｜${SITE_SHORT}`, `FF11のバトルコンテンツ（${names.join('・')}）の入口。舞台のエリア${mi('の地図', '')}・だいじなもの・手に入る装備のページへ。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › バトルコンテンツの入口</p><h1>バトルコンテンツの入口 <span class="cnt">${secs.length}種</span></h1>
 <p class="lead">コンテンツごとに、いつ・どこで・何が手に入るかを短くまとめ、このサイトの中のページ（舞台のエリア${mi('の地図', '')}・だいじなもの・装備の性能）へつないでいます。入り方・敵・報酬の細かい条件は、それぞれの「進め方」のページにまとめています（まだ無いコンテンツもあります）。</p>
+<p class="same"><a href="#solo">1人で入れるコンテンツ</a></p>
 <p class="same">${SECS.filter(s => C[s[0]]).map(([k, n]) => `<a href="#${k}">${esc(n)}</a>`).join('')}<a href="#ihen">ヴァナ・ディールの異変を再調査せよ（期間限定）</a></p>
+${soloSection({ BASE, SITE, esc })}
 ${secs.join('\n')}
 ${ihenSection(ctx)}
 <p class="note">各コンテンツの説明と名前の一覧は「FF11用語辞典」の各記事（${[...new Set(SECS.filter(s => C[s[0]]).flatMap(s => C[s[0]].titles || []))].map(esc).join('・')}）を参考に、ゲームのデータの名前と合った物だけを載せています。${mi('地図の', '')}ページが無いエリアは、名前だけを載せています。「ウォークオブエコーズ」「シニスターレイン」「インカージョン」「遠征軍」「コンフリクト」「モブリンズメイズモンガー」は、公式の告知や英語の資料とも照らして、合った物だけを載せています。「ガリスン」「ENM」「モンストロス」の元の資料は、それぞれの一覧のページに書いています。「ヴァナ・ディールの異変を再調査せよ」だけは、公式の告知が元です。</p>
