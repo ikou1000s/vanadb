@@ -22,6 +22,7 @@ export function spellMore({ ROOT, desc, items, esc, BASE, spells, abils, avatarO
     const e = effect(s), d = DUR[s.id], li = [];
     if (e) li.push(`<li>${esc(e)}${s.type !== 'BlueMagic' && !by.has(s.ja) && !SFX[s.id] && lower(s) ? `<span class="nl">（「${esc(lower(s)[0])}」の上の段の魔法です）</span>` : ''}</li>`);
     { const h = HASTE.find(x => x[0] === s.id); if (h) li.push(`<li>ヘイストの量：<b>約${hPct(h[2])}</b>${s.type !== 'BlueMagic' && h[3] ? `（${esc(h[3])}）` : ''}。${s.type !== 'BlueMagic' ? esc(h[4]) : ''}<a href="${BASE}caps.html#haste">ほかの魔法と比べる・上限</a></li>`); }
+    if (/^ファランクス(II)?$/.test(s.ja) && s.type !== 'BlueMagic') li.push(`<li>減らせる量は強化魔法スキルで決まり、スキル500で35が上限です。<a href="${BASE}caps.html#phalanx">スキルごとの早見表・被ファランクスの装備</a></li>`);
     if (/^ジオ/.test(s.ja) && s.type === 'Geomancy') { const p = 'インデ' + s.ja.slice(2); if (geo.has(p) && by.has(p)) li.push(`<li>同じ種類の <a href="${BASE}spell/${geo.get(p)}.html">${esc(p)}</a> の効果：${esc(by.get(p))}（ジオは、風水士の周りではなく、置いた羅盤の周りに効きます）</li>`); }
     if (/^インデ/.test(s.ja) && s.type === 'Geomancy') { const p = 'ジオ' + s.ja.slice(3); if (geo.has(p)) li.push(`<li>羅盤を置いて使う同じ種類の魔法：<a href="${BASE}spell/${geo.get(p)}.html">${esc(p)}</a></li>`); }
     if (tools.has(s.ja)) { const n = tools.get(s.ja), id = itemByJa.get(n); li.push(`<li>使う忍具：${id && hasPage(id) ? `<a href="${BASE}item/${id}.html">${esc(n)}</a>` : `<b>${esc(n)}</b>`}</li>`); }

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
-import { fitTables } from './fittable.mjs';
+import { fitTables } from './fittable.mjs'; import { immuno, overwrite } from './magicnotes.mjs';
 // [名前, 英語, 属性, どうなるか, 治し方（[[名前]]＝魔法・薬のページへ）]
 export const CURE = [
   ['毒', 'Poison', '水', '3秒ごとにHPが減ります。ヒーリングも中断されます。', '[[ポイゾナ]]・[[毒消し]]・[[万能薬]]'],
@@ -90,8 +90,10 @@ ${tbl(NOCURE)}
 <li>レジストポイズンなどの<a href="${BASE}traits.html">ジョブ特性</a>があると、一定の確率で防ぎます。NMが相手の時は、防ぐ確率が半分になります。</li>
 <li>スロウは、先に${link('ヘイスト')}をかけておくと、弱い物は防げます。</li>
 </ul>
+${immuno({ BASE, link })}
+${overwrite({ BASE, link })}
 <p class="same"><a href="${BASE}buffs.html">状態（強化・弱体）の一覧</a>　<a href="${BASE}mob-resist.html">モンスターの耐性</a>　<a href="${BASE}magic/white.html">白魔法の一覧</a>　<a href="${BASE}caps.html">能力の上限（キャップ）</a></p>
-<p class="note">「FF11用語辞典」のステータス異常と各状態の記事を参考にしています。公式では確かめていません。</p>
+<p class="note">「FF11用語辞典」のステータス異常と各状態の記事、レジストハック・耐性・上書きの記事を参考にしています。公式では確かめていません。</p>
 </main>` + foot;
   if (miss.length) console.log('状態異常：見つからない名前', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), fitTables(html));

@@ -1110,7 +1110,7 @@ const fa = writeFame({ SITE, DATA, quests: qs2.quests || [], head, foot, esc, BA
 const stp = writeStatPages({ raceShort, SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), coverOf, qs, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile, asof }); // 性能ごとの装備一覧（src/statpages.mjs）
 ex.home = ex.home.replace('</div></section>', () => stp.tile + '</div></section>');
 const pts = writePetStats({ SITE, equip, catOf, ALL_CATS, JOB_LIST, acq: id => acqShort(id, craftSet().has(id)), head, foot, esc, BASE, ORIGIN, SITE_SHORT, asof }); stp.urls.push(...pts.urls); // ペットを強くする装備（src/petstat.mjs）
-const cp = writeCaps({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
+const cp = writeCaps({ desc, items, hasPage: id => equipById.has(id), SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const sj = writeSubjob({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const gk = writeGenkai({ SITE, DATA, items, quests: qs2.quests || [], hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
 const sk = writeSkill({ SITE, DATA, items, ranks: lsb.ranks, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id), head, foot, esc, BASE, ORIGIN, SITE_SHORT });
