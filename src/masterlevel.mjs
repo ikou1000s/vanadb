@@ -38,7 +38,7 @@ export function writeMasterLevel({ SITE, head, foot, esc, BASE, ORIGIN, SITE_SHO
 <nav class="bands"><a href="#start">始め方</a><a href="#effect">上がるもの</a><a href="#calc">計算</a><a href="#need">必要ポイント</a><a href="#mobs">稼ぐ敵</a><a href="#point">ポイントの増え方</a><a href="#lost">減る時</a></nav>
 <h2 id="start" data-a="マスターレベルの始め方・マスターブレーカー・マスターレベルの開放・マスターレベルの解放">始め方</h2>
 <ol><li>ジョブをレベル99にして、${a('jobpoints.html', 'ジョブポイント')}を2,100使い切ります（ジョブマスター）。</li><li>そのジョブで、${a('maps/243.html', 'ル・ルデの庭')}（H-5）の Nomad Moogle と話します。だいじなもの「マスターブレーカー」がもらえます。</li><li>あとは、調べた時に「楽な相手だ」以上の敵を倒すと、エクゼンプラーポイントがたまります。</li></ol>
-<h2 id="effect" data-a="マスターレベルの効果・サポートジョブの上限・サポジョブ59・サポ59">1上がるごとに増えるもの</h2>
+<h2 id="effect" data-a="マスターレベルの効果・サポートジョブの上限・サブジョブの上限・サブジョブ上限・サブジョブ55・サポジョブ59・サポ59">1上がるごとに増えるもの</h2>
 <ul><li>STR・DEX・VIT・AGI・INT・MND・CHR が、全部+1。</li><li>そのジョブがもともと持っている戦闘スキルと魔法スキルの上限が、+1。サポートジョブだけのスキルは上がりません。</li><li>最大HPが+7、最大MPが+2。MPが増えるのは、MPを持つジョブだけです。</li><li>ペットも強くなります。</li></ul>
 <p>5上がるごとに、${a('subjob.html', 'サポートジョブ')}のレベル上限が1上がります。</p>
 ${g(['ML', ...Array.from({ length: 11 }, (_, i) => i * 5)], [['サポートジョブ', ...Array.from({ length: 11 }, (_, i) => 49 + i)]])}

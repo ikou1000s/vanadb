@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { makeObtain, cutNote } from './obtain.mjs';
-import { listLead } from './listlead.mjs';
+import { listLead } from './listlead.mjs'; import { blueTraitHtml } from './bluetrait.mjs';
 import { raiseHtml } from './raising.mjs';
 import { loadFurnishing, mogJa } from './furnishing.mjs';
 import { writeWsPages, mbHtml, mbKind, writeMbPage } from './wspages.mjs';
@@ -387,7 +387,7 @@ ${groups.map(([t, l]) => `<h2 id="${gid(t)}">${t} <span class="cnt">${l.length}�
       + `<main class="wide">${crumb('魔法', ja)}<h1>${ja} <span class="cnt">${list.length}件</span></h1>${spNav(key)}${listLead(key, BASE)}${jobChipsFor(list)}
 <div class="tbl spells${key === 'blue' ? ' blue' : ''}" data-ck="sp"><div class="r h"><div class="c-n">名前</div><div class="c-jl">覚えるジョブとLv</div><div class="c-m">MP</div><div class="c-m">詠唱</div><div class="c-m">再詠唱</div><div class="c-m">属性</div><div class="c-m">対象</div>${key === 'blue' ? '<div class="c-m">セット</div><div class="c-tr">特性</div><div class="c-bm">セット中の能力</div><div class="c-sc">連携属性</div>' : ''}</div>
 ${list.map(s => `<div class="r" data-id="${s.id}" data-j="${parseLv(s.levels).reduce((a, [j]) => a | (1 << j), 0)}"><div class="c-n"><a href="${BASE}spell/${s.id}.html">${esc(s.ja)}</a><small>${esc(s.en)}</small>${spAcq(s)}${SPM.effect(s) ? `<span class="abfx">${esc(SPM.effect(s).replace('。下の「契約の履行」を使える', ''))}</span>` : ''}</div><div class="c-jl">${lvText(s) || '<span class="nl">—</span>'}</div><div class="c-m">${s.mp_cost ?? ''}</div><div class="c-m">${s.cast_time ?? ''}秒</div><div class="c-m">${s.recast ?? ''}秒</div><div class="c-m el el${s.element}">${ELEMENT_JA[s.element] ?? ''}</div><div class="c-m">${tgt(s.targets || 0)}</div>${key === 'blue' ? `<div class="c-m">${blueOf(s) ? blueOf(s).sp : ''}</div><div class="c-tr">${esc(blueTrait(blueOf(s)))}</div><div class="c-bm">${esc(blueMod(s))}</div><div class="c-sc">${blueSc(blueOf(s))}</div>` : ''}</div>`).join('')}</div>
-<p class="none" hidden>このジョブが覚える物はありません。</p>${key === 'summon' ? smnTable({ esc, BASE, ilink, name: i => (spells.get(i) || {}).ja || '' }) : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
+<p class="none" hidden>このジョブが覚える物はありません。</p>${key === 'summon' ? smnTable({ esc, BASE, ilink, name: i => (spells.get(i) || {}).ja || '' }) : ''}${key === 'blue' ? blueTraitHtml({ spells: pageList, blueOf, blueTrait, BASE, esc }) : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     // 同じ系統の魔法：段階違い（Cure / Cure II…）と、最後の語が同じ物（Fire Threnody / Ice Threnody…）。同じ種類の中だけ
     const spBase = s => String(s.en || '').trim().replace(/:\s*(Ichi|Ni|San)$/i, '').replace(/\s+(I{1,3}|IV|VI?|V)$/i, '');
     const spLast = s => { const w = spBase(s).split(/\s+/); return w.length >= 2 ? w[w.length - 1].toLowerCase() : ''; };
