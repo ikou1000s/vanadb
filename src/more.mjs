@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
 import { makeObtain, cutNote } from './obtain.mjs';
-import { listLead } from './listlead.mjs'; import { blueTraitHtml } from './bluetrait.mjs'; import { songCount, ninTools } from './magicnotes.mjs';
+import { listLead, crystalGet } from './listlead.mjs'; import { blueTraitHtml } from './bluetrait.mjs'; import { songCount, ninTools } from './magicnotes.mjs';
 import { raiseHtml } from './raising.mjs';
 import { loadFurnishing, mogJa } from './furnishing.mjs';
 import { writeWsPages, mbHtml, mbKind, writeMbPage } from './wspages.mjs';
@@ -148,7 +148,7 @@ export function writeMore(ctx) {
         `FF11の${ja}${list.length.toLocaleString()}件の一覧。名前・説明（ゲーム内の表記）・スタック数と、合成で作れるか・素材として使えるか。` + (pages > 1 ? `${p + 1}/${pages}ページ：${iname(part[0])}〜${iname(part[part.length - 1])}。` : ''), `${ORIGIN}/items/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('アイテム', esc(ja))}<h1>${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>
 ${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モグハンスの効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モグハンスで探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
-<div class="tbl items" data-ck="it">${itemHead}${key === 'other' ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? otherBand(grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
+<div class="tbl items" data-ck="it">${itemHead}${key === 'other' ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? otherBand(grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}${key === 'crystal' ? crystalGet(BASE) : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     }
   }
   function otherNav(list, grp, pages) {

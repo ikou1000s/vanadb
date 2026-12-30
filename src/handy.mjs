@@ -48,6 +48,7 @@ ${EL.map((e, i) => per[i].length ? `<h2 id="w${i}">${e}の天候（${WEATHER_JA[
   // ── 採集：種類ごとに、エリアと取れる物
   {
     const T = ['LOGGING', 'MINING', 'HARVESTING', 'EXCAVATION', 'CLAMMING'];
+    const HA = { LOGGING: '伐採の場所・伐採ポイント・原木を取る場所・まさかりを使う場所', MINING: '採掘の場所・採掘ポイント・鉱石を取る場所・つるはしを使う場所', HARVESTING: '収穫の場所・収穫ポイント・草刈り・草刈りの場所・草刈り鎌', EXCAVATION: '発掘の場所・発掘ポイント', CLAMMING: '潮干狩りの場所・潮干狩りのやり方' }; // 呼び名（2026-12-30）
     const hm = mergedHelm(DATA, items).helm.filter(x => zja(x.z));
     const by = T.map(t => hm.filter(x => x.type === t).sort((a, b) => zja(a.z).localeCompare(zja(b.z), 'ja')));
     const places = by.reduce((s, l) => s + l.length, 0);
@@ -56,7 +57,7 @@ ${EL.map((e, i) => per[i].length ? `<h2 id="w${i}">${e}の天候（${WEATHER_JA[
       const row = x => { const wi = new Set(x.wikiItems || []); if (x.wiki || wi.size) anyWiki = true;
         const l = x.items.map(id => { const a = ilink(id); return a ? a + (wi.has(id) && !x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : '') : ''; }).filter(Boolean);
         return [zlink(x.z) + (x.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : ''), l.length ? l.join('・') : '<span class="nl">取れる物は未確認</span>']; };
-      const secs = T.map((t, i) => by[i].length ? `<h2 id="h-${t.toLowerCase()}">${HELM_JA[t]} <span class="cnt">${by[i].length}エリア</span></h2><p class="note">使う道具：${esc(HELM_TOOL[t])}</p>${tbl(['エリア', '取れる物'], by[i].map(row), ' wrap')}` : '').join('');
+      const secs = T.map((t, i) => by[i].length ? `<h2 id="h-${t.toLowerCase()}" data-a="${HA[t]}">${HELM_JA[t]} <span class="cnt">${by[i].length}エリア</span></h2><p class="note">使う道具：${esc(HELM_TOOL[t])}</p>${tbl(['エリア', '取れる物'], by[i].map(row), ' wrap')}` : '').join('');
       const body = `<p class="lead">伐採・採掘・収穫・発掘・潮干狩りで取れる物を、種類ごと・エリアごとにまとめた早見表です。欲しい素材がどこで取れるかを、1ページで見比べられます。</p>
 <p>道具は、使うと壊れる事があります。特につるはしは壊れやすいので、多めに持って行きます。レベル20以上でないと物が取れない場所もあります（採掘のグスゲン鉱山・ムバルポロス新市街、伐採のカダーバの浮沼・ジャグナー森林〔Ｓ〕）。</p><p class="note">出やすさと数は載せていません。${mi('採集ポイントの場所は、各エリアのページの地図と説明を見てください。', 'エリアの名前から、そのエリアの敵のレベル・隣のエリア・ワープできる場所を見られます。')}品の名前から、その品のページ（ほかの入手方法・使い道）へ行けます。</p>
 ${jump(T.map((t, i) => ['h-' + t.toLowerCase(), HELM_JA[t], by[i].length]).filter(x => x[2]))}${secs}
