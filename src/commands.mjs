@@ -155,6 +155,7 @@ export function writeCommands(ctx) {
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › テキストコマンド</p><h1>マクロの作り方とテキストコマンド <span class="cnt">${n}件</span></h1>
 <p class="lead">チャット欄に「/」から打つコマンドと、マクロで使う書き方の一覧です。説明は短くまとめています。細かい使い方（サブコマンドなど）は、<a href="${MANUAL}" rel="noopener" target="_blank">公式のゲームマニュアル</a>の「コマンド／マクロ」で見られます。キーの割り当てやマクロパレットの大きさは<a href="${BASE}config.html">コンフィグ（設定）の項目まとめ</a>にあります。パーティやリンクシェルの操作の順番は<a href="${BASE}social.html">人と遊ぶ時の操作</a>へ。</p>
 <h2 id="make">マクロの作り方</h2>
+<p>装備をまとめて着替えるだけなら、<a href="${BASE}config.html#equipset">装備セット</a>に登録して、<code>/equipset 5</code> の1行で済みます。</p>
 <ol>
 <li>メインメニューの「マクロ機能」→「マクロ編集」で、ブック（40冊）とセット（1〜10）を選びます。</li>
 <li>Ctrl＋1〜0、Alt＋1〜0 の20個のボタンから1つ選び、タイトルを半角英数字8文字までで付けます。</li>

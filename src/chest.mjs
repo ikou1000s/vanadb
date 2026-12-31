@@ -29,6 +29,8 @@ export function chestOfZone(list, z, { esc, BASE, ilink, kiJa, mobsData, mobName
     return `<h4>${EN[x.t]}<small>（${JA[x.t]}）</small></h4><p>カギ：${ilink(x.key) || ''}${m.here.length ? `<br>カギを落とす敵：${m.here.map(esc).join('・')}` : ''}${x.map ? `<br>地図：${esc(kiJa(x.map))}` : ''}${af ? `<br>${esc(af)}` : ''}</p><ul class="chips">${lootOf(x, ilink).map(i => `<li>${i}</li>`).join('')}<li><span>ギル</span></li></ul>`; }).join('')}<p class="note">開け方とほかのエリアの箱は <a href="${BASE}chest.html">宝箱とカギの一覧</a> に。</p>`;
 }
 
+// 敵を倒した時に出る Treasure Casket のエリア（公式のゲームマニュアル 060100 の一覧。用語辞典 16611 と一致・2027-01-01）：[屋外, ダンジョン]
+const CASKET = ['西ロンフォール／東ロンフォール／ラテーヌ高原／バルクルム砂丘／ジャグナー森林／バタリア丘陵／北グスタベルグ／南グスタベルグ／コンシュタット高地／パシュハウ沼／ロランベリー耕地／ボスディン氷河／ザルカバード／西サルタバルタ／東サルタバルタ／タロンギ大峡谷／ブブリム半島／メリファト山地／ソロムグ原野／クフィム島／ベヒーモスの縄張り／聖地ジ・タ／ロ・メーヴ／ユタンガ大森林／ヨアトル大森林／東アルテパ砂漠／西アルテパ砂漠／テリガン岬／慟哭の谷／ル・オンの庭', 'ラングモント峠／ボストーニュ監獄／トライマライ水路／ツェールン鉱山／龍王ランペールの墓／ダングルフの涸れ谷／内ホルトト遺跡／オルデール鍾乳洞／外ホルトト遺跡／エルディーム古墳／グスゲン鉱山／クロウラーの巣／シャクラミの地下迷宮／ガルレージュ要塞／フェ・イン／ボヤーダ樹／コロロカの洞門／クフタルの洞門／ヴェ・ルガノン宮殿／ル・アビタウ神殿／イフリートの釜／グスタフの洞門／オンゾゾの迷路／デルクフの塔下層／デルクフの塔中層／デルクフの塔上層／ウガレピ寺院／怨念洞／海蛇の岩窟／流砂洞'].map(s => s.split('／'));
 export function writeChest({ SITE, DATA, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, mobsData, mobName, tile, ROOT, VER }) {
   const list = loadChest(DATA); if (list.length < 30) return { urls: [], tile: '', count: 0 };
   const Z = readLua(path.join(DATA, 'zones.lua')), KI = readLua(path.join(DATA, 'key_items.lua')), mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]));
@@ -48,10 +50,11 @@ export function writeChest({ SITE, DATA, items, hasPage, head, foot, esc, BASE, 
   const loot = new Map(); for (const x of list) for (const id of x.loot) if (!GEM(id)) { if (!loot.has(id)) loot.set(id, []); loot.get(id).push(x); }
   const gear = [...loot].filter(([id]) => ilink(id)).sort((a, b) => a[1][0].lv - b[1][0].lv).map(([id, xs]) => row(ilink(id), [...new Set(xs.map(x => `${zlink(x.z)}<small>（${JA[x.t]}）</small>`))].join('・')));
   const cnt = t => list.filter(x => x.t === t).length, rel = 'chest.html', a = (h, t) => `<a href="${BASE}${h}">${t}</a>`;
+  const czone = z => { const h = [...Z].find(([, v]) => v.ja === z); if (!h) throw new Error('Treasure Casket のエリア名が見つからない ' + z); return `<li>${zlink(h[0])}</li>`; };
   const html = head(`宝箱とカギの一覧｜箱のカギを落とす敵・中身・地図・AFの箱｜${SITE_SHORT}`, `FF11のダンジョンの宝箱（Treasure Chest・Treasure Coffer）をエリアごとに一覧に。使うカギ、カギを落とす敵、店での値段、中身、手に入る地図、AFの箱開けの場所と、シーフツールでの開け方。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 宝箱とカギの一覧</p><h1>宝箱とカギの一覧</h1>
 <p class="lead">ダンジョンにある宝箱を、エリアごとに並べました。どのカギで開くか、カギはどの敵が落とすか、何が入っているかが分かります。</p>
-<nav class="bands secnav"><a href="#chest">木箱（Chest）<span>${cnt('CHEST')}</span></a><a href="#coffer">宝箱（Coffer）<span>${cnt('COFFER')}</span></a><a href="#map">地図<span>${maps.length}</span></a><a href="#gear">装備・巻物<span>${gear.length}</span></a><a href="#open">開け方</a></nav>
+<nav class="bands secnav"><a href="#chest">木箱（Chest）<span>${cnt('CHEST')}</span></a><a href="#coffer">宝箱（Coffer）<span>${cnt('COFFER')}</span></a><a href="#map">地図<span>${maps.length}</span></a><a href="#gear">装備・巻物<span>${gear.length}</span></a><a href="#open">開け方</a><a href="#casket">敵を倒すと出る箱（Casket）</a></nav>
 <h2 id="open" data-a="箱開け・宝箱の開け方・鍵開け・シーフツール・ミミック・幻の宝箱">開け方</h2>
 ${tbl('知りたい事', '答え', [
     row('カギの種類', '「〜の<b>箱</b>のカギ」は Treasure Chest（木箱）、「〜の<b>宝</b>のカギ」は Treasure Coffer 用です。カギはエリアごとに違い、使うと無くなります。'),
@@ -62,6 +65,23 @@ ${tbl('知りたい事', '答え', [
     row('ソ・ジヤの偽物', 'ボスディン氷河（G-9）から入る塔の中には、木箱にそっくりのモンスターがいます。名前も同じ Treasure Chest で、調べても見分けがつかず、カギを使うと襲ってきます。本物は必ず偽物と並んでいるので、1つだけの箱はほぼ偽物です。'),
     row('シーフの場合', `メインジョブがシーフなら、カギの代わりに${[1022, 1023, 1115].map(ilink).join('・')}で開けられます。失敗すると衰弱になることがあり、Treasure Coffer ではミミックが出ることもあります。表の「想定レベル」よりシーフのレベルが低いと、失敗しやすくなります。`),
     row('ギルの分け方', '同じエリアにいるパーティで分けます。フェイスも人数に数えるので、1人の時は呼んでから開けた方が多くもらえます。')])}
+<h2 id="casket" data-a="トレジャーキャスケット・Treasure Casket・キャスケット・青い箱・茶色い箱・青箱・茶箱・敵を倒すと出る箱・謎の木箱・箱の数字・2桁の数字">敵を倒すと出る箱（Treasure Casket）</h2>
+<p>決まったエリアで敵を倒すと、たまに出る箱です。上のカギで開ける箱とは別の物で、このページの一覧にも入っていません。</p>
+<div class="tw"><table class="grid wrap"><tr><th>色</th><th>カギ</th><th>中身</th></tr><tr><th>青</th><td>かかっていない</td><td>${a('basics.html#temp', 'テンポラリアイテム')}（そのエリアだけで使える薬など）</td></tr><tr><th>茶</th><td>2桁の数字を当てると開く</td><td>装備・薬・素材など。エリアごとに違う</td></tr></table></div>
+<ul><li>出てから3分で消えます。カギを開けても、延びません。</li>
+<li>ほかの人が出した箱は、開けられません。箱が出た後でパーティに入った人も、開けられません。</li>
+<li>${a('contents.html#gov', 'グラウンド・オブ・ヴァラー')}の一時技能「トレジャーキャスケット発見率アップ」で、出やすくなります。</li></ul>
+<h3 id="casket-open">茶色い箱の数字の当て方</h3>
+<p>答えは、10から99のどれかです。入れられる回数は、箱ごとに4回から6回です。</p>
+<ul><li>数字を入れて外れると、答えがそれより大きいか小さいかが分かります。残った範囲の真ん中を入れていくと、早く絞れます。最初なら55あたりです。</li>
+<li>数字を入れる代わりに、ヒントも聞けます。1回分を使います。「1桁目は偶数」「2桁目は7、8、9のどれか」「どちらかの桁は3」「41より大きく、64より小さい」のような物です。</li>
+<li>1桁目は右の数字、2桁目は左の数字です。</li>
+<li>ヒントの「41より大きい」は、41も答えに入ります。</li>
+<li>メインジョブがシーフなら、${ilink(1022)}などの道具で、回数を減らさずに範囲のヒントを聞けます。何も分からない事もあります。</li></ul>
+<h3 id="casket-zone">出るエリア</h3>
+<p><b>屋外</b>（${CASKET[0].length}）</p><ul class="chips">${CASKET[0].map(czone).join('')}</ul>
+<p><b>ダンジョン</b>（${CASKET[1].length}）</p><ul class="chips">${CASKET[1].map(czone).join('')}</ul>
+<p class="note">エリアと2種類の箱の中身は、公式のゲームマニュアルが元です。数字の当て方・消える時間は、用語辞典が元で、別の有志のウィキや BG-Wiki とも照らしました。後から入った人が開けられない事と、1桁目が右の数字である事は、用語辞典だけが元です。ヒントの「64より小さい」に64が入るかと、強い敵ほど出やすいかは、資料が割れています。</p>
 <h2 id="chest" data-a="トレジャーチェスト・Treasure Chest・木箱・箱のカギ・チェスト">Treasure Chest（木箱） <span class="cnt">${cnt('CHEST')}か所</span></h2>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="chl" placeholder="エリア・カギ・敵・中身で絞る（例：ダボイ）"></div>
 ${tbl('エリア', 'カギと中身', sec('CHEST'), 'chl')}

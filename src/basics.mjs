@@ -83,13 +83,13 @@ ${h2('items')}
 <ul><li>品の説明の「Lv」が、今のジョブのレベルより高くないか</li><li>説明に、今のメインジョブが載っているか（All Jobs はどのジョブでも可）</li><li>説明に、自分の種族が載っているか（全種はどの種族でも可）</li><li>その品が、マイバッグか${a('storage.html', 'モグワードローブ')}に入っているか。一覧は「収納選択」で切り替えます</li></ul>
 ${h2('temp')}
 <p>決まったコンテンツやエリアで使うためにもらう、一時的な品です。強い薬が多く、性能の画面の右上に「Tmp」の印が付きます。</p>
-<ul><li><b>もらえる所</b>：${a('besieged.html', 'ビシージ')}・${a('mission/campaign.html#temp', 'カンパニエ')}・${a('conflict.html', 'バリスタ')}・${a('abyssea-guide.html', 'アビセア')}などです。カギのかかっていない Treasure Casket からも出ます。</li>
+<ul><li><b>もらえる所</b>：${a('besieged.html', 'ビシージ')}・${a('mission/campaign.html#temp', 'カンパニエ')}・${a('conflict.html', 'バリスタ')}・${a('abyssea-guide.html', 'アビセア')}などです。カギのかかっていない${a('chest.html#casket', 'Treasure Casket')}からも出ます。</li>
 <li><b>置き場</b>：かばんとは別の枠に入ります。かばんがいっぱいでも、もらえます。</li>
 <li><b>使い方</b>：「アイテム」の一覧から、ふつうの品と同じように使います。${c('/item')} でも使えます。</li>
 <li><b>持てる数</b>：ほとんどの品は、1種類につき1つです。いくつか持てる品もあります。種類の違う品は、一緒に持てます。</li></ul>
 <p>消える時は、もらった所で違います。</p>
 <div class="tw"><table class="grid"><tr><th>もらった所</th><th>無くなる時・使える所</th></tr>
-<tr><th>Treasure Casket</th><td>ほかのエリアへ移ると消える</td></tr>
+<tr><th>${a('chest.html#casket', 'Treasure Casket')}</th><td>ほかのエリアへ移ると消える</td></tr>
 <tr><th>バリスタ</th><td>試合が終わると消える</td></tr>
 <tr><th>ビシージ</th><td>戦いが終わると消える</td></tr>
 <tr><th>アビセア</th><td>外に出ても残るが、使えるのはアビセアの中だけ</td></tr>
