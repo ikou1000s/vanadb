@@ -38,6 +38,7 @@ for (const [id, x] of Object.entries(out)) {
   if (r.length) res[id] = { no: x.no, r };
 }
 { const y = res[19885] && res[19885].r.find(z => z[0] === 3310); if (y && / MP\+10 /.test(y[1])) { y[1] = y[1].replace('MP+10 ', 'MP+100 '); y[2] = 1; } else console.log('直す所が見つからない（辞典が直った？）3310'); } // 辞典の MP+10 は書き間違い（前の段とほかの武器は 100、ウィキも 100）
+{ const y = res[19941] && res[19941].r.find(z => z[0] === 3526); if (y && /^Ｄ108 /.test(y[1])) y[1] = y[1].replace('Ｄ108 ', 'Ｄ98 '); else console.log('直す所が見つからない（辞典が直った？）3526'); } // ジムノジプス：辞典の Ｄ108 は書き間違い（元のＤ44＋試練3526の Ｄ+54＝98。ウィキの2ページと英語の別の資料が +54）
 for (const id of IDS) if (!res[id]) none.push(id + ' ' + items.get(id).ja);
 fs.writeFileSync('src/augmagian.json', JSON.stringify(res) + '\n');
 console.log('品', Object.keys(res).length, '／道すじ', Object.values(res).reduce((a, x) => a + x.r.length, 0), '／ウィキと同じ', same, '・番号が無い', unk, '・違う', bad.length, '／表が無い品', none.length);
