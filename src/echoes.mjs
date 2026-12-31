@@ -30,6 +30,8 @@ const COIN = [
   ['衰退のコイン', [['両手剣', 'シフィアス-1', 'シフィアス', 'トアクリーバー'], ['両手刀', '劣化鳥頭の太刀', '鳥頭の太刀', '祖之太刀・不動'], ['片手棍', 'ローズクーベルト-1', 'ローズクーベルト', 'ダガン'], ['弓術', 'キルキナエ-1', 'キルキナエ', 'ジシュヌの光輝']]],
   ['滅亡のコイン', [['両手棍', 'パイケア-1', 'パイケア', 'ミルキル']]],
 ];
+// エンピリアンWS（クエスト「クポフリートの秘術」で覚える。WSポイントではない。src/wspages.mjs が使う）
+export const EMPY_WS = new Set(COIN.flatMap(([, L]) => L.map(r => r[3])));
 // ウォークの装備の名前（gear/echoes.html の抜けを埋めるのにも使う）
 export const WOE_GEAR = WK.flatMap(w => w[6].flat());
 export function writeEchoes({ SITE, DATA, items, head, foot, esc, BASE, ORIGIN, SITE_SHORT, tile }) {

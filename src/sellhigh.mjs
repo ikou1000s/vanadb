@@ -25,7 +25,14 @@ export function writeSellHigh({ lsb, items, helmOf, gardenOf, drops, fams, mobNa
   const n = S.reduce((a, s) => a + s[3], 0), rel = 'sell.html';
   fs.writeFileSync(path.join(SITE, rel), head(`店に売ると高い物の一覧（${n}件）｜釣り・採集・敵の落とし物・合成の金策｜${SITE_SHORT}`, `FF11の金策に。釣り・採集・栽培・ふつうの敵の落とし物・お店の素材だけの合成で手に入る物を、NPCのお店に売った時の額の高い順に${n}件。競売を使わなくてもギルになる物です。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 店に売ると高い物</p><h1>店に売ると高い物の一覧 <span class="cnt">${n}件</span></h1><p class="lead">競売に出さなくても、NPCのお店に売るだけでギルになる物を、手に入れ方ごとに額の高い順でまとめました。素材によっては、競売に出した方が高く売れます。</p>
-<nav class="catnav"><div><span class="lbl">入手</span>${S.map(([k, ja, , c]) => `<a href="#${k}">${ja}<span>${c}</span></a>`).join('')}</div><div><span class="lbl">決まり</span><a href="#ah">競売</a><a href="#post">宅配（ポスト）</a></div></nav>${S.map(([k, ja, h, c]) => `<h2 id="${k}"${SA[k] ? ` data-a="${SA[k]}"` : ''}>${ja} <span class="cnt">${c}件</span></h2>${h}`).join('')}
+<nav class="catnav"><div><span class="lbl">入手</span>${S.map(([k, ja, , c]) => `<a href="#${k}">${ja}<span>${c}</span></a>`).join('')}</div><div><span class="lbl">決まり</span><a href="#ah">競売</a><a href="#post">宅配（ポスト）</a></div><div><span class="lbl">ほか</span><a href="#points">戦績・ポイントをギルに</a></div></nav>${S.map(([k, ja, h, c]) => `<h2 id="${k}"${SA[k] ? ` data-a="${SA[k]}"` : ''}>${ja} <span class="cnt">${c}件</span></h2>${h}`).join('')}
+<h2 id="points" data-a="戦績 金策・戦績の金策・戦績をギルに・戦績 ギル・同盟戦績 金策・ベヤルド 金策・ユニティポイント 金策・ユニティポイント ギル・エミネンス 金策・ポイント 金策">戦績やポイントをギルに替える</h2>
+${tbl(['ためる物', '目安', '替え方'], [
+    ['同盟戦績（ベヤルド）', '競売の値段しだい', `東アドゥリン（J-10）の Runje Desaali から、${ilink(8798)}を1個1万ベヤルドで買い、競売に出します。店には売れません。`],
+    ['ユニティポイント', '1ポイント＝10ギル', `10ポイントで${ilink(5945)}を1個もらい、店に売ります（1個${f(sell(5945))}ギル）。`],
+    ['エミネンス', '1点＝およそ10ギル', 'エミネンスの交換でもらえる装備を、店に売ります。'],
+  ])}
+<p class="note">替え方と目安は「FF11用語辞典」の金策・高純度ベヤルド・プライズパウダーの記事が元です。個人戦績や連合軍戦績などは、交換でもらえる品を競売や店に売る形になります。ベヤルドのため方は<a href="${BASE}currency.html#bayld">同盟戦績</a>の節で。</p>
 <p class="note">額は基本の値段で、町の名声や店によって変わります。元は有志が公開しているデータで、数値は参考です。</p>${fs.readFileSync(new URL('./ah_rules.html', import.meta.url), 'utf8').trim()}</main>` + foot); // 競売と宅配の決まり（2026-12-26・公式マニュアルと照らした）
   return { url: `${ORIGIN}/${rel}`, count: n, per: S.map(s => s[1] + s[3]).join('・') };
 }

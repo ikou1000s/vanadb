@@ -1,5 +1,6 @@
 // ウェポンスキル1つずつのページ（ws/番号.html・2026-12-25・Addness fc1958b6）
 // 一覧（ws/index.html）と同じ元データから：覚え方・修正・TP補正。ここで足すのは、連携の相手・スキルが届くレベル・性能の文に名前が出る装備・ブログの装備セット
+import { EMPY_WS } from './echoes.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -103,8 +104,8 @@ export function writeWsPages(ctx) {
     // 専用武器の技は元のデータにジョブが無い → 性能に「技の名前」がそのまま書かれた武器を装備できるジョブを出す（2026-12-26。51ページで「—」だった）
     const wMask = mask ? 0 : (gear.get(w.id) || []).reduce((s, [id, t]) => { const it = items.get(id); return it.category === 'Weapon' && !/ダメージ/.test(t) ? s | (it.jobs || 0) : s; }, 0);
     const jobs = JOB_LIST.filter(j => mask & (1 << j.id));
-    const how = h[1] === 'メリポ' ? `メリットポイントで覚えます（${esc(k)}スキル ${h[0]}から）。` : h[1] === 'クエスト' ? `クエストで覚えます（${esc(k)}スキル ${h[0]}から）。` : h[0] ? `${esc(k)}スキルが ${h[0]} になると覚えます。`
-      : h[1] === '武器で習得' ? '決まった武器でWSポイントを貯めて覚えます。' : h[1] ? 'このWSに対応した武器を持っている間だけ使えます。' : '覚え方は、元のデータに載っていません。';
+    const how = h[1] === 'メリポ' ? `メリットポイントで覚えます（${esc(k)}スキル ${h[0]}から）。` : h[1] === 'クエスト' ? `クエストで覚えます（${esc(k)}スキル ${h[0]}から）。もらった武器に<a href="${BASE}ws/index.html#wspoint">WSポイント</a>を300ためて進めます。` : h[0] ? `${esc(k)}スキルが ${h[0]} になると覚えます。`
+      : h[1] === '武器で習得' && EMPY_WS.has(w.ja) ? `エンピリアンウェポン（Lv90以上）かコイン武器（Lv99）を使い、クエスト<a href="${BASE}echoes.html#ws">「クポフリートの秘術」</a>で覚えます。` : h[1] === '武器で習得' ? `決まった武器で<a href="${BASE}ws/index.html#wspoint">WSポイント</a>を貯めて覚えます。` : h[1] ? 'このWSに対応した武器を持っている間だけ使えます。' : '覚え方は、元のデータに載っていません。';
     // スキルの上限が、必要な値に届くレベル
     let reach = '';
     const rk = ranks && ranks[RANK_KEY[k]];
