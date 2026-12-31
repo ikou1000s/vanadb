@@ -54,11 +54,45 @@ export function writeSynergy(ctx) {
   rows.sort((a, b) => a.cap - b.cap);
   const band = c => BANDS.find(([m]) => c <= m)[1];
   const groups = []; for (const r of rows) { const b = band(r.cap); if (!groups.length || groups[groups.length - 1][0] !== b) groups.push([b, []]); groups[groups.length - 1][1].push(r); }
-  const ffo = 'https://wiki.ffo.jp/search.cgi?CCC=%E6%84%9B&amp;Command=Search&amp;qf=' + encodeURIComponent('錬成') + '&amp;order=match&amp;ffotype=title&amp;type=title';
+  // 錬成のやり方（2027-01-01）：用語辞典 18674 錬成・18748 錬成窯・18673 フュエル・23625 錬成テクニック・18770 錬成ユニット・18865 Synergy Engineer・18751 携帯錬成窯・18764 モルダント・18672 リバータント・26575 錬成支援。操作で使う燃料の数、炉の耐久力、燃料50の補充は、英語の資料（FFXIclopedia・BG-Wiki）の検索結果とも合った
+  const ji = ja => { for (const [i, x] of items) if (x.ja === ja && hasPage(i)) return `<a href="${BASE}item/${i}.html">${esc(ja)}</a>`; throw new Error('錬成のやり方：品が無い ' + ja); };
+  const wi = (i, t) => `<a href="https://wiki.ffo.jp/html/${i}.html" rel="noopener" target="_blank">${t}</a>`;
+  const dl = (h1, h2, rows) => `<div class="tbl simple2"><div class="r h"><div class="c-n">${h1}</div><div class="c-fx">${h2}</div></div>${rows.map(([x, t]) => `<div class="r"><div class="c-n"><b>${x}</b></div><div class="c-fx">${t}</div></div>`).join('')}</div>`;
+  const how = `<h2 id="how" data-a="錬成のやり方・錬成の手順・錬成ユニット・錬成の始め方・錬成 爆発・不純物率・内圧・安全レバー操作・圧力ハンドル調整・結界メンテナンス・燃えがら清掃">錬成のやり方</h2>
+<ol><li>錬成窯の近くにいる Synergy Engineer から、だいじなもの「錬成ユニット」を100ギルで買います。もらった時は、8属性の燃料が全部いっぱい（99）です。</li><li>錬成窯を調べて、自分が使う状態にします。1分以内に素材を入れないと、解けます。</li><li>属性の燃料を1つずつ入れて、窯の中の「属性力」を、レシピの目標の数字に近づけます。</li><li>全部の属性が目標との差3以内なら、必ず成功します。窯から光る白い湯気が出たら「錬成を完了する！」を選びます。差が小さいほど、HQになりやすいです。</li></ol>
+<p>窯の耐久力が0になると失敗です。耐久力は、何もしなくても減ります。失敗しても素材は戻りますが、使った燃料は戻りません。錬成の途中で窯から離れても、失敗になります。素材を入れた人が、できた物を受け取ります。</p>
+${dl('窯でできる操作', '使う燃料と、起きる事', [
+    ['燃料を投入する', '選んだ属性を1つ。その属性力が5〜10くらい増え、弱い方の属性力が2減ります。並びは 火→氷→風→土→雷→水→火 で、右隣が減ります。光と闇は、たがいに減らします。'],
+    ['安全レバー操作', '闇を6つ。不純物を減らします。'],
+    ['圧力ハンドル調整', '闇を3つ。内圧を最大20下げます。'],
+    ['結界メンテナンス', '光を6つ。耐久力を回復します（時間を延ばせます）。'],
+    ['たたく！', '燃料なし。爆発しそうな時に使うと、低い確率で止められます。止まると不純物は0%になります。'],
+    ['燃えがら清掃', '燃料なし。爆発の後に使うと、成功した時にもらえる灰が少し増えます。'],
+  ])}
+<h3 id="boom">爆発させないこつ</h3>
+<ul><li>燃料を入れるたびに、「不純物率」と「内圧」が上がります。不純物率が30%までは爆発しません。31%から、爆発することがあります。</li><li>不純物率は、1回で5%以上上がります。自分の錬成スキルより高いレシピほど、大きく上がります。</li><li>爆発すると、ダメージと状態異常を受け、窯の耐久力も大きく減ります。内圧が高いほど、痛くなります。</li><li>30%に近づいたら「安全レバー操作」で下げてから、次を入れます。闇の燃料を多めに持っておきます。</li></ul>
+<h3 id="fuel" data-a="フュエルの使い方・燃料の補充・錬成の燃料">燃料の足し方</h3>
+${dl('足し方', '増える量', [
+    ['Synergy Engineer に頼む', '燃料1つにつき100ギル。全部の属性をいっぱいにします（1つの属性だけは頼めません）。'],
+    ['クリスタルを窯にトレード', '1個で、その属性が1つ。'],
+    ['フュエルを窯にトレード', `${ji('炎のフュエル')}などを1個で、その属性が50。5,000ギルの補充と同じ量です。錬金術（スキル35）で、クリスタル・${ji('スライムオイル')}・${ji('ヨクモエール')}と、属性の原石から作れます。`],
+  ])}
+<p>トレードは、窯を自分が使う状態にしてからします。</p>
+<h3 id="place" data-a="錬成窯の場所・錬成窯はどこ・Synergy Furnace・Synergy Engineer・携帯錬成窯の入手">錬成窯の場所</h3>
+${dl('エリア', '場所（★には、レシピを教える Synergy Enthusiast もいます）', [
+    ['南サンドリア', 'D-7・M-7★'], ['北サンドリア', 'F-4・F-3★'], ['サンドリア港', 'H-9の2階・H-9★'], ['バストゥーク港', 'I-8からJ-7★'], ['バストゥーク商業区', 'H-10からI-10・G-7★'], ['バストゥーク鉱山区', 'G-6・J-8★'], ['ウィンダス水の区', '南のG-8・北のL-11★'], ['ウィンダス港', 'C-7・H-6からH-7★'], ['ウィンダス石の区', 'J-9・I-12★'], ['ジュノ港', 'I-8・H-8★'], ['チョコボサーキット', '総合受付のH-9からH-10★'],
+  ])}
+<p>錬成スキル5以上で、クエスト<a href="${BASE}quest/bastok.html">「あの人のように」</a>（バストゥーク鉱山区 K-7 の Selliste）を終えると、${ji('携帯錬成窯')}がもらえます。町の外のフィールドの多くで、自分だけの窯を呼び出せます。</p>
+<h3 id="ash" data-a="錬成の灰・灰の使い道・モルダントの入手・リバータントの入手・錬成テクニック">灰と、錬成テクニック</h3>
+<p>成功すると、パーティの全員に「灰」がたまります（単位は Pz）。Synergy Engineer が、次の品と替えてくれます。</p>
+${dl('品', '灰', [[ji('リバータント'), '25'], [ji('リバータント・ミニ'), '50'], ['モルダント30・45・60・75', '25・50・75・100（モルダント15だけは、1個500ギルで買えます）']])}
+<p>モルダントは装備に紋様を刻む時に、リバータントは紋様を全部消す時に使います。錬成スキルが5上がるごとに、上の操作の1つを、Synergy Engineer にレベルアップしてもらえます（5段階まで・やり直しはできません）。</p>
+<p class="note">やり方の節は、用語辞典の ${wi(18674, '錬成')}・${wi(18748, '錬成窯')}・${wi(23625, '錬成テクニック')} などが元です。操作で使う燃料の数と、フュエル1個で50たまることは、英語の資料とも合いました。燃料1つで増える属性力は、英語の資料では1〜10や5〜9とあり、割れています。爆発が始まる31%、場所、灰の数は、用語辞典だけが元です。</p>
+<h2 id="list">レシピの一覧</h2>`;
   const rel = 'synergy.html';
   fs.writeFileSync(path.join(SITE, rel), head(`錬成（シナジー）のレシピ一覧（${rows.length}件）｜${SITE_SHORT}`, `FF11の錬成（シナジー）のレシピ${rows.length}件。錬成スキルの順に、できる物・素材・フュエル（属性ごとの量）・ほかに要るスキル・HQ。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › <a href="${BASE}#synth">合成</a> › 錬成</p><h1>錬成（シナジー） <span class="cnt">${rows.length}件</span></h1>
-<p class="lead">錬成窯に素材を入れ、属性の燃料を足して、表の「フュエル」の数字（目標の属性力）に近づける合成です。数字は、アイテムのフュエルの個数ではありません。錬成スキルの順に並べています。できる物・素材の名前を押すと、アイテムのページへ。手順や窯の使い方は <a href="${ffo}" rel="noopener" target="_blank">FF11用語辞典</a> で。</p><p>始めるには、錬成窯の近くにいる Synergy Engineer から、だいじなもの「錬成ユニット」を100ギルで買います。窯は、三国の街・ジュノ港・チョコボサーキットなどにあります。1人から6人ででき、失敗しても、窯に入れた素材は無くなりません。燃料は、フュエル1個で50、Synergy Engineer に頼むと1あたり100ギルで足せます。</p>${wiki.length ? '<p class="note">フュエルの「不明」は、量が資料に載っていないレシピです。</p>' : ''}
+<p class="lead">錬成窯に素材を入れ、属性の燃料を足して、表の「フュエル」の数字（目標の属性力）に近づける合成です。数字は、アイテムのフュエルの個数ではありません。錬成スキルの順に並べています。できる物・素材の名前を押すと、アイテムのページへ。1人から6人でできます。</p><nav class="bands"><a href="#list">レシピの一覧</a><a href="#how">やり方</a><a href="#boom">爆発させないこつ</a><a href="#fuel">燃料の足し方</a><a href="#place">錬成窯の場所</a><a href="#ash">灰と錬成テクニック</a></nav>${how}${wiki.length ? '<p class="note">フュエルの「不明」は、量が資料に載っていないレシピです。</p>' : ''}
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="syn" placeholder="できる物・素材の名前で絞る"></div>
 <nav class="bands">${groups.map(([b, l]) => `<a href="#sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b.replace(/（.*/, '')}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl syn" id="syn" data-ck="sy"><div class="r h"><div class="c-lv">錬成</div><div class="c-n">できる物</div><div class="c-fx">素材</div><div class="c-ex">フュエル</div><div class="c-sb">ほかに要るスキル</div><div class="c-hq">HQ</div></div>${groups.map(([b, l]) => `<div class="band" id="sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b} <span>${l.length}件</span></div>${l.map((r, k) => `<div class="r" data-id="syn-${esc(String(r.capTxt))}-${k}-${esc(r.res.replace(/ <span class="nl">.*$/, '').replace(/<[^>]+>/g, '').slice(0, 20))}"><div class="c-lv">${esc(String(r.capTxt || ''))}</div><div class="c-n">${r.res}</div><div class="c-fx">${r.ings}</div><div class="c-ex">${r.fe}</div><div class="c-sb">${r.subs}</div><div class="c-hq">${r.hq || '<span class="nl">—</span>'}</div></div>`).join('')}`).join('')}</div>

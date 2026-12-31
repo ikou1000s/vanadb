@@ -37,6 +37,20 @@ const SINI = { wiki: [34043], titles: ['シニスターレイン'], rows: [
   ['だいじなもの', 'ki', [["髑髏蝶のシミューラクラム",[2960]]]],
   ['報酬の装備', 'gear', [["マレヴォレンス",[20595]],["パーゲーション",[20796]],["ダンペニングタム",[25630]],["ファナチクグローブ",[27136]],["フレシュカーバー",[20517]],["是介",[20936]],["タラーブトラウザ",[27322]],["アムグリーヴ",[27491]],["ヒュミリティー",[21697]],["姫鶴一文字",[21026]],["レイライングローブ",[27135]],["レンゴパンツ",[27321]],["フェロシティー",[20844]],["ブルタリティー",[20891]],["リリトゥヘッド",[25631]],["ロヤリストサバトン",[27492]],["セレニティー",[21148]],["ノビリティー",[21214]],["フローラルガントレ",[27137]],["ミディアムサボ",[27493]],["ヴァンピリズム",[20706]],["ルビカンディティー",[21089]],["サムヌーハコート",[26973]],["サムヌータイツ",[27295]],["ファウンダコロナ",[27764]],["ファウンダブレスト",[27910]],["ファウンダガントレ",[28049]],["ファウンダホーズ",[28191]],["ファウンダグリーヴ",[28330]],["ブリリアンス",[20705]],["ディヴィニティー",[21088]],["タミングサリ",[20596]],["烏秋",[20978]],["ウィッチングローブ",[25705]],["エンタイサーパンツ",[27323]],["ジュマリックヘルム",[25603]],["ジュマリックメイル",[26972]]]],
 ] };
+// A.M.A.N. トローブ（2027-01-01）：用語辞典 37359・37363 互助会引換券・銀・37364 マーズオーブ。箱の数（10＋1）、ミミック、オーブの枚数（6・10）、500万ギルは FFXIclopedia・BG-Wiki の検索結果とも合った
+const TROVE = { wiki: [37359, 37363, 37364], titles: ['A.M.A.N. トローブ'], rows: [
+  ['入口のエリア', 'zone', [["ホルレーの岩峰",[139]],["ワールンの祠",[144]],["バルガの舞台",[146]]]],
+  ['要る物', 'item', [["互助会引換券・銀",[9277]],["マーズオーブ",[9275]],["ビーナスオーブ",[9276]]]],
+  ['ここだけの装備（2018年8月から）', 'gear', [["カイリーンピアス",[26078]],["ヒパスピスピアス",[26079]],["ニカンダネックレス",[26086]],["エパミノダスリング",[26214]],["メネロスリング",[26215]],["オルペウスサッシュ",[26359]]]],
+  ['ここだけの装備（2022年4月から）', 'gear', [["スローダタスラム",[22301]],["スローダネックレス",[26041]],["スローダピアス",[26118]],["スローダリング",[26221]],["スローダベルト",[26364]]]],
+  ['ここだけの装備（2025年11月から）', 'gear', [["ホクスニアムプラ",[22310]],["ホクスニトルク",[26043]],["ホクスニピアス",[26120]],["ホクスニリング",[26236]]]],
+] };
+const TROVEH = BASE => { const i = (n, t) => `<a href="${BASE}item/${n}.html">${t}</a>`, r = (x, t) => `<div class="r"><div class="c-n"><b>${x}</b></div><div class="c-fx">${t}</div></div>`, h = (x, t) => `<div class="r h"><div class="c-n">${x}</div><div class="c-fx">${t}</div></div>`;
+  return `<h3 id="trove-how">入るまで</h3><ol><li>エミネンス・レコードの目標<a href="${BASE}roe-goals.html">「A.M.A.N. トローブってなぁに？」</a>を受け、ジュノ下層（G-11）の Greyson に話します。キャラクターを作ってから45日以上たち、レベル99のジョブで話すことが条件です。</li><li>${i(9277, '互助会引換券・銀')}を集めます。<a href="${BASE}roe-list.html">毎月の目標「A.M.A.N. トローブ」</a>でもらえます。Greyson からも、1枚10万ギルで月に5枚まで買えます。</li><li>券を Greyson に預けて、オーブと替えます。${i(9275, 'マーズオーブ')}は6枚、${i(9276, 'ビーナスオーブ')}は10枚です。</li><li>ホルレーの岩峰・ワールンの祠・バルガの舞台のどれかで、“Burning Circle”にオーブをトレードします。1〜6人・30分で、フェイスを呼べます。</li></ol>
+<h3 id="trove-box">箱の開け方</h3><ul><li>箱が10個と、終わりの箱（Terminal Coffer）が1個並んでいます。当たりの箱を1つ開けるたびに、最後にもらえる品が1つ増えます。</li><li>初めは、ほとんどが木の箱で、見た目では当たりが分かりません。残り2つになると、当たりの箱が金色か虹色に変わります（マーズオーブでは、変わらない事があります）。</li><li>終わりの箱を開けると、そこで終わりです。開けた数だけ、品がもらえます。</li><li>はずれの箱を開けると、ほかの箱が全部消えて、ミミックが出ます。即死の技や「デス」を使う強い敵です。倒すと、終わりの箱がもう一度出ます。</li><li>戦闘不能になっても、経験値は減りません。</li></ul>
+<div class="tbl simple2">${h('開けた時の音', '中身')}${r('とても大きな音', '当たり。CL119くらいの装備など。')}${r('とてもとても大きな音', '大当たり。金色の箱。ここだけの装備など。')}${r('計り知れない大きな音', '特大の当たり。虹色の箱。2025年11月に増えました。')}</div>
+<p>ビーナスオーブの方が、当たりの箱が多く出ます。終わりの箱の中身も、「とても大きな音」より上に決まっています。ごくまれに、500万ギルも付きます。使い終わったオーブを Greyson に渡すと、${i(8973, 'ダイヤルキー#SP')}などがもらえます。</p>
+<p class="note">入り方と箱の決まりは、用語辞典が元です。箱の数、ミミック、オーブに要る枚数、500万ギルは、英語の資料とも合いました。券の値段と買える枚数、音ごとの中身は、用語辞典だけが元です。</p>`; };
 // ガリスン・ENM・モンストロス・インカージョン（同じくここに置く。2026-12-27）。前の3つの決まりは専用ページ（garrison.html・enm.html・monstrosity.html）に載せてある事だけ。
 // 追加の時期：ガリスン＝公式 2004.4.22 の告知と用語辞典 622、ENM＝公式 2005.2.24 の告知と用語辞典 32056、モンストロス＝公式 2013.8.6 の告知と用語辞典 29410・29350
 // インカージョン：用語辞典 31752 と公式 2014.9.9・2015.9.16 の告知。装備は用語辞典と FFXIclopedia の品ごとの記事の両方で合った物
@@ -154,6 +168,8 @@ const SECS = [
     [['omen.html', 'オーメンの入り方と戦利品（ボスごとの装備・小札・ジョブカードの枚数）'], ['omen.html#af', 'AFを「+2」「+3」にする素材']]],
   ['divergence', 'デュナミス～ダイバージェンス～', 'ダイバージェンス・デュナミスダイバージェンス・ダイバ・ダイバー・デュナミス〔Ｄ〕・デュナミスD・共有エリア・デュナミス共有', '2017年11月から順に追加。デュナミスの4つのエリア（〔Ｄ〕）で戦い、IL119のレリック装束やレリック・ミシック・エンピリアンなどの武器を、さらに強化できるようになります。',
     [['divergence.html', 'ダイバージェンスの進み方と戦利品（WAVE・石像の目の色・ボスとNM・勲章と交換）'], ['relic-reforge.html', 'レリック装束を「+2」「+3」にする素材（部位・ジョブごと）'], ['jobsets.html#relic', 'レリック装束の一覧'], ['rema.html', 'レリック・ミシック・エンピリアンなどの武器']]],
+  ['trove', 'A.M.A.N. トローブ', 'トローブ・AMANトローブ・A.M.A.N.トローブ・A.M.A.N. Trove・マーズオーブの使い道・ビーナスオーブの使い道・互助会引換券・銀の使い道・Greyson・グレイソン', '2018年8月に追加。並んだ宝箱を、どこまで開けるかを自分で決めるバトルフィールドです。はずれを引かなければ、戦わずに終わります。ここでしか出ない装備があります。',
+    [['roe-list.html', 'エミネンスの目標の一覧（券がもらえる毎月の目標）'], ['gobbie.html', 'ゴブリンの不思議箱とダイヤルキー']]],
   ['sortie', 'ソーティ', 'ガリモーフリー・Gallimaufry', '2022年8月に追加。ラ・カザナル宮外郭〔Ｕ〕のエリアを占有して探索するコンテンツで、リファーリア（H-8）のRuspixから「光るカザナルプレート」をもらい、カミール山麓（F-6）の“Diaphanous Transposer”から入ります。1〜6人で、プレートは全員に要ります。アドゥリンミッション第5章「若き指導者」を終え、「星唄の煌めき【終奏】」を持っていることが条件です。次に入れるのは、前に入ってから20時間後です。IL119のエンピリアン装束の強化素材や、プライムウェポンの強化素材が手に入ります。',
     [['sortie.html', 'ソーティの宝箱の条件とガリモーフリー（区画A〜H・七支公の順・ボス）'], ['jobsets.html#empyrean', 'エンピリアン装束の一覧'], ['rema.html#prime', 'プライムウェポンの一覧']]],
 ];
@@ -162,7 +178,7 @@ export function writeContents(ctx) {
   const { items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage } = ctx;
   const f = path.join(DATA, 'contents.json');
   if (!fs.existsSync(f)) return { urls: [], count: 0 };
-  const C = { dynamis: DYN, echoes: ECHO, sinister: SINI, garrison: GARR, enm: ENMC, monstrosity: MONS, incursion: INCU, expeditionary: EXPE, conflict: CONF, maze: MAZE, ...JSON.parse(fs.readFileSync(f, 'utf8')) };
+  const C = { dynamis: DYN, echoes: ECHO, sinister: SINI, trove: TROVE, garrison: GARR, enm: ENMC, monstrosity: MONS, incursion: INCU, expeditionary: EXPE, conflict: CONF, maze: MAZE, ...JSON.parse(fs.readFileSync(f, 'utf8')) };
   // だいじなもの → 載っている一覧のページ（ki/◯◯.html の data-id）
   const kiPage = new Map(), kD = path.join(SITE, 'ki');
   if (fs.existsSync(kD)) for (const p of fs.readdirSync(kD)) if (p.endsWith('.html')) for (const m of fs.readFileSync(path.join(kD, p), 'utf8').matchAll(/data-id="(\d+)"/g)) if (!kiPage.has(+m[1])) kiPage.set(+m[1], p);
@@ -179,7 +195,7 @@ export function writeContents(ctx) {
   for (const [k, name, alias, lead, rel] of SECS) {
     const c = C[k]; if (!c) continue;
     const rows = c.rows.filter(r => r[2].length).map(([label, kind, l]) => { links += l.length; return `<div class="r"><div class="c-n">${esc(label)}</div><div class="c-fx">${l.map(([n, ids]) => link(kind, n, ids)).join('　')}</div></div>`; }).join('');
-    secs.push(`<h2 id="${k}" data-a="${esc([alias, ...(NMA[k] || [])].filter(Boolean).join('・'))}">${esc(name)}</h2><p>${esc(lead)}</p>${gl(k)}${k === 'limbus' ? gl('absolved') : ''}${k === 'divergence' ? DIVERGE + DIVNM(BASE) : k === 'dynamis' ? DYNH : contentNm(k, { items, link, esc, BASE })}
+    secs.push(`<h2 id="${k}" data-a="${esc([alias, ...(NMA[k] || [])].filter(Boolean).join('・'))}">${esc(name)}</h2><p>${esc(lead)}</p>${gl(k)}${k === 'limbus' ? gl('absolved') : ''}${k === 'divergence' ? DIVERGE + DIVNM(BASE) : k === 'dynamis' ? DYNH : k === 'trove' ? TROVEH(BASE) : contentNm(k, { items, link, esc, BASE })}
 <div class="tbl simple2"><div class="r h"><div class="c-n">項目</div><div class="c-fx">このサイトのページ（${mi('エリアは地図', 'エリアはNM・宝箱など')}、装備・素材は性能のページ）</div></div>${rows}</div>${rel.length ? `<p class="same">${rel.map(([u, t]) => `<a href="${BASE}${u}">${esc(t)}</a>`).join('')}</p>` : ''}`);
   }
   const rel = 'contents.html';
