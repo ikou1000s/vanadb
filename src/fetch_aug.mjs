@@ -27,6 +27,8 @@ for (const m of sqlTxt.matchAll(/^INSERT INTO `augments` VALUES \((\d+),(-?\d+),
   if (!aug.has(id)) aug.set(id, []);
   aug.get(id).push({ mult: Number(m[2]), mod: Number(m[3]), value: Number(m[4]), pet: Number(m[5]), text: (m[7] || '').trim() });
 }
+// 181〜187 の耐性は、LandSandBoat の名前の並びが実物と違う。FFXIclopedia の実測（箱の品）と Windower の番号表が一致した並びに直す（186 は Windower だけ。2026-12-31）
+for (const [id, n] of [[181, 'Petrify'], [182, 'Virus'], [183, 'Curse'], [184, 'Stun'], [185, 'Bind'], [186, 'Gravity'], [187, 'Slow']]) for (const r of aug.get(id) || []) r.text = r.text.replace(/^Resist \w+/, 'Resist ' + n);
 // 番号の名前（最初の行のコメントから数字を外した物。"Cont." の行は使わない）
 const augName = id => {
   const r = (aug.get(id) || [])[0];
