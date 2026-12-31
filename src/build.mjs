@@ -25,6 +25,7 @@ import { listTop, jobTop } from './listtop.mjs';
 import { writeQuests } from './quests.mjs';
 import { writeExtra } from './extra.mjs';
 import { writeSynth } from './synth.mjs';
+import { more20 } from './morelist.mjs';
 import { vagueHtml, writeVague } from './vague.mjs'; import { krankHtml, howHtml } from './krank.mjs'; import { setFx } from './setfx.mjs'; import { amHtml } from './aftermath.mjs';
 import { writeSellHigh } from './sellhigh.mjs';
 import { writeCells } from './cells.mjs';
@@ -282,7 +283,7 @@ const acqHtml = id => {
   const steal = mobsData.steal[id] || [];
   const qs = rewardOf.get(id) || [];
   let h = rfg().acq(id) + sou().acq(id);
-  if (shops.length) h += '<h3>お店で買える <span class="cnt">' + shops.length + '店</span></h3><ul class="acq">' + shops.slice(0, 20).map(([n, z, p, r, note, w, lb]) =>'<li><b>' + esc(n) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> ' + (p ? p.toLocaleString() + 'ギル' : esc(lb || '値段は未確認')) + (r && r < 3 ? ' <span class="nl">（国の順位' + r + '位まで）</span>' : '') + (note ? ' <span class="nl">（' + esc(note) + '）</span>' : '') + '</li>').join('') + (shops.length > 20 ? '<li class="nl">ほか' + (shops.length - 20) + '店</li>' : '') + '</ul>' + (shops.some(x => x[5]) ? '<p class="note">※の店は、元データに無いため' + WIKI_SRC + 'から足した物です。値段は古い場合があります。</p>' : '');
+  if (shops.length) h += '<h3>お店で買える <span class="cnt">' + shops.length + '店</span></h3>' + more20(shops.map(([n, z, p, r, note, w, lb]) =>'<li><b>' + esc(n) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> ' + (p ? p.toLocaleString() + 'ギル' : esc(lb || '値段は未確認')) + (r && r < 3 ? ' <span class="nl">（国の順位' + r + '位まで）</span>' : '') + (note ? ' <span class="nl">（' + esc(note) + '）</span>' : '') + '</li>'), 20, '店', 'acq') + (shops.some(x => x[5]) ? '<p class="note">※の店は、元データに無いため' + WIKI_SRC + 'から足した物です。値段は古い場合があります。</p>' : '');
   const ns = shopsM.noStock.get(id) || [];
   if (ns.length) h += '<h3>誰かが売った時だけ並ぶ店 <span class="cnt">' + ns.length + '店</span></h3><p class="note">この品の入荷が無い店です。誰かがこの品を店に売った後、残っている間だけ買えます。</p><ul class="acq">' + ns.map(([n, z]) => '<li><b>' + esc(n) + '</b> <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') + '</ul>';
   const hm = helmOf.get(id) || [];
@@ -299,7 +300,7 @@ const acqHtml = id => {
   if (digOnly(id)) h += dgu().html(id);
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
   h += orvailHtml(id, items.get(id), { zoneJa: zoneJaById, esc, BASE }) + officialHtml(id, { ROOT, esc, BASE, ja: (items.get(id) || {}).ja }) + nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id) + reu().html(id);
-  if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3><ul class="acq drops">' + dl.slice(0, 40).map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>').join('') + (dl.length > 40 ? '<li class="nl">ほか' + (dl.length - 40) + '件</li>' : '') + '</ul>';
+  if (dl.length) h += '<h3>ドロップ <span class="cnt">' + dl.length + '件</span></h3>' + more20(dl.map(([m, z, c, nm, w]) => '<li><b>' + esc(m) + '</b>' + (w ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (nm ? '<span class="tag nm">NM</span>' : '') + ' <span class="zn">' + esc(zoneJaById(z) || ('#' + z)) + '</span>' + (CHANCE_JA[c] ? ' <span class="ch ch-' + c + '">' + CHANCE_JA[c] + '</span>' : '') + '</li>'), 40, '件', 'acq drops');
   if (steal.length) { const sl = l => '<ul class="acq">' + l.map(([m, z]) => '<li><b>' + esc(mobName(m)) + '</b> <span class="zn">' + esc(zoneJaById(z)) + '</span></li>').join('') + '</ul>'; h += '<h3>ぬすむ <span class="cnt">' + steal.length + '件</span></h3>' + sl(steal.slice(0, 20)) + (steal.length > 20 ? '<details><summary>ほか' + (steal.length - 20) + '件</summary>' + sl(steal.slice(20)) + '</details>' : ''); } // 21件目からが断りなく消えていた（22品・2026-12-31）
   if (dl.length || steal.length) h += '<p class="note">ドロップ・ぬすむは有志が公開しているデータから。モンスター名は英語、出やすさは目安です。' + (dl.some(x => x[4]) && /※/.test(h) ? '※のNMのドロップは FFXIclopedia（CC BY-SA 3.0）から（出やすさの記載なし）。' : '') + '</p>';
   return h;

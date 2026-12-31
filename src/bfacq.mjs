@@ -1,4 +1,5 @@
 // 印章BF・ENM・宝箱の戦利品を、品の側から引く（2026-12-25）。品のページの入手方法と、一覧・検索結果の一言に使う
+import { more20 } from './morelist.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { LOOT, ZONES } from './garrison.mjs';
@@ -17,7 +18,7 @@ export function bfAcq({ ROOT, DATA, zoneJa }) {
   return {
     covers: (id, names) => { const s = new Set((M.get(id) || []).filter(x => ['ギアスフェット', 'アビセアNM', 'ヴォイドウォッチ'].includes(x.k)).map(x => x.t)); return names.length > 0 && names.every(n => s.has(n)); }, // 一言が「◯◯のドロップ・ギアスフェット「◯◯」」と二重になるのを避ける
     html: (id, { esc, BASE }) => { const l = M.get(id) || []; if (!l.length) return ''; const ks = [...new Set(l.map(x => x.k))];
-      return `<h3>${ks.join('・')}で手に入る <span class="cnt">${l.length}か所</span></h3><ul class="acq">${l.slice(0, 12).map(x => `<li><b><a href="${BASE}${x.h}">${esc(x.k)}「${esc(x.t)}」</a></b> <span class="zn">${esc(x.z)}</span></li>`).join('')}${l.length > 12 ? `<li class="nl">ほか${l.length - 12}か所（${ks.map(k => `<a href="${BASE}${{ 印章BF: 'sealbf', バトルフィールド: 'sealbf', 皇国軍戦績BF: 'sealbf', ENM: 'enm', 宝箱: 'chest', ガリスン: 'garrison', ウォンテッド: 'wanted', ギアスフェット: 'geas', 上位バトルフィールド: 'hightier', アビセアNM: 'abyssea-nm', ヴォイドウォッチ: 'voidwatch-nm' }[k]}.html">${k}の一覧</a>`).join('・')}）</li>` : ''}</ul>`; },
+      return `<h3>${ks.join('・')}で手に入る <span class="cnt">${l.length}か所</span></h3>${more20(l.map(x => `<li><b><a href="${BASE}${x.h}">${esc(x.k)}「${esc(x.t)}」</a></b> <span class="zn">${esc(x.z)}</span></li>`), 12, 'か所', 'acq')}${l.length > 12 ? `<p class="note">${ks.map(k => `<a href="${BASE}${{ 印章BF: 'sealbf', バトルフィールド: 'sealbf', 皇国軍戦績BF: 'sealbf', ENM: 'enm', 宝箱: 'chest', ガリスン: 'garrison', ウォンテッド: 'wanted', ギアスフェット: 'geas', 上位バトルフィールド: 'hightier', アビセアNM: 'abyssea-nm', ヴォイドウォッチ: 'voidwatch-nm' }[k]}.html">${k}の一覧</a>`).join('・')}</p>` : ''}`; },
     text: id => { const l = M.get(id) || []; return l.length ? `${l[0].k}「${l[0].t}」${l.length > 1 ? `ほか${l.length - 1}か所` : ''}` : ''; },
     size: M.size,
   };

@@ -1,5 +1,6 @@
 // エリアごとのページ → maps/index.html・maps/<エリア番号>.html。ゲーム内の地図の画像は 2026-12-26 から出していない（切り替えは src/mapimg.mjs）
 // 絵は家PCのFF11の地図ファイルから書き出した物（src/maps/*.webp・src/maps.json＝[名前, エリア番号, 階]）。毎日の組み立てでは作り直さない。
+import { more20 } from './morelist.mjs';
 import { MAP_IMG, mi, AREA } from './mapimg.mjs';
 import { CELL_LINK } from './cells.mjs';
 import { fixQuests } from './quest_fix.mjs';
@@ -319,7 +320,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     h += chestOfZone(chests, z, chestCtx);
     h += regimesOfZone(regimes, z, { esc, BASE });
     const d = [...(dropZ.get(z) || new Map())].sort((a, b) => (a[1].nm - b[1].nm) || (b[1].mobs.size - a[1].mobs.size) || a[0] - b[0]);
-    if (d.length) h += `<h3>このエリアで落とすアイテム <span class="cnt">${d.length}件</span></h3>${d.length > 40 ? `<p class="note">落とすモンスターの多い順に40件。</p>` : ''}<ul class="acq drops">${d.slice(0, 40).map(([id, e]) => `<li><a href="${BASE}item/${id}.html">${esc(e.ja)}</a> <small>${[...e.mobs].slice(0, 3).map(esc).join('・')}${e.mobs.size > 3 ? ` ほか${e.mobs.size - 3}` : ''}${e.nm ? '（NM）' : ''}</small></li>`).join('')}</ul>`;
+    if (d.length) h += `<h3>このエリアで落とすアイテム <span class="cnt">${d.length}件</span></h3>${d.length > 40 ? `<p class="note">落とすモンスターの多い順です。</p>` : ''}${more20(d.map(([id, e]) => `<li><a href="${BASE}item/${id}.html">${esc(e.ja)}</a> <small>${[...e.mobs].slice(0, 3).map(esc).join('・')}${e.mobs.size > 3 ? ` ほか${e.mobs.size - 3}` : ''}${e.nm ? '（NM）' : ''}</small></li>`), 40, '件', 'acq drops')}`;
     const nms = [...(nmZ.get(z) || [])].sort((a, b) => (roeZN.has(z + '|' + b) - roeZN.has(z + '|' + a)) || a.localeCompare(b));
     if (nms.length) h += `<h3 id="nms">このエリアのNM <span class="cnt">${nms.length}件</span></h3><p class="note">名前はゲームの中と同じ英語の表記です。${nms.some(n => NY[n]) ? '下のカタカナは読み方の目安で、<a href="https://wiki.ffo.jp/" rel="noopener" target="_blank">FF11用語辞典</a>の記事名の読みから付けています（ゲームの中には出ません。「？」は辞典でも確かでない読み）。' : ''}「エミネンス」は、エミネンス・レコードにそのNMを倒す記録（Subjugation）がある物（「ユニティ」はユニティの記録）。${nms.some(n => wikiNm.has(z + '|' + n)) ? '※印は、元データに無いので外のウィキ <a href="https://ffxiclopedia.fandom.com/wiki/Category:Notorious_Monsters" rel="noopener" target="_blank">FFXIclopedia</a>（CC BY-SA 3.0）から足したNMです（落とす物は分かる分だけ）。' : ''}${nms.some(n => wikiKind.has(z + '|' + n)) ? '「デュナミス」「カンパニエ」「ビシージ」「クエスト」などの札は、そのコンテンツの中や条件を満たした時に出るNM（いつもエリアにいるわけではない物）です。' : ''}</p>`
       + `<div class="tbl simple nml"><div class="r h"><div class="c-n">NM</div><div class="c-fx">落とす物・エミネンスの報酬</div></div>${nms.map(n => { const r = roeZN.get(z + '|' + n), d = [...(nmDrop.get(z + '|' + n) || new Map())];
@@ -337,7 +338,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
     const wz = weatherZ.get(z) || [];
     if (wz.length) h += `<h3>天候の出やすさ <span class="cnt">${wz.length}種類</span></h3><p class="note">2160日（ヴァナ・ディール日）でひと回りする天候の移り変わりのうち、その天候が出ている時間の割合の目安です。季節や時刻で出やすい天候は変わります。</p><ul class="chips">${wz.map(([w, p]) => `<li>${esc(wName(w))} <small>${p}%</small></li>`).join('')}</ul>${whenLines(z, wz)}`;
     const qs = questZ.get(zkey(zen(z))) || [];
-    if (qs.length) { const ks = [...new Set(qs.map(q => q.key))]; h += `<h3>このエリアで受けるクエスト <span class="cnt">${qs.length}件</span></h3>${qs.length > 30 ? `<p class="note">30件まで。全部は${ks.map(k => { const q = qs.find(x => x.key === k); return `<a href="${BASE}quest/${k}.html#${encodeURIComponent(zname(z))}">${esc(q.area)}のクエスト一覧</a>`; }).join('・')}で。</p>` : ''}<ul class="chips">${qs.slice(0, 30).map(q => `<li><a href="${BASE}quest/${q.key}.html#${encodeURIComponent(zname(z))}">${esc(q.ja)}</a>${q.rep ? ' <small>くり返し可</small>' : ''}</li>`).join('')}</ul>`; }
+    if (qs.length) { const ks = [...new Set(qs.map(q => q.key))]; h += `<h3>このエリアで受けるクエスト <span class="cnt">${qs.length}件</span></h3>${qs.length > 30 ? `<p class="note">くわしくは${ks.map(k => { const q = qs.find(x => x.key === k); return `<a href="${BASE}quest/${k}.html#${encodeURIComponent(zname(z))}">${esc(q.area)}のクエスト一覧</a>`; }).join('・')}で。</p>` : ''}${more20(qs.map(q => `<li><a href="${BASE}quest/${q.key}.html#${encodeURIComponent(zname(z))}">${esc(q.ja)}</a>${q.rep ? ' <small>くり返し可</small>' : ''}</li>`), 30, '件', 'chips')}`; }
     const qv = questVisit(z);
     if (qv.length) h += `<h3 id="qvisit">ほかのエリアで受けて、ここに来るクエスト <span class="cnt">${qv.length}件</span></h3>${qv.length > 40 ? '<p class="note">40件まで。</p>' : ''}<ul class="chips">${qv.slice(0, 40).map(([k, en, ja]) => `<li><a href="${BASE}quest/${k}.html#r-${encodeURIComponent(k + ':' + en)}">${esc(ja)}</a></li>`).join('')}</ul>`;
     const ms = missZ.get(z) || [], msN = ms.reduce((n, e) => n + e[2].length, 0);
