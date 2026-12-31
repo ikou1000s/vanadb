@@ -1168,7 +1168,7 @@ const fi = writeFishing({ items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE
 console.log('釣り', fi.count);
 const au = writeAugment({ ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, VER, tile, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 console.log('オーグメント', au.count);
-const as2 = writeAugStat({ ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, pageHtml: au.pageHtml, catOf, baseOf: id => ((equipById.get(id) || {}).st || {}).main || {}, cats: ALL_CATS.map(([k, ja]) => [k, ja]), jobs: JOB_LIST.map(j => [j.id, j.jas, j.ja]) });
+const as2 = writeAugStat({ ROOT, items, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile, pageHtml: au.pageHtml, catOf, baseOf: id => ((equipById.get(id) || {}).st || {}).main || {}, cats: ALL_CATS.map(([k, ja]) => [k, ja]), jobs: JOB_LIST.map(j => [j.id, j.jas, j.ja]) }); stp.toAug(as2.best);
 const en2 = writeEnchant({ items, desc, hasPage: id => equipById.has(id), acqShort, JOB_LIST, head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });
 ex.home = ex.home.replace('</div></section>', () => en2.tile + '</div></section>'); ex.urls.push(...en2.urls); console.log('使うと効果が出る装備', en2.count, en2.by, '効果なし', en2.miss);
 const sb2 = writeSetBonus({ short: sfxOf().short, groupOf: sfxOf().groupOf, items, desc, hasPage: id => equipById.has(id), head, foot, esc, BASE, ORIGIN, SITE, SITE_SHORT, VER, tile });

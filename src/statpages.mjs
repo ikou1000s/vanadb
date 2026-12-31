@@ -103,7 +103,7 @@ export function writeStatPages({ raceShort, SITE, equip, catOf, ALL_CATS, JOB_LI
 <p class="lead" data-a="${esc(alias)}">「${esc(k.replace(/%$/, ''))}」が付いた装備を、部位ごとに効果の大きい順で上から${TOP}件まで並べました。${esc(memo)}</p>
 <p>数字は、ゲーム内の説明文にある、いつでも効く分です。オーグメントで付く分は<a href="${BASE}augstat.html">オーグメントの性能から探す</a>、上限の決まりは<a href="${BASE}caps.html">上限（キャップ）の一覧</a>へ。</p>${statHow(slug, ja, esc)}${vagueStat(slug, BASE)}
 <nav class="catnav"><div><span class="lbl">このページ</span>${secs.map(([id, s, l]) => `<a href="#${id}">${s}<span class="cnt">${l.length}</span></a>`).join('')}${jt ? '<a href="#job">ジョブごとの合計</a>' : ''}</div></nav>
-${secs.map(([id, s, l]) => `<h2 id="${id}">${s} <span class="cnt">${l.length}件${l.length > TOP ? `中 ${TOP}件` : ''}</span></h2><div class="tbl foods"><div class="r h hasv"><div class="c-n">名前</div><div class="c-v">${esc(ja)}</div><div class="c-fx">性能（ゲーム内の表記）</div></div>${l.slice(0, TOP).map(row).join('')}</div>${l.length > TOP ? `<p class="more"><a href="${BASE}search.html?${qs(id === 'weapon' ? { stat: k } : { cat: id, stat: k })}">${id === 'weapon' ? '全部の部位' : s}の残りも性能で探す</a></p>` : ''}`).join('\n')}
+${secs.map(([id, s, l]) => `<h2 id="${id}">${s} <span class="cnt">${l.length}件${l.length > TOP ? `中 ${TOP}件` : ''}</span></h2><div class="tbl foods"><div class="r h hasv"><div class="c-n">名前</div><div class="c-v">${esc(ja)}</div><div class="c-fx">性能（ゲーム内の表記）</div></div>${l.slice(0, TOP).map(row).join('')}</div><!--aug:${id}-->${l.length > TOP ? `<p class="more"><a href="${BASE}search.html?${qs(id === 'weapon' ? { stat: k } : { cat: id, stat: k })}">${id === 'weapon' ? '全部の部位' : s}の残りも性能で探す</a></p>` : ''}`).join('\n')}
 ${jt}
 <h2 id="others">ほかの性能の装備一覧</h2>${statNav(BASE, esc, slug)}<p class="note">${esc(asof.note)}の装備です。</p></main>` + foot);
   }
@@ -112,6 +112,15 @@ ${jt}
     const t = `<h2 id="jb-sum">${esc(j.ja)}の性能ごとの合計の目安</h2><p>${esc(j.ja)}が装備できる防具と装身具で、部位ごとにいちばん効果の大きい物を選んで足した数です（耳と指は2つずつ）。武器・盾・オーグメント・セット効果・条件付きの性能と、ほかの部位もふさぐ装備（オンカスーツなど）は入れていません。選んだ装備は、性能の名前を押すと出る一覧の下にあります。</p>${G.map(([g, gj]) => { const r = l.filter(x => x[2] === g); return r.length ? `<h3>${gj}</h3><ul class="chips">${r.map(x => `<li><a href="${BASE}stat/${x[0]}.html#job">${esc(x[1])}</a> <b>${x[3]}</b>${x[4] ? '<small>（上限に届く）</small>' : ''}</li>`).join('')}</ul>` : ''; }).join('')}`;
     fs.writeFileSync(f, h.replace(mk, () => t + mk).replace(nv, () => '<a href="#jb-sum">性能ごとの合計</a>' + nv)); nj++; }
     console.log('ジョブのページに性能ごとの合計', nj); if (nj !== JOB_LIST.length) throw new Error('性能ごとの合計が入らないジョブのページがある ' + nj); };
+  // 部位ごとの表の下に、オーグメントで付く装備の上位を足す（表は装備そのものの値だけなので、背のアンバスケードのマントなどが抜けて見える・2026-12-31）。オーグメントの集計（augstat.mjs）はこの後に出来るので、build.mjs がその後に呼ぶ
+  const toAug = best => { const by = new Map(equip.map(e => [e.id, e])), CAPE = new Set(Object.keys(JSON.parse(fs.readFileSync(new URL('./augcape.json', import.meta.url), 'utf8')).ids).map(Number)); let n = 0; // アンバスケードのジョブマント22品はどれも同じ値なので、1つにまとめて書く
+    for (const [slug, k, , , dir] of STAT_PAGES) { const f = path.join(SITE, 'stat', `${slug}.html`); if (!fs.existsSync(f)) continue; const pc = /%$/.test(k) ? '%' : '', fmt = v => `${v > 0 ? '+' : '−'}${Math.abs(v)}${pc}`;
+      const nm = k === '敵対心' ? k + (dir < 0 ? '-' : '+') : [k, k.replace(/%$/, ''), k === '詠唱中断率%' ? '詠唱中断率ダウン' : ''].find(x => x && best.has(x)), sg = nm === '詠唱中断率ダウン' ? -1 : 1;
+      const l = [...(best.get(nm) || [])].map(([id, v]) => { const e = by.get(+id); return e && catOf.get(e.id) ? [e, v * sg, v * sg + (e.st.main[k] || 0)] : 0; }).filter(x => x && Math.sign(x[1]) === dir && Math.sign(x[2]) === dir).sort((a, b) => (b[2] - a[2]) * dir || (b[0].it.item_level || 0) - (a[0].it.item_level || 0) || b[0].it.level - a[0].it.level || b[0].id - a[0].id);
+      fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<!--aug:([a-z0-9]+)-->/g, (_, c) => { const s = l.filter(([e]) => c === 'weapon' ? catOf.get(e.id)[3] === 'weapon' : slot(e) === c); if (!s.length) return ''; n++;
+        const cs = s.filter(([e]) => CAPE.has(e.id)), same = cs.length > 1 && cs.every(x => x[2] === cs[0][2]), u = same ? s.filter(x => !CAPE.has(x[0].id) || x === cs[0]) : s, rest = u.slice(5).reduce((a, x) => a + (same && x === cs[0] ? cs.length : 1), 0);
+        return `<p class="note"><b>オーグメントで付く装備</b>（装備の値と、付いた時の最大の値を足した数）：${u.slice(0, 5).map(([e, , t]) => `${same && e === cs[0][0] ? `<a href="${BASE}augment.html#cape">アンバスケードのジョブマント</a><small>（${cs.length === 22 ? '全ジョブに1つずつ' : cs.length + '品'}）</small>` : `${link(e)}<small>（${esc(jobs(e.it.jobs || 0))}）</small>`} <b>${fmt(t)}</b>`).join('・')}${rest ? ` ほか${rest}品` : ''}　<a href="${BASE}augstat.html?${esc(qs({ stat: nm, ...(c === 'weapon' ? {} : { cat: c }), sort: 'sum' }))}">${c === 'weapon' ? '全部の部位の' : ''}一覧を見る</a></p>`; })); }
+    console.log('性能ごとの一覧に足したオーグメントの行', n); };
   console.log('性能ごとの装備一覧', urls.length);
-  return { urls, toJobs, tile: tile(`${BASE}stat/haste.html`, '性能ごとの装備一覧', urls.length, '性', 'it hot') };
+  return { urls, toJobs, toAug, tile: tile(`${BASE}stat/haste.html`, '性能ごとの装備一覧', urls.length, '性', 'it hot') };
 }
