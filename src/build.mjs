@@ -161,7 +161,7 @@ const latentCtx = {
   job: x => (jobs.get(x) || {}).ja, zone: x => (zonesW.get(x) || {}).ja, buff: x => (buffsW.get(x) || {}).ja, item: x => (items.get(x) || {}).ja,
   pet: x => (lsb.pets && lsb.pets[x] ? lsb.pets[x][0].replace(/([a-z])([A-Z])/g, '$1 $2') : ''),
 };
-const latentConds = id => ((lsb.latent || {})[id] || []).map(([l, ps]) => latentText(l, ps, latentCtx));
+const latentConds = id => ((lsb.latent || {})[id] || []).map(([l, ps]) => latentText(l, ps, latentCtx, id));
 const latentHtml = id => {
   const c = latentConds(id); if (!c.length) return '';
   return `<h2>効く条件（潜在能力など）</h2><p>この装備の一部の能力は、次の条件の時だけ働きます。</p><ul>${c.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="note">ゲーム内の説明文は条件を書かない物が多いので、有志が公開しているゲームのデータ（GPLv3）から足しています。ほかの装備は <a href="${BASE}latent.html">条件つきで効く装備（全${Object.keys(lsb.latent).length}品）</a>。</p>`;

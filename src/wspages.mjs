@@ -13,6 +13,7 @@ const LVL = { 光: 3, 闇: 3, 核熱: 2, 分解: 2, 湾曲: 2, 重力: 2 };
 const ORDER = ['光', '闇', '核熱', '分解', '湾曲', '重力', '溶解', '硬化', '炸裂', '切断', '衝撃', '振動', '貫通', '収縮'];
 // イオニックウェポンのアフターマス中だけ先頭に加わる属性（記事164と同じ）
 const AM = { 四神円舞: '光', エクゼンテレター: '光', レクイエスカット: '闇', レゾルーション: '光', ルイネーター: '闇', アップヒーバル: '光', エントロピー: '闇', スターダイバー: '闇', 瞬: '光', '十二之太刀・照破': '光', レルムレイザー: '光', シャッターソウル: '闇', エイペクスアロー: '光', ラストスタンド: '光' };
+const ERGON_WS = { エクズデーション: '古の棍', デミディエーション: '先の剣' };
 const RANKS = ['A+', 'A', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'E', 'F'];
 const RANK_KEY = { 格闘: 'hand_to_hand', 短剣: 'dagger', 片手剣: 'sword', 両手剣: 'great_sword', 片手斧: 'axe', 両手斧: 'great_axe', 両手鎌: 'scythe', 両手槍: 'polearm', 片手刀: 'katana', 両手刀: 'great_katana', 片手棍: 'club', 両手棍: 'staff', 弓術: 'archery', 射撃: 'marksmanship' };
 
@@ -104,8 +105,10 @@ export function writeWsPages(ctx) {
     // 専用武器の技は元のデータにジョブが無い → 性能に「技の名前」がそのまま書かれた武器を装備できるジョブを出す（2026-12-26。51ページで「—」だった）
     const wMask = mask ? 0 : (gear.get(w.id) || []).reduce((s, [id, t]) => { const it = items.get(id); return it.category === 'Weapon' && !/ダメージ/.test(t) ? s | (it.jobs || 0) : s; }, 0);
     const jobs = JOB_LIST.filter(j => mask & (1 << j.id));
-    const how = h[1] === 'メリポ' ? `メリットポイントで覚えます（${esc(k)}スキル ${h[0]}から）。` : h[1] === 'クエスト' ? `クエストで覚えます（${esc(k)}スキル ${h[0]}から）。もらった武器に<a href="${BASE}ws/index.html#wspoint">WSポイント</a>を300ためて進めます。` : h[0] ? `${esc(k)}スキルが ${h[0]} になると覚えます。`
-      : h[1] === '武器で習得' && EMPY_WS.has(w.ja) ? `エンピリアンウェポン（Lv90以上）かコイン武器（Lv99）を使い、クエスト<a href="${BASE}echoes.html#ws">「クポフリートの秘術」</a>で覚えます。` : h[1] === '武器で習得' ? `決まった武器で<a href="${BASE}ws/index.html#wspoint">WSポイント</a>を貯めて覚えます。` : h[1] ? 'このWSに対応した武器を持っている間だけ使えます。' : '覚え方は、元のデータに載っていません。';
+    const how = h[1] === 'メリポ' ? `クエスト「契約と覚悟、武の道程」を終えた後、メリットポイントで覚えます（Lv96から）。使うには${esc(k)}スキルが ${h[0]} 以上要ります。` : h[1] === 'クエスト' ? `クエストで覚えます（${esc(k)}スキル ${h[0]}から）。もらった武器に<a href="${BASE}ws/index.html#wspoint">WSポイント</a>を300ためて進めます。` : h[0] ? `${esc(k)}スキルが ${h[0]} になると覚えます。`
+      : h[1] === '武器で習得' && EMPY_WS.has(w.ja) ? `エンピリアンウェポン（Lv90以上）かコイン武器（Lv99）を使い、クエスト<a href="${BASE}echoes.html#ws">「クポフリートの秘術」</a>で覚えます。` : h[1] === '武器で習得' ? (ERGON_WS[w.ja] ? `クエスト「${ERGON_WS[w.ja]}」で覚えます（Lv99から）。もらった武器に<a href="${BASE}ws/index.html#wspoint">WSポイント</a>を300ためて進めます。` : `クエスト「神器」で覚えます（Lv75から）。ナイズル島で手に入る鎮魂武器に<a href="${BASE}ws/index.html#wspoint">WSポイント</a>を250ためて進めます。`) : h[1] ? 'このWSに対応した武器を持っている間だけ使えます。' : '覚え方は、元のデータに載っていません。';
+    // 技の名前が性能に書かれた武器を装備している間は、覚えていなくても使える（用語辞典：サベッジブレード384・SPWS358・EVWS361・固有WS3096。2026-12-31）
+    const own = h[1] && how.includes('覚えます') && (gear.get(w.id) || []).some(([id, t]) => !t && items.get(id).category === 'Weapon') ? `性能に「${esc(w.ja)}」と<a href="#gear">書かれている武器</a>を${/弓術|射撃/.test(k) ? '遠隔武器の欄' : 'メイン'}に装備している間は、覚えていなくても使えます。` : '';
     // スキルの上限が、必要な値に届くレベル
     let reach = '';
     const rk = ranks && ranks[RANK_KEY[k]];
@@ -137,7 +140,7 @@ export function writeWsPages(ctx) {
 <div class="badges"><a class="bd cat" href="${BASE}ws/index.html#${wsKey(k)}">${esc(k)}のWS</a>${h[0] ? `<span class="bd">スキル ${h[0]}</span>` : ''}${wsTag(h)}${scCell(w)}</div>
 <div class="jobsrow"><span class="lbl">${wMask ? '対応する武器を装備できるジョブ' : '使えるジョブ'}</span>${jobGrid(mask || wMask)}</div></section>
 <div class="extl"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((w.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a></div>
-${tbl('項目', '内容', [row('覚え方', how + (x && x[2] && h[0] ? 'メインジョブの時だけ使えます。' : '')), row('修正', `<span class="c-wm">${wsMod(w)}</span>`), row('TP補正<small>TP1000 / 2000 / 3000</small>', `<span class="c-tp">${wsTp(w)}</span>`), row('連携属性<small>先に書いた属性ほど優先</small>', p.length ? p.map(chip).join(' ') : 'なし')])}
+${tbl('項目', '内容', [row('覚え方', how + (x && x[2] && h[0] ? 'メインジョブの時だけ使えます。' : '') + own), row('修正', `<span class="c-wm">${wsMod(w)}</span>`), row('TP補正<small>TP1000 / 2000 / 3000</small>', `<span class="c-tp">${wsTp(w)}</span>`), row('連携属性<small>先に書いた属性ほど優先</small>', p.length ? p.map(chip).join(' ') : 'なし')])}
 ${chain}
 ${gearHtml}${trustUsers(w)}${blog}${reach}
 <h2 id="same">${esc(k)}のほかのウェポンスキル <span class="cnt">${sib.length}件</span></h2><p class="same">${sib.map(a).join('')}</p>

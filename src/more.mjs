@@ -34,7 +34,7 @@ const KI_KEY = { 'Permanent Key Items': 'permanent', 'Temporary Key Items': 'tem
 const SPELL_TYPES = [['WhiteMagic', 'white', '白魔法'], ['BlackMagic', 'black', '黒魔法'], ['SummonerPact', 'summon', '召喚魔法'], ['Ninjutsu', 'ninjutsu', '忍術'], ['BardSong', 'song', '歌'], ['BlueMagic', 'blue', '青魔法'], ['Geomancy', 'geo', '風水魔法'], ['Trust', 'trust', 'フェイス']];
 const JA_TYPES = [['JobAbility', 'job', 'ジョブアビリティ'], ['PetCommand', 'pet', 'ペットコマンド'], ['CorsairRoll', 'roll', 'ファントムロール'], ['CorsairShot', 'shot', 'クイックドロー'],
   ['Samba', 'samba', 'サンバ'], ['Waltz', 'waltz', 'ワルツ'], ['Jig', 'jig', 'ジグ'], ['Step', 'step', 'ステップ'], ['Flourish1', 'flourish1', 'フラリッシュI'], ['Flourish2', 'flourish2', 'フラリッシュII'], ['Flourish3', 'flourish3', 'フラリッシュIII'],
-  ['Scholar', 'stratagem', '戦術魔道書'], ['Rune', 'rune', 'ルーン'], ['Ward', 'ward', 'ワード'], ['Effusion', 'effusion', 'エフューズ'], ['BloodPactRage', 'bp-rage', '契約の履行：神獣'], ['BloodPactWard', 'bp-ward', '契約の履行：験術'], ['Monster', 'monster', 'モンストロス']];
+  ['Scholar', 'stratagem', '戦術魔道書'], ['Rune', 'rune', 'ルーン'], ['Ward', 'ward', 'ワード'], ['Effusion', 'effusion', 'エフューズ'], ['BloodPactRage', 'bp-rage', '契約の履行：幻術'], ['BloodPactWard', 'bp-ward', '契約の履行：験術'], ['Monster', 'monster', 'モンストロス']];
 
 export function writeMore(ctx) {
   const { items, desc, JOB_LIST, skills, head, foot, esc, BASE, ORIGIN, SITE, DATA, SITE_SHORT, equipById, synth, tile, VER, rxBadges, rxTags, lsb, nmUseHtml, acqHtml, acqText, acqShort, mapZs, gardenData, gardenFeed, SX, guildHtml, blogUses, zoneJaById } = ctx;

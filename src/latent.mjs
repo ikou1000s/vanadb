@@ -25,7 +25,11 @@ const CRAFT = { 48: '釣り', 49: '木工', 50: '鍛冶', 51: '彫金', 52: '裁
 const SLOT = { 0: 'メインウェポン', 1: 'サブウェポン', 2: '遠隔武器', 3: '矢弾' };
 
 // ctx: job(id)→名前, zone(id)→名前, buff(id)→名前, item(id)→名前, pet(id)→名前（呼び出しペットなど PET に無い番号）
-export function latentText(id, ps, ctx) {
+// 47：奥義クエストで借りる武器（トライアル◯◯・試練の◯◯）は、WSポイントが300たまると潜在能力が消える。獣神印章30枚のBFの武器は逆に、500たまると潜在能力が出る（用語辞典 39417・1764。2026-12-31）
+const TRIAL = new Set([16735, 16793, 16892, 16952, 17456, 17507, 17527, 17616, 17654, 17773, 17815, 17933, 18144, 18146]);
+// 6：TP潜在武器（ワーグバグナウなど5品とペルデュ◯◯9品）は、ウェポンスキルを撃つ時も効く（用語辞典 2908・39366。2026-12-31）
+const TP_WEP = new Set([16602, 16976, 17741, 17946, 18015, 18099, 18358, 18425, 18491, 18588, 18717, 18718, 18850, 18943]);
+export function latentText(id, ps, ctx, item) {
   const p = ps[0], lo = Math.min(...ps), hi = Math.max(...ps), many = ps.length > 1;
   const list = f => [...new Set(ps.map(f).filter(Boolean))].join('・');
   const pet = x => PET[x] || (ctx.pet && ctx.pet(x)) || `ペット#${x}`;
@@ -36,7 +40,7 @@ export function latentText(id, ps, ctx) {
     case 3: return `HPが${p}%より多くTPが1000以上`;
     case 4: return `MPが${hi}%以下`;
     case 5: return `MPが${p}未満`;
-    case 6: return p <= 1 ? 'TPが0の時' : `TPが${p}未満`;
+    case 6: return TP_WEP.has(+item) ? 'TPが1000未満の時と、ウェポンスキルを撃つ時' : p <= 1 ? 'TPが0の時' : `TPが${p}未満`;
     case 7: return p <= 2 ? 'TPがある時' : `TPが${p}より多い`;
     case 8: return many ? `サポートジョブで変わる（${list(ctx.job)}）` : `サポートジョブが${list(ctx.job)}`;
     case 9: return ps.length > 3 ? `呼んでいるペットの種類で変わる（${ps.length}種）` : `ペットが${list(pet)}`;
@@ -68,7 +72,7 @@ export function latentText(id, ps, ctx) {
     case 44: return `${list(x => NATION[x])}の国民`;
     case 45: return `MPが${p}%以下（見た目に出る装備のMPだけで数える）`;
     case 46: return `HPが${p}%以上（見た目に出る装備のHPだけで数える）`;
-    case 47: return '武器が壊れている時';
+    case 47: return TRIAL.has(+item) ? 'WSポイントが300たまるまで（たまると消える）' : 'WSポイントを500ためた後（その後はずっと効く）';
     case 48: return 'デュナミスの中';
     case 49: return `${list(x => ctx.item(x) || `#${x}`)}を食べている時`;
     case 50: return `ジョブのLvが${hi - 1}以下`;
