@@ -153,7 +153,7 @@
 {"z":114,"en":"Decurio I-III","h":"竜騎士のクエスト「職人は眠らない」の途中で、“???”（H-8）を調べると出る"},
 {"z":114,"en":"Nandi","h":"時間で湧く（90〜120分。E-8）"},
 {"z":114,"en":"Tsuchigumo","h":"忍者のクエスト「海賊たちの20年」の途中で、“???”（H-5）を調べると2匹出る"},
-{"z":115,"en":"Numbing Norman","h":"時間で湧く（約60分。F-5 の崖の上）"},
+{"z":115,"en":"Numbing Norman","h":"時間で湧く（15〜20分。F-5 の崖の上）"},
 {"z":116,"en":"Duke Decapod","h":"時間で湧く（1時間ほど。G-4）"},
 {"z":117,"en":"Goblin Archaeologist","h":"岩の近くの“???”に、店で売れる品を渡し続けると出る（渡せるのはヴァナ・ディールの1日に1回）"},
 {"z":117,"en":"Habrok","h":"風か土の天候の時に出る"},
@@ -233,7 +233,7 @@
 {"z":149,"en":"One-eyed Gwajboj","q":["quest","sandoria","誓いの剣"],"h":"“Village Well”を調べると出る"},
 {"z":149,"en":"Three-eyed Prozpuz","q":["quest","sandoria","誓いの剣"],"h":"“Village Well”を調べると出る"},
 {"z":150,"en":"Orcish Overlord","h":"時間で湧く（21〜24時間。Overlord Bakgodek と入れ替わりで出る）"},
-{"z":150,"en":"Overlord Bakgodek","h":"時間で湧く（21〜24時間。Orcish Overlord の代わりに出ることがある）"},
+{"z":150,"en":"Overlord Bakgodek","h":"Orcish Overlord が湧く時に、抽選で代わりに出ることがある（倒されてから2日以上たった後。長い時は7〜10日）"},
 {"z":151,"en":"Odontotyrannus","h":"[[大ヨロイ蟲]]を餌にして、貯水池（H-8〜H-9）で釣ると掛かる"},
 {"z":155,"en":"Shadowguard Demon","h":"時間で湧く（3枚目の地図の、ワープで入る小部屋）"},
 {"z":159,"en":"Habetrot","h":"[[ラテーヌキャベツ]]12個を“???”に渡すと出ることがある（外れは Rumble Crawler）"},
@@ -840,5 +840,6 @@
 {"z":52,"en":"Ikatere","h":"ビシージで、レベル13以上の死者の軍団に加わる"},
 {"z":52,"en":"Lamia No.9","h":"ビシージで、死者の軍団に加わる"},
 {"z":86,"en":"King Arthro","h":"過去のロンフォール・ノルバレンの戦線のエリアで Sandworm のHPを減らすと、技の「ドゥームヴォイド」でここへ飛ばされ、戦う相手になることがある"},
-{"z":86,"en":"One-eyed Gwajboj","q":["mission","wotg","ジュノ、擾乱"],"h":"ほかの敵を全部倒すと出る"}
+{"z":86,"en":"One-eyed Gwajboj","q":["mission","wotg","ジュノ、擾乱"],"h":"ほかの敵を全部倒すと出る"},
+{"z":200,"en":"Skewer Sam","h":"時間で湧く（21〜24時間。G-7〜G-8）"}
 ]

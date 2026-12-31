@@ -43,13 +43,21 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   { const D = ['Dynamis - Valkurm', 'Dynamis - Buburimu', 'Dynamis - Qufim'], B = 'Dynamis - Beaucedine', coin = ['Gold Beastcoin', 'Mythril Beastcoin'], stone = ['Sparkling Stone', 'Infinity Core'], G = "Ginuva's Theory";
     for (const [n, job, c, city, dream] of [['Adamantking Effigy', 'Warrior', 'One Byne Bill', 'Dynamis - Bastok', D], ['Avatar Icon', 'Black Mage', 'Tukuku Whiteshell', 'Dynamis - Windurst', []], ['Serjeant Tombstone', 'Black Mage', 'Ordelle Bronzepiece', "Dynamis - San d'Oria", []]])
       if (!W[n]) W[n] = { z: [city, B, ...dream], d: [[city, [...coin, c, ...stone]], [B, [...coin, c, ...stone, G]], ...dream.map(z => [z, [...coin, c, G]])], job, fam: 'Statue', k: ['dyn'] }; }
+  // FFXIclopedia の Notorious Monsters の分類に入っていないので取り込まれず、落とす物が抜けていた NM（2026-12-31。FFXIclopedia と BG Wiki の両方の記事にある品だけ）。アビセアの型紙と、ヴォイドウォッチの Sabotender Campeador（用語辞典も同じ）
+  { const S = (p, l) => l.map(x => x + ' Seal: ' + p), T = 'Abyssea - ';
+    for (const [n, z, d] of [['Aggressor Antlion', T + 'Attohwa', S('Head', ["Caller's", 'Goetia', "Aoidos'", 'Cirque'])], ['Amun', T + 'Attohwa', S('Head', ['Tantra', 'Iga', "Navarch's", 'Creed'])], ['Warbler', T + 'Attohwa', S('Head', ['Ferine', "Estoqueur's", "Savant's", 'Sylvan'])],
+      ['Athamas', T + 'Misareaux', S('Legs', ['Charis', 'Iga', "Raider's", 'Tantra'])], ['Avalerion', T + 'Misareaux', S('Legs', ["Lancer's", "Aoidos'", "Savant's", 'Tantra'])], ['Flame Skimmer', T + 'Misareaux', S('Legs', ["Caller's", 'Cirque', 'Ferine', "Navarch's"])], ['Shaula', T + 'Altepa', S('Body', ["Raider's", "Lancer's", 'Orison', 'Sylvan'])],
+      ['Blanga', T + 'Uleguerand', S('Body', ['Creed', "Aoidos'", 'Sylvan', "Raider's"])], ['Dhorme Khimaira', T + 'Uleguerand', S('Body', ["Ravager's", 'Mavi', 'Bale', "Savant's"])], ['Upas-Kamuy', T + 'Uleguerand', S('Hands', ['Sylvan', 'Creed', "Aoidos'", 'Mavi'])], ['Yaguarogui', T + 'Uleguerand', S('Body', ['Orison', "Estoqueur's", 'Iga', "Caller's"])],
+      ['Sabotender Campeador', 'Western Altepa Desert', ['Psychist Shield', "Savateur's Gaiters", 'Silver Mirror']],
+      // ナイズル島のキマイラ（60・80・100層のボス）：記事にサルベージの分類も付いていて、下の KIND_ZONE で飛ばされていた
+      ['Khimaira (Nyzul Isle)', 'Nyzul Isle', ['Askar Manopolas', 'Denali Wristbands', 'Goliard Cuffs', 'Askar Korazin', 'Denali Jacket', 'Goliard Saio', 'Askar Zucchetto', 'Denali Bonnet', 'Goliard Chapeau']]]) if (!W[n]) W[n] = { z: [z], d: [[z, d]] }; }
   const low = s => String(s || '').trim().toLowerCase();
   const znorm = s => { let k = low(s).replace(/#/g, ''); k = ZALIAS[k] || k; for (const [re, to] of ZPAT) if (re.test(k)) { k = k.replace(re, to); break; } return k.replace(/\s*\(([a-z]\d?)\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, ''); };
   const zoneBy = new Map(); for (const z of zones.values()) if (z.en && z.ja && z.ja !== 'unknown' && !zoneBy.has(znorm(z.en))) zoneBy.set(znorm(z.en), z.id);
   const zen = id => low((zones.get(id) || {}).en);
   const itemBy = new Map(); for (const it of items.values()) if (it.ja && it.ja !== '.' && it.category !== 'Gil') for (const k of [it.en, it.enl]) if (k && !itemBy.has(low(k))) itemBy.set(low(k), it.id);
   // 記号の違い（Rem's Tale Chapter 5 ⇔ Rem's Tale, Chapter 5）・後ろの (Item) (Card)・ウィキのつづり間違いで引けず、戦利品が黙って落ちていた約50件（2026-12-27）
-  const DFIX = { 'aqreaqa bomblet': 'aqreqaq bomblet', 'pelucid stone': 'pellucid stone', "artemis' medal": "artemis's medal", "titan's baselard": "titan's baselarde", 'dobson bandanna': 'dobson bandana', 'gazu bracelet': 'gazu bracelets', 'gazu bracelet +1': 'gazu bracelets +1', 'kholomodumo hide': "kholomodumo's hide", "velionis' bone": "velionis's bone", "zareehkl's neckpiece": "zareekhl's neckpiece", romphaia: 'rhomphaia', 'lamia armlet': 'lamian armlet', 'heavy metal plate': 'plate of heavy metal', 'linen purse (alexandrite)': 'linen coin purse', 'cotton purse (alexandrite)': 'cotton coin purse' };
+  const DFIX = { 'antares (club)': 'antares', 'aqreaqa bomblet': 'aqreqaq bomblet', 'pelucid stone': 'pellucid stone', "artemis' medal": "artemis's medal", "titan's baselard": "titan's baselarde", 'dobson bandanna': 'dobson bandana', 'gazu bracelet': 'gazu bracelets', 'gazu bracelet +1': 'gazu bracelets +1', 'kholomodumo hide': "kholomodumo's hide", "velionis' bone": "velionis's bone", "zareehkl's neckpiece": "zareekhl's neckpiece", romphaia: 'rhomphaia', 'lamia armlet': 'lamian armlet', 'heavy metal plate': 'plate of heavy metal', 'linen purse (alexandrite)': 'linen coin purse', 'cotton purse (alexandrite)': 'cotton coin purse' };
   const sym = s => low(s).replace(/ \((?:item|weapon)\)$/, '').replace(/ \(card\)$/, ' card').replace(/[^a-z0-9+]/g, ''), symBy = new Map();
   for (const it of items.values()) if (it.ja && it.ja !== '.' && it.category !== 'Gil') for (const k of [it.en, it.enl]) { const q = k && sym(k); if (q) symBy.set(q, symBy.has(q) && symBy.get(q) !== it.id ? 0 : it.id); } // 2品に当たる名前は使わない
   let fixed = 0; const dropId = d => { const id = itemBy.get(low(d)); if (id) return id; const x = itemBy.get(DFIX[low(d)]) || symBy.get(sym(d)); if (x) fixed++; return x; };
@@ -79,7 +87,9 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
   const jobOf = s => { const f = low(String(s || '').split('/')[0]); if (JOBS[f]) return JOBS[f]; return Object.values(JOBS).includes(f) ? f : ''; };
   // ウィキの系統（Quadav・Orcs・Slimes・Magic Pot）→ src/mob_families.json の系統の鍵（quadav・orc・slime・magic_pot）。当たらない物は出さない
   const FAM = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_families.json'), 'utf8')).fam || {}));
-  const famOf = s => { const b = low(s).replace(/[^a-z ]/g, '').trim().replace(/ +/g, '_'); if (!b) return ''; for (const c of [b, b.replace(/ies$/, 'y'), b.replace(/es$/, ''), b.replace(/s$/, '')]) if (FAM.has(c)) return c; return ''; };
+  // ウィキの系統の呼び名が、こちらの鍵と違う物（2026-12-31）。鍵は、同じ系統の NM に元データが使っている物
+  const FALIAS = { opoopo: 'opo_opo', sabotender: 'cactaur', kindred: 'demon', moblin: 'goblin', simulacrum: 'statue', simulacra: 'statue', bat_trio: 'flock_bat', giant_bat: 'bat', merrow: 'lamiae', lamia: 'lamiae', mamool_ja_knight: 'mamool_ja', toad: 'frog', tauri: 'taurus', roc: 'greater_bird', shadow_lord: 'shadow_lord' };
+  const famOf = s => { const b = low(s).replace(/[^a-z ]/g, '').trim().replace(/ +/g, '_'); if (!b) return ''; for (const c of [b, b.replace(/ies$/, 'y'), b.replace(/es$/, ''), b.replace(/s$/, '')]) { if (FAM.has(c)) return c; if (FALIAS[c]) return FALIAS[c]; } return ''; };
   for (const [title, o] of Object.entries(W).sort((a, b) => a[0].localeCompare(b[0]))) {
     if (o.e || o.x || o.p) continue;
     // 表に出す名前：後ろの括弧書き（ウィキがページを分けるための「(NM)」「(Monster)」など）を外す
@@ -118,6 +128,12 @@ export function addWikiNms(mobsData, { ROOT, items, zones, mobName = n => n }) {
       }
     }
   }
+  // ジョブ・系統が空の NM を、FFXIclopedia と BG Wiki の両方が同じ値の物だけ埋める（src/nm_fill.json・2026-12-31）。先にある値は変えない
+  { const F = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'nm_fill.json'), 'utf8')), at = new Map(); let filled = 0;
+    for (const k of Object.keys(mobsData.nmInfo || {})) { const i = k.indexOf('|'), q = k.slice(0, i) + '|' + nk(k.slice(i + 1)); if (!at.has(q)) at.set(q, []); at.get(q).push(k); }
+    for (const f of ['job', 'fam']) for (const [val, l] of Object.entries(F[f])) for (const x of l) { const i = x.indexOf('|'), z = x.slice(0, i), q = z + '|' + nk(x.slice(i + 1)); if (!(have.get(+z) || new Set()).has(nk(x.slice(i + 1)))) continue;
+      if (!at.has(q)) { mobsData.nmInfo[x] = {}; at.set(q, [x]); } for (const k of at.get(q)) if (!mobsData.nmInfo[k][f]) { mobsData.nmInfo[k][f] = f === 'job' ? [val] : val; filled++; } }
+    console.log('空のジョブ・系統を埋めた', filled); }
   console.log('NMの戦利品：名前の書き方が違う物をつないだ', fixed);
   return added;
 }

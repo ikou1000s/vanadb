@@ -171,11 +171,11 @@ const mobsData = fs.existsSync(path.join(DATA, 'mobs.json')) ? dropCampNpc(JSON.
 const zonesW = fs.existsSync(path.join(DATA, 'zones.lua')) ? readLua(path.join(DATA, 'zones.lua')) : new Map();
 const zoneJaById = id => (zonesW.get(id) || {}).ja || '';
 const CHANCE_JA = { always: '必ず', very_common: 'とても多い', common: '多い', uncommon: 'ふつう', rare: 'まれ', very_rare: 'とてもまれ', super_rare: 'ごくまれ' };
-// 敵の名前の後ろに付く、データの中だけの印（ジョブ・past＝過去のエリア・エリアの略号・番号）を外す。アークエンジェルの2文字（EV・GK など）は区別に要るので残す（2026-12-25 に past・略号・番号も外すようにした）
+// 敵の名前の後ろに付く、データの中だけの印（ジョブ・past＝過去のエリア・エリアの略号・番号）を外す。アークエンジェルの2文字（EV・GK など）は区別に要るので残す（2026-12-25 に past・略号・番号も外すようにした）。ジョブの印は小文字だけ（大文字も外すと Skewer Sam・Sparky Sam の Sam が消える・2026-12-31）
 // 最後に、元のデータで落ちている「'」を戻す（Zadha → Za'Dha。src/mob_apos.json・2026-12-25）
 const APOS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'mob_apos.json'), 'utf8'));
 const mobName = n => { n = mobBase(n); return APOS[n] || n.replace(/^([A-Z][a-z])(aern|hpemde|xzomit|phuabo|yovra|ghrah|euvhi|zdei)$/, "$1'$2"); }; // 海（アル・タユなど）の敵は決まった形（Om'hpemde・Eo'aern・Aw'aern など・FFXIclopedia の記事名・12/26）
-const mobBase = n => { if (/^Ark Angel /.test(n)) return n; { const q = /^(Lami[ae]|Merrow) No(\d+)$/.exec(n); if (q) return `${q[1]} No.${q[2]}`; } /* 番号まで名前のNM。外すと7・8・9が1体にまとまる（12/27） */ for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/i, '').replace(/ (past|Prom|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
+const mobBase = n => { if (/^Ark Angel /.test(n)) return n; { const q = /^(Lami[ae]|Merrow) No(\d+)$/.exec(n); if (q) return `${q[1]} No.${q[2]}`; } /* 番号まで名前のNM。外すと7・8・9が1体にまとまる（12/27） */ for (let i = 0; i < 4; i++) { const m = n.replace(/\s(war|mnk|whm|blm|rdm|thf|pld|drk|bst|brd|rng|sam|nin|drg|smn|blu|cor|pup|dnc|sch|geo|run)$/, '').replace(/ (past|Prom|generic|noroam|jungle|assault|club|sword|No\d+|(?!(?:[IVX]+)$)[A-Z]{2,5}|[A-Z][a-z][A-Z]{1,2}|\d+)$/, ''); if (m === n || !m) break; n = m; } return n; };
 // 元データの「Indoor aern」は、フ・ゾイの王宮（34）＝Eo'aern、ル・メトの園（35）＝Aw'aern（FFXIclopedia の Eo'aern・Aw'aern・12/26）
 { const AE = { 34: 'Eoaern', 35: 'Awaern' }, fx = (v, z) => { if (AE[z] && /^Indoor aern\b/.test(v[0])) v[0] = v[0].replace('Indoor aern', AE[z]); };
   for (const t of ['drops', 'steal']) for (const l of Object.values(mobsData[t] || {})) for (const v of l) fx(v, v[1]);

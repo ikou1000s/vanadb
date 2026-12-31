@@ -58,7 +58,7 @@ function level(c) {
 function head(src) {
   const o = {}, one = re => { const m = re.exec(src); if (!m) return ''; const v = m[1].replace(/<!--[\s\S]*?-->/g, ''); const l = /\[\[\s*([^\]]+)\]\]/.exec(v); return (l ? l[1].split('|').pop() : v.replace(/\{\{[^}]*\}\}|''+/g, '')).trim(); };
   const j = one(/'''Job:'''\s*([^\n<]*)/); if (j && !/^:?category:/i.test(j)) o.job = j;
-  const f = one(/'''Family:'''\s*([^\n<]*)/); if (f) o.fam = f.replace(/^:?Category:/i, '');
+  const f = one(/'''Family:'''\s*([^\n<]*)/) || one(/^\|\s*family\s*=\s*([^\n<]*)/im); /* 後ろは {{Infobox Monster}} の形（2026-12-31）。同じ型の job は、BG Wiki とそろう物だけを src/nm_fill.json で足すので、ここでは読まない */ if (f) o.fam = f.replace(/^:?Category:/i, '');
   // 「Title Granted: ◯◯」と「==Title Granted==」の次の行の形がある。後ろの「(エリア名)」は外す
   const t = /Title (?:Granted|Obtained)[\s:'=]*\n?[\s*:]*([^\n<{]+)/i.exec(src); if (t) { const v = t[1].replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/'''?|=/g, '').replace(/\s*\([^)]*\)\s*$/, '').trim(); if (/[a-z]/i.test(v) && v.length < 60) o.ti = v; }
   return o;

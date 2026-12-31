@@ -42,6 +42,15 @@ export const dropCampNpc = M => {
     if (n === 'BoDho Hundredfist' && j === 'drk') { v.job = ['war', 'mnk']; delete v.sp; }
     if (n === 'Hee Mida the Meticulous' && j === 'rng' && (v.sp || [])[0] === 322) delete v.sp;
   }
+  // 5. ジョブとレベルが、FFXIclopedia と BG Wiki の両方と違う NM（2026-12-31・4,965件を機械で照らし、両方の記事を読んで確かめた物だけ）。前の値の時だけ直す
+  //    ジョブは、使うSPアビリティなどの記述も合う物だけ（King Arthro・Seiryu＝百烈拳、Nosferatu＝暗黒魔法とアストラルフロウ、Tee Zaksa＝微塵がくれなど。前の3体は用語辞典も同じ）。レベルは「約」や「？」の付いた物を入れない。記事に同じエリアの記述が無いナイズル島の分はそのまま
+  const nk = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), at = new Map(Object.keys(M.nmInfo || {}).map(k => [k.slice(0, k.indexOf('|') + 1) + nk(k.slice(k.indexOf('|') + 1)), k]));
+  const fix = (z, name, key, was, now) => { const v = (M.nmInfo || {})[at.get(z + '|' + nk(name))]; if (v && v[key] && v[key].join() === was.join()) v[key] = now; };
+  for (const [z, name, was, now] of [[86, 'King Arthro', ['pld', 'war'], ['mnk', 'mnk']], [104, 'King Arthro', ['pld', 'war'], ['mnk', 'mnk']], [130, 'Seiryu', ['war', 'rdm'], ['mnk', 'mnk']], [178, 'Seiryu', ['war', 'rdm'], ['mnk', 'mnk']], [68, 'Nosferatu', ['smn', 'smn'], ['drk', 'smn']],
+    [187, 'Tee Zaksa the Ceaseless', ['pld', 'pld'], ['nin', 'pld']], [185, 'Bladeburner Rokgevok', ['blm', 'war'], ['war', 'blm']], [186, "Zo'Pha Forgesoul", ['blm', 'sam'], ['sam', 'blm']], [204, 'Southern Shadow', ['rdm', 'blm'], ['blm', 'blm']]]) fix(z, name, 'job', was, now);
+  for (const [z, name, a, b, c, d] of [[7, 'Feeler Antlion', 78, 78, 73, 75], [34, 'Qnaern rdm', 80, 80, 77, 77], [34, 'Qnaern whm', 80, 80, 77, 77], [54, 'Bukki', 72, 72, 70, 70], [68, 'Bluestreak Gyugyuroon', 80, 80, 82, 82], [68, 'Lizardtrap', 71, 72, 74, 75], [81, 'Myradrosh', 53, 53, 51, 51], [92, "Ea'Tho Cruelheart", 78, 78, 80, 81],
+    [99, 'Duu Masa the Onecut', 80, 80, 83, 83], [103, 'Metal Shears', 22, 23, 25, 30], [105, 'Skirling Liger', 42, 43, 40, 40], [112, 'Biast', 67, 67, 70, 70], [121, 'Doomed Pilgrims', 68, 68, 70, 70], [126, 'Dosetsu Tree', 35, 35, 38, 40], [128, 'Adamantoise', 70, 70, 72, 74], [159, 'Death from Above', 57, 59, 62, 62], [159, 'Nio-A', 72, 72, 70, 70], [159, 'Nio-Hum', 72, 72, 70, 70],
+    [160, 'Bistre-hearted Malberry', 71, 73, 75, 75], [160, 'Rancor Torch', 69, 73, 66, 66], [173, 'Dame Blanche', 34, 35, 37, 39], [173, 'Morion Worm', 28, 28, 30, 32], [205, 'Ash Dragon', 82, 82, 85, 85], [212, 'Bune', 83, 83, 80, 80], [212, 'Goblinsavior Heronox', 51, 52, 55, 59]]) fix(z, name, 'lv', [a, b], [c, d]);
   if (M.nmInfo) for (const [s, l] of Object.entries(BORROW)) for (const k of l) { const v = M.nmInfo[k]; if (v && v.sk && v.sk[0] === +s) delete v.sk; }
   return M;
 };
