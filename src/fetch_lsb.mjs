@@ -26,10 +26,13 @@ const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m
   return out;
 });
 
-const out = { sell: {}, flags: {}, fish: [], rods: [] };
+const out = { sell: {}, flags: {}, ah: {}, fish: [], rods: [] };
+// 競売の分類のうち、合成の素材の分だけ（合成素材の一覧を職人ごとに分ける・2026-12-31）
+const AH = { WOODWORKING: 'wood', SMITHING: 'smith', GOLDSMITHING: 'gold', CLOTHCRAFT: 'cloth', LEATHERCRAFT: 'leather', BONECRAFT: 'bone', ALCHEMY: 'alchemy', INGREDIENTS: 'cook', CURSED_ITEMS: 'cursed' };
 for (const r of rows(await get('item_basic'))) {
   const id = Number(r[0]); const fl = r[7] || ''; const sell = Number(r[9]);
   if (sell > 0) out.sell[id] = sell;
+  const ah = AH[(r[8] || '').replace('@', '')]; if (ah) out.ah[id] = ah;
   const f = (fl.includes('FLAG_RARE') ? 'R' : '') + (fl.includes('FLAG_EX') ? 'E' : '') + (fl.includes('FLAG_NOAUCTION') ? 'N' : '');
   if (f) out.flags[id] = f;
 }

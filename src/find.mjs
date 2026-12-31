@@ -153,6 +153,8 @@ export function writeFind(ctx) {
       const job = f.startsWith('job/') ? JOBS[f.slice(4, -5)] || '' : '';
       // 節ごとの候補：見出しに data-a（呼び名）がある節は、節の名前で1行（contents.html の「オーメン」「ソーティ」など。2026-12-07）
       const secs = [...fs.readFileSync(path.join(SITE, f), 'utf8').matchAll(/<h2 id="([^"]+)" data-a="([^"]*)">([^<]+)(?:<span class="cnt">[^<]*<\/span>)?<\/h2>/g)];
+      // 合成素材の組の帯（items/material*.html・2026-12-31）：「布」「皮」「骨」で、その組の頭へ
+      if (f === 'items/material.html') for (const g of fs.readdirSync(path.join(SITE, 'items')).filter(x => /^material(-\d+)?\.html$/.test(x))) for (const m of fs.readFileSync(path.join(SITE, 'items', g), 'utf8').matchAll(/<div class="band" id="(og-[^"]+)" data-a="([^"]*)" data-band="([^"]+)"/g)) rows.push([2, `items/${g}#${m[1]}`, '合成素材：' + un(m[3]), un(m[2]), kindOf('ページ'), '']);
       // 題の続きに並ぶ節の名前は、ページの行からは外す（同じ語でページの行が節の行と並び、名前の長さしだいで節より上に出るのを防ぐ。「ベガリーインスペクター」など）
       const drop = new Set(secs.flatMap(m => un(m[3]).trim().split('・')));
       const rs = secs.length ? rest.join('・').split('・').filter(x => !drop.has(x)).join('・') : f === 'condgear.html' ? rest.join('／').replace(/・/g, '／') /* 「天候」だけで打った時に、天候の早見表より上に出ないように（2026-12-30） */ : rest.join('・');

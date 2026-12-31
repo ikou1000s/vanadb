@@ -136,10 +136,20 @@ export function writeMore(ctx) {
     ['etc', 'そのほか', () => true],
   ];
   const otherGroupOf = id => { const it = items.get(id), n = it.ja || '', d = ((desc.get(id) || {}).ja || ''); return OTHER_GROUPS.findIndex(([, , t]) => t(n, d)); };
+  // 合成素材の組（競売の分類＝lsb.ah。取れていない時は組に分けず、前と同じ名前順）
+  const MAT_GROUPS = [
+    ['wood', '木材・矢羽根・矢尻（木工）', '木材・木・材木・矢羽根・矢尻・鏃・木工の素材・木工素材'], ['smith', '鉄や鋼の鉱石とインゴット（鍛冶）', '鍛冶の素材・鍛冶素材・鉄鉱石・インゴット'],
+    ['gold', '金・銀・宝石（彫金）', '彫金の素材・彫金素材・宝石の素材・貴金属'], ['cloth', '布・糸・毛・羽根（裁縫）', '布・布地・糸・織物・羽根・裁縫の素材・裁縫素材'],
+    ['leather', '皮・革（革細工）', '皮・革・皮革・革細工の素材・革細工素材'], ['bone', '骨・角・牙・殻・鱗（骨細工）', '骨・角・牙・甲殻・鱗・骨細工の素材・骨細工素材'],
+    ['alchemy', '錬金術の素材', '錬金術素材'], ['cook', '食材（調理）', '食材・調理の素材・調理素材・野菜'], ['cursed', '呪われた装備と祟られた装備', ''], ['kit', '合成キット', ''], ['rest', 'そのほか', ''],
+  ];
+  const matAh = lsb && lsb.ah && Object.keys(lsb.ah).length > 1000 ? lsb.ah : null;
+  const matGroupOf = id => { const k = /キット\d+$/.test(iname(id)) ? 'kit' : matAh[id] || 'rest'; return MAT_GROUPS.findIndex(g => g[0] === k); };
   const itemCount = new Map();
   for (const [key, ja] of ITEM_CATS) {
     const list = [...itemCatOf].filter(([, c]) => c === key).map(([id]) => id).sort((a, b) => iname(a).localeCompare(iname(b), 'ja'));
-    const grp = new Map(); if (key === 'other') { for (const id of list) grp.set(id, otherGroupOf(id)); list.sort((a, b) => (grp.get(a) - grp.get(b)) || iname(a).localeCompare(iname(b), 'ja')); }
+    const gs = key === 'other' ? OTHER_GROUPS : key === 'material' && matAh ? MAT_GROUPS : null;
+    const grp = new Map(); if (gs) { for (const id of list) grp.set(id, key === 'other' ? otherGroupOf(id) : matGroupOf(id)); list.sort((a, b) => (grp.get(a) - grp.get(b)) || iname(a).localeCompare(iname(b), 'ja')); }
     itemCount.set(key, list.length);
     const pages = Math.ceil(list.length / PAGE);
     for (let p = 0; p < pages; p++) {
@@ -147,18 +157,18 @@ export function writeMore(ctx) {
       write(`items/${key}${p ? '-' + (p + 1) : ''}.html`, head(`${ja}の一覧（${list.length.toLocaleString()}件${pages > 1 ? `・${p + 1}/${pages}` : ''}）｜${SITE_SHORT}`,
         `FF11の${ja}${list.length.toLocaleString()}件の一覧。名前・説明（ゲーム内の表記）・スタック数と、合成で作れるか・素材として使えるか。` + (pages > 1 ? `${p + 1}/${pages}ページ：${iname(part[0])}〜${iname(part[part.length - 1])}。` : ''), `${ORIGIN}/items/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('アイテム', esc(ja))}<h1>${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>
-${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モーグリの応援の効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モーグリの応援で探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
-<div class="tbl items" data-ck="it">${itemHead}${key === 'other' ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? otherBand(grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}${key === 'crystal' ? crystalGet(BASE) : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
+${catNavItems(key)}${p ? '' : listLead(key, BASE)}${gs ? groupNav(key, gs, list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モーグリの応援の効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モーグリの応援で探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
+<div class="tbl items" data-ck="it">${itemHead}${gs ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? groupBand(gs, grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}${key === 'crystal' ? crystalGet(BASE) : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     }
   }
-  function otherNav(list, grp, pages) {
+  function groupNav(key, gs, list, grp, pages) {
     const first = new Map(), cnt = new Map();
     list.forEach((id, i) => { const g = grp.get(id); if (!first.has(g)) first.set(g, i); cnt.set(g, (cnt.get(g) || 0) + 1); });
-    return `<p class="lead">名前と説明文から、大まかな組に分けています（機械で分けているので、ずれる物もあります）。</p><nav class="catnav"><div><span class="lbl">組</span>${[...first].map(([g, i]) => { const pg = Math.floor(i / PAGE); return `<a href="${BASE}items/other${pg ? '-' + (pg + 1) : ''}.html#og-${OTHER_GROUPS[g][0]}">${OTHER_GROUPS[g][1]}<span class="cnt">${cnt.get(g)}</span></a>`; }).join('')}</div></nav>`;
+    return `<p class="lead">${key === 'other' ? '名前と説明文から、大まかな組に分けています（機械で分けているので、ずれる物もあります）。' : '競売の分類をもとに、使う職人ごとに分けています。ほかの職人が使う素材も混ざります。競売に出せない素材などは「そのほか」にあります。'}</p><nav class="catnav"><div><span class="lbl">組</span>${[...first].map(([g, i]) => { const pg = Math.floor(i / PAGE); return `<a href="${BASE}items/${key}${pg ? '-' + (pg + 1) : ''}.html#og-${gs[g][0]}">${gs[g][1]}<span class="cnt">${cnt.get(g)}</span></a>`; }).join('')}</div></nav>`;
   }
-  function otherBand(g, list, grp, cont) {
+  function groupBand(gs, g, list, grp, cont) {
     const n = list.filter(id => grp.get(id) === g).length;
-    return `<div class="band"${cont ? '' : ` id="og-${OTHER_GROUPS[g][0]}"`} data-band="${OTHER_GROUPS[g][1]}">${OTHER_GROUPS[g][1]}${cont ? '（続き）' : ''} <span>${n}件</span></div>`;
+    return `<div class="band"${cont ? '' : ` id="og-${gs[g][0]}"${typeof gs[g][2] === 'string' && gs[g][2] ? ` data-a="${gs[g][2]}"` : ''}`} data-band="${gs[g][1]}">${gs[g][1]}${cont ? '（続き）' : ''} <span>${n}件</span></div>`;
   }
   function catNavItems(cur) { return `<nav class="catnav"><div><span class="lbl">アイテム</span>${ITEM_CATS.map(([k, ja]) => k === cur ? `<b>${esc(ja)}</b>` : `<a href="${BASE}items/${k}.html">${esc(ja)}</a>`).join('')}</div></nav>`; }
 
