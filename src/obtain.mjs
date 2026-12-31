@@ -31,7 +31,7 @@ const HEAD = {
   'abjuration': '呪物（アブジュレーション）', 'ambuscade rewards': 'アンバスケード', "aurix's relic reforging service": 'レリックの強化（Aurix）', 'unity concord wanted battles': 'ユニティ・ウォンテッド', 'walk of echoes': 'ウォークオブエコーズ', 'domain points exchange': 'ドメインポイントの交換',
   'reforged relic armor +4': 'レリック装束＋4', 'reforged artifact armor +4': 'AF＋4', 'reforged empyrean armor +1': 'エンピリアン装束＋1', 'reforged relic armor +1': 'レリック装束＋1', 'reforged artifact armor +1': 'AF＋1', 'meeble burrows': 'ミーブル・バローズ', 'tenshodo coffer': '天晶堂の箱',
   'nyzul isle uncharted area survey': 'ナイズル島（未踏査区域）', 'festive moogle': 'フェスティブモーグリ', "peacekeepers' coalition": 'ピースキーパー・ワークス', 'repeat login campaigns': 'ログインキャンペーン', 'repeat login campaign': 'ログインキャンペーン', 'curio vendor moogle': 'よろず屋モーグリ', 'legion': 'レギオン',
-  'notes': 'メモ', 'prime weapon tempering': 'プライム武器の鍛錬', 'other': 'そのほか', 'assault points': 'アサルトの戦績', 'limbus rewards': 'リンバス', 'battle trophies': '戦利品', 'gold sturdy pyxis': '頑丈な箱（金）', 'wildskeeper reive': 'ワイルドキーパー・レイヴ', 'garrison': '駐屯軍（ガリスン）',
+  'notes': 'メモ', 'prime weapon tempering': 'プライム武器の鍛錬', 'other': 'そのほか', 'assault points': '作戦戦績', 'limbus rewards': 'リンバス', 'battle trophies': '戦利品', 'gold sturdy pyxis': '頑丈な箱（金）', 'wildskeeper reive': 'ワイルドキーパー・レイヴ', 'garrison': '駐屯軍（ガリスン）',
   // 合成の種類・ギルドポイント・クルオ（値段の行「150,000 Smithing Guild Points」などに出る。12/3）
   'guild points': 'ギルドポイント', 'cruor': 'クルオ', 'smithing': '鍛冶', 'goldsmithing': '彫金', 'woodworking': '木工', 'clothcraft': '裁縫',
   'leathercraft': '革細工', 'bonecraft': '骨細工', 'alchemy': '錬金術', 'cooking': '調理',
@@ -191,6 +191,14 @@ const late = x0 => lateEv(alRow(cpRow(x0))).replace(/^Alter Ego Extravaganzas?$/
   .replace(/^Price: ?Varies(?: greatly)?$/i, '値段：まちまち').replace(/^Price: ?/, '値段：').replace(/^Varies ・ Many locations ・ Conquest Overseer$/, '各地のガード');
 // 外のウィキの表の空欄を、読める形にする（2026-12-26）：Lvが「？」の欄と、行の終わりの「・」を消す。敵の名前が無くLvから始まる行は、名前の記載が無いと書く（推測で前の敵につなげない）
 // 日本語にした名前の後ろに残った、英語の複数形の s（道程s・レイヴs）も落とす
+// 訳の言い回しの直し（多くのページに同じ形で出る物・2026-12-31。根拠：用語辞典の各記事）
+const wkFix = x => { let h = String(x);
+  if (/モグボナンザ|Mog Bonanza/.test(h)) h = h.replace(/（ランク(\d+)）/g, '（$1等）').replace(/ランク(\d+)の(?:賞品|値段)/g, '$1等の賞品').replace(/：ランク(\d+)$/, '：$1等');
+  return h.replace(/だいじなもの((?:<a [^>]*>)?(?:クーポン[^<かと。「」]+|星唄の煌めき【[^】]+】)(?:<\/a>)?)/g, 'だいじなもの「$1」')
+    .replace(/値段：([\d,]+) ((?:<a [^>]*>)?[^<\s]+(?:<\/a>)?) ?(?:アサルトの戦績|作戦戦績)/g, '値段：$2の作戦戦績 $1').replace(/値段：([\d,]+) ?(?:アサルトの戦績|作戦戦績)/g, '値段：作戦戦績 $1')
+    .replace(/^Quarry(?=（|$)/, 'ペトラ掘り').replace(/からリフォージ？$/, 'を解呪').replace(/「Unity \(RoE\)」の|Unity \(RoE\)の/g, 'ユニティの').replace(/傭兵ランクFirst Lieutenant/g, '傭兵階級「山猫中尉」')
+    .replace(/(\([A-P]-\d+\)<\/a>)\/10(?= ・)/g, '$1')
+    .replace(/(〔Ｕ〕(?:<\/a>)?)\*/g, '$1').replace(/ユニティポイント×/g, 'ユニティポイント').replace(/イーサリアルイングレス/g, 'エテリアルイングレス'); };
 const wkClean = x => String(x).replace(/([ぁ-んァ-ヶー一-龠々][^<>\x00-\x7f]?<\/a>|[ァ-ヶー])(?:es|s)(?=$|[\s<・、。（(,.])/g, '$1').replace(/ ・ [？?](?= ・|\s*$)/g, '').replace(/(?:\s*・\s*)+$/, '').replace(/^(\d{1,3}(?:\s*[-~～]\s*\d{1,3})?) ・ /, '（敵の名前の記載なし）Lv$1 ・ ').replace(/ ・ Various zones$/, ' ・ いろいろなエリア');
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
@@ -458,7 +466,7 @@ export function makeObtain(ctx) {
     h = h.replace(/\{\{Location\|([^|}]+)(?:\|([^}]*))?\}\}/gi, (m, z, a) => '\u0000' + zoneHtml(z.replace(/&amp;/g, '&'), locGrid(a)) + '\u0001');
     // {{formatnum:15000}} と {{question}} は消さずに数字・「？」で出す（12/3まで値段の数字が消えていた）
     h = h.replace(/\{\{formatnum:\s*([\d,.]+)\s*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString()).replace(/\{\{question\}\}/gi, '？');
-    h = h.replace(/\{\{Price\|([\d,]+)[^}]*\}\}/gi, (m, n) => Number(n.replace(/,/g, '')).toLocaleString() + 'ギル');
+    h = h.replace(/\{\{Price\|([\d,]+)(?:\|([\d,]+))?[^}]*\}\}/gi, (m, n, x) => { const v = s => Number(s.replace(/,/g, '')).toLocaleString(); return v(n) + (x && v(x) !== v(n) ? '〜' + v(x) : '') + 'ギル'; }); // 店の値段の幅（2つ目の数）も出す（2026-12-31）
     // 通貨の値段の記法は消えていた（12/3まで。スパークス483品・よろず屋モーグリ269品など値段が出ていなかった）→ 値段で出す
     const num = n => Number(String(n).replace(/,/g, '')).toLocaleString();
     h = h.replace(/\{\{Sparks of Eminence\|\s*([\d,]+)\s*\}\}/gi, (m, n) => '値段：' + num(n) + 'スパークス');
@@ -661,7 +669,7 @@ export function makeObtain(ctx) {
       const items_ = rows.map(l => { const h = ja(l.replace(/^[*#:;]+\s*/, '')); if (FAM_HD.test(l)) { fam = true; return h; } const m = fam && /^[*#:\s]*\[\[:category:([^\]|]+)(?:\|([^\]]*))?\]\]/i.exec(l); if (!m) { fam = false; return h; } return famRow(h, m[1], m[2] || m[1]); }).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30).map(x => /Monster Rearing#Collect Items/i.test(hd) ? MOGMON.get(low(x.replace(/<[^>]*>/g, ''))) || x : x);
       if (!items_.length && !hd) return '';
       if (hd === 'Fishing' && !items_.length) return '';
-      return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${late(wkClean(x))}</li>`).join('')}</ul>` : ''}`;
+      return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${wkFix(late(wkClean(x)))}</li>`).join('')}</ul>` : ''}`;
     }).join('');
     if (!body) return '';
     const note = `${SPLIT[id] ? `<p class="note">${SPLIT[id]}</p>` : ''}<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${ambFixed.has(+id) ? '。必要なポイントは、2025年3月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
