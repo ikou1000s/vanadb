@@ -147,11 +147,30 @@
     $('list').insertAdjacentHTML('beforeend', next.map(row).join(''));
     shown += next.length; paintCmp();
     $('count').innerHTML = `<b>${result.length.toLocaleString()}</b>件（全${items.length.toLocaleString()}件）${sk !== '' ? `　<b>${esc(pretty(STATS[sk][0]))}</b> の${state.dir === 'asc' ? '小さい' : '大きい'}順` : ''}`;
+    if (reset) augHint();
     if (reset && !result.length) hint(match);
     $('more').hidden = shown >= result.length;
     paintRes();
   }
   $('more').onclick = () => render(false);
+  // 表の値は装備そのものだけなので、選んだ性能がオーグメントで付く装備を、件数と上位3つで知らせる（例：侍・背・ストアTPのアンバスケードのマント・2026-12-31）。augbest.json は性能を選んだ時だけ読む
+  let best = null, bestLoad = null;
+  const AUGN = { '詠唱中断率%': '詠唱中断率ダウン' };
+  function augHint() {
+    const p = $('augh'), k = state.stat; p.hidden = true; p.innerHTML = '';
+    if (k === '' || state.also.length || state.pet || (STATS[k][0] !== '敵対心' && state.dir !== (STATS[k][2] ? 'asc' : 'desc'))) return;
+    if (!best) { bestLoad = bestLoad || fetch('augbest.json').then(r => r.json()).then(d => { best = d; augHint(); }).catch(() => { bestLoad = null; }); return; }
+    const s = STATS[k][0], n = s === '敵対心' ? s + (state.dir === 'asc' ? '-' : '+') : [s, pretty(s), AUGN[s]].find(x => x && best[x]); if (!n || !best[n]) return;
+    const jm = [...state.jobs].reduce((a, j) => a | (1 << Number(j)), 0), q = wordsOf(state.q), sign = n === '詠唱中断率ダウン' ? -1 : 1;
+    const l = best[n].split(',').map(x => x.split(':').map(Number)).map(([id, v]) => [byId.get(id), v * sign]).filter(([it]) => it && (!jm || it.jobs & jm) && (!state.cats.size || state.cats.has(it.cat)) && it.lv >= state.lvmin && it.lv <= state.lvmax
+      && (!state.il || it.il) && (!state.all || (it.jobs & ALLJ) === ALLJ) && (!q.length || q.every(w => (nrm(it.name) + '|' + nrm(it.en)).includes(w)))).map(([it, v]) => [it, v, v + (it.st[k] || 0)]);
+    if (!l.length) return;
+    l.sort((a, b) => (state.dir === 'asc' ? a[2] - b[2] : b[2] - a[2]) || b[0].il - a[0].il || b[0].lv - a[0].lv);
+    const u = new URLSearchParams({ stat: n, sort: 'sum' }); if (state.jobs.size) u.set('job', [...state.jobs].join(',')); if (state.cats.size === 1) u.set('cat', [...state.cats][0]); if (state.il) u.set('il', '1'); if (state.q) u.set('q', state.q);
+    const pc = /%$/.test(s) ? '%' : '';
+    p.innerHTML = '下の表の値は装備そのものだけです。<b>オーグメント</b>で「' + esc(pretty(s)) + '」が付く装備が <b>' + l.length + '</b>品あります。装備の値と、付いた時の最大の値を足して、良い物から：' + l.slice(0, 3).map(([it, v, t]) => '<a href="item/' + it.id + '.html">' + esc(it.name) + '</a> <b class="hit">' + fmt(t) + pc + '</b>' + (t !== v ? '（うちオーグメント' + fmt(v) + pc + '）' : '')).join('・') + '　<a href="augstat.html?' + esc(u.toString()) + '">一覧を見る</a>';
+    p.hidden = false;
+  }
   // 0件の時：どの条件を外すと何件出るかをボタンで出す（2026-12-26）
   function hint(match) {
     const off = id => $(id).querySelectorAll('.on').forEach(b => b.classList.remove('on'));

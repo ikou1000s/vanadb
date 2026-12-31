@@ -55,6 +55,8 @@ export function writeAugStat(ctx) {
   const ids = [...new Set(stats.flatMap(([, l]) => l.map(x => x[0])))], cx = new Map(cats.map(([k], i) => [k, i])), labs = [], lx = new Map(), lab = s => { if (!lx.has(s)) { lx.set(s, labs.length); labs.push(s); } return lx.get(s); };
   const data = { jobs, cats, secs, items: Object.fromEntries(ids.map(id => { const x = it(id); return [id, [x.ja, x.en, x.item_level || 0, x.level, x.jobs || 0, cx.get(catOf.get(id)[0])]]; })), stats: stats.map(([n, l, c]) => [n, c, l.map(([id, v, show, s, t]) => { const b = base(id, n); return [id, show, s, lab(t), ...(b ? [b] : [])]; })]), labs, genres: GENRES };
   fs.writeFileSync(path.join(SITE, 'augstat.json'), JSON.stringify(data)); fs.copyFileSync(path.join(ROOT, 'src', 'augstat.js'), path.join(SITE, 'augstat.js'));
+  // 装備検索（search.html）で性能を選んだ時の「オーグメントで付く装備」の案内用：性能 → 品番:一番大きい値（2026-12-31）
+  fs.writeFileSync(path.join(SITE, 'augbest.json'), JSON.stringify(Object.fromEntries(stats.filter(([n]) => !/^(ペット|召喚獣|オートマトン|飛竜|羅盤):/.test(n)).map(([n, l]) => { const m = new Map(); for (const [id, v] of l) if (!m.has(id)) m.set(id, v); return [n, [...m].map(x => x.join(':')).join(',')]; }))));
   const st = new Map(stats.map(x => [x[0], x])), link = n => `${BASE}augstat.html?stat=${encodeURIComponent(n)}`;
   const miss = [...GENRES.flatMap(g => g[1]), ...TOP].filter(n => !st.has(n)); if (miss.length) console.log('オーグメントの逆引き：データに無い性能名', miss.join('・'));
   const top = TOP.filter(n => st.has(n)).map(n => { const l = [], seen = new Set(); for (const r of st.get(n)[1]) if ((it(r[0]).item_level || 0) >= 119 || (!it(r[0]).item_level && it(r[0]).level >= 99)) { if (seen.has(r[0])) continue; seen.add(r[0]); l.push(r); if (l.length === 5) break; }
