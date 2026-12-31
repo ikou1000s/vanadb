@@ -131,6 +131,8 @@ export function writeGear(ctx) {
   // ミーブル・バローズ：入手方法の元に中身が無いプラーンリングが抜けていたので、進め方のページの表から足す（2026-12-28）
   { const w = new Set(MB_GEAR); for (const e of equip) if (w.has(e.it.ja)) sets.get('meeble').add(e.id); }
   // 入手方法の見出しにコンテンツ名が無く（「Dropped By」だけ・見出し無し・「Obtained From KSNM」など）抜けていた品。src/obtain.json の文を1品ずつ読んで決めた（2026-12-28）
+  // NMの一覧と上位BFの一覧にある戦利品（src/voidwatch.json・hightier.json）。入手方法の文だけで拾うと、ヴォイドウォッチは装備169品のうち68品が抜けていた（2026-12-31）。腐葉土（17868）は素材なので入れない
+  for (const [k, f] of [['voidwatch', 'voidwatch.json'], ['hightier', 'hightier.json']]) for (const x of JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'))) for (const i of x.loot || []) if (i !== 17868 && equipById.has(i)) sets.get(k).add(i);
   for (const [k, names] of Object.entries(ALSO)) for (const n of names) { const l = equip.filter(e => e.it.ja === n); if (!l.length) throw new Error('装備一覧に足す品が無い ' + n); for (const e of l) sets.get(k).add(e.id); }
 
   // AF・レリック・エンピリアン装束の強化：入手方法の文にコンテンツ名が無い物があり段階が欠けるので、IL119の段階でそろえて足す
