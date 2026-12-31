@@ -220,7 +220,7 @@ export function writeQuests(ctx) {
     if ((m = /^(\d) imprimaturs?: (\d+) experience$/i.exec(x))) return `コールチケット${m[1]}枚：経験値${fmtN(m[2])}`;
     if ((m = /^(moat carp) and\/or (forest carp) x(\d+)$/i.exec(x)) && findItem(m[1]) && findItem(m[2])) return `${findItem(m[1])}か${findItem(m[2])}を合わせて×${fmtN(m[3])}`;
     if (wsByEn.has(zkey(x)) && wsByEn.get(zkey(x)).en.length > 4) { const s = wsByEn.get(zkey(x)); return `<a href="${BASE}ws/${s.id}.html">${esc(s.ja)}</a>（ウェポンスキル）`; }
-    if ((m = /^(.+?)\s+\(?(?:first time|first completion|on first completion\.?|upon first completion|repeats?|if repeated|if not owned)\)$/i.exec(x)) || (m = /^(.+?)()\s*\((?:optional|choice|key item|scroll)\)$/i.exec(x))) { const h = findItem(m[1]); if (h) return h + (/if not owned/i.test(x) ? '（持っていない時）' : /repeat/i.test(x) ? '（2回目から）' : /first/i.test(x) ? '（初回）' : ''); }
+    if ((m = /^(.+?)\s+\(?(?:first time|first completion|on first completion\.?|upon first completion|repeats?|if repeated|if not owned)\)$/i.exec(x)) || (m = /^(.+?)()\s*\((?:optional|choice|key item|scroll)\)$/i.exec(x))) { const h = findItem(m[1]); if (h) return h + (/if not owned/i.test(x) ? '（持っていない時）' : /repeat/i.test(x) ? '（2回目から）' : /first/i.test(x) ? '（初回）' : /\(optional\)$/i.test(x) ? '（任意）' : ''); }
     if ((m = /^(.+?) or$/i.exec(x))) { const h = findItem(m[1]) || pointsTxt(m[1].replace(/^(\d+)g$/, '$1 gil')); if (h) return h + 'または'; }
     if (/^title: /i.test(x)) { const t = titleByEn.get(zkey(x.slice(7))); if (t) return `称号：${esc(t.ja)}`; }
     if (/^varies$|^various$/i.test(x)) return 'その時で変わる';
@@ -249,7 +249,8 @@ export function writeQuests(ctx) {
   };
   const rewardTxt = r0 => { const c0 = cell(r0); if (c0 !== null) return c0; const [r, tail] = uncut(r0, 200); const out = nocomma(r).split(/\s*(?:,|\/| and )\s*/).filter(Boolean).map(x => {
     const id = itemByEn.get(x.toLowerCase().replace(/^\d+x?\s+/, ''));
-    if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>`;
+    const qn = /^(\d{1,3})x?\s+/.exec(x); // 「3x 〜」の数も出す（前は落ちていた・2026-12-31）
+    if (id) return `<a href="${BASE}item/${id}.html">${esc(items.get(id).ja)}</a>${qn && +qn[1] > 1 ? '×' + qn[1] : ''}`;
     const job = /^(.+?) job$/i.exec(x); if (job && jobByEn.get(job[1].toLowerCase())) return `${esc(jobByEn.get(job[1].toLowerCase()))}になれる`;
     const pt = pointsTxt(x); if (pt) return pt;
     const w = ITEM_WORD.get(x.toLowerCase()); if (w) return w;

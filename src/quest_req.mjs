@@ -2,6 +2,7 @@
 // WHOLE＝欄の全体（途中で切れている物があるので、始まりで比べる）。PART＝「,」で区切った1つ分（小文字で比べる）。{…} はミッション・クエストの英語名で、リンク付きの日本語名に変わる
 const ECO = c => `レベル制限25・${c} 名声 1・ほかの国の「退魔の報酬」を受けていないこと・三国のどれか1つを、コンクェストの集計ごとに1回だけ`;
 export const WHOLE = [
+  ["Crimson Stratum Abyssite IV, Indigo Stratum Abyssite IV, Jade Stratum Abyssite IV;, Hahava","{Crimson Stratum Abyssite IV}・{Indigo Stratum Abyssite IV}・{Jade Stratum Abyssite IV}・NMの Hahava・Celaeno・Voidwrought を倒していること・ウォークオブエコーズに入ったことがあること・{Back to the Beginning}"],
   ["Muted, Baned","沈黙・呪詛・悪疫のどれかにかかっていること（ふつうの静寂・呪い・病気とは別の物）"],
   ["Date & Sickles or","果物（デーツ・パママ・カザムパインのどれか）と採集の道具。道具は頼まれたエリアで決まる：ワジャーム樹林・バフラウ段丘＝草刈鎌、ゼオルム火山＝つるはし、カダーバの浮沼＝まさかり"],
   ["Obtain the release of Odin","{Unwavering Resolve}で、オーディンの騎士を解き放っていること"],
@@ -265,7 +266,7 @@ export const PART = {
   "unlock \"cheer\" bonuses from monster rearing.": "モンスター飼育の「チャチャルンの応援」が使える",
   "monster rearing unlocked": "モンスター飼育が使える",
   "monster rearing: allow you to raise two simultaneous monsters.": "モンスターを同時に2体まで飼える",
-  "rabao fame 2": "ラバオの名声",
+  "rabao fame 2": "ラバオ 名声 2",
   "rabao fame 4": "ラバオの名声",
   "rabao fame 5": "ラバオの名声",
   "teleport-altep scroll": "{Teleport-Altep}",
@@ -410,7 +411,7 @@ export const CELLS = [
   ["??? Item. Goldsmithing","？？？アイテム・宝石・{Koga Shuriken}"],
   ["Fake-Mustached Investigator","{T:Fake-moustached Investigator}"],
   ["Ken's Escort Reward","{Ken's escort award}"],
-  ["One of:, Jupiter's Ring , First","次のうち1つ：{Jupiter's Ring}・{Fluorite Ring}（2回目から）・次のうち0〜1つ：{Bale Seal: Head}・{Cirque Seal: Head}・ほか"],
+  ["One of:, Jupiter's Ring , First","次のうち1つ：{Jupiter's Ring}・{Fluorite Ring}（2回目から）・次のうち0〜1つ：{Bale Seal: Head}・{Cirque Seal: Head}・{Sylvan Seal: Head}・{Estoqueur's Seal: Head}"],
   ["Adieu, Lilisette Quest: Howl","{Adieu, Lilisette}・{Howl from the Heavens}"],
   ["Purple, The New Black Quest: A Manifest","{Purple, The New Black}・{A Manifest Problem}"],
   ["The Dawn Also Rises A Forbidden","{The Dawn Also Rises}・{A Forbidden Reunion}"],
@@ -467,7 +468,7 @@ export const CELLS = [
   ["100g-600g depending","100〜600ギル（渡した品で変わる）"],
   ["800-10,000 gil per Clay","{Clay Tablet}1つにつき800〜10,000ギル（全部で38,000ギル）・{Map of the Crawlers' Nest}（15個渡した後）"],
   ["Gil (amount varies) or Power","ギル（量はその時で変わる）・途中でやめるか失敗すると{Power Sandals}"],
-  ["Varies; see below, Notable:, Brigand's","渡した魚で変わる。主な物：{Brigand's Chart}・{Pirate's Chart}・{Saber Shoot}・{Opal Silk}・{Puffin Ring}・ほか"],
+  ["Varies; see below, Notable:, Brigand's","渡した魚で変わる。主な物：{Brigand's Chart}・{Pirate's Chart}・{Saber Shoot}・{Opal Silk}・{Puffin Ring}・{Noddy Ring}・{Shaper's Shawl}"],
   ["Work Gloves (♂)","{Work Gloves}・ランク5のモンスターを飼える・同時に3体まで飼える"],
   ["Thatch Boots (♂)","{Thatch Boots}"],
   ["Straw Hat (corresponding","{Straw Hat}"],
