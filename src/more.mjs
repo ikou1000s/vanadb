@@ -556,7 +556,8 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
   const cost = a => (a.type === 'Scholar' ? '' : a.mp_cost > 1 ? `MP ${a.mp_cost}` : a.tp_cost ? `TP ${a.tp_cost}` : ''); // 戦術魔道書はチャージ制、MP1は表の仮の値
   const abHead = (lv = true) => `<div class="r h">${lv ? '<div class="c-no">Lv</div>' : ''}<div class="c-n">名前</div><div class="c-ty">種類</div><div class="c-m">再使用</div><div class="c-m">消費</div><div class="c-x">用語辞典</div></div>`;
   // チャージ制（LSB abilities_charges）：最後に覚える段の回数と、1回たまる時間。段の一覧は title に
-  const chOf = x => { const l = x && x[4] && lsb.abch && lsb.abch[x[4]]; return l ? l.filter(c => c[0] === x[0]) : null; };
+  // 「ほんきだせ」（あやつったペットだけ＝印128）は「しじをさせろ」と再使用の番号が同じだが、チャージ制ではなく再使用90秒（用語辞典 3325・2027-01-01）
+  const chOf = x => { if (x && x[3] & 128) return null; const l = x && x[4] && lsb.abch && lsb.abch[x[4]]; return l ? l.filter(c => c[0] === x[0]) : null; };
   const recastCell = x => {
     const ch = chOf(x); if (!ch || !ch.length) return x ? recastTxt(x[2]) : '';
     const top = ch[ch.length - 1];
