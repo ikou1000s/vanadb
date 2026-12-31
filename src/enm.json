@@ -180,7 +180,7 @@
     "min": 30,
     "rec": 6,
     "xp": 2500,
-    "mobs": [],
+    "mobs": ["Hamadryad"],
     "loot": [
      14675,
      15433,
@@ -360,7 +360,7 @@
     "min": 30,
     "rec": 18,
     "xp": 3500,
-    "mobs": [],
+    "mobs": ["Gwyn Ap Knudd","Cadaver Warrior","Cadaver Witch","Erdgeist"],
     "loot": [
      1762,
      1763,
