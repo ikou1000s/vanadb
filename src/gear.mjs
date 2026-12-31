@@ -3,6 +3,7 @@
 // コンテンツ別の元：入手方法（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の見出しと文 ＋ data/contents.json・odyssey.json（用語辞典の記事の名前をゲームのデータと合わせた物）
 // シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
 import { splitSeries, seriesId } from './seriessplit.mjs';
+import { LINES, LAST } from './znm.mjs';
 import { WKR_GEAR } from './reives.mjs'; import { MB_GEAR } from './burrows.mjs'; import { WOE_GEAR } from './echoes.mjs'; import { LEGION_GEAR } from './legion.mjs'; import { MAZE_GEAR } from './mazemongers.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -133,6 +134,9 @@ export function writeGear(ctx) {
   // 入手方法の見出しにコンテンツ名が無く（「Dropped By」だけ・見出し無し・「Obtained From KSNM」など）抜けていた品。src/obtain.json の文を1品ずつ読んで決めた（2026-12-28）
   // NMの一覧と上位BFの一覧にある戦利品（src/voidwatch.json・hightier.json）。入手方法の文だけで拾うと、ヴォイドウォッチは装備169品のうち68品が抜けていた（2026-12-31）。腐葉土（17868）は素材なので入れない
   for (const [k, f] of [['voidwatch', 'voidwatch.json'], ['hightier', 'hightier.json']]) for (const x of JSON.parse(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8'))) for (const i of x.loot || []) if (i !== 17868 && equipById.has(i)) sets.get(k).add(i);
+  // ウォンテッド（src/wanted.json の装備と、強化した物）と花鳥風月（znm.html と同じ、NMの名前で引いた戦利品）も同じ抜けがあった（2026-12-31）
+  for (const x of JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'wanted.json'), 'utf8'))) for (const i of [...x.gear || [], ...x.up || []]) if (equipById.has(i)) sets.get('wanted').add(i);
+  if (ctx.mobsData) { const nk = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), z = new Set([...LINES.flatMap(l => l[3]), LAST].map(r => nk(r[2]))); for (const [id, l] of Object.entries(ctx.mobsData.drops || {})) if (equipById.has(+id) && l.some(v => z.has(nk(ctx.mobName(v[0]))))) sets.get('znm').add(+id); }
   for (const [k, names] of Object.entries(ALSO)) for (const n of names) { const l = equip.filter(e => e.it.ja === n); if (!l.length) throw new Error('装備一覧に足す品が無い ' + n); for (const e of l) sets.get(k).add(e.id); }
 
   // AF・レリック・エンピリアン装束の強化：入手方法の文にコンテンツ名が無い物があり段階が欠けるので、IL119の段階でそろえて足す

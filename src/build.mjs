@@ -1113,7 +1113,7 @@ const asc = writeAscend({ items, desc, SITE, head, foot, esc, BASE, ORIGIN, SITE
 const js = writeJobsets({ SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, JOB_LIST, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const od = writeOdyssey({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const rm = writeRema({ items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, jobNames, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
-const ge = writeGear({ baseOf: tiersOf().baseOf, absol, GRADE, JOB_LIST, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml: rowHtmlAcq, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
+const ge = writeGear({ mobsData, mobName, baseOf: tiersOf().baseOf, absol, GRADE, JOB_LIST, ROOT, SITE, DATA, equip, equipById, ALL_CATS, catOf, bandOf, rowHtml: rowHtmlAcq, tableHead, jobChips, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER, tile, asof });
 const ct = writeContents({ gearPage: ge.pageOf, items, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, hasPage: id => equipById.has(id) || more.itemCatOf.has(id) });
 const wp = writeWarps({ ROOT, SITE, DATA, head, foot, esc, BASE, ORIGIN, SITE_SHORT, VER });
 console.log('ワープの場所', wp.count);
