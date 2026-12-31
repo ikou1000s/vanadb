@@ -6,7 +6,9 @@ const D = JSON.parse(fs.readFileSync(new URL('./orvail.json', import.meta.url), 
 const KEY = { box: ['蜘騎士の古箱のカギ', 'Treasure Box', '10,000'], chest: ['蜘騎士の箱のカギ', 'Treasure Chest', '50,000'] };
 const byItem = new Map(), byCel = new Map();
 for (const k of ['box', 'chest']) for (const r of D[k]) { for (const id of r[3]) (byItem.get(id) || byItem.set(id, []).get(id)).push([k, r]); (byCel.get(r[4]) || byCel.set(r[4], []).get(r[4])).push([k, r]); }
-const popTx = r => (r[5] ? `${r[5]} の抽選（討伐から約30分後に始まる）` : '約20分ごと');
+export const popTx = r => (r[5] ? `${r[5]} の抽選（討伐から約30分後に始まる）` : '約20分ごと');
+export const orvailNms = [...D.box, ...D.chest]; // 地図のページのNMの欄と、出し方（src/nmuse.mjs）で使う
+export const orvailId = n => 'nm-' + n.replace(/[^A-Za-z]/g, '-').toLowerCase();
 export const celInfo = n => { const c = D.cel[n]; if (!c) return null; const l = byCel.get(n) || []; return { v: c[0], how: c[1] === 'shop' ? 'お店：ジュノ下層（H-9）の Stinknix・31,740ギル' : c[1] === 'first' ? '「セレスタイトケース」をもらった時から使える' : l.length ? `アドゥリンのNM：${l.length > 2 ? `時間で出る${l.length}体` : l.map(([, r]) => r[1]).join('・')}` : '' }; };
 export const orvailHtml = (id, it, { zoneJa, esc, BASE }) => {
   const n = (it || {}).ja || '', l = byItem.get(id) || (/のセレスタイト$/.test(n) ? byCel.get(n) : null) || [], c = /のセレスタイト$/.test(n) ? celInfo(n) : null, kk = Object.keys(KEY).find(k => KEY[k][0] === n);

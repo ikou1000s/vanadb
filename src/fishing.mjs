@@ -83,6 +83,9 @@ export const spotJa = a => SPOT[a] || (/^[\w' ]+ Spring$/.test(a) ? `泉「${a}�
 // 釣り竿の表（2026-12-30）：竿の名前だけでは選べなかったので、向く魚・材質・折れにくさ・直す合成・手に入れ方を足した。
 // 向く魚・材質・折れにくさは src/fishing_rods.json（2つ以上の資料で合った事だけ）。直す合成と作る合成は data/synth.json、店とクエストは品のページと同じ元（rodGet）
 const HARD = ['', '折れやすい', 'ふつう', '折れにくい', 'とても折れにくい', '折れない'];
+// 品のページ用：竿1本の、向く魚・材質・折れにくさ（分かっている物だけ・2026-12-31）
+let _rod = null;
+export function rodInfo(id) { if (!_rod) _rod = JSON.parse(fs.readFileSync(new URL('./fishing_rods.json', import.meta.url), 'utf8')); const x = _rod[id]; if (!x) return null; const l = [['向く魚', x.size === '両方' ? '小物と大物の両方' : x.size], ['材質', x.mat], ['折れにくさ', HARD[x.hard || 0]]].filter(y => y[1]); return l.length ? l : null; }
 function rodRows({ DATA, items, lsb, esc, ilink, iname, rodGet }) {
   const ROD = JSON.parse(fs.readFileSync(path.join(path.dirname(DATA), 'src', 'fishing_rods.json'), 'utf8'));
   const synth = JSON.parse(fs.readFileSync(path.join(DATA, 'synth.json'), 'utf8')).filter(Boolean);

@@ -6,6 +6,7 @@ import { slug } from './nmlists.mjs';
 import { ZONES } from './garrison.mjs';
 import { mobFix } from './mobfix.mjs';
 import { LINES } from './znm.mjs';
+import { orvailNms, orvailId, popTx } from './orvail.mjs';
 export const need = cl => (cl < 99 ? [3, 1000] : cl < 119 ? [30, 5000] : [50, 10000]); // 「+1」に要る素材の数とユニティポイント
 // 1体ずつ書いた出し方（src/nmhand.json）のうち、品を渡す物を「品とNM」の形にする（popnm.html と、品のページの「使い道」で使う・2026-12-25）
 export function handTrig({ ROOT, items }) {
@@ -46,7 +47,8 @@ export function nmHow({ ROOT, zones, items, keyItems, key, esc, BASE }) {
   const put = (ja, n, h) => { for (const z of typeof ja === 'number' ? [ja] : zid.get(ja) || []) { const k = z + '|' + key(n); M.set(k, M.has(k) ? M.get(k) + '。' + h : h); } }, a = (h, t) => `<a href="${BASE}${h}">${t}</a>`, il = id => { const it = items.get(id); return it ? a(`item/${id}.html`, esc(it.ja)) : ''; }, kn = id => esc((keyItems.get(id) || {}).ja || '');
   for (const r of J('wanted.json')) put(r.zone, r.en, `${a('wanted.html#w-' + slug(r.en), 'ウォンテッド')}（CL${r.cl}）の目標を受けて呼び出す`);
   const G = J('geas.json'); for (const r of G.l) put(G.GR[r.g][0], r.en, `${a('geas.html#n-' + slug(r.en), 'ギアスフェット')}で、${r.any ? '共通の品のどれか1つ' : r.need.map(([id, q]) => (typeof id === 'number' ? il(id) : esc(id)) + (q > 1 ? `${q}個` : '')).join('・')}を渡して呼び出す`);
-  for (const x of J('abyssea_nm.json')) { const t = x.it.length ? x.it.map(il).join('・') + 'を“???”に渡す' : x.ki.length ? `${x.ki.map(id => `「${kn(id)}」`).join('')}を持って“???”を調べる` : esc(x.how); if (t) put(x.z, x.en, `${t}（${a(`abyssea-nm.html#z${x.z}-${slug(x.en)}`, '流れを見る')}）`); }
+  for (const x of J('abyssea_nm.json')) { const t = x.it.length ? x.it.map(il).join('・') + 'を“???”に渡す' : x.ki.length ? `${x.ki.map(id => `「${kn(id)}」`).join('')}を持って${x.ki.every(id => /^三日月形の.*ジェイド$/.test(kn(id))) ? '、いる場所の近くで座って休む' : '“???”を調べる'}` : esc(x.how); /* ジェイドで出すNMは“???”を使わない（abyssea-nm.html の「NMの出し方」と同じ・2026-12-31） */ if (t) put(x.z, x.en, `${t}（${a(`abyssea-nm.html#z${x.z}-${slug(x.en)}`, '流れを見る')}）`); }
+  for (const r of orvailNms) put(r[0], r[1], `${esc(popTx(r))}。場所は${esc(r[6])}。${a('nm-adoulin.html#' + orvailId(r[1]), '倒すと出る箱')}から${r[3].map(il).join('・')}`); // アドゥリンの新しいNM（2026-12-31）
   for (const x of J('voidwatch.json')) if (x.ki) put(x.zone, x.en, `${a(`voidwatch-nm.html#v${x.g}-${slug(x.en)}`, 'ヴォイドウォッチ')}で、「${kn(x.ki)}」を持って“Planar Rift”を調べる`);
   // バトルフィールドの敵：印章BF・皇国軍戦績BF・ENM・ガリスンのボス
   const bf = (ja, mobs, h) => { for (const m of new Set(mobs)) put(ja, m, h + 'に出る'); };

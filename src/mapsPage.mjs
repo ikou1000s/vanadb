@@ -6,6 +6,7 @@ import { CELL_LINK } from './cells.mjs';
 import { fixQuests } from './quest_fix.mjs';
 import { attachTwin } from './wikisynth.mjs';
 import { nmHow } from './nmuse.mjs';
+import { orvailNms } from './orvail.mjs';
 import fs from 'node:fs';
 import { enName, famKeys, zoneMobs, zoneMobsHtml } from './family.mjs';
 import path from 'node:path';
@@ -163,7 +164,10 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
       for (const id of ids) { const it = ctx.items && ctx.items.get(id); if (!it || !it.ja || it.ja === '.' || (ctx.hasPage && !ctx.hasPage(id))) continue; if (!nmDrop.has(kk)) nmDrop.set(kk, new Map()); nmDrop.get(kk).set(id, it.ja); } }
     // 1体ずつ書いた出し方（src/nmhand.json）があるのに、元データにもウィキの一覧にも居ないNMを足す（メナスインスペクターの8体。2026-12-27）。つづりの記号の違いは同じ名前とみなす
     const nk = n => mn(n).toLowerCase().replace(/[^a-z0-9]/g, '');
-    for (const x of JSON.parse(fs.readFileSync(path.join(ctx.ROOT, 'src', 'nmhand.json'), 'utf8'))) { const l = nmZ.get(x.z) || []; if (!l.some(n => nk(n) === nk(x.en))) { l.push(mn(x.en)); nmZ.set(x.z, l); } } }
+    for (const x of JSON.parse(fs.readFileSync(path.join(ctx.ROOT, 'src', 'nmhand.json'), 'utf8'))) { const l = nmZ.get(x.z) || []; if (!l.some(n => nk(n) === nk(x.en))) { l.push(mn(x.en)); nmZ.set(x.z, l); } }
+    // 一覧のページにはあるのに、元データにもウィキの一覧にも居ないNM（アドゥリンの新しいNM24体・アビセアの8体・ウォンテッドなど）。出し方は src/nmuse.mjs の nmHow（2026-12-31）
+    const RJ = f => JSON.parse(fs.readFileSync(path.join(ctx.ROOT, 'src', f), 'utf8')), zIds = n => zones.filter(z => (Z.get(z) || {}).ja === n), LST = [...orvailNms.map(r => [r[0], r[1], []]), ...RJ('abyssea_nm.json').map(x => [x.z, x.en, x.loot]), ...RJ('wanted.json').map(r => [zIds(r.zone)[0], r.en, []]), ...(G => G.l.map(r => [zIds(G.GR[r.g][0])[0], r.en, r.loot]))(RJ('geas.json'))];
+    for (const [z, en, loot] of LST) { if (!z || /\(/.test(en)) continue; const l = nmZ.get(z) || []; if (l.some(n => nk(n) === nk(en))) continue; const n = mn(en); l.push(n); nmZ.set(z, l); for (const id of loot) { const it = ctx.items && ctx.items.get(id); if (!it || !it.ja || (ctx.hasPage && !ctx.hasPage(id))) continue; const k = z + '|' + n; if (!nmDrop.has(k)) nmDrop.set(k, new Map()); nmDrop.get(k).set(id, it.ja); } console.log('地図に足したNM', z, n); } }
   // NMの中身（data/mobs.json の nmInfo＝LandSandBoat の data/zones/*/mobs.yaml。src/fetch_mobs.mjs・12/15）：レベル・系統・ジョブ・湧き方・感知・効かない弱体・技・魔法・称号
   const nmInfoZN = new Map();
   // 元データの湧き直しの時間が、バージョンアップの前の値（か、中身が違う）NMの直し（用語辞典 2550・2549・18179・30977・19659 の各記事で確かめた・12/26）

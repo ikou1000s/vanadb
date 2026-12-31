@@ -32,7 +32,7 @@ import { writeCells } from './cells.mjs';
 import { writeInstincts } from './instincts.mjs';
 import { writeSkillUp } from './skillup.mjs';
 import { synthX, writeSynthX } from './synthx.mjs';
-import { writeFishing, wikiFish, spotJa } from './fishing.mjs';
+import { writeFishing, wikiFish, spotJa, rodInfo } from './fishing.mjs';
 import { writeAugment } from './augment.mjs';
 import { writeAugStat, addAugMats, writeAugSet } from './augstat.mjs'; import { writeSetSum } from './setsum.mjs';
 import { writeGuild } from './guild.mjs';
@@ -43,6 +43,7 @@ import { addWikiNms } from './wikiNms.mjs';
 import { makeObtain, cutNote, NOTE_CUT } from './obtain.mjs';
 import { mergedShops, mergedHelm, WIKI_SRC } from './wikiacq.mjs';
 import { attachTwin, loadSynth } from './wikisynth.mjs';
+import { matUse } from './matuse.mjs';
 import { writeMaps } from './mapsPage.mjs';
 import { writeCommands } from './commands.mjs';
 import { writeAscend } from './ascend.mjs';
@@ -223,7 +224,7 @@ const rewardOf = new Map();
 const fishOf = new Map();
 const it0 = id => items.get(id);
 const fishTwin = id => { const a = it0(id); for (const k of fishOf.keys()) { const b = it0(k); if (k !== id && b && b.ja === a.ja && b.en === a.en) return k; } return null; };
-const fishRow = f => { const by = new Map(); for (const [z, a] of f.where || []) { if (!by.has(z)) by.set(z, new Set()); if (a && a !== 'Whole Zone') by.get(z).add(spotJa(a)); } const seen = new Map(); for (const z of by.keys()) { const n = zoneJaById(z) || z; if (!seen.has(n)) seen.set(n, z); else for (const a of by.get(z)) by.get(seen.get(n)).add(a); } /* 海賊の出る船は同じ名前の別エリア。1つにまとめる */ return { skill: f.skill, where: [...seen.values()], spot: by, baits: (f.baits || []).map(b => b[0]).filter(b => items.get(b)).slice(0, 5) }; };
+const fishRow = f => { const by = new Map(); for (const [z, a] of f.where || []) { if (!by.has(z)) by.set(z, new Set()); if (a && a !== 'Whole Zone') by.get(z).add(spotJa(a)); } const seen = new Map(); for (const z of by.keys()) { const n = zoneJaById(z) || z; if (!seen.has(n)) seen.set(n, z); else for (const a of by.get(z)) by.get(seen.get(n)).add(a); } /* 海賊の出る船は同じ名前の別エリア。1つにまとめる */ return { skill: f.skill, where: [...seen.values()], spot: by, baits: (f.baits || []).map(b => b[0]).filter(b => items.get(b)) }; };
 for (const f of (lsb.fish || [])) if (!fishOf.has(f.id)) fishOf.set(f.id, fishRow(f));
 // アドゥリン以後・アビセア・醴泉島などの魚は lsb.fish に無い。釣りの一覧（fishing.html）と同じく外のウィキの欄から足す（2026-12-26・Addness 62ef583c。約50品が「釣り」とだけ出て場所が消えていた）
 const fishHand = []; // 元データに無い魚（src/fishing_more.json と、FFXIclopedia の釣りの欄＝※印）。地図の「釣れる物」にも出す（2026-12-27）
@@ -275,7 +276,12 @@ let _dg = null; const dgu = () => { if (!_dg) { _dg = digUse({ ROOT, items, esc,
 const digOnly = id => dgu().has(id) && !obt().kinds(id).some(k => /チョコボ掘り/.test(k));
 let _rf = null; const rfg = () => _rf || (_rf = reforge({ items, esc, BASE, JOB_LIST })); // AFの打ち直し（src/reforge.mjs・2026-12-26）
 let _eu = null, _tu = null, _mu = null; let _so = null; const sou = () => { if (!_so) { _so = sortieUse({ DATA, items, esc, BASE }); console.log('ソーティの使い道', _so.size, 'プライムの強化', _so.n); } return _so; };
-let _su = null, _ab = null; const guildHtml = id => { if (!_ab) { _ab = ambUse({ items, esc, BASE }); console.log('アンバスケードの使い道', _ab.size); } if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } if (!_mu) { _mu = miscUse({ items, desc, hasPage: i => equipById.has(i) || (!['Weapon', 'Armor'].includes((items.get(i) || {}).category) && !!(items.get(i) || {}).ja), esc, BASE }); console.log('モグガーデン・作戦書・知識の逆引き', _mu.size, JSON.stringify(_mu.cnt)); } return rfg().useHtml(id) + _ab.html(id) + sou().html(id) + guildPt(id) + _tu.html(id) + _mu.html(id) + (_su || (_su = subUse({ items, esc, BASE }))).html(id) + _eu.html(id); };
+// エサのページの「このエサで釣れる物」と、釣り竿のページの「向く魚」（2026-12-31。釣りの一覧と魚のページにはあるのに、エサと竿の側から引けなかった）
+let _bait = null; const baitHtml = id => { if (!_bait) { _bait = new Map(); const seen = new Set(); for (const [f, v] of fishOf) { const it = items.get(f); if (!it || !it.ja || it.ja === '.' || it.category === 'Gil' || f >= 65535) continue; for (const b of v.baits) { const k = b + '|' + it.ja + '|' + it.en; if (seen.has(k)) continue; seen.add(k); if (!_bait.has(b)) _bait.set(b, []); _bait.get(b).push([f, v]); } } console.log('エサから引く魚', _bait.size); }
+  const l = _bait.get(id); if (!l) return ''; const n = v => (v.skill == null || v.skill === '' ? 9999 : parseInt(v.skill, 10)); l.sort((a, b) => n(a[1]) - n(b[1]) || a[0] - b[0]);
+  return '<h2 id="bait">このエサで釣れる物 <span class="cnt">' + l.length + '種</span></h2><ul class="chips">' + l.map(([f, v]) => '<li><a href="' + BASE + 'item/' + f + '.html">' + esc(items.get(f).ja) + '</a>' + (v.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (v.skill == null || v.skill === '' ? '' : ' <small>' + esc(String(v.skill)) + '</small>') + '</li>').join('') + '</ul><p class="note">数字は釣りスキルの目安で、低い順に並べています。釣れる場所は、それぞれの魚のページと <a href="' + BASE + 'fishing.html">釣りの一覧</a> にあります。有志が公開しているデータが元で、参考です。' + (l.some(([, v]) => v.wiki) ? '※は外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）などから足した魚です。' : '') + '</p>'; };
+const rodHtml = id => { const r = rodInfo(id); return r ? '<h2 id="rod">釣り竿の特徴</h2><ul class="acq">' + r.map(([k, v]) => '<li>' + k + '：<b>' + v + '</b></li>').join('') + '</ul><p class="note">ほかの竿との比べ方と、魚の大きさは <a href="' + BASE + 'fishing.html#rod">釣り竿の選び方</a> にあります。</p>' : ''; };
+let _su = null, _ab = null; const guildHtml = id => { if (!_ab) { _ab = ambUse({ items, esc, BASE }); console.log('アンバスケードの使い道', _ab.size); } if (!_eu) { _eu = escUse({ items, esc, BASE }); console.log('エスカッションの逆引き', _eu.size); } if (!_tu) { const zid = new Map(); for (const [z, x] of zonesW) if (x.ja && mapZs.has(z) && !zid.has(x.ja)) zid.set(x.ja, z); _tu = trigUse({ ROOT, items, esc, BASE, zoneLink: n => zid.has(n) ? '<a href="' + BASE + 'maps/' + zid.get(n) + '.html">' + esc(n) + '</a>' : esc(n) }); console.log('BF・ガリスンの逆引き', _tu.size, _tu.ids.join(' ')); } if (!_mu) { _mu = miscUse({ items, desc, hasPage: i => equipById.has(i) || (!['Weapon', 'Armor'].includes((items.get(i) || {}).category) && !!(items.get(i) || {}).ja), esc, BASE }); console.log('モグガーデン・作戦書・知識の逆引き', _mu.size, JSON.stringify(_mu.cnt)); } return rodHtml(id) + baitHtml(id) + rfg().useHtml(id) + _ab.html(id) + sou().html(id) + guildPt(id) + _tu.html(id) + _mu.html(id) + (_su || (_su = subUse({ items, esc, BASE }))).html(id) + _eu.html(id); };
 const acqHtml = id => {
   const shops = (shopOf.get(id) || []).slice().sort((a, b) => (!a[2]) - (!b[2]) || a[2] - b[2]);
   const drops = (mobsData.drops[id] || []).map(([m, z, c, nm, w]) => [mobName(m), z, c, nm, w]);
@@ -296,7 +302,7 @@ const acqHtml = id => {
   // 釣りのデータが無い品に、同じ名前で釣れる別番号の品があれば案内する（カッパーフロッグ 5790 → 4515 など。この品が釣れないとは書かない・2026-12-27）
   const tw = !fw && it0(id) ? fishTwin(id) : null;
   if (tw) h += '<h3>同じ名前の別の品</h3><ul class="acq"><li><a href="' + BASE + 'item/' + tw + '.html">' + esc(it0(tw).ja) + (it0(tw).stack > 1 ? '（' + it0(tw).stack + '個まで重ねて持てる方）' : '（もう1つの方）') + '</a> <span class="nl">釣れる場所とエサのデータは、こちらの品のページにあります。</span></li></ul>';
-  if (fw) h += '<h3>釣りで取れる' + (fw.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => { const sp = [...(fw.spot.get(z) || [])]; return '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span>' + (sp.length ? ' <span class="nl">（' + sp.slice(0, 4).map(esc).join('・') + (sp.length > 4 ? ' ほか' : '') + '）</span>' : '') + '</li>'; }).join('') : '<li class="nl">釣れる場所は元データに無し</li>') + (fw.baits.length ? '<li>掛かるエサ：' + fw.baits.map(b => '<a href="' + BASE + 'item/' + b + '.html">' + esc(items.get(b).ja) + '</a>').join('・') + '</li>' : '') + '</ul><p class="note">' + (fw.skill || fw.skill === 0 ? '釣りスキルの目安 ' + fw.skill + '。' : '') + '竿の大きさと、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
+  if (fw) h += '<h3>釣りで取れる' + (fw.wiki ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + (fw.where.length ? ' <span class="cnt">' + fw.where.length + 'か所</span>' : '') + '</h3><ul class="acq">' + (fw.where.length ? fw.where.map(z => { const sp = [...(fw.spot.get(z) || [])]; return '<li><span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span>' + (sp.length ? ' <span class="nl">（' + sp.slice(0, 4).map(esc).join('・') + (sp.length > 4 ? ' ほか' : '') + '）</span>' : '') + '</li>'; }).join('') : '<li class="nl">釣れる場所は元データに無し</li>') + (fw.baits.length ? (bl => '<li>掛かるエサ：' + bl.slice(0, 5).join('・') + (bl.length > 5 ? ' <details class="dmore"><summary>ほか' + (bl.length - 5) + '種</summary> ' + bl.slice(5).join('・') + '</details>' : '') + '</li>')(fw.baits.map(b => '<a href="' + BASE + 'item/' + b + '.html">' + esc(items.get(b).ja) + '</a>')) : '') + '</ul><p class="note">' + (fw.skill || fw.skill === 0 ? '釣りスキルの目安 ' + fw.skill + '。' : '') + '竿の大きさと、ほかの魚は <a href="' + BASE + 'fishing.html">釣りの一覧</a>。</p>';
   if (digOnly(id)) h += dgu().html(id);
   if (qs.length) h += '<h3>クエストの報酬</h3><ul class="acq">' + qs.map(([k, aja, qja]) => '<li><a href="' + BASE + 'quest/' + k + '.html">' + esc(qja) + '</a> <span class="nl">（' + esc(aja) + 'のクエスト）</span></li>').join('') + '</ul>';
   h += orvailHtml(id, items.get(id), { zoneJa: zoneJaById, esc, BASE }) + officialHtml(id, { ROOT, esc, BASE, ja: (items.get(id) || {}).ja }) + nmu().made(id, { items, esc, BASE }) + bfa().html(id, { esc, BASE }) + mgu().html(id) + reu().html(id);
@@ -641,6 +647,10 @@ function writeItemPages() {
   // 合成のレシピ（有志のサーバー再現データ LandSandBoat の synth_recipes。fetch で data/synth.json）
   // ＋ LSB に無いレシピは外のウィキから（src/wikisynth.mjs・※付き）
   const synth = loadSynth(DATA, items).synth;
+  // 装備が合成の素材になる物（ブロンズスピア→ギムレットスピアなど）。装備以外の品のページにだけ出ていた「使い道」を、装備のページにも出す（2026-12-31）
+  const wearUses = new Map(); for (const r of synth) for (const [i] of r.ings) if (equipById.has(i) && r.result && (items.get(r.result) || {}).ja && items.get(r.result).ja !== '.') { if (!wearUses.has(i)) wearUses.set(i, new Set()); wearUses.get(i).add(r.result); }
+  const muName = i => (items.get(i) || {}).ja || `#${i}`, muPage = i => equipById.has(i) || !!(items.get(i) && !['Weapon', 'Armor', 'Gil'].includes(items.get(i).category)), muHtml = matUse({ synth, iname: muName, ilink: i => (muPage(i) ? `<a href="${BASE}item/${i}.html">${esc(muName(i))}</a>` : esc(muName(i))), esc, BASE, hasPage: muPage, gear: gearLine });
+  const wearUse = id => (wearUses.has(id) ? muHtml(id, [...wearUses.get(id)]) : ''); console.log('素材になる装備', wearUses.size);
   const recipesOf = new Map();
   for (const r of synth) for (const [res, q] of [[r.result, 'NQ'], ...r.hq.map((h, i) => [h, 'HQ' + (i + 1)])]) {
     if (!res) continue;
@@ -770,7 +780,7 @@ ${seriesOk ? `<h2>同じシリーズ</h2>${lookSeries().urlOf(id) ? `<p class="n
 ${sameLook.length > 1 ? `<h2>見た目が同じ装備（${sameLook.length}件）</h2><p class="note">ゲームの中で同じ見た目になる装備です（同じ部位でモデル番号が同じ物）。${lookUse(cat)}${cat ? ` <a href="${BASE}looks/${cat[0]}.html">${esc(cat[1])}の見た目で探す</a>` : ''}${lookSeries().urlOf(id) ? ` ／ <a href="${lookSeries().urlOf(id)}">シリーズで見る</a>` : ''}</p>${tbl(sameLook.slice(0, 40))}${sameLook.length > 40 ? `<p class="note">ほか${sameLook.length - 40}件。</p>` : ''}` : ''}
 ${au.pageHtml.get(id) || ''}
 ${nmUseHtml(id)}<h2>入手方法</h2>${absol.html(id)}${acqHtml(id)}${obt().html(id, !!acqHtml(id) || recs.length > 0)}${recs.length ? '<h3>合成</h3>' : ''}${recs.length ? `<p class="note">合成で作れます（数値は参考）。${recs.slice(0, 4).some(x => x.r.wiki) ? '「※ウィキ」のレシピは、元データに無いため外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・CC BY-SA 3.0）から足した物です。' : ''}</p>${recs.slice(0, 4).map(recipeHtml).join('')}` : ''}${SX().toHtml(id)}
-${SX().fromHtml(id)}${guildHtml(id)}
+${wearUse(id)}${SX().fromHtml(id)}${guildHtml(id)}
 ${/* 入手方法がこのページにある時は、辞典を見てくださいの文を出さない（上に辞典へのリンクがある・12/26） */ cutNote(acqHtml(id) || recs.length || absol.html(id) || obt().html(id, false), `<p class="note">${recs.length ? 'ほかの入手方法' : 'ドロップ・報酬・お店などの入手方法'}${/id="aug-cape"/.test(au.pageHtml.get(id) || '') ? '' : au.pageHtml.has(id) ? (/id="aug-nolan0"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの中身' : /id="aug-(odyssey|nolan)"/.test(au.pageHtml.get(id)) ? 'と、オーグメントの途中のランクの値' : 'と、ほかのオーグメント（オデシーなど）') : 'と、オーグメント（追加の性能）の中身'}は、<a href="${ffo(it.ja)}" rel="noopener" target="_blank">FF11用語辞典の「${esc(it.ja)}」</a>を見てください。</p>`)}
 ${sim.length ? `${sim1.length ? '' : '<!--sim2-->'}<h2>性能が近い装備（同じ${esc(kind)}・同じ帯）</h2>${sim1.length ? '' : '<p class="note">とても近い装備は無いので、同じ性能を持つ装備を近い順に並べています。</p>'}${tbl(sim)}${sim1.length ? '' : '<!--/sim2-->'}` : ''}
 ${jsOf.has(id) ? `<p class="same"><a href="${BASE}jobsets.html#${jsOf.get(id)[0]}">${jsOf.get(id)[1]}の一覧（ジョブごと）</a></p>` : ''}${odyOf.has(id) ? `<p class="same"><a href="${BASE}odyssey.html">オデシー（シェオル ジェール）の装備の一覧</a></p>` : ''}${magianUp(id, it)}${remaOf.has(id) ? `<p class="same"><a href="${BASE}rema.html#${remaOf.get(id)[0]}">${remaOf.get(id)[1]}ウェポンの一覧（${remaOf.get(id)[0] === 'aeonic' ? '渡す証と欠片' : '強化の段階ごと'}）</a></p>` : ''}${raiseHtml(it.ja, BASE, id)}${ihenHtml(it.ja, BASE)}
