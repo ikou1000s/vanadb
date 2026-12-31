@@ -26,7 +26,9 @@
     // 2026-12-25：プレイヤーの略した言い方で0件だった物
     デュナd: 'デュナミスd', オナーマーチ: '栄典ノ戴冠マーチ', '4神': '四神', 炎杖: 'ファイアスタッフ', 氷杖: 'アイススタッフ', 風杖: 'ウィンドスタッフ', 土杖: 'アーススタッフ', 雷杖: 'サンダースタッフ', 水杖: 'ウォータスタッフ', 光杖: 'ライトスタッフ', 闇杖: 'ダークスタッフ',
     // 2026-12-31：書き方の違いと言い間違いで0件だった物（ゲーム内の名前は ファヴニル・カトブレパス・皇国軍戦績）
-    ファフニール: 'ファヴニル', カトゥルブレパス: 'カトブレパス', 帝国戦績: '皇国軍戦績' };
+    ファフニール: 'ファヴニル', カトゥルブレパス: 'カトブレパス', 帝国戦績: '皇国軍戦績',
+    // 2026-12-31：釣りと合成の役で0件だった書き方（ゲーム内の名前は 恵比寿釣竿・複合素材の竿・グラスロッド・エボニー原木・龍の血・イワシダンゴ）
+    エビス釣竿: '恵比寿釣竿', エビスノ釣竿: '恵比寿釣竿', ルーシャン釣竿: '太公望ノ釣竿', コンポジット釣竿: '複合素材ノ竿', グラスファイバー釣竿: 'グラスロッド', カーボン釣竿: 'カーボンロッド', 黒檀原木: 'エボニー原木', 黒檀材: 'エボニー材', 竜ノ血: '龍ノ血', クモノ網: '蜘蛛ノ網', イワシ団子: 'イワシダンゴ', エビ団子: 'エビダンゴ', マス団子: 'マスダンゴ', 虫団子: '虫ダンゴ', ミミズ: 'ワーム' };
   // 「アトルガンクエスト」→「アトルガン クエスト」、「ギフト(青魔道士)」→「ギフト 青魔道士」のように、続けて書いた分類や括弧の所で語を分けて探し直す（0件の時だけ。2026-12-25）
   const split = q => q.normalize('NFKC').replace(/[()/【】『』「」]+/g, ' ').split(/\s+/).map(w => w.replace(/^サポ[戦モ白黒赤シナ暗獣吟狩侍忍竜召青コカか踊学風剣]$/, 'サポートジョブ').replace(/^(.{2,})(クエスト|ミッション|スキル上げ|スキル|レシピ|装備|地図|NM)$/, '$1 $2')).filter(Boolean).join(' ');
   // 空白で区切った語をすべて含む物。分類の名前（「胴」「白魔法」など）にも当たる
@@ -53,7 +55,9 @@
     return exact(base + ' ' + rest).filter(r => r.k.includes(base) && end.test(r.k));
   };
   // それでも0件の時、後ろの「一覧」「装備」などを外して探し直す（フェイス一覧→フェイス、オデシー装備→オデシー。2026-12-17）
-  const cut = q => q.split(/[\s　]+/).map(w => w.replace(/の?(?:一覧|装備|装束|防具|武器|ウェポン|シリーズ|入手方法|取得方法|おすすめ|オススメ|最強|最速|早見表|使い方|取り方|集め方|覚え方|乗り方|上げ方|作り方|買い方|行き方|倒し方|始め方|増やし方|稼ぎ方|ため方|貯め方|出し方|付け方|登録|交換品?|売っている(?:所|場所|人)?|ドロップ|どこで.*|どこ|ラーニング先?|習得|受け方|借り方|借りる|エサ|餌|とは|入手|解放|進め方|場所|(?<=..)系|(?:の?効果)?アップ|(?<=..|^)修正)$/, '')).filter(Boolean).join(' ');
+  // 「ブロンズスピア 使い道」「鉄鉱石 採掘」「岩塩 店」：品の名前の後ろに付けた用事の語も外す。1語目がこれだけの時（「採掘 おすすめ」など）は残す（2026-12-31。前は0件だった）
+  const USE = /の?(?:使い道|使いみち|用途|(?<!合成)素材|材料|分解|何に使う|釣れる(?:魚|物|もの)|何が釣れる|釣り|釣り場|採掘|伐採|収穫|掘れる(?:場所|所)|取れる(?:場所|所)|入手先|売ってる(?:所|場所|人|物|店)?|売値|値段|いくら.*|^店|増やす)$/;
+  const cut = q => q.split(/[\s　]+/).map((w, i) => { const v = w.replace(USE, ''); return i || v.length > 1 ? v : w; }).map(w => w.replace(/の?(?:一覧|装備|装束|防具|武器|ウェポン|シリーズ|入手方法|取得方法|おすすめ|オススメ|最強|最速|早見表|使い方|取り方|集め方|覚え方|乗り方|上げ方|作り方|買い方|行き方|倒し方|始め方|増やし方|稼ぎ方|ため方|貯め方|出し方|付け方|登録|交換品?|売っている(?:所|場所|人)?|ドロップ|どこで.*|どこ|ラーニング先?|習得|受け方|借り方|借りる|エサ|餌|とは|入手|解放|進め方|場所|(?<=..)系|(?:の?効果)?アップ|(?<=..|^)修正)$/, '')).filter(Boolean).join(' ');
   // 「シーフ 耳」「忍者の頭装備」のように、ジョブと部位だけの時は、絞り込んだ一覧への行き先を1番目に出す（2026-12-30。前は0件だった）
   const GJ = [['戦士'], ['モンク'], ['白魔道士', '白魔'], ['黒魔道士', '黒魔'], ['赤魔道士', '赤魔'], ['シーフ'], ['ナイト'], ['暗黒騎士', '暗黒'], ['獣使い'], ['吟遊詩人', '詩人'], ['狩人'], ['侍'], ['忍者'], ['竜騎士'], ['召喚士'], ['青魔道士', '青魔'], ['コルセア'], ['からくり士', 'からくり'], ['踊り子'], ['学者'], ['風水士'], ['魔導剣士']];
   const GP = { head: ['頭'], neck: ['首'], ear: ['耳', 'ピアス', 'イヤリング'], body: ['胴'], hands: ['両手', '手'], ring: ['指', '指輪', 'リング'], back: ['背', 'マント'], waist: ['腰'], legs: ['両脚', '脚'], feet: ['両足', '足'], shield: ['盾'], ammo: ['矢弾'], dagger: ['短剣'], sword: ['片手剣'], gsword: ['両手剣'] };
@@ -95,7 +99,15 @@
     if (!maps.length && !sec.length) return null;
     return [...new Set([...sec, ...maps, top, ...exact(q)].filter(Boolean))];
   };
+  // 「釣りスキル 30」「裁縫 スキル 50」「調理スキル 上げ方」：そのスキルで釣る魚・作る品の一覧を1番目に（2026-12-31。前は0件か、同じ字を含む別の物だった）
+  const craft = q => {
+    const m = /^(釣リ|木工|鍛冶|彫金|裁縫|革細工|骨細工|錬金術|調理)ノ?スキル(?:上ゲ)?(?:(?:lv|レベル)?\d{1,3}(?:カラ|マデ|以上)?|上ゲ方|何ヲ(?:釣ル|作ル))$/.exec(norm(q));
+    return m ? data.rows.find(r => m[1] === '釣リ' ? r[1] === 'fishing.html' : r.k === m[1] + 'ノスキル上ゲ') : null;
+  };
+  // 「セルビナ 釣れる魚」「黒鯛 釣り場」：「釣り」に読み替えて、釣りの一覧の行を探す（0件の時だけ。エサの名前の時は、エサの品のページへ。2026-12-31）
+  const fish = q => q.split(/[\s　]+/).map(w => w.replace(/^(?:釣れる(?:魚|物|もの|場所|所)|何が釣れる|釣り場)$/, '釣り')).join(' ');
   const search = q => {
+    const cr = data && craft(q); if (cr) { near = ''; return [cr, ...exact(q).filter(r => r !== cr)]; }
     const wy = data && way(q); if (wy) { near = ''; return wy; }
     const q1 = q.trim().replace(/^([白黒赤青])(?=[\s　])/, '$1魔道士'); // 「黒 MB装備」のように、1文字のジョブと性能（空白で区切った時だけ）
     const s = data && withStat(q1); if (s) { near = ''; const b = exact(q); return !b.length ? [s] : /[\s　の]/.test(q.trim()) && s[1].includes('cat=') ? [s, ...b] : [b[0], s, ...b.slice(1)]; } // 続けて書いた語（「MPリング」など）と、ジョブと性能だけの時（「学者 リジェネ」など）は、名前に当たった物を先に
@@ -104,11 +116,13 @@
     let b = searchNum(q); if (b.length) { near = '数字を「II」「弐」などの段階に読み替えて探しています。'; return b; }
     const p = split(q); if (p && p !== q.trim()) { b = exact(p); if (b.length) { near = `同じ名前が無いので、「${p}」で探した物を出しています。`; return b; } }
     if (/^(?:lv|レベル)?\d{1,2}(?:カラ|ノ|デ)?レベル上ゲ$|^レベル上ゲ(?:lv|レベル)?\d{1,2}(?:カラ)?$/.test(norm(q))) { b = exact('レベル上げの場所'); if (b.length) { near = 'レベルの帯を選んで、敵のいるエリアを探せるページを出しています。'; return b; } } // 「レベル上げ 50」（2026-12-31）
+    const fi = fish(q.trim()); if (fi !== q.trim() && fi !== '釣り' && !data.rows.some(r => data.kinds[r[4]] === '矢弾' && r.k === norm(cut(q)))) { b = exact(fi); if (b.length) { near = `同じ名前が無いので、「${fi}」で探した物を出しています。`; return b; } }
+    if (/.の皮(?=[\s　]|$)/.test(q)) { const h = q.trim().replace(/の皮(?=[\s　]|$)/, 'の毛皮'); b = exact(cut(h) || h); if (b.length) { near = `同じ名前が無いので、「毛皮」に読み替えて探しています。`; return b; } } // 「ダルメルの皮」→ダルメルの毛皮（2026-12-31）
     const c = cut(split(q.normalize('NFKC').replace(/\([^)]*\)/g, ' ')) || q); if (c && c !== q.trim()) { b = exact(c); if (b.length) { near = `同じ名前が無いので、「${c}」で探した物を出しています。`; return b; } }
     b = searchNear(q); if (b.length) near = '同じ名前が無いので、近い読みの物を出しています。'; return b;
   };
   const exact = (q, kindFilter) => {
-    const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(w => SAME[w] || w.replace(/ダイナミス/g, 'デュナミス').replace(/飛空挺/g, '飛空艇').replace(/預カリ帳/g, '預リ帳').replace(/^裏(?=[ァ-ヶ])/, 'デュナミス')); // 英語読みの「ダイナミス」も、通称の「裏ジュノ」も、ゲーム内の名前「デュナミス」で探す
+    const words = q.split(/[\s　]+/).map(norm).filter(Boolean).map(w => SAME[w] || w.replace(/ダイナミス/g, 'デュナミス').replace(/飛空挺/g, '飛空艇').replace(/預カリ帳/g, '預リ帳').replace(/ナメシ皮/g, 'ナメシ革').replace(/^裏(?=[ァ-ヶ])/, 'デュナミス')); // 英語読みの「ダイナミス」も、通称の「裏ジュノ」も、ゲーム内の名前「デュナミス」で探す
     if (!words.length || !data) return [];
     const out = [];
     for (const r of data.rows) {
@@ -180,6 +194,7 @@
   const toHead = () => {
     let e; try { e = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (x) { return; }
     if (!e) return;
+    for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) if (d !== e) d.open = true;
     touched = false;
     [50, 500].forEach(t => setTimeout(() => { const y = e.getBoundingClientRect().top; const m = parseFloat(getComputedStyle(e).scrollMarginTop) || 0; if (!touched && (y < m - 4 || y > innerHeight / 2)) e.scrollIntoView(); /* 貼り付く目次の裏に入った時も合わせ直す（2026-12-29） */ }, t));
   };
@@ -193,6 +208,7 @@
     // 「名前で絞る」などで表ごと隠れている時は、その表・見出し・帯も出す（出さないと、飛んでも何も起きないように見える。2026-12-26）
     const show = e => { if (e.style.display === 'none') e.style.display = ''; e.hidden = false; };
     for (let e = row.parentElement; e && e.tagName !== 'MAIN' && e !== document.body; e = e.parentElement) {
+      if (e.tagName === 'DETAILS') e.open = true; // 閉じた欄の中の行（アビリティの一覧の「ペット・召喚獣の技」など）は、開いてから飛ぶ（2026-12-31）
       if (e.style.display === 'none' || e.hidden) show(e);
       const h = e.previousElementSibling; if (h && /^H[2-4]$/.test(h.tagName) && h.style.display === 'none') show(h);
     }

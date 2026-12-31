@@ -118,7 +118,7 @@ export function writeFind(ctx) {
   rows.push([2, 'item/26120.html#knowledge-rank', 'ナレッジランク', 'Mastery Rank・マスタリーランク・ホクスニピアスの上がり方・BP', kindOf('ページ'), '']); // 装備のページの中の節（src/krank.mjs・2026-12-25）
   // サイトの中のページ（一覧・ジョブ・解説）。「ジョブポイント」「称号」「メリポ」などページの名前や呼び名で打っても0件にならないように（2026-12-07）
   // [2, URL, ページの名前（題の最初の区切りまで・件数は外す）, 呼び名と題の続き, 分類「ページ」, '']
-  { const ALIAS = { 'caps.html': '上限値・上限一覧・キャップ一覧', 'list/ammo.html': '矢弾・矢・弾・弾丸・ボルト', 'list/grip.html': '両手武器グリップ・両手武器のグリップ', 'glossary.html': '用語・用語集・用語一覧・略語・略語集・用語の意味・略語の意味・言葉の意味・初心者用語', 'search.html': '比べる・比較・装備比較・装備の比較・装備を比べる', 'warps.html': 'HPワープ・SGワープ・ホムポ・ホームポイントワープ・サバイバルガイドワープ', 'travel.html': 'デム石・ホラ石・メア石・ゲートクリスタル・ワープ', 'storage.html': 'モグ預かり・預かりモーグリ・荷物', 'genkai.html': 'レベル75・レベル上限・限界クエ・限界クエスト', 'sell.html': 'ギル・ギル稼ぎ・金策・金稼ぎ・お金・お金稼ぎ・ギルの稼ぎ方・ソロの金策・金策 初心者・素材狩り・店売り・店売りの値段・売れる品・売れる物・高く売れる素材・高く売れる物', 'items/automaton-effect.html': 'アタッチメント・マニューバ', 'items/automaton-ws.html': 'マトンWS・マトンの技・オートマトンの技・オートマトンWS・マニューバ', 'items/medicine-effect.html': '飲み薬・秘薬・一時的に強くなる薬・無敵薬・物理無効・魔法無効・スニーク オイル・スニ薬・インビジ薬・ポーション・エーテル・回復薬・矢筒・胴乱', 'monstrosity-instincts.html': 'インスティンクト・Instinct・知識・モンストロス',
+  { const ALIAS = { 'caps.html': '上限値・上限一覧・キャップ一覧', 'list/ammo.html': '矢弾・矢・弾・弾丸・ボルト', 'list/grip.html': '両手武器グリップ・両手武器のグリップ', 'glossary.html': '用語・用語集・用語一覧・略語・略語集・用語の意味・略語の意味・言葉の意味・初心者用語', 'search.html': '比べる・比較・装備比較・装備の比較・装備を比べる', 'warps.html': 'HPワープ・SGワープ・ホムポ・ホームポイントワープ・サバイバルガイドワープ', 'travel.html': 'デム石・ホラ石・メア石・ゲートクリスタル・ワープ', 'storage.html': 'モグ預かり・預かりモーグリ・荷物', 'genkai.html': 'レベル75・レベル上限・限界クエ・限界クエスト', 'sell.html': 'ギル・ギル稼ぎ・金策・金稼ぎ・お金・お金稼ぎ・ギルの稼ぎ方・ソロの金策・金策 初心者・素材狩り・店売り・店売りの値段・売値・売却価格・いくらで売れる・売れる品・売れる物・高く売れる素材・高く売れる物', 'items/automaton-effect.html': 'アタッチメント・マニューバ', 'items/automaton-ws.html': 'マトンWS・マトンの技・オートマトンの技・オートマトンWS・マニューバ', 'items/medicine-effect.html': '飲み薬・秘薬・一時的に強くなる薬・無敵薬・物理無効・魔法無効・スニーク オイル・スニ薬・インビジ薬・ポーション・エーテル・回復薬・矢筒・胴乱', 'monstrosity-instincts.html': 'インスティンクト・Instinct・知識・モンストロス',
       'salvage-cells.html': 'サルベージ・セル・真輝管・しんきかん・エンカンバー・オメルタ・インペア・オブリビセンス・デビリテート',
       'nm-special.html': '天候NM・天候ポップ・放置ポップ・放置NM・時間ポップ・時間ポップNM・満月・新月・夜NM・釣りNM・HNM・ダークイクシオン・キングビネガールーン・ハティ・三龍',
       'popnm.html': 'トリガーNM・トリガー・四神・空NM・海NM・麒麟・HNM・キリン・ジェイラー・ファヴニル・ベヒーモス・ニーズヘッグ・キングベヒーモス・アスピドケロン・???に渡す・ポップ条件・沸かせ方', 'voidwatch-nm.html': 'ヴォイドウォッチNM・VWNM・VW・ヴォイドウォーカー・六芒星のジェイド・Planar Rift・ヴォイドストーン', 'abyssea-nm.html': 'アビセアNM・アビセアのトリガー・アートマ・アビセアン・エンシェントジェイド・ジェイド・剛腕のアートマ・HNM', 'wanted.html': 'ウォンテッド・ユニティ：ウォンテッド・ユニティNM・UNM・ウォンテッドのワープ・強化の素材・CL119・CL125・CL135', 'geas.html': 'ギアスフェット・ギアス・エスカNM・エスカのNM・醴泉島のNM・醴泉島NM・グリスリートリンケット・神符・四神・麒麟・アークエンジェル', 'hightier.html': '上位BF・ハイティアバトルフィールド・ハイティアBF・HTBF・上位ミッションBF・上位ミッションバトルフィールド・上位召喚獣・ファントムクォーツ・ファントムクオーツ・★の部屋・アーク・ガーディアン',
@@ -232,6 +232,9 @@ export function writeFind(ctx) {
       for (const f of fs.readdirSync(mD).sort()) {
         const z = /^(\d+)\.html$/.exec(f); if (!z) continue;
         const html = fs.readFileSync(path.join(mD, f), 'utf8');
+        // 「セルビナ 釣り」「マウラ 釣れる魚」：地図のページの「釣れる物」の節へ（2026-12-31。前は称号や別の品だけだった）
+        { const zn = ((Z.get(+z[1]) || {}).ja || '').replace(/^unknown$/, '');
+          if (zn && html.includes('<h3 id="fish">')) xrows.push([2, `maps/${f}#fish`, zn + 'で釣れる物', ['釣り', '釣り場', '釣れる魚', '釣れる場所', '魚'].map(w => zn + w).join('・'), kindOf('地図'), '']); }
         const i = html.search(/<h3[^>]*>お店で買える物/); if (i < 0) continue;
         const end = html.indexOf('<h3', i + 4), part = html.slice(i, end < 0 ? undefined : end);
         const zj = ((Z.get(+z[1]) || {}).ja || '').replace(/^unknown$/, '');
