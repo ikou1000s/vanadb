@@ -198,7 +198,8 @@ const wkFix = x => { let h = String(x);
     .replace(/値段：([\d,]+) ((?:<a [^>]*>)?[^<\s]+(?:<\/a>)?) ?(?:アサルトの戦績|作戦戦績)/g, '値段：$2の作戦戦績 $1').replace(/値段：([\d,]+) ?(?:アサルトの戦績|作戦戦績)/g, '値段：作戦戦績 $1')
     .replace(/^Quarry(?=（|$)/, 'ペトラ掘り').replace(/からリフォージ？$/, 'を解呪').replace(/「Unity \(RoE\)」の|Unity \(RoE\)の/g, 'ユニティの').replace(/傭兵ランクFirst Lieutenant/g, '傭兵階級「山猫中尉」')
     .replace(/(\([A-P]-\d+\)<\/a>)\/10(?= ・)/g, '$1')
-    .replace(/(〔Ｕ〕(?:<\/a>)?)\*/g, '$1').replace(/ユニティポイント×/g, 'ユニティポイント').replace(/イーサリアルイングレス/g, 'エテリアルイングレス'); };
+    .replace(/(〔Ｕ〕(?:<\/a>)?)\*/g, '$1').replace(/ユニティポイント×/g, 'ユニティポイント').replace(/イーサリアルイングレス/g, 'エテリアルイングレス')
+    .replace(/\(([^()]+?) Kills ?x(\d+) While wearing ([^()]+?)\)/i, '（$3を装備して$1を$2体倒す）').replace(/^Contained in (.+?), from (.+)$/, '$1に入っている（$2から出る）').replace(/slime coin (\d+)枚/g, 'スライムコイン$1枚').replace(/ and\s*$/, ''); };
 const wkClean = x => String(x).replace(/([ぁ-んァ-ヶー一-龠々][^<>\x00-\x7f]?<\/a>|[ァ-ヶー])(?:es|s)(?=$|[\s<・、。（(,.])/g, '$1').replace(/ ・ [？?](?= ・|\s*$)/g, '').replace(/(?:\s*・\s*)+$/, '').replace(/^(\d{1,3}(?:\s*[-~～]\s*\d{1,3})?) ・ /, '（敵の名前の記載なし）Lv$1 ・ ').replace(/ ・ Various zones$/, ' ・ いろいろなエリア');
 export function makeObtain(ctx) {
   const { ROOT, DATA, items, esc, BASE, hasPage, mapZs } = ctx;
