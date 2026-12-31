@@ -140,7 +140,7 @@ ${g(['取る物', 'ガリモーフリー'], [['上層の宝箱 全部', n(SUM.ch
 <p class="note">上の表の数を、このサイトで足した物です。ふつうの敵と七支公の分は入れていません。1時間で全部を回れるという意味ではありません。</p>
 <p class="same">${a('gear/sortie.html', 'ソーティの装備一覧')}${a('jobsets.html#empyrean', 'エンピリアン装束の一覧')}${a('rema.html#prime', 'プライムウェポンの一覧')}${a('omen.html', 'オーメンの入り方と戦利品')}${a('contents.html', 'バトルコンテンツの入口')}${a('daily.html', '日課・週課')}</p>
 <p class="note">宝箱の条件・ガリモーフリー・必ず落とす物は、「FF11用語辞典」が元です。<a href="https://ffxiclopedia.fandom.com/wiki/Category:Sortie" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）とも照らしました。片方だけが元の所と、資料が割れている所は、その場所に書いています。公式は、宝箱を出す条件を公開していません。ゲームの中では確かめていません。</p></main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), (html).replace('ロックスタイルでもよい', a('config.html#lockstyle', 'ロックスタイル') + 'でもよい'));
   const boxes = [...UP, ...DOWN].reduce((s, r) => s + r[r.length - 1].length, 0) + 3;
   if (boxes !== 51) throw new Error('ソーティ：宝箱の数が合わない ' + boxes); // 上層 8×4＋1、下層 4×4＋2
   return { urls: [`${ORIGIN}/${rel}`], count: boxes, total, tile: tile(`${BASE}${rel}`, 'ソーティの宝箱とボス', boxes, '兆', 'ex') };
