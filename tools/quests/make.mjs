@@ -67,9 +67,9 @@ for (let i = 0; i < titles.length; i += 50) {
     const rep = /^\s*yes/i.test(clean(field(box, 'repeatable')));
     put({
       npc: npc.slice(0, 60), zone, loc: grid ? `(${grid[1]})` : '',
-      req: clean(field(box, 'requirements')).replace(/\bReputation\b/g, 'Fame').replace(/^None$/i, '').slice(0, 160),
-      prereq: clean(field(box, 'previous').replace(/\n\s*\*+/g, ', ')).replace(/^(Quest|Mission)s?:\s*,?\s*/i, '').replace(/^None$/i, '').slice(0, 120),
-      reward: clean(reward).replace(/^None$/i, '').slice(0, 200), rep,
+      req: clean(field(box, 'requirements')).replace(/\bReputation\b/g, 'Fame').replace(/^None$/i, '').slice(0, 1500),
+      prereq: clean(field(box, 'previous').replace(/\n\s*\*+/g, ', ')).replace(/^(Quest|Mission)s?:\s*,?\s*/i, '').replace(/^None$/i, '').slice(0, 1500),
+      reward: clean(reward).replace(/^None$/i, '').slice(0, 1500), rep,
     });
   }
   await sleep(300);

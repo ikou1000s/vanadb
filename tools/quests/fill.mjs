@@ -39,13 +39,13 @@ for (let i = 0; i < titles.length; i += 50) {
       const hit = byTitle.get(t); if (!hit) continue;
       const [q, wiki] = hit; if (out[q.en]) continue;
       const f = {};
-      const items = list(field(box, 'items')); if (items) f.items = items.slice(0, 200);
-      const title = list(field(box, 'title')); if (title) f.title = title.slice(0, 120);
-      const next = list(field(box, 'next')).replace(/^(Quest|Mission)s?:\s*,?\s*/i, ''); if (next) f.next = next.slice(0, 160);
+      const items = list(field(box, 'items')); if (items) f.items = items.slice(0, 1500);
+      const title = list(field(box, 'title')); if (title) f.title = title.slice(0, 1500);
+      const next = list(field(box, 'next')).replace(/^(Quest|Mission)s?:\s*,?\s*/i, ''); if (next) f.next = next.slice(0, 1500);
       if (!wiki) { // 元データの欄が空の物だけ補う（make.mjs と同じ形）
-        const req = clean(field(box, 'requirements')).replace(/\bReputation\b/g, 'Fame').replace(/^None$/i, '').slice(0, 160); if (!q.req && req) f.req = req;
-        const pre = list(field(box, 'previous')).replace(/^(Quest|Mission)s?:\s*,?\s*/i, '').slice(0, 120); if (!q.prereq && pre) f.prereq = pre;
-        const rw = clean(field(box, 'reward').replace(/\{\{\{!\}\}[\s\S]*$/, '').replace(/''0 to 1 of the following:''/, '').replace(/\n\s*\*+/g, ', ')).replace(/^None$/i, '').slice(0, 200); if (!q.reward && rw) f.reward = rw;
+        const req = clean(field(box, 'requirements')).replace(/\bReputation\b/g, 'Fame').replace(/^None$/i, '').slice(0, 1500); if (!q.req && req) f.req = req;
+        const pre = list(field(box, 'previous')).replace(/^(Quest|Mission)s?:\s*,?\s*/i, '').slice(0, 1500); if (!q.prereq && pre) f.prereq = pre;
+        const rw = clean(field(box, 'reward').replace(/\{\{\{!\}\}[\s\S]*$/, '').replace(/''0 to 1 of the following:''/, '').replace(/\n\s*\*+/g, ', ')).replace(/^None$/i, '').slice(0, 1500); if (!q.reward && rw) f.reward = rw;
       }
       if (Object.keys(f).length) { out[q.en] = f; got++; }
     }
