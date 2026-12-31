@@ -30,7 +30,8 @@ export function chestOfZone(list, z, { esc, BASE, ilink, kiJa, mobsData, mobName
 }
 
 // 敵を倒した時に出る Treasure Casket のエリア（公式のゲームマニュアル 060100 の一覧。用語辞典 16611 と一致・2027-01-01）：[屋外, ダンジョン]
-const CASKET = ['西ロンフォール／東ロンフォール／ラテーヌ高原／バルクルム砂丘／ジャグナー森林／バタリア丘陵／北グスタベルグ／南グスタベルグ／コンシュタット高地／パシュハウ沼／ロランベリー耕地／ボスディン氷河／ザルカバード／西サルタバルタ／東サルタバルタ／タロンギ大峡谷／ブブリム半島／メリファト山地／ソロムグ原野／クフィム島／ベヒーモスの縄張り／聖地ジ・タ／ロ・メーヴ／ユタンガ大森林／ヨアトル大森林／東アルテパ砂漠／西アルテパ砂漠／テリガン岬／慟哭の谷／ル・オンの庭', 'ラングモント峠／ボストーニュ監獄／トライマライ水路／ツェールン鉱山／龍王ランペールの墓／ダングルフの涸れ谷／内ホルトト遺跡／オルデール鍾乳洞／外ホルトト遺跡／エルディーム古墳／グスゲン鉱山／クロウラーの巣／シャクラミの地下迷宮／ガルレージュ要塞／フェ・イン／ボヤーダ樹／コロロカの洞門／クフタルの洞門／ヴェ・ルガノン宮殿／ル・アビタウ神殿／イフリートの釜／グスタフの洞門／オンゾゾの迷路／デルクフの塔下層／デルクフの塔中層／デルクフの塔上層／ウガレピ寺院／怨念洞／海蛇の岩窟／流砂洞'].map(s => s.split('／'));
+// 後ろの番号＝そのエリアの箱だけから出る装備（用語辞典 16611 の一覧64品。品名は items.lua と全部合い、FFXIclopedia の入手方法ともエリアが全部合った・2027-01-01）
+const CASKET = [{ '西ロンフォール': [15834], '東ロンフォール': [19157], 'ラテーヌ高原': [15835], 'バルクルム砂丘': [16367], 'ジャグナー森林': [15927], 'バタリア丘陵': [18451], '北グスタベルグ': [11312], '南グスタベルグ': [15926], 'コンシュタット高地': [19223], 'パシュハウ沼': [19222], 'ロランベリー耕地': [11401], 'ボスディン氷河': [16280], 'ザルカバード': [15042], '西サルタバルタ': [19221], '東サルタバルタ': [16279], 'タロンギ大峡谷': [16007], 'ブブリム半島': [18599], 'メリファト山地': [18503], 'ソロムグ原野': [16368], 'クフィム島': [18762], 'ベヒーモスの縄張り': [11402], '聖地ジ・タ': [18075], 'ロ・メーヴ': [11486], 'ユタンガ大森林': [17760], 'ヨアトル大森林': [18953], '東アルテパ砂漠': [16251], '西アルテパ砂漠': [19114], 'テリガン岬': [17965], '慟哭の谷': [18867], 'ル・オンの庭': [16284] }, { 'ラングモント峠': [11575], 'ボストーニュ監獄': [11920], 'トライマライ水路': [11576], 'ツェールン鉱山': [11677], '龍王ランペールの墓': [10924], 'ダングルフの涸れ谷': [11769], '内ホルトト遺跡': [18624], 'オルデール鍾乳洞': [11767], '外ホルトト遺跡': [10925], 'エルディーム古墳': [18812], 'グスゲン鉱山': [10926], 'クロウラーの巣': [11823], 'シャクラミの地下迷宮': [11768], 'ガルレージュ要塞': [18784], 'フェ・イン': [16202], 'ボヤーダ樹': [11038,10948], 'コロロカの洞門': [11039], 'クフタルの洞門': [18816], 'ヴェ・ルガノン宮殿': [10954], 'ル・アビタウ神殿': [11040,10951], 'イフリートの釜': [10949], 'グスタフの洞門': [11041,10955], 'オンゾゾの迷路': [18817], 'デルクフの塔下層': [11043], 'デルクフの塔中層': [11042], 'デルクフの塔上層': [19779], 'ウガレピ寺院': [10953], '怨念洞': [10991,10950], '海蛇の岩窟': [19780], '流砂洞': [10952] }].map(o => Object.entries(o));
 export function writeChest({ SITE, DATA, items, hasPage, head, foot, esc, BASE, ORIGIN, SITE_SHORT, mobsData, mobName, tile, ROOT, VER }) {
   const list = loadChest(DATA); if (list.length < 30) return { urls: [], tile: '', count: 0 };
   const Z = readLua(path.join(DATA, 'zones.lua')), KI = readLua(path.join(DATA, 'key_items.lua')), mapZ = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'maps.json'), 'utf8')).map(x => x[1]));
@@ -50,7 +51,8 @@ export function writeChest({ SITE, DATA, items, hasPage, head, foot, esc, BASE, 
   const loot = new Map(); for (const x of list) for (const id of x.loot) if (!GEM(id)) { if (!loot.has(id)) loot.set(id, []); loot.get(id).push(x); }
   const gear = [...loot].filter(([id]) => ilink(id)).sort((a, b) => a[1][0].lv - b[1][0].lv).map(([id, xs]) => row(ilink(id), [...new Set(xs.map(x => `${zlink(x.z)}<small>（${JA[x.t]}）</small>`))].join('・')));
   const cnt = t => list.filter(x => x.t === t).length, rel = 'chest.html', a = (h, t) => `<a href="${BASE}${h}">${t}</a>`;
-  const czone = z => { const h = [...Z].find(([, v]) => v.ja === z); if (!h) throw new Error('Treasure Casket のエリア名が見つからない ' + z); return `<li>${zlink(h[0])}</li>`; };
+  const czone = z => { const h = [...Z].find(([, v]) => v.ja === z); if (!h) throw new Error('Treasure Casket のエリア名が見つからない ' + z); return zlink(h[0]); };
+  const crows = l => l.map(([z, ids]) => row(czone(z), ids.map(id => { const s = ilink(id); if (!s) throw new Error('Treasure Casket の品が見つからない ' + id); return s; }).join('・')));
   const html = head(`宝箱とカギの一覧｜箱のカギを落とす敵・中身・地図・AFの箱｜${SITE_SHORT}`, `FF11のダンジョンの宝箱（Treasure Chest・Treasure Coffer）をエリアごとに一覧に。使うカギ、カギを落とす敵、店での値段、中身、手に入る地図、AFの箱開けの場所と、シーフツールでの開け方。`, `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb">${a('', 'トップ')} › 宝箱とカギの一覧</p><h1>宝箱とカギの一覧</h1>
 <p class="lead">ダンジョンにある宝箱を、エリアごとに並べました。どのカギで開くか、カギはどの敵が落とすか、何が入っているかが分かります。</p>
@@ -78,10 +80,11 @@ ${tbl('知りたい事', '答え', [
 <li>1桁目は右の数字、2桁目は左の数字です。</li>
 <li>ヒントの「41より大きい」は、41も答えに入ります。</li>
 <li>メインジョブがシーフなら、${ilink(1022)}などの道具で、回数を減らさずに範囲のヒントを聞けます。何も分からない事もあります。</li></ul>
-<h3 id="casket-zone">出るエリア</h3>
-<p><b>屋外</b>（${CASKET[0].length}）</p><ul class="chips">${CASKET[0].map(czone).join('')}</ul>
-<p><b>ダンジョン</b>（${CASKET[1].length}）</p><ul class="chips">${CASKET[1].map(czone).join('')}</ul>
-<p class="note">エリアと2種類の箱の中身は、公式のゲームマニュアルが元です。数字の当て方・消える時間は、用語辞典が元で、別の有志のウィキや BG-Wiki とも照らしました。後から入った人が開けられない事と、1桁目が右の数字である事は、用語辞典だけが元です。ヒントの「64より小さい」に64が入るかと、強い敵ほど出やすいかは、資料が割れています。</p>
+<h3 id="casket-zone">出るエリアと、そのエリアだけの装備</h3>
+<p>茶色い箱からは、エリアごとに決まった装備も出ます。ほかのエリアの箱からは出ません。</p>
+<p><b>屋外</b>（${CASKET[0].length}）</p>${tbl('エリア', 'そのエリアだけの装備', crows(CASKET[0]))}
+<p><b>ダンジョン</b>（${CASKET[1].length}）</p>${tbl('エリア', 'そのエリアだけの装備', crows(CASKET[1]))}
+<p class="note">エリアと2種類の箱の中身は、公式のゲームマニュアルが元です。エリアだけの装備は、用語辞典と <a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a> で一致した物です。数字の当て方・消える時間は、用語辞典が元で、別の有志のウィキや BG-Wiki とも照らしました。後から入った人が開けられない事と、1桁目が右の数字である事は、用語辞典だけが元です。ヒントの「64より小さい」に64が入るかと、強い敵ほど出やすいかは、資料が割れています。</p>
 <h2 id="chest" data-a="トレジャーチェスト・Treasure Chest・木箱・箱のカギ・チェスト">Treasure Chest（木箱） <span class="cnt">${cnt('CHEST')}か所</span></h2>
 <div class="row"><label>絞り込み</label><input type="search" class="tfilter" data-for="chl" placeholder="エリア・カギ・敵・中身で絞る（例：ダボイ）"></div>
 ${tbl('エリア', 'カギと中身', sec('CHEST'), 'chl')}
