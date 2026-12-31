@@ -444,7 +444,14 @@ ${stN ? stNote : ''}${credit}${isA ? AS.note : isC ? CP.note : ''}${m.list.some(
 <h2 id="start" data-a="ミッションの始め方・ミッションの順番・ミッションを進める順番・ストーリーの順番・メインストーリー・ミッションの受け方・どのミッションから">ミッションの始め方と、進める順番</h2>
 <p>最初は、所属している国のミッションと、${la('mission/rov.html', '星唄')}を進めます。星唄は、途中でほかのミッションを決まった所まで進める必要があるので、止まったら、そこで要るミッションを進めて戻ります。${la('mission/tvr.html', '蝕世のエンブリオ')}は、星唄を全部終えてからです。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">ミッション</div><div class="c-fx">始め方</div></div><div class="r"><div class="c-n"><b>三国のミッション</b></div><div class="c-fx">所属している国の街にいるガードと話して受けます。進めると国のランクが上がります。（${la('mission/sandy.html', 'サンドリア')}・${la('mission/bastok.html', 'バストゥーク')}・${la('mission/windurst.html', 'ウィンダス')}）</div></div>${['rov', 'roz', 'cop', 'toau', 'wotg', 'adoulin', 'tvr'].map(k => { const m = Q.missions.find(x => x.key === k); return `<div class="r"><div class="c-n"><a href="${BASE}mission/${k}.html">${esc(m.ja)}</a></div><div class="c-fx">${START[k]}</div></div>`; }).join('')}</div>
-<p>プロマシアの呪縛の最初のイベントを後回しにした時は、そのエリアの「Tales' Beginning」を調べると始められます。</p>${credit}</main>` + foot);
+<p>プロマシアの呪縛の最初のイベントを後回しにした時は、そのエリアの「Tales' Beginning」を調べると始められます。</p>
+<h2 id="rank" data-a="国のランク・国ランク・ミッションランク・ランクポイント・ランク上げ・ランクの上げ方・国ランクの上げ方・ランク10・クリスタルを渡す・クリスタルの寄進">国のランクの上げ方</h2>
+<ul><li>国のランクは、決まったミッションを終えると上がります。どれで上がるかは、三国のミッションのページの「報酬」に「ランク2」「ランク3」のように書いてあります。</li>
+<li>ランクポイントが足りないと受けられないミッションがあります。ポイントを満タンにしただけでは、ランクは上がりません。</li>
+<li>ポイントをためるには、自分の国の門の脇に立っているガードに、クリスタルをトレードします（ミッションを受ける相手とは別の人です）。ランク1の間は受け取ってもらえません。</li>
+<li>光と闇のクリスタルは、ほかの属性の倍たまります。満タンを超えた分は、個人戦績になります。</li>
+<li>2015年5月14日のバージョンアップで、もらえるポイントが増え、前より少ないクリスタルでたまるようになりました。</li></ul>
+<p class="note">「FF11用語辞典」の ランクポイント の記事を元にまとめました。何個で満タンになるかは、資料に数が無いので載せていません。</p>${credit}</main>` + foot);
   write('quest/index.html', head(`クエストの一覧（${qTotal}件）｜エリアごとのチェックリスト｜${SITE_SHORT}`, `FF11のクエスト${qTotal}件をエリアごとに。やり忘れの確認に。`, `${ORIGIN}/quest/index.html`)
     + `<main class="wide">${crumb('クエスト')}<h1>クエスト <span class="cnt">${qTotal}件</span></h1><div class="tiles">${Q.quests.map(a => tile(`${BASE}quest/${a.key}.html`, a.ja, a.list.length, a.ja[0], 'qs')).join('')}${tile(`${BASE}mission/index.html`, 'ミッション', mTotal, '任', 'ms')}</div><p class="same"><a href="${BASE}subquest.html">クエストの一覧に出ない頼まれごと（パス・扉のカギ・獣人の財宝・海図）</a><a href="${BASE}fame.html">名声の上げ方と名声ランク（確認NPC・名声が要るクエスト）</a></p>${credit}${wikiNote(Q.quests.reduce((n, a) => n + a.list.filter(q => q.wiki).length, 0))}</main>` + foot);
 
