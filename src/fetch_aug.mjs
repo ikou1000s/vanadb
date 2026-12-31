@@ -85,7 +85,9 @@ for (const m of pyxTxt.matchAll(/\[xi\.zone\.(\w+)\]\s*=\s*\{([^}]*)\}/g)) for (
 for (const m of pyxTxt.matchAll(/\[xi\.item\.(\w+)\]\s*=\s*\{\s*augments\s*=\s*\{([\s\S]*?)\n\s{8}\},/g)) {
   const list = [...m[2].matchAll(/aug\s*=\s*(\d+),\s*min\s*=\s*(\d+),\s*max\s*=\s*(\d+)/g)].map(x => {
     const a = Number(x[1]), lo = Number(x[2]), hi = Number(x[3]);
-    return [a, lo, hi, augText(a, lo), augText(a, hi)];
+    // 箱の表の min・max は「付く値の段」そのもの（1＝+1）。試練の v（0＝+1）とは数え方が違うので1段引く。FFXIclopedia の実測の幅と27品で照合（2026-12-31）。刻み100の被ダメージ（54〜56）は、画面で百の位だけを読むので引かない
+    const st = ((aug.get(a) || [])[0] || {}).mult === 100 ? 0 : 1;
+    return [a, lo, hi, augText(a, lo - st), augText(a, hi - st)];
   });
   const id = iid(m[1]);
   if (id && list.length) pyxis.push({ id, zone: zoneOf.get(m[1]) || '', augs: list });
