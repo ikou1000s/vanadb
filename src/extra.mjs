@@ -195,7 +195,7 @@ ${bGroups ? '<p class="src">強化・弱体の分け方は、有志が公開し�
     const pRow = p => { const [n, mn, mx, t, d] = pets[p]; return `<div class="r" data-id="${p}"><div class="c-n"><b>${esc(pJa(p) || pName(n))}</b><small>${pJa(p) ? esc(pName(n)) : ''}</small><small>壺：${jugCell(p)}</small></div><div class="c-fx">装備Lv${mn}・ペットのLv上限${mx}・呼べる時間${tm(t)}${DT[d] ? `・攻撃は${DT[d]}` : ''}</div></div>`; };
     page('jug-pets.html', `獣使いの呼び出しペット（${ids.length}種）`, `FF11の獣使いが「よびだす」で呼べるペット${ids.length}種の一覧。使う壺、壺の装備Lv、ペットのLvの上限、呼べる時間、攻撃の種類。`, '獣使いの呼び出しペット', `${ids.length}種`,
       `<p class="lead">獣使いのアビリティ「よびだす」で呼べるペットです。壺（矢弾の欄に付ける物）ごとに呼べるペットが決まっています。「よびだす」を使うたびに、壺が1つ減ります。「しょうしゅう」（20分に1回）なら減りませんが、壺は付けておきます。<b>装備Lv</b>はその壺を付けられるLv、<b>ペットのLv上限</b>は呼んだペットがそれ以上には上がらないLv、<b>呼べる時間</b>は呼んでからいなくなるまでの時間です。</p>
-<p class="note">ペットの日本語の名前は、壺の説明文に出てくるゲーム内の表記です。Lvの上限（Lv99より上）はメリットポイント・装備で伸びる物があります。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
+<p class="note">ペットの日本語の名前は、壺の説明文に出てくるゲーム内の表記です。Lvの上限（Lv99より上）はメリットポイント・装備で伸びる物があります。Lv75までの壺のペットの多くは、2014年12月10日のバージョンアップで、攻撃が格闘から打に変わりました（FF11用語辞典。今も斬と書いている資料があります）。もとのデータは 有志が公開しているゲームのデータ（GPLv3） です。</p>
 <nav class="bands">${PB.map(([ja, id, l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja.replace(/（.*/, ''))}<span>${l.length}</span></a>`).join('')}</nav>${filterBox('jp2')}
 <div class="tbl simple2" id="jp2"><div class="r h"><div class="c-n">ペット（壺）</div><div class="c-fx">Lv・時間</div></div>${PB.map(([ja, id, l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種</span></div>${l.map(pRow).join('')}`).join('')}</div>`);
   }
