@@ -32,7 +32,7 @@ export function writeCondGear({ items, desc, hasPage, head, foot, esc, BASE, ORI
   const html = head(`決まった条件で強くなる装備の一覧｜場所・曜日・天候・相手ごと${kinds}種類｜${SITE_SHORT}`, `FF11の、デュナミス・レイヴ・支配地域などの場所、曜日・天候・昼夜、相手の種類、ユニティランクなど、決まった条件の時に性能が上がる装備${all.size}品を条件ごとに探せる一覧。`, `${ORIGIN}/condgear.html`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 決まった条件で強くなる装備</p><h1>決まった条件で強くなる装備 <span class="cnt">${all.size}品</span></h1>
 <p class="lead">性能の文に「デュナミス:」「土曜日:」「対ビースト:」のように条件が書かれた装備を、条件ごとに集めました。太字は、その条件の時に付く性能です。</p>
-<p class="note">「潜在能力」のように、ゲームの性能の文に条件が書かれていない装備は <a href="${BASE}latent.html">条件つきで効く装備（潜在能力など）</a> にまとめています。今の曜日や天候は <a href="${BASE}time.html">ヴァナ時間</a> で見られます。</p>
+<p class="note">「潜在能力」のように、ゲームの性能の文に条件が書かれていない装備は <a href="${BASE}latent.html">条件つきで効く装備（潜在能力など）</a> にまとめています。今の曜日や天候は <a href="${BASE}time.html">ヴァナ時間</a> で見られます。「自国支配地域」「他国支配地域」がどこの事かは、<a href="${BASE}signet.html#cq-gear">コンクェスト</a>にあります。</p>
 <nav class="bands">${L.map(([ja, id, , l]) => `<a href="#${id}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="row"><label>条件・性能・名前</label><input type="search" class="tfilter" data-for="cog" placeholder="条件や性能の一部で絞る（例：レイヴ・夜間・対ドラゴン）"></div>
 <div class="tbl simple2" id="cog"><div class="r h"><div class="c-n">条件</div><div class="c-fx">付く性能と、その装備</div></div>${L.map(([ja, id, , l]) => `<div class="band" id="${id}" data-band="${esc(ja)}">${esc(ja)} <span>${l.length}種類</span></div>${l.map(([k, m]) => `<div class="r"><div class="c-n"><b>${esc(k)}</b><small>${size(m)}品</small></div><div class="c-fx">${cell(m)}</div></div>`).join('')}`).join('')}</div>
