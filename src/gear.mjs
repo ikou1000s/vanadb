@@ -2,6 +2,7 @@
 // 2026-12-20 ボス「装備調べるのに シリーズや コンテンツ 単位で 調べれたら楽」（Addness 9f3a5fc5）。それまで「ソーティ」で検索しても紹介ページと指輪の2件だけだった
 // コンテンツ別の元：入手方法（src/obtain.json・FFXIclopedia・CC BY-SA 3.0）の見出しと文 ＋ data/contents.json・odyssey.json（用語辞典の記事の名前をゲームのデータと合わせた物）
 // シリーズ別：英語名の頭の語が同じで、頭・胴・両手・両脚・両足のうち3部位以上ある物（見た目のシリーズと同じ決まり。ただし見た目のデータが無い新しい装備も入る）
+import { roeRewardIds } from './roelist.mjs';
 import { splitSeries, seriesId } from './seriessplit.mjs';
 import { LINES, LAST } from './znm.mjs';
 import { WKR_GEAR } from './reives.mjs'; import { MB_GEAR } from './burrows.mjs'; import { WOE_GEAR } from './echoes.mjs'; import { LEGION_GEAR } from './legion.mjs'; import { MAZE_GEAR } from './mazemongers.mjs';
@@ -19,12 +20,12 @@ const C = [
   ['divergence', 'デュナミス～ダイバージェンス～', 'ダイバージェンス・ダイバ・新裏・デュナミスD・Dynamis Divergence', 'end', /divergence/, /divergence|dynamis - [^\[\]]*\(d\)/, 'divergence', ['divergence'], '手に入る装備と、ダイバージェンスの素材で強化する装備（レリック装束+2・+3など）です。'],
   ['omen', 'オーメン', 'Omen・オーメン装備', 'end', /^omen/, null, 'omen', ['omen'], 'ボスなどが落とす装備と、オーメンで手に入るジョブカードで強化する装備（AF+2・+3）です。'],
   ['ambuscade', 'アンバスケード', 'アンバス・アンバス装備・アンバス武器・Ambuscade', 'end', /ambuscade/, null, 'ambuscade', ['ambuscade'], 'ポイントと交換する装備・武器と、その強化した物です。'],
-  ['limbus', 'リンバス', 'Limbus・テメナス・アポリオン', 'end', /^limbus/, /\blimbus\b|temenos|apollyon/, 'limbus', ['limbus'], '昔のリンバスで手に入る装備と、作り直した後のリンバスの装備・強化（AF+4・レリック装束+4）、免罪装備の全部が入っています。'],
+  ['limbus', 'リンバス', 'Limbus・テメナス・アポリオン', 'end', /^(lv\. ?99 )?limbus/, /\blimbus\b|temenos|apollyon/, 'limbus', ['limbus'], '昔のリンバスで手に入る装備と、作り直した後のリンバスの装備・強化（AF+4・レリック装束+4）、免罪装備の全部が入っています。'],
   ['absolved', 'リンバスの免罪装備', '免罪装備・新リンバス・スペリア・Su4・Su5・輝石・レベレ・パーフェク・ホープ・スオーン・プレステ・トラスト・インドム・イントレ・ブレーブ・ドゥーテ・マグニ・ジャスト・寵愛・慈愛・慈悲・アウゲー・ダデュコ・テロパノ・五光・聖光・極光', 'end', /(?!)/, null, 'absolved', [], ''],
   ['hightier', '上位バトルフィールド', '上位BF・HTBF・上位ミッションBF・High-Tier', 'end', /^high-tier/, null, 'hightier', [], '難易度を選べる上位版のバトルフィールドの装備です。'],
   ['master', 'マスタートライアル', 'Master Trial', 'end', /^master trials?/, null, 'master', ['master'], ''],
   ['wanted', 'ウォンテッド', 'ユニティ：ウォンテッド・ユニティNM・Unity Wanted', 'end', /unity.*wanted/, null, 'wanted', [], '各地で呼び出すNM「ユニティ：ウォンテッド」の装備です。'],
-  ['unity', 'ユニティ', 'ユニティポイント・ユニティコンコード・Unity Concord', 'end', /^unity (concord|accolades)$/, null, '', [], 'ウォンテッド以外の、ユニティで手に入る装備です。'],
+  ['unity', 'ユニティ', 'ユニティポイント・ユニティコンコード・Unity Concord', 'end', /^unity (concord( rewards)?|accolades)$/, null, '', [], 'ウォンテッド以外の、ユニティで手に入る装備です。'],
   ['domain', 'ドメインベージョン', 'ドメインインベージョン・ドメインポイント・Domain Invasion', 'end', /^domain /, null, 'domain', [], 'ドメインポイントと交換する装備です。'],
   ['geas', 'ギアスフェット', 'ギアス・エスカ・醴泉島・Geas Fete', 'ado', /^geas fete|^escha/, null, 'geas', [], 'エスカ-ジ・タ、エスカ-ル・オン、醴泉島のNMの装備です。'],
   ['sinister', 'シニスターレイン', 'Sinister Reign', 'ado', /^sinister reign/, null, 'sinister', [], ''],
@@ -33,14 +34,14 @@ const C = [
   ['menace', 'メナスインスペクター', 'メナス・デルヴ・Delve', 'ado', /^delve/, null, 'menace', ['menace'], '戦利品と、メナスプラズムで交換する装備です。'],
   ['skirmish', 'スカーム', 'スカーム武器・スカーム防具・アルビオン・スカーム・Skirmish', 'ado', /^(alluvion )?skirmish|^mellidopt/, null, 'skirmish', ['skirmish'], 'アルビオン・スカームの装備と、強化した物も入っています。'],
   ['wildkeeper', 'ワイルドキーパー・レイヴ', '七支公・WKR・Wildskeeper Reive', 'ado', /^wildskeeper/, /wildskeeper/, 'wildkeeper', [], '七支公の装備です。'],
-  ['coalition', 'ワークスの依頼と交換', 'ワークス・ピースキーパー・Coalition', 'ado', /coalition/, null, 'coalition', [], '東ウルブカの6つのワークスで手に入る装備です。'],
+  ['coalition', 'ワークスの依頼と交換', 'ワークス・ピースキーパー・Coalition', 'ado', /coalition/, /(peacekeepers?|pioneers?|inventors?|couriers?|mummers?|scouts?) coalition/, 'coalition', [], '東ウルブカの6つのワークスで手に入る装備です。'],
   ['abyssea', 'アビセア', 'アビセア装備・Abyssea・クルオ', 'l99', /^abyssea|^cruor|^gold sturdy pyxis|^dominion/, /\babyssea\b/, 'abyssea', [], 'アビセアの各エリアで手に入る装備・クルオなどの交換品と、アビセアの品で強化する装備です。'],
   ['voidwatch', 'ヴォイドウォッチ', 'ヴォイドウォーカー・VW・Voidwatch', 'l99', /^voidwatch/, /voidwatch|\bvwnm\b/, 'voidwatch', [], ''],
   ['legion', 'レギオン', '軍団戦績・Legion', 'l99', /^legions?\b/, /abdhaljs-legion/, 'legion', ['legion'], '軍団戦績で交換する装備も入っています。'],
   ['nyzul2', 'ナイズル島未開領域踏査指令', '新ナイズル・Nyzul Isle Uncharted', 'l99', /^nyzule? isle uncharted/, null, 'nyzul2', ['nyzul2'], ''],
-  ['meeble', 'ミーブル・バローズ', 'ミーブル・Meeble Burrows', 'l99', /meeble burrows/, null, 'meeble', ['meeble'], ''],
+  ['meeble', 'ミーブル・バローズ', 'ミーブル・Meeble Burrows', 'l99', /meeble burrows|worm exchange/, null, 'meeble', ['meeble'], ''],
   ['echoes', 'ウォークオブエコーズ', 'WoE・Walk of Echoes', 'l99', /^walk of echoes/, null, 'echoes', [], ''],
-  ['magian', 'メイジャンの試練', 'メイジャン・マジアン・Trial of the Magians', 'l99', /trials? of the magians|^magian/, null, 'magian', [], '試練で強化して手に入る武器・防具です。'],
+  ['magian', 'メイジャンの試練', 'メイジャン・マジアン・Trial of the Magians', 'l99', /trials? of the magians|^magian/, /^\W*(category:)?trials? of the magians|great axe trials/, 'magian', [], '試練で強化して手に入る武器・防具です。'],
   ['salvage', 'サルベージ', 'サルベージ装備・サルベージII・Salvage', 'l75', /^salvage/, /\b(arrapago|bhaflau|silver sea|zhayolm) remnants/, 'salvage', ['salvage'], '遺構で落ちる装備と、仕上げた装備（サルベージIIも）です。'],
   ['nyzul', 'ナイズル島踏査指令', 'ナイズル・Nyzul Isle', 'l75', /^nyzul isle( investigation)?$/, /nyzul isle(?! uncharted| staging)/, 'nyzul', ['nyzul'], ''],
   ['assault', 'アサルト', 'アサルト戦績・Assault', 'l75', /^assaults?( points)?$/, null, 'assault', [], '作戦の宝箱などの装備と、アサルトの戦績で交換する装備です。'],
@@ -51,13 +52,13 @@ const C = [
   ['bcnm', '印章BF', 'BCNM・KSNM・SKCNM・HKCNM・印章・オーブ', 'l75', /^(bcnm|kcnm|ksnm|scnm|isnm|skcnm|hkcnm)$/, null, 'seal', [], '獣人印章・獣神印章などのオーブで入るバトルフィールドの装備です。'],
   ['enm', 'ENM', 'ENM装備', 'l75', /^(enm|annm)\b/, null, 'enm', [], ''],
   ['abjuration', '免罪装備（免罪符で解呪）', '免罪装備・呪物で解呪する装備・免罪符・アブジュ・アブジュレーション・呪物・Abjuration', 'l75', /^abjuration/, null, '', [], '呪われた装備（呪物）と免罪符を組み合わせて手に入れる装備です。'],
-  ['campaign', 'カンパニエと連合軍戦績', 'カンパニエ・連合軍戦績・Campaign・Allied Notes', 'l75', /^campaign|^allied notes/, /allied notes|unions in campaign/, 'campaign', [], ''],
+  ['campaign', 'カンパニエと連合軍戦績', 'カンパニエ・連合軍戦績・Campaign・Allied Notes', 'l75', /^campaign|^allied notes/, /allied notes|unions in campaign|union coffers/, 'campaign', [], ''],
   ['garrison', 'ガリスン', 'Garrison', 'l75', /^garrison/, null, 'garrison', [], ''],
   ['maze', 'モブリンズメイズモンガー', 'メイズモンガー・MMM・Moblin Maze Mongers', 'l75', /^moblin maze/, null, 'maze', [], ''],
   ['eminence', 'エミネンス・レコード', 'エミネンス・スパークス・Sparks of Eminence', 'pt', /^sparks|^records of eminence|^deeds of heroism/, null, 'eminence', [], 'エミネンスで交換する装備と、目標の報酬でもらえる装備です。'],
   ['conquest', '個人戦績（コンクェスト）', '個人戦績・コンクェスト・Conquest Points', 'pt', /^conquest points/, null, '', [], ''],
-  ['login', 'ログインキャンペーン', 'ログインポイント・Login Campaign', 'pt', /login campaign/, null, '', [], ''],
-  ['bonanza', 'モグボナンザ', 'ボナンザ・Mog Bonanza', 'pt', /^mog bonanza/, null, '', [], ''],
+  ['login', 'ログインキャンペーン', 'ログインポイント・Login Campaign', 'pt', /login campaign/, /login campaign|^\W*\d* ?login points/, '', [], ''],
+  ['bonanza', 'モグボナンザ', 'ボナンザ・Mog Bonanza', 'pt', /^mog bonanza/, /mog bonanza/, '', [], 'モグボナンザの賞品だった装備です。終わった回の賞品も入っています。レリック・ミシック・エンピリアン武器は、賞品に選べた段階です。'],
   ['event', '季節のイベント', 'イベント装備・シーズンイベント', 'pt', /^(special|seasonal) events?$|^event$|^festive moogle/, null, '', [], '季節のイベントなど、期間の決まった催しで手に入る（手に入った）装備です。'],
 ];
 // 見出しでは拾えない品（下の writeGear で足す）
@@ -72,6 +73,9 @@ const ALSO = {
   legion: LEGION_GEAR,
   maze: MAZE_GEAR,
   wanted: ['守りの指輪'],
+  dynamis: ['早乙女腰当', 'オネイロスグリップ'],
+  login: ['紅葉団扇'],
+  event: ['シェードモグロッド', 'シェードモグロッド+1', 'マンドラシャツ', '尚武鳳凰兜', '暑夏団扇', 'エイルキャップ', 'アークシールド', 'Ｓロードシャツ', '牽牛法被', 'ディナージャケット', 'ディナーホーズ', 'カムラナートの剣', 'カムラナートの盾', '奈落の仮面', 'ジュブリーリング'],
   eminence: ['グリーンイヤリング', 'アクアイヤリング', 'イエローイヤリング', 'ダックリング'],
 };
 // 入手方法ではない見出し（名前の由来・メモ・データ解析）は読まない
@@ -140,6 +144,8 @@ export function writeGear(ctx) {
   // ウォンテッド（src/wanted.json の装備と、強化した物）と花鳥風月（znm.html と同じ、NMの名前で引いた戦利品）も同じ抜けがあった（2026-12-31）
   for (const x of JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'wanted.json'), 'utf8'))) for (const i of [...x.gear || [], ...x.up || []]) if (equipById.has(i)) sets.get('wanted').add(i);
   if (ctx.mobsData) { const nk = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), z = new Set([...LINES.flatMap(l => l[3]), LAST].map(r => nk(r[2]))); for (const [id, l] of Object.entries(ctx.mobsData.drops || {})) if (equipById.has(+id) && l.some(v => z.has(nk(ctx.mobName(v[0]))))) sets.get('znm').add(+id); }
+  // エミネンスの目標の報酬でもらえる装備（品のページの「エミネンス・レコードの報酬でもらえる」と同じ元）。約40品が抜けていた（2026-12-31）
+  for (const i of roeRewardIds()) if (equipById.has(i)) sets.get('eminence').add(i);
   for (const [k, names] of Object.entries(ALSO)) for (const n of names) { const l = equip.filter(e => e.it.ja === n); if (!l.length) throw new Error('装備一覧に足す品が無い ' + n); for (const e of l) sets.get(k).add(e.id); }
 
   // AF・レリック・エンピリアン装束の強化：入手方法の文にコンテンツ名が無い物があり段階が欠けるので、IL119の段階でそろえて足す
