@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { statUrl } from './statpages.mjs';
 // 一覧ページ（部位・武器の種類ごと）の上に出す「まとめ」（2026-12-17・Addness a4923878）
 // 表だけのページでは「どれから見ればいいか」が分からないので、性能ごとの上位・スキルの段位・その武器のウェポンスキルを、手持ちのデータから作る。
@@ -71,14 +72,28 @@ export function jobTop({ baseOf, j, cats, stats, esc, BASE, qs, LOWER_BETTER }) 
   const rows = cats.filter(([c]) => c[3] === 'armor').map(([[key, ja], l]) => {
     const cells = use.map(k => {
       const r = pick(l, k);
-      if (!r.length) return '';
+      if (!r.length) return `<!--at|${j.id}|${key}|${k}|-->`; // 装備そのものには無いが、オーグメントなら付く部位（jobTopAug が入れる）
       const pct = k.endsWith('%') ? '%' : '';
-      return `<div class="jt"><a class="k" href="${BASE}search.html?${qs({ job: j.id, cat: key, stat: k })}">${esc(k.replace(/%$/, ''))}</a>${r.map(([e, v]) => `<span class="lt"><a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a> <b>${(v > 0 ? '+' : '') + v + pct}</b><small>${e.it.item_level ? 'IL' + e.it.item_level : 'Lv' + e.it.level}</small></span>`).join('')}</div>`;
+      return `<div class="jt"><a class="k" href="${BASE}search.html?${qs({ job: j.id, cat: key, stat: k })}">${esc(k.replace(/%$/, ''))}</a>${r.map(([e, v]) => `<span class="lt"><a href="${BASE}item/${e.id}.html">${esc(e.it.ja)}</a> <b>${(v > 0 ? '+' : '') + v + pct}</b><small>${e.it.item_level ? 'IL' + e.it.item_level : 'Lv' + e.it.level}</small></span>`).join('')}<!--at|${j.id}|${key}|${k}|${r[0][1]}--></div>`;
     }).join('');
-    return cells ? `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a></th><td>${cells}</td></tr>` : '';
+    return cells.replace(/<!--.*?-->/g, '') ? `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a></th><td>${cells}</td></tr>` : '';
   }).filter(Boolean);
   if (!rows.length) return '';
   return `<h2 id="jb-top">部位ごとの上位 <span class="cnt">${use.map(k => esc(k.replace(/%$/, ''))).join('・')}</span></h2>
-<p class="note">${esc(j.ja)}が装備できる防具を、部位ごとに、${use.map(k => esc(k.replace(/%$/, ''))).join('・')}の良い順で3つずつ出しています（被ダメージ・敵対心は下がる量の大きい順）。「+1」「+2」のような強化違いは、いちばん良い1つだけです。条件付きの性能・オーグメント・セット効果は入っていません。性能の名前を押すと、その部位の全部を並べて見られます。</p>
+<p class="note">${esc(j.ja)}が装備できる防具を、部位ごとに、${use.map(k => esc(k.replace(/%$/, ''))).join('・')}の良い順で3つずつ出しています（被ダメージ・敵対心は下がる量の大きい順）。「+1」「+2」のような強化違いは、いちばん良い1つだけです。「オーグメント込み」は、オーグメントの最大の値を足すと、その3つより良くなる装備です（いちばん良い1つ）。条件付きの性能・セット効果は入っていません。性能の名前を押すと、その部位の全部を並べて見られます。</p>
 <div class="tw"><table class="lttop">${rows.join('')}</table></div>`;
 }
+
+// 上の表に「オーグメント込み」の1つを足す（2026-12-31）。オーグメントの集計（augstat.mjs の best＝性能 → 品番 → 最大の値）はジョブのページより後に出来るので、書き出したページを直す
+export function jobTopAug({ best, files, equipById, catOf, esc, BASE, qs, LOWER_BETTER }) {
+  let n = 0;
+  for (const f of files) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<!--at\|(\d+)\|(\w+)\|([^|]*)\|([^|]*)-->/g, (_, jid, key, k, top) => {
+    const low = LOWER_BETTER.test(k), sg = low ? -1 : 1, bare = k.replace(/%$/, ''), m = best.get(/^敵対心$/.test(k) ? k + (low ? '-' : '+') : best.has(k) ? k : bare); if (!m) return '';
+    let b = null; for (const [id, v] of m) { const e = equipById.get(+id); if (!e || (catOf.get(e.id) || [])[0] !== key || !((e.it.jobs || 0) & (1 << +jid))) continue; const t = v + (e.st.main[k] || 0), c = [t * sg, e.it.item_level || 0, e.it.level, e.id]; if (!b || cmp(c, b.c) > 0) b = { e, t, c }; }
+    if (!b || b.c[0] <= (top === '' ? 0 : +top * sg)) return ''; n++;
+    const s = `<span class="lt"><a href="${BASE}item/${b.e.id}.html">${esc(b.e.it.ja)}</a> <b>${(b.t > 0 ? '+' : '') + b.t + (/%$/.test(k) ? '%' : '')}</b><small>オーグメント込み</small></span>`;
+    return top === '' ? `<div class="jt"><a class="k" href="${BASE}search.html?${qs({ job: jid, cat: key, stat: k })}">${esc(bare)}</a>${s}</div>` : s;
+  }));
+  return n;
+}
+const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
