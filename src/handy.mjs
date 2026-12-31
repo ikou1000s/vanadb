@@ -143,14 +143,15 @@ ${duo(["NM", "エリア", "Lv", "PH（倒して待つ敵）", "抽選", "出た�
 
   // ── エミネンス・レコードで倒すNM（Subjugation）：エリア・報酬
   if (Array.isArray(M.roe) && M.roe.length) {
-    const mk = uc => M.roe.filter(r => !!r[6] === uc && (r[2] || []).some(z => zja(z))).map(([no, name, zs, sp, xp, it]) => [`<b>${esc(mn(name))}</b>`, zs.filter(z => zja(z)).map(zlink).join('・'), sp ? String(sp) : '—', xp ? String(xp) : '—', (it || []).map(ilink).filter(Boolean).join('・') || '—']);
+    const UNM = JSON.parse(fs.readFileSync(new URL('./unitynm.json', import.meta.url), 'utf8')); // NM→どのユニティの目標か（用語辞典32202。2027-01-01）
+    const mk = uc => M.roe.filter(r => !!r[6] === uc && (r[2] || []).some(z => zja(z))).map(([no, name, zs, sp, xp, it]) => [`<b>${esc(mn(name))}</b>`, zs.filter(z => zja(z)).map(zlink).join('・'), sp ? String(sp) : '—', xp ? String(xp) : '—', uc ? UNM[name] || '—' : (it || []).map(ilink).filter(Boolean).join('・') || '—']);
     const a = mk(false), b = mk(true);
     if (a.length + b.length) {
       const h = ['NM', 'エリア', 'スパーク', '経験値', '品'];
       const body = `<p class="lead">エミネンス・レコードに「倒す」記録（Subjugation）があるNMを、エリアと報酬つきで並べた早見表です。</p>
 <p class="note">名前はゲームの中と同じ英語の表記です。報酬は最初に達成した時の物です。値は有志が公開しているデータの物で、今のゲームと違う所があり得ます。</p>
 ${jump([["roe-a", "エミネンス・レコード", a.length], ["roe-b", "ユニティ", b.length]].filter(x => x[2]))}
-${a.length ? `<h2 id="roe-a">エミネンス・レコードの記録 <span class="cnt">${a.length}体</span></h2>${duo(h, a)}` : ""}${b.length ? `<h2 id="roe-b">ユニティの記録 <span class="cnt">${b.length}体</span></h2>${duo(h, b)}` : ""}
+${a.length ? `<h2 id="roe-a">エミネンス・レコードの記録 <span class="cnt">${a.length}体</span></h2>${duo(h, a)}` : ""}${b.length ? `<h2 id="roe-b">ユニティの記録 <span class="cnt">${b.length}体</span></h2><p class="note">入っているユニティによって、出る目標が違います。1つのユニティに4体ずつで、目標は毎週月曜の0時に入れ替わります。同じ週のうちは、日付が変わるとまた受けられます。達成すると、スパークと経験値のほかに、ユニティポイントが1,000もらえます。どのユニティの目標かとユニティポイントは「FF11用語辞典」の記事が元です。入り方と変え方は<a href="${BASE}wanted.html#join">ウォンテッドNMの一覧</a>にあります。</p>${duo([...h.slice(0, 4), "出るユニティ"], b)}` : ""}
 <p class="note">元データ：有志が公開しているデータ（GPL-3.0）。</p>`;
       urls.push(page('roe-nm.html', `エミネンス・レコードで倒すNMの早見表（${a.length + b.length}体）`, `FF11のエミネンス・レコード（ユニティを含む）に討伐の記録があるNM${a.length + b.length}体を、エリア・スパーク・経験値つきでまとめた早見表。`, 'エミネンス・レコードで倒すNMの早見表', body));
       out.roe = a.length + b.length;

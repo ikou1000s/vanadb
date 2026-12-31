@@ -354,6 +354,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 ## エミネンス・レコードの目標の一覧（roe-list.html・roe-once.html・2026-12-25〜）
 
 - src/roelist.mjs・src/roelist.json（`node tools/roe/list.mjs <作業フォルダ>`。必要なファイルは道具の先頭に書いた）。用語辞典と公開データを1件ずつ照らし、違いを画面に出す。目標が増えたら取り直す。品のページの「エミネンス・レコードの報酬でもらえる」もここから出る。
+- src/unitynm.json＝ユニティの討伐目標のNM44体が、どのユニティの目標か（用語辞典32202から。作り方は家PC _work/vanadb-tenken15-20270101/uc.mjs）。roe-nm.html の「出るユニティ」に使う。元データに新しい体が増えると「—」になる。
 
 ## モグガーデン（moggarden.html・mogmonster.html・2026-12-25〜）
 
