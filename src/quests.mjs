@@ -47,7 +47,9 @@ export function writeQuests(ctx) {
   const REQ_FIX = { 'ゴブリンのかばん5': 3, 'ヨバクリのかばん1': 3, 'ヨバクリのかばん2': 3, 'ヨバクリのかばん3': 3, 'ヨバクリのかばん4': 4, 'ゴウツバクリのかばん': 4,
     '天晶堂入会': 3, 'やさしいカカシ': 4, 'アンチーク・コレクター': 3, 'タルットカード収集': 3, 'マイ占い玉を作ろう！': 3, '署名を集めろ': 4,
     '見習い登用試験2': 2, '総長講話会': 1, '北の地の秘法': 5, '魔法屋のチラシ': 1, '幸せのさじ加減': 4, '11人目の真実': 2, '決別': 3,
-    '星降る丘': 1, 'スターオニオンズ危機一髪': 4, 'ヤクソク': 7, '天からの贈り物': 2, '死神のまなざし': 3, '港の落とし物': 1, '腹が減ったはただの建前': 2 };
+    '星降る丘': 1, 'スターオニオンズ危機一髪': 4, 'ヤクソク': 7, '天からの贈り物': 2, '死神のまなざし': 3, '港の落とし物': 1, '腹が減ったはただの建前': 2,
+    '夜に隠れて': 3, 'じじいへの差し入れ': 3, '火の試練・改': 2, '水の試練・改': 2, '風の試練・改': 2 }; // 2026-12-31（用語辞典 5201・29078・6092・5418・11429）
+  const FIX_QAREA = { '火の試練・改': 'Kazham', '水の試練・改': 'Norg', '風の試練・改': 'Rabao' };
   const FIX_AREA = { sandoria: "San d'Oria", bastok: 'Bastok', windurst: 'Windurst', jeuno: 'Jeuno', adoulin: 'Adoulin' };
   // 受ける場所の誤り（用語辞典 10167・1000 は商業区。2026-12-20）
   for (const a of Q.quests) for (const q of a.list) if (q.ja === '力と覚悟') { q.zone = 'Bastok Markets'; q.loc = 'Bastok Markets (F-9)'; }
@@ -55,7 +57,7 @@ export function writeQuests(ctx) {
   for (const a of Q.quests) for (const q of a.list) if (q.ja === '新魔法フェイス（バストゥーク）') q.loc = 'Port Bastok (K-7)';
   const fixLeft = new Set(Object.keys(REQ_FIX));
   for (const a of Q.quests) for (const q of a.list) { const r = REQ_FIX[q.ja]; if (!r || a.key === 'abyssea') continue; fixLeft.delete(q.ja);
-    q.req = /Fame\s*:?\s*[\d?]/.test(q.req || '') ? q.req.replace(/Fame\s*:?\s*[\d?]/, `Fame ${r}`) : [q.req, `${FIX_AREA[a.key] || ''} Fame ${r}`.trim()].filter(Boolean).join(', '); }
+    q.req = /Fame\s*:?\s*[\d?]/.test(q.req || '') ? q.req.replace(/Fame\s*:?\s*[\d?]/, `Fame ${r}`) : [q.req, `${FIX_QAREA[q.ja] || FIX_AREA[a.key] || ''} Fame ${r}`.trim()].filter(Boolean).join(', '); }
   if (fixLeft.size) console.log('名声の条件の直し：見つからないクエスト', [...fixLeft].join('、'));
   const urls = [];
   const write = (rel, html) => { const f = path.join(SITE, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); urls.push(`${ORIGIN}/${rel}`); };
