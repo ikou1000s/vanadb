@@ -188,7 +188,8 @@ console.log('技を使う系統を足した', mergeSkills(lsb, mobsData));
 // LSB に無いNM（アドゥリン以後→12/10 全エリアに広げた）：LSB に無い物を FFXIclopedia（CC BY-SA 3.0・src/wiki_nms.json）から足す（src/wikiNms.mjs・12/10）
 // 抽選で出るNMの、出た後の待ち（秒）。用語辞典と BG-Wiki の両方が元データと違った物だけ（12/26・236体を照らした）。地図のページと抽選NMの一覧の両方に効く
 // 2013年11月に短くなった抽選の間隔（2026-12-31。FFXIclopedia・BG Wiki・用語辞典のうち2つ以上が、元データの1時間・1.5時間と違う物）。0＝短くなったのは確かだが、長さが資料で分かれるので出さない
-for (const [k, cd] of Object.entries({'147|ZoKhu Blackcloud':1200,'147|GeDha Evileye':1200,'198|Trembler Tabitha':900,'118|Buburimboo':900,'117|Herbage Hunter':1200,'143|BeHya Hundredwall':0,'192|Slendlix Spindlethumb':0,'110|Eldritch Edge':0,'114|Donnergugi':5400,'194|Desmodont':900,'200|Hovering Hotpot':600,'212|Baobhan Sith':5400,'89|Kotan-kor Kamuy':5400})) if (mobsData.nmInfo && mobsData.nmInfo[k]) mobsData.nmInfo[k].cd = cd;
+// 2回目（2026-12-31）：間隔が60分以上の214体を見直した分。先頭の15体（Moo Ouzi〜Serpopard Ishtar）。根拠が弱い Juu Duzu・Golden Bat・Black Triple Stars・Triarius X-XV は元のまま
+for (const [k, cd] of Object.entries({'151|Moo Ouzi the Swiftblade':1200,'120|Bashe':900,'191|Teporingo':600,'118|Helldiver':900,'105|Tottering Toby':900,'111|Gargantua':1200,'102|Tumbling Truffle':900,'110|Drooling Daisy':1200,'147|DaDha Hundredmask':3600,'121|Keeper of Halidom':3600,'125|Picolaton':5400,'145|Hoo Mjuu the Torrent':0,'194|Ah Puch':0,'120|Deadly Dodo':0,'117|Serpopard Ishtar':0,'147|ZoKhu Blackcloud':1200,'147|GeDha Evileye':1200,'198|Trembler Tabitha':900,'118|Buburimboo':900,'117|Herbage Hunter':1200,'143|BeHya Hundredwall':0,'192|Slendlix Spindlethumb':0,'110|Eldritch Edge':0,'114|Donnergugi':5400,'194|Desmodont':900,'200|Hovering Hotpot':600,'212|Baobhan Sith':5400,'89|Kotan-kor Kamuy':5400})) if (mobsData.nmInfo && mobsData.nmInfo[k]) mobsData.nmInfo[k].cd = cd;
 const wikiNmAdded = addWikiNms(mobsData, { ROOT, items, zones: zonesW, mobName });
 console.log('ウィキから足したNM', wikiNmAdded);
 // ドロップの並びを固定する（12/1）：mobs.json の並びは取り込みの度に入れ替わり、毎日の作り直しで約320ページが「変わった」扱い（lastmod が進む）になっていた。
