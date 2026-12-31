@@ -59,6 +59,15 @@ const REWARD_FIX = new Map([
   ["outlands|Chasing Dreams","Venerer Ring, 4,000 gil"],
   ["outlands|The Search for Goldmane","Deluxe Carbine, 3,000 gil"],
   ["outlands|The Kuftal Tour","8,000 gil"],
+  // 2026-12-31：全件を FFXIclopedia と BG-Wiki の2つと照らし、2つがそろっていて、こちらだけ足りない・違う物
+  ["sandoria|Exit the Gambler","Map of King Ranperre's Tomb, 2,000 EXP"],
+  ["bastok|A Foreman's Best Friend","Map of the Gusgen Mines, 2,000 EXP"],
+  ["windurst|One Good Deed?","Map of the Attohwa Chasm (key item), 3,200 gil, 2,000 EXP"],
+  ["sandoria|The Rivalry/The Competition","Lu Shang's Fishing Rod, Testimonial (key item)"],
+  ["whitegate|Embers of His Past","500 Imperial Standing, Imperial Gold Piece, Trust: Gadalar"],
+  ["whitegate|A Taste of Honey","Irmik Helvasi, Irmik Helvasi recipe"],
+  ["whitegate|Promotion: Chief Sergeant","Chief Sergeant Wildcat badge, Imperial Mythril Piece, Imperial Gold Piece"],
+  ["whitegate|What Friends Are For","Map of Aydeewa Subterrane, 2,000 XP, 2,000 gil, Imperial Bronze Piece (if chosen)"],
   ["outlands|Don't Forget the Antidote","Dotanuki (first time), 1,800 gil (repeats)"],
 ]);
 // 依頼する人の直し（2026-12-26）：用語辞典の手順と FFXIclopedia が一致し、元データだけが違う物
@@ -78,7 +87,18 @@ const REQ_ADD = {
   "outlands|Stop Your Whining": "Level 10",
   "outlands|The Missing Piece": "Level 10",
   "other|Picture Perfect": "Fellow Lv50",
+  // 2026-12-31：FFXIclopedia と BG-Wiki の両方にあり、元データに無い物
+  "bastok|Guest of Hauteur": "Level 31",
+  "outlands|Secret of the Damp Scroll": "Level 10",
+  "outlands|It's Not Your Vault": "Level 5",
+  "outlands|The Sacred Katana": "Lv.40+ SAM",
+  "outlands|Yomi Okuri": "Lv.50+ SAM",
+  "outlands|A Thief in Norg!?": "Lv.50+ SAM",
 };
+// 条件の書き直し（2026-12-31）：元データの「Lv.25+」は、Lv25以上でなくレベル制限25（FFXIclopedia と BG-Wiki が一致）。ほかの2国の「退魔の報酬」と同じ形にする
+const REQ_SET = { "windurst|Eco-Warrior (Windurst)": "Windurst Fame 1, Level Cap: 25, Eco-Warrior",
+  // 名声の値：2つの資料が同じ値で、元データだけ違うか空の物（用語辞典と食い違う A Timely Visit は入れない）
+  "windurst|Reap What You Sow": "Fame 1", "windurst|Hat in Hand": "Rise of Zilart required, Windurst Fame 1", "other|The Sand Charm": "Fame 4 (Windurst)", "other|Fisherman's Heart": "Fame 2 (Windurst)", "outlands|The Firebloom Tree": "Fame 6 (Kazham)" };
 // 前提の直し（2026-12-26）：全クエストの前提を FFXIclopedia と照らし、足りないか違う物のうち、用語辞典の記事も同じだった物
 const PRE_FIX = {
   "sandoria|Chasing Quotas": "A Craftsman's Work", // 元データは竜騎士になるクエスト（The Holy Crest）
@@ -94,10 +114,15 @@ const PRE_FIX = {
 const REP_FIX = new Set(["windurst|Teacher's Pet", "windurst|A Feather in One's Cap", 'other|Test My Mettle', 'other|Uninvited Guests', 'other|Waking the Beast', 'other|A Generous General?', 'outlands|The Firebloom Tree', 'crystal|Seeing Spots']);
 // アーティファクト（AF）のクエスト（2026-12-26）：くり返せるのは、6部位そろえた後に、ジュノ下層（H-9）の Vingijard に10,000ギルを払って取り直す形だけ（FFXIclopedia と BG-Wiki が一致）。元データは48件＋吟遊詩人などのジュノの6件のうち、10件と、ボルグヘルツの失われた魔手（手のクエスト）4件だけ「くり返し可」が抜けていた
 const AF_REP = new Set(["jeuno|Scattered Into Shadow", "jeuno|A New Dawn", "jeuno|Painful Memory", "jeuno|The Requiem", "jeuno|The Road to Divadom", "jeuno|Comeback Queen", "sandoria|The Crimson Trial", "sandoria|Messenger from Beyond", "sandoria|Sharpening the Sword", "sandoria|A Boy's Dream", "sandoria|A Craftsman's Work", "sandoria|Chasing Quotas", "sandoria|Enveloped in Darkness", "sandoria|Peace for the Spirit", "sandoria|Prelude of Black and White", "sandoria|Pieuje's Decision", "sandoria|Under Oath", "sandoria|Knight Stalker", "bastok|Ghosts of the Past", "bastok|The Doorman", "bastok|The Talekeeper's Truth", "bastok|The Talekeeper's Gift", "bastok|The First Meeting", "bastok|True Strength", "bastok|Dark Legacy", "bastok|Dark Puppet", "bastok|Blade of Evil", "windurst|The Three Magi", "windurst|Recollections", "windurst|The Root of the Problem", "windurst|Class Reunion", "windurst|Carbuncle Debacle", "windurst|Sin Hunting", "windurst|Fire and Brimstone", "windurst|Unbridled Passion", "windurst|The Tenshodo Showdown", "windurst|As Thick as Thieves", "windurst|Hitting the Marquisate", "jeuno|Wings of Gold", "jeuno|The Circle of Time", "outlands|The Sacred Katana", "outlands|Yomi Okuri", "outlands|A Thief in Norg!?", "outlands|20 in Pirate Years", "outlands|I'll Take the Big Box", "outlands|True Will", "whitegate|Beginnings", "whitegate|Omens", "whitegate|Transformations", "whitegate|Equipped for All Occasions", "whitegate|The Wayward Automaton", "whitegate|Operation Teatime", "whitegate|Puppetmaster Blues", "crystal|On Sabbatical"]);
+// くり返しの直し・その2（2026-12-31）：FFXIclopedia と BG-Wiki の両方が「くり返せる」（1日1回・コンクェストの集計ごとに1回などを含む）で、印が無かった物。「釣り人の心」は用語辞典が逆なので入れない。外のウィキから足した分は1回目の呼び出しに無いので、件数は見ない
+const REP_FIX2 = new Set(['bastok|Chips', 'windurst|A Crisis in the Making', 'windurst|A Chocobo Riding Game (Windurst)', 'other|Secrets of Ovens Lost', 'other|Mithran Delicacies', 'whitegate|Finding Faults', 'whitegate|The Art of War', 'crystal|The Dawn Also Rises', 'abyssea|A Mightier Martello (Tahrongi)', 'abyssea|Help Not Wanted', 'abyssea|Sisters in Crime', 'abyssea|Weapons, Not Worries', 'adoulin|Cafe...teria', 'adoulin|Granddaddy Dearest']);
+const REP_OFF = new Set([]); // 逆に、1回だけの物（An Explorer's Footsteps は、用語辞典がくり返しの受け方を書いているので入れない）
 export function fixQuests(Q) {
+  for (const a of Q.quests || []) for (const x of a.list || []) { if (REP_FIX2.has(a.key + '|' + x.en)) x.rep = true; if (REP_OFF.has(a.key + '|' + x.en)) x.rep = false; }
   for (const a of Q.quests || []) for (const x of a.list || []) if (AF_REP.has(a.key + '|' + x.en) || /^Borghertz's .+ Hands$/.test(x.en)) { x.rep = true; x.af = true; }
   { let n = 0; for (const a of Q.quests || []) for (const x of a.list || []) if (REP_FIX.has(a.key + '|' + x.en)) { x.rep = true; n++; } if (n && n !== REP_FIX.size) console.log('くり返しの直し：見つからないクエスト', n, '/', REP_FIX.size); }
   for (const a of Q.quests || []) for (const x of a.list || []) { const p = PRE_FIX[a.key + '|' + x.en]; if (p) x.prereq = p; }
+  for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_SET[a.key + '|' + x.en]; if (r) x.req = r; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_ADD[a.key + '|' + x.en]; if (r && !String(x.req || '').includes(r)) x.req = [x.req, r].filter(Boolean).join(', '); }
   for (const a of Q.quests || []) for (const x of a.list || []) for (const k in x) if (typeof x[k] === 'string') x[k] = x[k].replaceAll("Healer's Briault", "Healer's Bliaut"); // 元のつづり違い（ヒーラーブリオー）
   for (const a of Q.quests || []) for (const x of a.list || []) { const n = NPC_FIX[a.key + '|' + x.en]; if (n) x.npc = n; }

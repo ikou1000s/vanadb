@@ -9,7 +9,7 @@ export const WHOLE = [
   ["CoP quest","プロマシアの呪縛"],
   ['Complete three of the following quests:, To Paste', '次のうち3つをクリア：{To Paste a Peiste}・{A Goldstruck Gigas}・{Megadrile Menace}・{A Fluttery Fiend}・{The Beast of Bastore}・{A Delectable Demon}・{A Man-eating Mite}・{An Ulcerous Uragnite}・{A Beaked Blusterer}'],
   ['Balamor, the Deathborne Xol cleared', 'アドゥリンミッション{Balamor, the Deathborne Xol}をクリア'], ['Abyssea Fame 2', 'アビセア-ミザレオ 名声 2'], ['Abyssea Fame 3', 'アビセア-ブンカール 名声 3'], // 名声はエリアごと。依頼人のいるエリア（Soil and Green＝ミザレオ、Scattered Shells＝ブンカール）
-  ["Level Cap: 25, San d'Oria Fame 1, Eco-Warrior", ECO('サンドリア')], ['Bastok Fame 1, Level Cap: 25, Eco-Warrior', ECO('バストゥーク')],
+  ["Level Cap: 25, San d'Oria Fame 1, Eco-Warrior", ECO('サンドリア')], ['Bastok Fame 1, Level Cap: 25, Eco-Warrior', ECO('バストゥーク')], ['Windurst Fame 1, Level Cap: 25, Eco-Warrior', ECO('ウィンダス')],
   ["Paladin 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'], ["Paladin Level 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'],
   ["Red Mage Level 50+, San d'Oria Rank 2, or Bastok/Windurst Mission", '赤魔道士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならミッション2-3）'], ["Red Mage Level 50+, San d'Oria Rank: 2", '赤魔道士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'],
   ["Dragoon 50+, San d'Oria Rank", '竜騎士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3かミッション2-3）'], ["White Mage Lv.50 , Access to Chateau", '白魔道士Lv50以上・ドラギーユ城に入れること（サンドリア所属はミッション1-3、バストゥークとウィンダス所属はミッション2-3）'],
@@ -275,6 +275,7 @@ export const PART = {
   "healer's briault": "{Healer's Bliaut}",
   "drain (spell)": "{Drain}",
   "mog house exit to any au zone": "モグハウスから、アトルガンの好きなエリアに出られる",
+  "imperial bronze piece (if chosen)": "{Imperial Bronze Piece}（途中の選び方による）",
   "irmik helvasi recipe": "{Irmik Helvasi}の作り方",
   "against all odds - leleroon's sidequests": "Leleroon のクエスト（コルセアのアーティファクト）",
   "job-based medicine item": "ジョブに合わせた薬",
@@ -310,6 +311,7 @@ export const PART = {
 
 // 前提・持っていく物・次・報酬・称号の欄を、欄ごと書き直した訳（始まりで比べる・2026-12-26）
 export const CELLS = [
+  ["Chief Sergeant Wildcat badge, Imperial Mythril","{CS Wildcat badge}・{Imperial Mythril Piece}・{Imperial Gold Piece}（武器の手入れを5回した時）"],
   ["Scowling Stone, Smiling Stone, Somber Stone, Spirited Stone, Kindred's Seal x4","{Scowling Stone}を4種類・{Kindred's Seal}×4"],
   ["10,000 gil once, Memoirs each time","10,000ギル（初回だけ）・{Miratete's Mem.}（毎回）"],
   ["Scroll of Treasure, 3,000 gil","{Scroll of Treasure}（東ロンフォール H-6 の Signpost を調べると3,000ギル）"],
