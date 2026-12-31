@@ -147,7 +147,7 @@ export function writeMore(ctx) {
       write(`items/${key}${p ? '-' + (p + 1) : ''}.html`, head(`${ja}の一覧（${list.length.toLocaleString()}件${pages > 1 ? `・${p + 1}/${pages}` : ''}）｜${SITE_SHORT}`,
         `FF11の${ja}${list.length.toLocaleString()}件の一覧。名前・説明（ゲーム内の表記）・スタック数と、合成で作れるか・素材として使えるか。` + (pages > 1 ? `${p + 1}/${pages}ページ：${iname(part[0])}〜${iname(part[part.length - 1])}。` : ''), `${ORIGIN}/items/${key}${p ? '-' + (p + 1) : ''}.html`)
         + `<main class="wide">${crumb('アイテム', esc(ja))}<h1>${esc(ja)} <span class="cnt">${list.length.toLocaleString()}件</span></h1>
-${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モグハンスの効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モグハンスで探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
+${catNavItems(key)}${p ? '' : listLead(key, BASE)}${key === 'other' ? otherNav(list, grp, pages) : ''}${key === 'automaton' && pup.by.size ? `<p class="lead">アタッチメントを属性（火〜闇）と容量で並べた一覧は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。</p>` : ''}${key === 'furnishing' && furn.by.size ? `<p class="lead">属性（火〜闇）・属性値・ストレージ・モーグリの応援の効果で並べた一覧は <a href="${BASE}items/furnishing-mog.html">調度品を属性・ストレージ・モーグリの応援で探す</a>。</p>` : ''}${pager(pages, p, `items/${key}`)}
 <div class="tbl items" data-ck="it">${itemHead}${key === 'other' ? part.map((id, i) => (i === 0 || grp.get(part[i - 1]) !== grp.get(id) ? otherBand(grp.get(id), list, grp, i === 0 && p > 0 && grp.get(list[p * PAGE - 1]) === grp.get(id)) : '') + itemRow(id)).join('') : part.map(itemRow).join('')}</div>${pager(pages, p, `items/${key}`)}${key === 'crystal' ? crystalGet(BASE) : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
     }
   }
@@ -256,7 +256,7 @@ ${foodById.has(id) ? `<h2>食事の効果</h2>${FDUR[id] ? `<p>効果時間：<b
 ${sp ? `<h2>この巻物で覚える魔法</h2><p><a class="bd cat" href="${BASE}spell/${sp.id}.html">${esc(sp.ja)}</a></p>${SCI(sp)}` : ''}
 ${gardenBySeed.has(id) ? `<h2>栽培すると取れる物（${gardenBySeed.get(id).length}通り）</h2><p class="note">植木鉢に植えて、育つ途中で与えたクリスタルの組み合わせごとに取れる物です${gardenBySeed.get(id)[0].tree ? '（この種類は2回与えます：1回目→2回目）' : '（1回与えます）'}。「なし」は与えない時。出やすさと数は載せていません。</p><ul class="acq">${gardenBySeed.get(id).map(g => `<li><b>${esc(gardenFeed(g))}</b> ${g.items.map(ilink).join('・')}</li>`).join('')}</ul>` : ''}
 ${despoilHtml(id)}
-${furn.html(id).replace('効き目の大きさは載せていません。</p>', `効き目の大きさは載せていません。同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">属性・ストレージ・モグハンスで探す</a>。</p>`)}
+${furn.html(id).replace('2階の物は数えません。</p>', `2階の物は数えません。くわしい決まりと、同じ属性の調度品は <a href="${BASE}items/furnishing-mog.html">調度品とモーグリの応援</a>。</p>`)}
 ${pupPairHtml(id)}${pup.html(id, `ほかの部品は <a href="${BASE}items/automaton-element.html">オートマトンの部品を属性で探す</a>。`)}${pfx.html(id)}${autoSk.attHtml(id)}
 ${autoSk.frameHtml(id, `ほかのフレームの技は <a href="${BASE}items/automaton-element.html#ws">フレームごとのオートマトンの技</a>。`)}${autoSk.headHtml(id, `ほかのヘッドの魔法は <a href="${BASE}items/automaton-element.html#sp">ヘッドごとのオートマトンの魔法</a>。`)}
 ${mfx.html(id)}${isCell(id) ? CELL_LINK(BASE) : ''}${raiseHtml(it.ja, BASE, id)}${nmUseHtml(id)}${(acqHtml(id) || HAND[id] || obt().html(id, false)) ? `<h2>入手方法</h2>${HAND[id] ? `<ul class="acq">${HAND[id].map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${acqHtml(id)}${obt().html(id, !!acqHtml(id))}` : ''}
@@ -619,25 +619,29 @@ ${rest.length ? `<h2 id="ab-other">そのほか <span class="cnt">${rest.length}
     byJob.set(j.id, { ab: jobAbHtml.get(j.id) || { n: 0, html: '' }, sp: { n: sp.length, html: spHtml }, ws: { n: wsN, html: wsHtml }, tr: { n: tr.length, html: trHtml } });
   }
 
-  // ── 調度品を属性・モグハンスで探す（data/furnishing.json）
+  // ── 調度品を属性・モーグリの応援で探す（data/furnishing.json）
   const MOG_EL = ['', '火', '氷', '風', '土', '雷', '水', '光', '闇'];
   const furnList = [...furn.by].filter(([id, v]) => items.has(id) && MOG_EL[v.el]).map(([id, v]) => ({ id, ...v, eff: mogJa(v.mog) }));
   if (furnList.length) {
     const fRow = f => `<div class="r" data-id="${f.id}"><div class="c-n"><a href="${BASE}item/${f.id}.html">${esc(iname(f.id))}</a><small>${esc((items.get(f.id) || {}).en || '')}</small>${acqShort ? acqShort(f.id, madeBy.has(f.id)) : ''}</div><div class="c-st">${f.aura}</div>`
-      + `<div class="c-fx">${f.storage ? `<b class="tag">ストレージ+${f.storage}</b> ` : ''}${f.eff ? esc(f.eff) : '<span class="nl">（モグハンスの元にならない）</span>'}　<small>${f.x}×${f.y}マス</small></div></div>`;
+      + `<div class="c-fx">${f.storage ? `<b class="tag">ストレージ+${f.storage}</b> ` : ''}${f.eff ? esc(f.eff) : '<span class="nl">（応援の効果なし）</span>'}　<small>${f.x}×${f.y}マス</small></div></div>`;
     const byEl = MOG_EL.map((ja, el) => [ja, furnList.filter(f => f.el === el).sort((a, b) => b.aura - a.aura || b.storage - a.storage || iname(a.id).localeCompare(iname(b.id), 'ja'))]).filter(([ja, l]) => ja && l.length);
     const byStorage = furnList.filter(f => f.storage >= 5).sort((a, b) => b.storage - a.storage || iname(a.id).localeCompare(iname(b.id), 'ja'));
     const effs = new Map(); for (const f of furnList) if (f.eff) { if (!effs.has(f.eff)) effs.set(f.eff, []); effs.get(f.eff).push(f); }
-    const fHead = '<div class="r h"><div class="c-n">名前</div><div class="c-st">属性値</div><div class="c-fx">ストレージ・モグハンスの元になった時の効果・大きさ</div></div>';
-    write('items/furnishing-mog.html', head(`調度品を属性・ストレージ・モグハンスで探す（${furnList.length}品）｜${SITE_SHORT}`,
-      `FF11の調度品${furnList.length}品を、属性（火〜闇）ごとに属性値の大きい順で。ストレージが増える調度品の順位と、モグハンスの効果ごとの調度品も。`, `${ORIGIN}/items/furnishing-mog.html`)
-      + `<main class="wide">${crumb(`<a href="${BASE}items/furnishing.html">調度品</a>`, '属性・ストレージ・モグハンスで探す')}<h1>調度品を属性・ストレージ・モグハンスで探す <span class="cnt">${furnList.length}品</span></h1>
-<p class="lead">モグハウスに置いた調度品の属性ごとの属性値の合計で、その時に効くモグハンスが決まります。属性ごとに属性値の大きい順、その下にストレージが増える調度品と、モグハンスの効果ごとの調度品を並べています（効き目の大きさは載せていません）。</p>
+    const fHead = '<div class="r h"><div class="c-n">名前</div><div class="c-st">属性値</div><div class="c-fx">ストレージ・応援に選ばれた時の効果・大きさ</div></div>';
+    write('items/furnishing-mog.html', head(`調度品を属性・ストレージ・モーグリの応援で探す（${furnList.length}品）｜${SITE_SHORT}`,
+      `FF11の調度品${furnList.length}品を、属性（火〜闇）ごとに属性値の大きい順で。ストレージが増える調度品の順位と、モーグリの応援の効果ごとの調度品も。`, `${ORIGIN}/items/furnishing-mog.html`)
+      + `<main class="wide">${crumb(`<a href="${BASE}items/furnishing.html">調度品</a>`, '属性・ストレージ・モーグリの応援で探す')}<h1>調度品を属性・ストレージ・モーグリの応援で探す <span class="cnt">${furnList.length}品</span></h1>
+<p class="lead">モグハウスに置いた調度品の属性ごとの属性値の合計で、その時に効くモーグリの応援が決まります。属性ごとに属性値の大きい順、その下にストレージが増える調度品と、モーグリの応援の効果ごとの調度品を並べています。数字の無い効果は、強さを確かめられていません。</p>
+<p><a href="#rule">応援の決まり方</a></p>
 <nav class="bands">${byEl.map(([ja, l]) => `<a href="#el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}<span>${l.length}</span></a>`).join('')}<a href="#storage" data-band="ストレージ">ストレージ<span>${byStorage.length}</span></a><a href="#mog" data-band="効果">効果ごと<span>${effs.size}</span></a></nav>
 <div class="tbl items" data-ck="furn">${fHead}${byEl.map(([ja, l]) => `<div class="band" id="el-${encodeURIComponent(ja)}" data-band="${esc(ja)}">${esc(ja)}の属性 <span>${l.length}件</span></div>` + l.map(fRow).join('')).join('')}</div>
 <h2 id="storage">ストレージが大きく増える調度品（+5以上・${byStorage.length}品）</h2><p class="note">ほとんどの調度品は置くとストレージが+1〜4増えます。ここでは+5以上の物を、増える数の大きい順に並べています。</p>
 <div class="tbl items">${fHead}${byStorage.map(fRow).join('')}</div>
-<h2 id="mog">モグハンスの効果ごと（${effs.size}種）</h2>
+<h2 id="rule" data-a="モーグリの応援・モーグリのすごい応援・モグハンス・発動中の応援効果">モーグリの応援の決まり方</h2>
+<ul class="acq"><li>モグハウスの1階に置いた調度品の属性値を、属性ごとに足します。合計が一番大きい属性の中で、属性値が一番大きい調度品の効果が「モーグリの応援」になります。2階の物は数えません。</li><li>例：火の合計が8、土の合計が14なら、土が選ばれます。土の中に属性値4の物と6の物があれば、6の物の効果になります。</li><li>一番大きい属性が2つ以上並ぶと、応援は付きません。</li><li>効くのは1つだけです。今の応援は、だいじなものの「発動中の応援効果」で見られます。</li><li>「モーグリのすごい応援」：サインボードと、同じ職人の決まった調度品を一緒に置くと、スキル+1に加えて、合成に失敗しても素材を失いにくくなります（釣りは、釣り上げやすくなります）。組み合わせ：木工はドローイングデスク、鍛冶はマイスターアンビル、彫金は愚者の黄金、裁縫は錦のタピストリー、革細工は黄金の羊の毛皮、骨細工はドロガロガの牙、錬金術はエメラルド写本、調理はコルドンブルー包丁、釣りはポイント地図・海神の櫛・魚網セットのどれか1つ。</li></ul>
+<p class="note">決まり方と数字は「<a href="https://wiki.ffo.jp/html/5555.html" target="_blank" rel="noopener">FF11用語辞典</a>」の記事を参考にしています。</p>
+<h2 id="mog">モーグリの応援の効果ごと（${effs.size}種）</h2>
 <ul class="acq">${[...effs].sort((a, b) => b[1].length - a[1].length).map(([e, l]) => `<li><b>${esc(e)}</b>（${l.length}品）：${l.sort((a, b) => b.aura - a.aura).slice(0, 12).map(f => `<a href="${BASE}item/${f.id}.html">${esc(iname(f.id))}</a>`).join('、')}${l.length > 12 ? ` ほか${l.length - 12}品` : ''}</li>`).join('')}</ul>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
