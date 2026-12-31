@@ -48,7 +48,7 @@ ${EL.map((e, i) => per[i].length ? `<h2 id="w${i}">${e}の天候（${WEATHER_JA[
   // ── 採集：種類ごとに、エリアと取れる物
   {
     const T = ['LOGGING', 'MINING', 'HARVESTING', 'EXCAVATION', 'CLAMMING'];
-    const HA = { LOGGING: '伐採の場所・伐採ポイント・原木を取る場所・まさかりを使う場所', MINING: '採掘の場所・採掘ポイント・鉱石を取る場所・つるはしを使う場所', HARVESTING: '収穫の場所・収穫ポイント・草刈り・草刈りの場所・草刈り鎌', EXCAVATION: '発掘の場所・発掘ポイント', CLAMMING: '潮干狩りの場所・潮干狩りのやり方' }; // 呼び名（2026-12-30）
+    const HA = { LOGGING: '伐採の場所・伐採ポイント・原木を取る場所・まさかりを使う場所', MINING: '採掘の場所・鉱石・採掘ポイント・鉱石を取る場所・つるはしを使う場所', HARVESTING: '収穫の場所・収穫ポイント・草刈り・草刈りの場所・草刈り鎌', EXCAVATION: '発掘の場所・発掘ポイント', CLAMMING: '潮干狩りの場所・潮干狩りのやり方' }; // 呼び名（2026-12-30）
     const hm = mergedHelm(DATA, items).helm.filter(x => zja(x.z));
     const by = T.map(t => hm.filter(x => x.type === t).sort((a, b) => zja(a.z).localeCompare(zja(b.z), 'ja')));
     const places = by.reduce((s, l) => s + l.length, 0);
