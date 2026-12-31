@@ -106,6 +106,7 @@ import { writeWorldTransfer } from './worldtransfer.mjs';
 import { writeSocial } from './social.mjs';
 import { writeBasics } from './basics.mjs';
 import { writeGlossary } from './glossary.mjs';
+import { jobHow, jobHowTitle } from './jobhow.mjs';
 import { writeConfig } from './config.mjs';
 import { writeGenkai } from './genkai.mjs';
 import { ihenHtml } from './event.mjs';
@@ -920,7 +921,7 @@ const jobParts = (j, more, ex) => {
     ['jb-gf', 'ジョブポイントのギフト', giftSection(j.id), 'そのジョブで使ったジョブポイントの合計が数字に届くと貰える効果です（ジョブポイントを割り振ると「使った」に数えられます）。'],
   ].filter(([, , x]) => x && x.n);
 };
-const jobNav = (j, more, ex) => `<nav class="catnav"><div><span class="lbl">見る</span><a href="#jb-eq">装備</a><a href="#jb-top">部位ごとの上位</a>${jobParts(j, more, ex).map(([id, ja, x]) => `<a href="#${id}">${ja}<span class="cnt">${x.n}</span></a>`).join('')}</div></nav>`;
+const jobNav = (j, more, ex) => `<nav class="catnav"><div><span class="lbl">見る</span><a href="#jb-eq">装備</a><a href="#jb-top">部位ごとの上位</a>${jobHowTitle(j.ens, lsb) ? `<a href="#jb-how">${jobHowTitle(j.ens, lsb)}</a>` : ''}${jobParts(j, more, ex).map(([id, ja, x]) => `<a href="#${id}">${ja}<span class="cnt">${x.n}</span></a>`).join('')}</div></nav>`;
 const jobMore = (j, more, ex) => jobParts(j, more, ex).map(([id, ja, x, note]) => `<h2 id="${id}">${ja} <span class="cnt">${x.n}件</span></h2>${note ? `<p class="note">${note}</p>` : ''}${x.html}`).join('\n');
 const jobPages = [];
 const nameToId = new Map(equip.map(e => [e.it.ja, e.id]));
@@ -956,7 +957,7 @@ const writeJobPages = (more, ex) => { for (const j of JOB_LIST) {
   const url = `${ORIGIN}/job/${j.ens.toLowerCase()}.html`;
   jobPages.push(url);
   fs.writeFileSync(path.join(SITE, 'job', `${j.ens.toLowerCase()}.html`), head(`${j.ja}の装備${bsets.size ? '（セット・部位ごとの上位）' : '（部位ごとの上位）'}・アビリティ・魔法・WS・特性・メリポ｜${SITE_SHORT}`,
-    `FF11 ${j.ja}の${bsets.size ? `装備セット${bsets.size}件（姉妹ブログ）と、` : ''}装備${mine.length.toLocaleString()}件（IL119は${il119}件）を部位・武器ごとに。覚えるアビリティ・魔法・ウェポンスキル・ジョブ特性をレベル順に、メリットポイント（1群・2群）とジョブポイントも。`, url)
+    `FF11 ${j.ja}の${bsets.size ? `装備セット${bsets.size}件（姉妹ブログ）と、` : ''}装備${mine.length.toLocaleString()}件（IL119は${il119}件）を部位・武器ごとに。覚えるアビリティ・魔法・ウェポンスキル・ジョブ特性をレベル順に、メリットポイント（1群・2群）とジョブポイントも。${jobHowTitle(j.ens, lsb) ? jobHowTitle(j.ens, lsb) + 'も説明。' : ''}`, url)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › ジョブ別 › ${esc(j.ja)}</p><h1>${esc(j.ja)}</h1>
 ${jobNav(j, more, ex)}
 ${blog}
@@ -969,6 +970,7 @@ ${petNote}
 ${cats.map(([[key, ja], l]) => `<tr><th><a href="${BASE}list/${key}.html?job=${j.id}">${esc(ja)}</a>${rk(key) ? `<span class="rk" title="${esc(j.ja)}の${esc(ja)}スキルの段位">${rk(key)}</span>` : ''}</th><td>${l.length}</td>${stats.map(k => `<td>${cell(key, l, k)}</td>`).join('')}</tr>`).join('\n')}</table></div>
 <p class="note">武器は${esc(j.ja)}がスキルを持つ種類だけを出しています（右の A+〜F はスキルの段位）。部位・武器の名前を押すと、${esc(j.ja)}が装備できる物だけの一覧になります（全ジョブ装備できる物も入ります）。性能の列の数字は、その性能が付いている装備の件数で、押すと大きい順に並びます（潜在能力などの条件付きの性能とオーグメントは数えていません）。</p>
 ${jobTop({ baseOf: tiersOf().baseOf, j, cats, stats, esc, BASE, qs, LOWER_BETTER })}
+${jobHow(j, lsb, BASE)}
 ${jobMore(j, more, ex)}
 ${jqs().html(j)}
 <h2>ほかのジョブ</h2><p class="same">${JOB_LIST.map(o => o.id === j.id ? `<b>${esc(o.ja)}</b>` : `<a href="${BASE}job/${o.ens.toLowerCase()}.html">${esc(o.ja)}</a>`).join('　')}</p>
