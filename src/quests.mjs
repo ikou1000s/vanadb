@@ -146,7 +146,7 @@ export function writeQuests(ctx) {
     if ((m = /^(.+?)(?: (?:expansion|required))$/i.exec(x)) && EXP.has(m[1].toLowerCase())) return EXP.get(m[1].toLowerCase());
     if (EXP.has(x.toLowerCase())) return EXP.get(x.toLowerCase());
     if ((m = /^(\d)-(\d) party members$/i.exec(x))) return `${m[1]}〜${m[2]}人`;
-    if (/^traverser stone in inventory when checking cavernous maw$/i.test(x) && findItem('Traverser stone')) return `${findItem('Traverser stone')}を持って禁断の口（Cavernous Maw）を調べる`.replace('「禁断の口」', 'Cavernous Maw ');
+    if (/^traverser stone in inventory when checking cavernous maw$/i.test(x) && findItem('Traverser stone')) return `${findItem('Traverser stone')}を持って禁断の口を調べる`;
     if ((m = /^(.+?) not active$/i.exec(x)) && (h = msName(m[1]))) return h + 'を受けていないこと';
     if ((m = /^(.+?) active$/i.exec(x)) && (h = msName(m[1]))) return h + 'を受けている間';
     if ((m = /^flagged automatically after (?:completing )?(?:vw op\. #\d+: )?(.+)$/i.exec(x)) && (h = msName(m[1]))) return h + 'の後に自動で始まる';
@@ -409,7 +409,7 @@ ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc
       h = [h, ...giveMore(ST[key + ':' + x.no], h.replace(/<[^>]*>/g, ''), true)].filter(Boolean).join('・');
       if (h) p.push('<b>使う物</b>' + h.replace(/ x ?(\d+)/g, '×$1')); }
     const rw = []; if (f.reward) { const am = /^([\d,]+(?:-[\d,]+)?) Assault Points$/.exec(f.reward); if (am) rw.push('作戦戦績 ' + am[1]); else { const dep = /^Depending on actions:,\s*/i.test(f.reward), l = parts(f.reward.replace(/^Depending on actions:,\s*/i, ''), rewardTxt); if (dep && l.length) l[l.length - 1] += '（選んだ行動による）'; rw.push(...l); } }
-    if (rw.length) p.push('<b>報酬</b>' + rw.join('・').replace(/または・/g, 'または'));
+    if (rw.length) p.push('<b>報酬</b>' + rw.join('・').replace(/・?または・?/g, 'または').replace(/：・/g, '：'));
     if (f.title) { const l = parts(f.title, titleTxt); if (l.length) p.push('<b>称号</b>' + l.join('・')); }
     return p.map(h => `<small class="acq1 mf">${h}</small>`).join(''); };
   const mfNote = '<p class="note">「受ける」「条件」「作戦」「使う物」「報酬」と、「称号」の欄は、FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Missions" rel="noopener" target="_blank">Category:Missions</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>）の各ミッションの欄を元に、日本語にできた部分だけを出した物です（受ける相手の名前は英語のまま。「使う物」には、途中でもらう物も入っています。欄が空のミッションには出ません）。この部分は同じ CC BY-SA 3.0 で使えます。今のゲームと違う所があり得ます。</p>';
