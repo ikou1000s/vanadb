@@ -685,3 +685,8 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - items/material*.html は、競売の分類（lsb.json の ah＝LandSandBoat の item_basic の aH。取るのは src/fetch_lsb.mjs）で職人ごとに分ける。組の名前と検索の呼び名は src/more.mjs の MAT_GROUPS。ah が1,000件以下の時は、組に分けず前の名前順で出す。
 - 組の帯は h2 ではないので、検索への登録は src/find.mjs の「合成素材の組の帯」がする（2ページ目以降も読む）。
 - モーグリの応援（調度品）の決まりと数字は用語辞典5555（src/furnishing.mjs・src/more.mjs の rule）。
+
+## アビリティの再使用時間を公式の告知と照らす（2027-01-01）
+
+- `node tools/official/get.cjs <作業フォルダ>`（公式フォーラムの「バージョンアップ情報」2011年〜を控えに取る。フォルダに threads.json＝[[番号, 題名], …] が要る。一覧は archive の f-15 の1〜2ページ目）→ 組み立ての後に `node tools/official/recast.cjs <作業フォルダ>`（読むだけ）。公式に変更の記録がある物だけを照らす。出てくる違いには、別の項目の時間を拾った物が混ざるので、原文を見て決める。
+- 直しは src/more.mjs の abX のすぐ上（番号・元の値・正しい値）。2027-01-01 はデコイショットの1件だけ。

@@ -537,6 +537,8 @@ ${wsSkills.map(s => `<h2 id="${wsKey(s)}">${esc(s)} <span class="cnt">${wsBySkil
   for (const a of abils.values()) { if (!a.ja || a.ja === '.') continue; if (!abByType.has(a.type)) abByType.set(a.type, []); abByType.get(a.type).push(a); }
   const TYPE_JA = new Map(JA_TYPES.map(([t, , ja]) => [t, ja]));
   const abAll = [...abByType.values()].flat();
+  // 再使用の直し：[番号, 元の値, 正しい値]。デコイショットは公式 2021.5.10 で5分→3分（元の値が変わったら直さない。照合は README の「再使用時間」）
+  for (const [id, was, now] of [[286, 300, 180]]) { const x = lsb.abil && lsb.abil[id]; if (x && x[2] === was) x[2] = now; }
   const abX = a => (lsb.abil && lsb.abil[a.id]) || null;
   const recastTxt = s => (s <= 1 ? '' : s % 3600 === 0 ? `${s / 3600}時間` : s >= 60 ? (s % 60 ? `${Math.floor(s / 60)}分${s % 60}秒` : `${s / 60}分`) : `${s}秒`);
   const isSp = (a, x) => a.type === 'JobAbility' && x && x[2] === 3600 && (x[1] === 0 || x[1] === 96);
