@@ -21,16 +21,16 @@ const HOW = {
     `元の品・「証」・「欠片」は、デュナミスで手に入れます。${l(B, 'dynamis.html#weapon', '武器ごとの、品の出る所')}`,
     `強化には旧貨幣も使います。${l(B, 'currency.html#exchange', '旧貨幣の両替')}・${l(B, 'dynamis.html#weak', '貨幣の増やし方')}`,
     `Lv75まで仕上げたら、${l(B, 'magian.html#relic', 'メイジャンの試練')}でLv99まで上げます。`,
-    `その後、Oboro に${l(B, 'item/4059.html', '深成岩')}を300個渡すと、IL119になります。`]],
+    `その後、Oboro に${l(B, 'item/4059.html', '深成岩')}を300個渡すと、IL119になります。${l(B, 'rema.html#stone', '深成岩の集め方')}`]],
   mythic: ['ミシックウェポンの作り方・ミシックの作り方・ミシックウェポンのクエスト', B => [
     `クエスト「${wq(B, 'An Imperial Heist', '盗まれた皇宮の宝')}」：昇進試験を大尉まで終えていると受けられます。ジョブごとの${l(B, 'nyzul.html#vigil', '鎮魂武器')}が要ります。`,
     `クエスト「${wq(B, 'Duties, Tasks, and Deeds', '任務、任務……また任務！')}」：${l(B, 'salvage.html#alex', 'アレキサンドライト')}30,000個、${l(B, 'einherjar.html#shop', 'バルラーンの眼帯')}（闇血のアンプル100,000）、アレヴァトと龍（${l(B, 'nyzul.html#token', 'ナイズル島のトークン')}150,000）、${l(B, 'mission/assault.html', 'アサルト')}専用のダイアリー5冊を集めます。`,
     `クエスト「${wq(B, 'Forging a New Myth', '英魂と鎮魂')}」、続けて「${wq(B, 'Coming Full Circle', 'アトルガンの秘宝')}」。倒す相手と行く順番は、クエストのページにあります。`,
     `Lv75まで仕上げたら、${l(B, 'magian.html#relic', 'メイジャンの試練')}でLv99まで上げます。`,
-    `その後、Oboro に${l(B, 'item/4060.html', '餅鉄')}を300個渡すと、IL119になります。`]],
+    `その後、Oboro に${l(B, 'item/4060.html', '餅鉄')}を300個渡すと、IL119になります。${l(B, 'rema.html#stone', '餅鉄の集め方')}`]],
   empyrean: ['', B => [
     `Lv75の武器から始めて、${l(B, 'magian.html#empyrean', 'メイジャンの試練')}で決まったNMを倒し、品を納めてLv99まで上げます。武器ごとの相手と品は、案内先の表にあります。`,
-    `その後、Oboro に${l(B, 'item/4061.html', 'リフトボウルダー')}を300個渡すと、IL119になります。`]],
+    `その後、Oboro に${l(B, 'item/4061.html', 'リフトボウルダー')}を300個渡すと、IL119になります。${l(B, 'rema.html#stone', 'リフトボウルダーの集め方')}`]],
   ergon: ['', B => [`クエスト「${l(B, 'quest/adoulin.html#r-' + encodeURIComponent('adoulin:Quiescence'), 'クイエセンス＜裏式＞')}」でエピオラトリー、「${l(B, 'quest/adoulin.html#r-' + encodeURIComponent('adoulin:Saved by the Bell'), '鈴の音色は儚く遠く')}」でイドリスが手に入ります。どちらも、${l(B, 'coalition.html', 'ワークスコール')}を進めて、6つのワークスすべてでレジェンドになる事が、受ける条件の1つです。`]],
   aeonic: ['イオニックNM・イオニックのNM・イオニック必要NM・イオニック作成・イオニックの作成・イオニックウェポンの作り方・イオニックの作り方', B => [`倒すNMの場所と、呼び出すのに要る品は、${l(B, 'geas.html', 'ギアスフェットNMの一覧')}にあります。`]],
   prime: ['', B => [`強化に使う品は、${l(B, 'sortie.html#goal', 'ソーティ')}で手に入ります。`]],
@@ -75,12 +75,19 @@ export function writeRema(ctx) {
 <div class="tbl simple2"><div class="r h"><div class="c-n">種類（できる武器）</div><div class="c-fx">渡す品と旧貨幣</div></div>${Object.entries(NEED).map(([k, st]) => { const sum = st.flatMap(x => x.coin.split('，')).reduce((n, x) => { const m = /^(.+?)(\d+)枚$/.exec(x); return n + m[2] * ([1450, 1453, 1456].includes(COIN[m[1]]) ? 100 : 10000); }, 0); return `<div class="r"><div class="c-n">${esc(k)}<small>${esc(st[3].to)}・全部で${sum.toLocaleString()}枚分</small></div><div class="c-fx">${st.map((x, i) => `${i + 1}回目：${x.items.map(lk).join('・')} ＋ ${coins(x.coin)}`).join('<br>')}</div></div>`; }).join('')}</div>
 <p class="note">品は FF11用語辞典、旧貨幣の枚数は用語辞典と BG-Wiki の両方で確かめました（2026年12月30日）。</p>`;
   secs[0] += need;
+  // 深成岩・餅鉄・リフトボウルダーの集め方（2027-01-01）。元は用語辞典（29769・29772・29773・30241・30383）と BG-Wiki の Pluton・Copper Voucher。ホールマークの数は ambuscade.mjs と同じ
+  const st = (k, v) => `<div class="r"><div class="c-n">${k}</div><div class="c-fx">${v}</div></div>`, L = (u, n) => l(BASE, u, n);
+  const stone = `<h2 id="stone" data-a="深成岩の集め方・深成岩の取り方・深成岩の入手・深成岩集め・餅鉄の集め方・餅鉄の取り方・餅鉄の入手・餅鉄集め・リフトボウルダーの集め方・リフトボウルダーの取り方・リフトボウルダーの入手・ボウルダー集め・Pluton・Beitetsu・Riftborn Boulder">深成岩・餅鉄・リフトボウルダーの集め方</h2>
+<p>Lv99の武器をIL119にする時に、300個渡す品です。レリックは${lk('深成岩')}、ミシックは${lk('餅鉄')}、エンピリアンは${lk('リフトボウルダー')}を使います。手に入れ方は、3つとも同じです。</p>
+<div class="tbl simple2"><div class="r h"><div class="c-n">手に入れ方</div><div class="c-fx">もらえる数など</div></div>${st(L('ambuscade.html', 'アンバスケード'), 'ホールマーク50か、ガラントリー50で1個。1か月に替えられるのは、1種類につき、ホールマークで500個、ガラントリーで125個までです。')}${st('上位バトルフィールド', `ミッションと召喚獣の上位版は、「やさしい」以上で勝つと、全員が1〜2個もらえます。★神威は2倍です。${L('hightier.html#level', '難しさごとの数')}`)}${st(L('sealbf.html', '印章BFの上位版'), 'プラネットオーブとコスミックオーブの部屋の戦利品です。BG-Wiki では、「むずかしい」以上で出ます。')}${st(L('menace.html', 'メナスインスペクター'), 'NMとボスが落とします。')}${st(L('reives.html#wkr', 'ワイルドキーパー・レイヴ'), '報酬に入る事があります。')}${st(L('item/8711.html', '互助会引換券・銅'), '2枚で1個です。')}${st('まとめて入った品', '小箱（餅鉄は小包）は3〜15個、大箱は15〜30個、宝箱は99個です。')}${st('競売', '3つとも、競売で買えます。')}</div>
+<p class="note">「FF11用語辞典」の各記事が元です。深成岩は、BG-Wiki とも照らしました。宝箱に入っている数は、BG-Wiki の深成岩の記事だけが元です。</p>`;
   const rel = 'rema.html';
   const html = head(`レリック・ミシック・エンピリアン・エルゴン・イオニック・プライム武器の一覧｜${SITE_SHORT}`, 'FF11のレリック・ミシック・エンピリアン・エルゴン・イオニック・プライムの武器の一覧。Lv75〜IL119まで、強化の段階ごとの性能のページへ。イオニックは渡す証と欠片も。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › レリック・ミシック・エンピリアンなどの武器</p><h1>レリック・ミシック・エンピリアン・エルゴン・イオニック・プライム武器 <span class="cnt">${count}種</span></h1>
 <p class="lead">いわゆるRME（レリック・ミシック・エンピリアン）と、エルゴン・イオニック・プライムの武器です。右の欄は同じ名前の武器の強化の段階で、押すとその段階の性能のページが開きます。作り方は、それぞれの節のはじめから、手順や品の出る所のページへ進めます。</p>
-<p class="same">${CATS.map(([k, short]) => `<a href="#${k}">${esc(short)}</a>`).join('')}</p>
+<p class="same">${CATS.map(([k, short]) => `<a href="#${k}">${esc(short)}</a>`).join('')}<a href="#stone">深成岩・餅鉄・リフトボウルダーの集め方</a></p>
 ${secs.join('\n')}
+${stone}
 <p class="note">名前の一覧は「FF11用語辞典」の各武器の記事を参考に、ゲームのデータの名前と合った物だけを載せています。盾はイオニックのスリヴァーザだけで、イージス・オハンなどは入れていません（強化の道すじは、<a href="${BASE}magian.html#shield">メイジャンの試練の「盾と楽器」</a>）。イオニックの作り方・渡す物・ウェポンスキルは、同じ辞典の記事によるものです。</p>
 </main>` + foot;
   fs.writeFileSync(path.join(SITE, rel), html);
