@@ -46,7 +46,7 @@ export function campaign({ ROOT, DATA, readLua, esc }) {
     const o = O[no]; if (!o) return '';
     const w = WHAT.find(([a]) => o.what.startsWith(a)); if (!w && !miss.has(o.what)) { miss.add(o.what); console.log('カンパニエ：文の無いやる事', o.what); }
     const mr = medal.get(((M['campaign:' + no] || {}).minrank || '').toLowerCase()) || MEDAL_ADD[no], num = s => /^\d/.test(s) ? s.replace(/～/g, '〜').replace(/\d+/g, n => (+n).toLocaleString('en-US')) : '', e = num(o.exp), a = num(o.an);
-    return [`<b>やる事</b>${w ? esc(w[1]) + '・' : ''}${esc(o.n.replace(/～/g, '〜'))}人（${esc(o.cat)}）`, e && a ? `<b>報酬</b>経験値 ${esc(e)}・連合軍戦績 ${esc(a)}` : '<b>報酬</b>経験値と連合軍戦績は無し（用語辞典の表による）', mr ? `<b>必要な勲章</b>${esc(mr)}から` : ''].filter(Boolean).map(h => `<small class="acq1 mf">${h}</small>`).join('');
+    return [`<b>やる事</b>${w ? esc(w[1]) + '・' : ''}${esc(o.n.replace(/～/g, '〜'))}人（${esc(o.cat)}）`, o.eff ? `<b>効果</b>${esc(o.eff.replace(/ /g, '・'))}` : '', e && a ? `<b>報酬</b>経験値 ${esc(e)}・連合軍戦績 ${esc(a)}` : '<b>報酬</b>経験値と連合軍戦績は無し（用語辞典の表による）', mr ? `<b>必要な勲章</b>${esc(mr)}から` : ''].filter(Boolean).map(h => `<small class="acq1 mf">${h}</small>`).join('');
   };
   const n = Object.keys(O).length;
   const top = n ? `<p class="lead">カンパニエの任務は、三国の過去の町にいる担当者から、受領券1枚で1つ受けられます。先に、三国のどれかの軍に入っておきます。券は7枚までたまり、途中で取り消すと戻りません。勲章の期限（地球時間で30日）が切れている間は受けられません。券は地球時間で1日に1枚もらえて、だいじなもの「星唄の煌めき【六奏】」があると10分に1枚になります。「カンパニエops左券」を担当者に渡しても、1枚増えます。経験値は達成した時に、いっしょに参加したパーティの全員がもらえます（近衛の討伐と拠点強襲は、任務を受けた人だけ）。連合軍戦績は報告した時に、受けた人だけがもらえます。</p>

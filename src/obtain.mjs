@@ -666,11 +666,13 @@ export function makeObtain(ctx) {
         return esc(j).replace(/\{([NTJD])(\d+)\}/g, (m, k, n, at, all) => { const v = p[k][Number(n) - 1]; if (v == null) return ''; if (/^\{\{\s*Augment\b/i.test(v) && /^\s*\{T/.test(all.slice(at + m.length))) return ''; return k === 'D' ? esc(v.replace(/[,.]$/, '')) : k === 'J' ? esc(JOB_JA[JOB_EN.indexOf(v)] || v) : /^\{\{\s*(Information Needed|Price\|?)\s*\}\}$/i.test(v) ? '？' : /^\{\{\s*PAGENAME\s*\}\}$/.test(v) ? esc((items.get(+id) || {}).ja || '') : /^\{\{\s*Rare\b/i.test(v) ? 'Rare' : /^\{\{\s*Exclusive\b/i.test(v) ? 'Ex' : /^\{\{stat\|/i.test(v) ? line(v) + ' ' : line(v); }).replace(/ +(：|$)/g, '$1'); // 能力（{{stat|…}}）が続く所は空白で区切る // 値段の空欄（{{Information Needed}}・{{Price|}}）は「？」で出す（12/3まで「値段：ギル」と数字が抜けていた）
       };
       // 区切りだけの行（ウィキの横線「----」が「---」、中身の消えた表の行が「 ・  ・ 」）は出さない（12/3まで262ページに出ていた）
+      const wkLi = x => `<li>${wkFix(late(wkClean(x)))}</li>`, wkList = l => `<ul class="acq wk">${l.join('')}</ul>`;
       let fam = false; // 系統の並びの中か
-      const items_ = rows.map(l => { const h = ja(l.replace(/^[*#:;]+\s*/, '')); if (FAM_HD.test(l)) { fam = true; return h; } const m = fam && /^[*#:\s]*\[\[:category:([^\]|]+)(?:\|([^\]]*))?\]\]/i.exec(l); if (!m) { fam = false; return h; } return famRow(h, m[1], m[2] || m[1]); }).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).slice(0, 30).map(x => /Monster Rearing#Collect Items/i.test(hd) ? MOGMON.get(low(x.replace(/<[^>]*>/g, ''))) || x : x);
+      const items_ = rows.map(l => { const h = ja(l.replace(/^[*#:;]+\s*/, '')); if (FAM_HD.test(l)) { fam = true; return h; } const m = fam && /^[*#:\s]*\[\[:category:([^\]|]+)(?:\|([^\]]*))?\]\]/i.exec(l); if (!m) { fam = false; return h; } return famRow(h, m[1], m[2] || m[1]); }).filter(x => x && x.replace(/<[^>]*>/g, '').replace(/[\s・\-–—:：|]/g, '')).map(x => /Monster Rearing#Collect Items/i.test(hd) ? MOGMON.get(low(x.replace(/<[^>]*>/g, ''))) || x : x);
       if (!items_.length && !hd) return '';
       if (hd === 'Fishing' && !items_.length) return '';
-      return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? `<ul class="acq wk">${items_.map(x => `<li>${wkFix(late(wkClean(x)))}</li>`).join('')}</ul>` : ''}`;
+      const rest = items_.slice(30).map(wkLi).filter(x => !x.includes('敵の名前の記載なし')); // 続きでは、名前の無い行は出さない
+      return `${hd ? `<h4>${late(esc(head(hd)))}</h4>` : ''}${items_.length ? wkList(items_.slice(0, 30).map(wkLi)) + (rest.length ? `<details><summary>ほか${rest.length}件</summary>${wkList(rest)}</details>` : '') : ''}`; // 31件目からが断りなく消えていた（66品・2026-12-31）
     }).join('');
     if (!body) return '';
     const note = `${SPLIT[id] ? `<p class="note">${SPLIT[id]}</p>` : ''}<p class="note">出典：<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a>・日本語に訳して使用。この欄も同じ条件で使えます）${ambFixed.has(+id) ? '。必要なポイントは、2025年3月の公式のバージョンアップ情報の数に直しています' : ''}</p>`;
