@@ -6,7 +6,7 @@ const D = JSON.parse(fs.readFileSync(new URL('./roelist.json', import.meta.url),
 const POUCH = /^小袋【(シルト|ビーズ)】$/, num = n => Number(n).toLocaleString('en-US');
 let _u = null; const uses = () => { if (_u) return _u; _u = new Map(); for (const s of D) for (const r of s.l) for (const [id, n] of r[7]) { if (!_u.has(id)) _u.set(id, []); _u.get(id).push([s, r, n]); } return _u; };
 export const roeRewardIds = () => new Set(uses().keys());
-const oneName = r => r[0].replace(/実装段階では.*$/, ''), once = r => (/[(（]M[)）]$/.test(r[0]) ? '月に1回' : /[(（]W[)）]$/.test(r[0]) ? '週に1回' : '1回だけ');
+const oneName = r => r[0].replace(/(実装段階では|\d{4}年\d+月\d+日の(バージョンアップ|メンテナンス)).*$/, ''), once = r => (/[(（]M[)）]$/.test(r[0]) ? '月に1回' : /[(（]W[)）]$/.test(r[0]) ? '週に1回' : '1回だけ');
 // 元の文が長い物・つながっている物は、ここで短く言い直す
 const SAY = { 'アンバスケード大典1章': 'その月に決められた種族を倒す（数は月で変わる・経験値の入る相手だけ）', 'コンクェストに参加する(M)': 'コンクェストに参加して敵を30体倒す（経験値が入らない相手でもよい）', 'ビシージに参加する(M)': 'ビシージに参加して皇国軍戦績を2回もらう。または、行軍中の蛮族軍を要撃して成功させる', 'アンバスケードに進入する(M)': 'パーティを組んで1回入る（フェイスは人数に入らない）', 'オーメンに進入する(M)': 'パーティを組んで1回入る（フェイスは人数に入らない）', 'デュナミス〔Ｄ〕に進入する(M)': 'パーティを組んで1回入る（フェイスは人数に入らない）', '獲物の大きさと重さ': '釣った獲物の大きさと重さの合計を100,000にする' };
 export function roeUse({ items, esc, BASE }) {
@@ -25,7 +25,7 @@ export function writeRoeList({ SITE, items, hasPage, head, foot, esc, BASE, ORIG
     if (/^h[1-7]$/.test(s.k)) { m = /^(.*)を指定回数採集する/.exec(w); return m ? `${esc(m[1])}を${g}回採る` : `${g}回採集する`; }
     if (/^spoil/.test(s.k)) return `${g}個手に入れる`;
     if (/^c[234]$/.test(s.k)) return s.k === 'c4' ? '1体倒す' : `${g}回達成する`;
-    if (/^j\d$/.test(s.k)) return 'そのレベルになる'; if (s.k === 'fm') return '名声を上げる';
+    if (/^j\d$/.test(s.k)) return 'そのレベルになる'; if (s.k === 'fm') return '名声を上げる' + (r[1] ? '。' + esc(r[1]) : '');
     if (/^m\d$/.test(s.k)) return s.k === 'm0' ? esc(w) : `「${esc(w.replace(/まで$/, ''))}」${/まで$/.test(w) ? 'まで進める' : 'を終える'}`;
     w = w.replace(/注釈\d+/g, '').replace(/\*\d/g, '').replace(/[，,]/g, '、').replace(/X族/, 'その月に決められた種族').replace(/Y類/, 'その月に決められた類').replace(/累計(\d+)秒/, '合わせて$1秒').replace(/経験値不問/, '（経験値が入らなくてもよい）').replace(/\s*キャラクター作成から45日以上経過必要.*$/, '（キャラクターを作ってから45日以上たっていること）');
     if (/^[^（]*指定(数|回数|量)/.test(w)) { const u = /指定量/.test(w) ? num(r[2]) : /倒す|討伐/.test(w) && /指定数/.test(w) ? g + '体' : /指定回数/.test(w) || /回復|クリア|制圧|進入|開け|行う|出品|発言|受け/.test(w) ? g + '回' : g + (/釣る/.test(w) && !/錆びた/.test(w) ? '匹' : '個'); w = w.replace(/指定(回数|数|量)/, u); } return esc(w); };
