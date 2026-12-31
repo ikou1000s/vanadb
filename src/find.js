@@ -124,8 +124,8 @@
   const fish = q => q.split(/[\s　]+/).map(w => w.replace(/^(?:釣れる(?:魚|物|もの|場所|所)|何が釣れる|釣り場)$/, '釣り')).join(' ');
   // 「ゴブリン 弱点」「カニ 耐性」「ボム リンク」：敵の種類のページの、その節へ（2026-12-31。前は0件だった）。mob()＝種類の名前か呼び名から、そのページの行
   const MOBN = { カニ: 'クラブ', プリン: 'フラン', 骨: 'スケルトン', ガイコツ: 'スケルトン', 兎: 'ウサギ', 鳥: '死鳥', 虎: '剣虎', トラ: '剣虎', 羊: '大羊', ヒツジ: '大羊', 悪魔: 'デーモン', 木: '樹人', カブトムシ: '甲虫', クワガタ: '鍬形', クモ: 'スパイダー', 蜘蛛: 'スパイダー', サカナ: 'プギル', 魚: 'プギル', タコ: '頭足', ミミズ: 'ワーム', カエル: 'トード', ハエ: 'フライ', テントウムシ: 'レディバグ', 竜: 'ドラゴン', カマキリ: 'マンティス', ハチ: '蜂', ヒル: 'リーチ', 幽霊: 'ゴースト' };
-  let mobs = null;
-  const mob = w => { if (!mobs) { mobs = new Map(); for (const x of data.rows) if (/^mob\/[^#]*\.html$/.test(x[1])) for (const g of [x.k, ...(x.g || [])]) if (!mobs.has(g)) mobs.set(g, x); } const n = w.replace(/(?<=.)族$/, ''); return mobs.get(n) || mobs.get(norm(MOBN[n] || '')) || null; };
+  let mobs = null, mobsN = 0; // find-x.json は後から足されるので、行の数が変わったら作り直す
+  const mob = w => { if (!mobs || mobsN !== data.rows.length) { mobs = new Map(); mobsN = data.rows.length; for (const x of data.rows) if (/^mob\/[^#]*\.html$/.test(x[1])) for (const g of [x.k, ...(x.g || [])]) if (!mobs.has(g)) mobs.set(g, x); } const n = w.replace(/(?<=.)族$/, ''); return mobs.get(n) || mobs.get(norm(MOBN[n] || '')) || null; };
   const mobTo = q => {
     const m = /^(.+?)ノ?(弱点(?:属性|武器)?|弱イ属性|効ク属性|耐性|属性耐性|リンク(?:スル)?|感知|索敵|見ツカリ方|使ウ技|技(?:一覧)?|生息地|狩場|居場所)$/.exec(norm(q)), x = m && mob(m[1]); if (!x) return null;
     const [id, ja] = /^(?:リ|感|索|見)/.test(m[2]) ? ['detect', '見つかり方（感知）'] : /技/.test(m[2]) ? ['skill', '使う技'] : /^(?:生|狩|居)/.test(m[2]) ? ['mob', 'いるエリアとレベル'] : ['res', '弱点と耐性'];
