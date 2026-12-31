@@ -60,6 +60,8 @@
   // 「ブロンズスピア 使い道」「鉄鉱石 採掘」「岩塩 店」：品の名前の後ろに付けた用事の語も外す。1語目がこれだけの時（「採掘 おすすめ」など）は残す（2026-12-31。前は0件だった）
   const USE = /の?(?:使い道|使いみち|用途|(?<!合成)素材|材料|分解|何に使う|釣れる(?:魚|物|もの)|何が釣れる|釣り|釣り場|採掘|伐採|収穫|掘れる(?:場所|所)|取れる(?:場所|所)|入手先|売ってる(?:所|場所|人|物|店)?|売値|値段|いくら.*|^店|増やす)$/;
   // 「アンバス ソロ」「金策 99」「マクロ 書き方」：2語目より後ろの、ページの名前に付かない添え言葉を外す（0件の時だけ。1語目は外さない。2026-12-31）
+  // 「ページ」の行の下の字：探すための呼び名（復帰・復帰者・復帰後…）が何行も出ていたので、節はページの名前だけ、ページは頭の少しだけにする（2026-12-31）
+  const subOf = r => { const s = r[3] || ''; if (data.kinds[r[4]] !== 'ページ' || s.length <= 34) return s; if (r[1].includes('#')) return s.slice(s.lastIndexOf('・') + 1); const c = s.lastIndexOf('・', 32); return s.slice(0, c > 8 ? c : 32) + '…'; };
   const SOE = /^(?:ソロ|ソロで|一人で?|1人で?|99|復帰|復帰者|今月|方法|やり方|書き方|開通|戦い|戦い方|欲しい|攻略|報酬|低レベル|高い|トリガー|解除|対策|[vV]\d{1,2})$/;
   const bare = q => q.split(/[\s　]+/).filter((w, i) => !i || !SOE.test(w)).join(' ');
   const cut = q => q.split(/[\s　]+/).map((w, i) => { const v = w.replace(USE, ''); return i || v.length > 1 ? v : w; }).map(w => w.replace(/の?(?:一覧|装備|装束|防具|武器|ウェポン|シリーズ|入手方法|取得方法|おすすめ|オススメ|最強|最速|早見表|使い方|取り方|集め方|覚え方|乗り方|上げ方|作り方|買い方|行き方|倒し方|始め方|増やし方|稼ぎ方|ため方|貯め方|出し方|付け方|登録|交換品?|売っている(?:所|場所|人)?|ドロップ|どこで.*|どこ|(?<=.)ラーニング先?|習得|受け方|借り方|借りる|エサ|餌|とは|入手|解放|進め方|場所|入り方|覚えるレベル|習得レベル|つなぎ方|突き方|仕組み|(?<=トリガー)アイテム|落とす(?:物|もの|アイテム)?|落とし物|買う|に乗る|(?<=..)系|(?:の?効果)?アップ|(?<=..|^)修正)$/, '')).filter(Boolean).join(' ');
@@ -187,7 +189,7 @@
       if (!data) { load().then(show); box.innerHTML = '<div class="hs-msg">読み込み中…</div>'; box.hidden = false; return; }
       const all = search(q); list = all.slice(0, 10); sel = -1;
       box.innerHTML = list.length
-        ? (near ? `<div class="hs-msg">${esc(near)}</div>` : '') + list.map((r, i) => `<a href="${url(r)}" data-i="${i}"><b>${esc(r[2])}</b><small>${esc(r[3])}</small>${tag(r)}</a>`).join('')
+        ? (near ? `<div class="hs-msg">${esc(near)}</div>` : '') + list.map((r, i) => `<a href="${url(r)}" data-i="${i}"><b>${esc(r[2])}</b><small>${esc(subOf(r))}</small>${tag(r)}</a>`).join('')
           + `<a class="hs-all" href="${BASE}find.html?q=${encodeURIComponent(q)}">「${esc(q)}」の結果をすべて見る（${all.length.toLocaleString()}件）</a>`
         : '<div class="hs-msg">見つかりません。ひらがな・英語・短い語でも試せます。</div>';
       box.hidden = false;
@@ -289,7 +291,7 @@
       const list = kind == null ? all : all.filter(r => r[4] === kind);
       cnt.innerHTML = `「${esc(q)}」<b>${list.length.toLocaleString()}</b>件${list.length > shown ? `（上から${shown}件）` : ''}${data.full ? '' : '<small>（称号・お店などを読み込み中…）</small>'}${near ? `<small>（${esc(near)}）</small>` : ''}`;
       res.innerHTML = list.length ? '<div class="r h"><div class="c-n">名前</div><div>分類</div><div>Lv・場所など</div></div>'
-        + list.slice(0, shown).map(r => `<div class="r"><div class="c-n"><a href="${url(r)}">${esc(r[2])}</a><small>${esc(r[3])}</small></div><div>${esc(data.kinds[r[4]])}</div><div>${esc(r[5] || '')}</div></div>`).join('')
+        + list.slice(0, shown).map(r => `<div class="r"><div class="c-n"><a href="${url(r)}">${esc(r[2])}</a><small>${esc(subOf(r))}</small></div><div>${esc(data.kinds[r[4]])}</div><div>${esc(r[5] || '')}</div></div>`).join('')
         + (list.length > shown ? '<p class="more"><button id="fmore">もっと見る</button></p>' : '')
         : '<p class="nl" style="padding:12px">見つかりません。ひらがな・英語・短い語でも試せます。</p>';
     };

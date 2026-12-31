@@ -22,9 +22,32 @@ export function mobJump(h) {
   const e = h.indexOf('</p>', a) + 4;
   return h.slice(0, e) + '\n' + nav(MOB.filter(([id]) => h.includes(`<h2 id="${id}"`))) + h.slice(e);
 }
+// 合成に関わる品（作り方・作れる物・合成分解がある品）：作り方が印章BF・ドロップの下に埋もれ、スマホで何画面も下になっていた（2026-12-31）。外部リンクの列の下に、作り方→作れる物→入手方法→分解の順で出す
+const FIRST = [/^作り方/, /^作れる物/, /^入手方法/, /^合成分解/];
+const label = t => t.replace(/^使い道（この素材で作れる物\s*/, '作れる物 ').replace(/^使い道（錬成）/, '錬成の素材').replace(/^使い道（エスカッション作り）/, 'エスカッション').replace(/^この品が取れる合成分解/, '合成分解').replace(/^合成分解で取れる物/, '分解で取れる物').replace(/^クエスト・ミッションで渡す品/, 'クエストで渡す').replace(/^ギルドに納品.*/, 'ギルドに納品').replace(/^揃えると.*/, '揃えると付く効果').replace(/（(?!\d).*$/, '').replace(/）$/, '').replace(/\s+/g, ' ').trim();
+export function craftJump(h) {
+  if (!/<h2[^>]*>(?:作り方（合成）|使い道（この素材で作れる物|この品が取れる合成分解)/.test(h)) return h;
+  const m0 = h.indexOf('<main'), m1 = h.indexOf('</main>'), e0 = h.indexOf('<div class="extl">', m0);
+  if (m0 < 0 || e0 < 0) return h;
+  const at = h.indexOf('</div>', e0) + 6, top = h.slice(0, at); let body = h.slice(at, m1);
+  const text = body.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  if (text.length < 1200) return h;
+  const l = []; let n = 0;
+  body = body.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/g, (a, at2, inn) => {
+    const t = inn.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+    if (/^同じ(?:分類|部位|種類)|^性能の内訳/.test(t)) return a;
+    let id = (/\bid="([^"]+)"/.exec(at2) || [])[1];
+    if (!id) { id = 'sec' + ++n; at2 += ` id="${id}"`; }
+    l.push([id, label(t)]); return `<h2${at2}>${inn}</h2>`;
+  });
+  if (l.length < 3) return h;
+  const rank = t => { const i = FIRST.findIndex(r => r.test(t)); return i < 0 ? 9 : i; };
+  const s = l.map((x, i) => [...x, rank(x[1]), i]).sort((a, b) => a[2] - b[2] || a[3] - b[3]);
+  return top + nav(s.map(([id, t]) => [id, t.replace(/&/g, '&amp;')])) + body + h.slice(m1);
+}
 export function writeJumps(SITE) {
   const run = (d, f) => { let n = 0; for (const x of fs.readdirSync(path.join(SITE, d))) { if (!x.endsWith('.html') || x === 'index.html') continue; const p = path.join(SITE, d, x), h = fs.readFileSync(p, 'utf8'), o = f(h); if (o !== h) { fs.writeFileSync(p, o); n++; } } return n; };
-  const i = run('item', itemJump), m = run('mob', mobJump);
-  console.log('節への目次を付けたページ 品', i, '・モンスターの系統', m);
-  if (i < 3000 || m < 60) throw new Error('節への目次を付けたページが少なすぎる ' + i + '・' + m);
+  let c = 0; const i = run('item', h => { const o = itemJump(h); if (o !== h) return o; const k = craftJump(h); if (k !== h) c++; return k; }) - c, m = run('mob', mobJump);
+  console.log('節への目次を付けたページ 品', i, '・合成に関わる品', c, '・モンスターの系統', m);
+  if (i < 3000 || c < 300 || m < 60) throw new Error('節への目次を付けたページが少なすぎる ' + i + '・' + c + '・' + m);
 }

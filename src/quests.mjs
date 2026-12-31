@@ -441,7 +441,7 @@ ${stN ? stNote : ''}${credit}${isA ? AS.note : isC ? CP.note : ''}${m.list.some(
   }
   write('mission/index.html', head(`ミッションの一覧（${mTotal}件）｜ストーリーごとのチェックリスト｜${SITE_SHORT}`, `FF11のミッション${mTotal}件をストーリーごとに。三国ミッションから星唄・蝕世のエンブリオまで、行く場所と座標、話す相手、倒す敵、報酬を順番に。`, `${ORIGIN}/mission/index.html`)
     + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><p class="lead">どこで始まるか、どの順番で進めるかは <a href="#start">ミッションの始め方と、進める順番</a> へ。</p><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>
-<h2 id="start" data-a="ミッションの始め方・ミッションの順番・ミッションを進める順番・ストーリーの順番・メインストーリー・ミッションの受け方・どのミッションから">ミッションの始め方と、進める順番</h2>
+<h2 id="start" data-a="ミッションの始め方・ミッションの順番・ミッションを進める順番・ストーリーの順番・メインストーリー・ミッションの受け方・どのミッションから・ミッションの続き・ミッション 続き">ミッションの始め方と、進める順番</h2>
 <p>最初は、所属している国のミッションと、${la('mission/rov.html', '星唄')}を進めます。星唄は、途中でほかのミッションを決まった所まで進める必要があるので、止まったら、そこで要るミッションを進めて戻ります。${la('mission/tvr.html', '蝕世のエンブリオ')}は、星唄を全部終えてからです。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">ミッション</div><div class="c-fx">始め方</div></div><div class="r"><div class="c-n"><b>三国のミッション</b></div><div class="c-fx">所属している国の街にいるガードと話して受けます。進めると国のランクが上がります。（${la('mission/sandy.html', 'サンドリア')}・${la('mission/bastok.html', 'バストゥーク')}・${la('mission/windurst.html', 'ウィンダス')}）</div></div>${['rov', 'roz', 'cop', 'toau', 'wotg', 'adoulin', 'tvr'].map(k => { const m = Q.missions.find(x => x.key === k); return `<div class="r"><div class="c-n"><a href="${BASE}mission/${k}.html">${esc(m.ja)}</a></div><div class="c-fx">${START[k]}</div></div>`; }).join('')}</div>
 <p>プロマシアの呪縛の最初のイベントを後回しにした時は、そのエリアの「Tales' Beginning」を調べると始められます。</p>

@@ -111,7 +111,7 @@ h1 .cnt{font-size:14px;color:var(--sub);font-weight:normal;margin-left:10px}
 .bands a span{margin-left:5px;font-size:11px;color:var(--gold)}
 .bands a:hover{border-color:var(--gold);text-decoration:none}
 /* スマホ：項目の多い目次が画面の上を覆って、飛び先の見出しを隠していた → 1行の横送り（2026-12-25） */
-@media (max-width:860px){.bands{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--bg);-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent);padding-right:28px}.bands::-webkit-scrollbar{display:none}.bands a{flex:0 0 auto;padding:4px 10px}}
+@media (max-width:860px){.bands{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--bg);padding-right:28px}.bands::after{content:"";position:sticky;right:-28px;flex:0 0 28px;margin-left:-28px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg))} /* 右端のぼかし。マスクだと目次の地まで透けて、下の文字が重なって見えた（2026-12-31） */.bands::-webkit-scrollbar{display:none}.bands a{flex:0 0 auto;padding:4px 10px}}
 
 /* 表（ff11db の並び：名前／Lv／IL／防・D／装備できるジョブ／性能） */
 .tbl{overflow:hidden;padding:0}
@@ -224,6 +224,7 @@ a.bd:hover{text-decoration:none;filter:brightness(1.08)}
 .jobsrow .jb{grid-template-columns:repeat(22,1.4em);font-size:13.5px}
 .extl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
 main.item .extl+.tbl{margin-top:12px}
+main.item h2[id]{scroll-margin-top:10px}
 .extl a{border:1px solid var(--edge);border-radius:8px;padding:5px 12px;background:rgba(63,115,196,.15);font-size:13px;font-weight:700;color:#dbe8ff}
 .extl a:first-child{background:linear-gradient(180deg,#f0d27e,var(--gold2));color:#1b1405;border-color:var(--gold2)}
 .extl a:hover{text-decoration:none;filter:brightness(1.08)}
@@ -332,7 +333,7 @@ main.wide h2 .cnt{font-size:12.5px;color:var(--sub);font-weight:normal;margin-le
 .tbl.synth .c-lv{color:var(--gold);font-weight:800}
 .tile.sy .ic{background:radial-gradient(circle at 35% 30%,#fff7d6,#e0c27a 55%,#9c7a2f);color:#241a04}
 #synth .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-@media (max-width:860px){.tbl.synth .r{display:flex;flex-wrap:wrap;gap:0 8px}.tbl.synth .r>div{padding:4px 8px}.tbl.synth .c-n{flex:1 1 60%}}
+@media (max-width:860px){.tbl.synth .r{display:flex;flex-wrap:wrap;gap:0 8px}.tbl.synth .r>div{padding:4px 8px}.tbl.synth .c-n{flex:1 1 60%}.tbl.synth .c-hq{order:2;text-align:left}.tbl.synth .c-ot{order:1}.tbl.synth .r:not(.h) .c-ot:empty{display:none}.tbl.synth .r:not(.h) .c-hq::before,.tbl.synth .r:not(.h) .c-ot::before{color:var(--sub);font-size:11px;margin-right:5px}.tbl.synth .r:not(.h) .c-hq{flex:1 1 100%}.tbl.synth .r:not(.h) .c-hq::before{content:"HQ"}.tbl.synth .r:not(.h) .c-ot::before{content:"ほかに要る"}} /* スマホはHQ品が名前のすぐ横に札なしで並び、素材と見分けられなかった（2026-12-31） */
 
 /* Rare/Ex・釣り */
 .rx{display:inline-block;font-size:10px;font-weight:800;border-radius:3px;padding:0 4px;margin-left:5px;vertical-align:2px;line-height:1.5}
