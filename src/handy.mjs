@@ -6,7 +6,7 @@ import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
-import { mergedHelm, WIKI_SRC } from './wikiacq.mjs';
+import { mergedHelm, HELM_SRC } from './wikiacq.mjs';
 
 const WEATHER_JA = ['快晴', '晴れ', '曇り', '霧', '熱波', '灼熱波', '雨', 'スコール', '砂塵', '砂嵐', '風', '暴風', '雪', '吹雪', '雷', '雷雨', 'オーロラ', '神光', '妖霧', '暗闇'];
 const EL = ['火', '水', '土', '風', '氷', '雷', '光', '闇'];   // 天候番号 4,5=火 6,7=水 …（(w-4)>>1）
@@ -61,7 +61,7 @@ ${EL.map((e, i) => per[i].length ? `<h2 id="w${i}">${e}の天候（${WEATHER_JA[
       const body = `<p class="lead">伐採・採掘・収穫・発掘・潮干狩りで取れる物を、種類ごと・エリアごとにまとめた早見表です。欲しい素材がどこで取れるかを、1ページで見比べられます。</p>
 <p>道具は、使うと壊れる事があります。特につるはしは壊れやすいので、多めに持って行きます。レベル20以上でないと物が取れない場所もあります（採掘のグスゲン鉱山・ムバルポロス新市街、伐採のカダーバの浮沼・ジャグナー森林〔Ｓ〕）。</p><p class="note">出やすさと数は載せていません。${mi('採集ポイントの場所は、各エリアのページの地図と説明を見てください。', 'エリアの名前から、そのエリアの敵のレベル・隣のエリア・ワープできる場所を見られます。')}品の名前から、その品のページ（ほかの入手方法・使い道）へ行けます。</p>
 ${jump(T.map((t, i) => ['h-' + t.toLowerCase(), HELM_JA[t], by[i].length]).filter(x => x[2]))}${secs}
-${anyWiki ? `<p class="note">※の付いた場所・品は、元データに無いため${WIKI_SRC}の各アイテムの入手方法・エリアのページから足した物です。</p>` : ''}<p class="note">※の無い物の元データ：有志が公開しているデータ（GPL-3.0）。</p>`;
+${anyWiki ? `<p class="note">※の付いた場所・品は、元データに無いため${HELM_SRC}から足した物です。</p>` : ''}<p class="note">※の無い物の元データ：有志が公開しているデータ（GPL-3.0）。</p>`;
       urls.push(page('helm.html', `採集で取れる物の早見表（伐採・採掘・収穫・発掘・潮干狩り・${places}か所）`, `FF11の伐採・採掘・収穫・発掘・潮干狩りで取れる物を、種類ごと・エリアごとにまとめた早見表。${places}か所分。`, '採集で取れる物の早見表', body));
       out.helm = places;
     }

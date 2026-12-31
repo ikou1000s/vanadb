@@ -41,7 +41,8 @@ import { writeJumps } from './jump.mjs';
 import { makeYomi } from './yomi.mjs';
 import { addWikiNms } from './wikiNms.mjs';
 import { makeObtain, cutNote, NOTE_CUT } from './obtain.mjs';
-import { mergedShops, mergedHelm, WIKI_SRC } from './wikiacq.mjs';
+import { mergedShops, mergedHelm, WIKI_SRC, HELM_SRC } from './wikiacq.mjs';
+import { fixTraits } from './ffofix.mjs';
 import { attachTwin, loadSynth } from './wikisynth.mjs';
 import { matUse } from './matuse.mjs';
 import { writeMaps } from './mapsPage.mjs';
@@ -148,7 +149,7 @@ const BLOG_COPY = path.join(DATA, 'blog_gear_index.html');
 if (fs.existsSync(BLOG_SRC)) fs.copyFileSync(BLOG_SRC, BLOG_COPY);
 const blogUses = loadBlogUses(BLOG_COPY);
 const wsLink = wsLinker(DATA, BASE);
-const lsb = fs.existsSync(path.join(DATA, 'lsb.json')) ? JSON.parse(fs.readFileSync(path.join(DATA, 'lsb.json'), 'utf8')) : { sell: {}, flags: {}, fish: [], rods: [] };
+const lsb = fs.existsSync(path.join(DATA, 'lsb.json')) ? fixTraits(JSON.parse(fs.readFileSync(path.join(DATA, 'lsb.json'), 'utf8'))) : { sell: {}, flags: {}, fish: [], rods: [] };
 // 獣使いの壺のページに「この壺で呼べるペット」（fetch_lsb.mjs の jug・pets＝LSB sql/item_weapon.sql と sql/pet_list.sql）
 const jugPetHtml = id => {
   const p = (lsb.jug || {})[id], pt = p != null && lsb.pets ? lsb.pets[p] : null; if (!pt) return '';
@@ -295,7 +296,7 @@ const acqHtml = id => {
   const ns = shopsM.noStock.get(id) || [];
   if (ns.length) h += '<h3>誰かが売った時だけ並ぶ店 <span class="cnt">' + ns.length + '店</span></h3><p class="note">この品の入荷が無い店です。誰かがこの品を店に売った後、残っている間だけ買えます。</p><ul class="acq">' + ns.map(([n, z]) => '<li><b>' + esc(n) + '</b> <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span></li>').join('') + '</ul>';
   const hm = helmOf.get(id) || [];
-  if (hm.length) h += '<h3>採集（' + (hm.every(x => x[0] === 'CLAMMING') ? '潮干狩り' : hm.some(x => x[0] === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM') + '）で取れる <span class="cnt">' + hm.length + 'か所</span></h3><ul class="acq">' + hm.map(([t, z, w, wk]) => '<li><b>' + HELM_JA[t] + '</b>' + (wk ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> <span class="nl">（' + (HELM_TOOL[t][0] ? '<a href="' + BASE + 'item/' + HELM_TOOL[t][0] + '.html">' + HELM_TOOL[t][1] + '</a>' : HELM_TOOL[t][1]) + 'を使う' + (w ? '・バケツの重さ' + w : '') + '）</span></li>').join('') + '</ul>' + (hm.some(x => x[3]) ? '<p class="note">※の場所は、元データに無いため' + WIKI_SRC + 'から足した物です。</p>' : '');
+  if (hm.length) h += '<h3>採集（' + (hm.every(x => x[0] === 'CLAMMING') ? '潮干狩り' : hm.some(x => x[0] === 'CLAMMING') ? 'HELM・潮干狩り' : 'HELM') + '）で取れる <span class="cnt">' + hm.length + 'か所</span></h3><ul class="acq">' + hm.map(([t, z, w, wk]) => '<li><b>' + HELM_JA[t] + '</b>' + (wk ? '<sup class="nl" title="外のウィキから">※</sup>' : '') + ' <span class="zn">' + (mapZs.has(z) ? '<a href="' + BASE + 'maps/' + z + '.html">' + esc(zoneJaById(z) || ('#' + z)) + '</a>' : esc(zoneJaById(z) || ('#' + z))) + '</span> <span class="nl">（' + (HELM_TOOL[t][0] ? '<a href="' + BASE + 'item/' + HELM_TOOL[t][0] + '.html">' + HELM_TOOL[t][1] + '</a>' : HELM_TOOL[t][1]) + 'を使う' + (w ? '・バケツの重さ' + w : '') + '）</span></li>').join('') + '</ul>' + (hm.some(x => x[3]) ? '<p class="note">※の場所は、元データに無いため' + HELM_SRC + 'から足した物です。</p>' : '');
   const gd = gardenOf.get(id);
   if (gd) h += '<h3>栽培で取れる <span class="cnt">' + gd.size + '種</span></h3><ul class="acq">' + [...gd].map(([s, fs_]) => '<li><b><a href="' + BASE + 'item/' + s + '.html">' + esc((items.get(s) || {}).ja || ('#' + s)) + '</a></b> <span class="nl">（与えるクリスタル：' + (fs_.length >= gardenCombos.get(s) ? 'どれでも' : fs_.slice(0, 6).join('／') + (fs_.length > 6 ? ' ほか' + (fs_.length - 6) + '通り' : '')) + '）</span></li>').join('') + '</ul>';
   if (synOf.has(id)) { const c = synOf.get(id); h += '<h3>錬成（シナジー）で作れる</h3><ul class="acq"><li><a href="' + BASE + 'synergy.html">錬成のレシピ一覧</a>' + (c !== '' ? ' <span class="nl">（錬成スキル ' + c + '〜）</span>' : '') + '</li></ul>' + syUse().made(id); }

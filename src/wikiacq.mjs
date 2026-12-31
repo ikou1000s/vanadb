@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
+import { HELM_ADD } from './ffofix.mjs';
 
 const low = s => String(s || '').trim().toLowerCase();
 const znorm = s => low(s).replace(/_/g, ' ').replace(/\s*\(([usd])\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, '').replace(/\s+/g, ' ');
@@ -125,6 +126,7 @@ export function mergedShops(DATA, items) {
   return { shops, noStock, stats: { noStock: noStock.size, lsbShops, lsbItems, wikiShops, wikiItems, emptyShops: shops.filter(s => !s.items.length).length } };
 }
 
+const helmTold = new Set(); // 組み立ての間に何度も呼ばれるので、同じ知らせは1回だけ
 export function mergedHelm(DATA, items) {
   const hF = path.join(DATA, 'helm.json');
   const helm = fs.existsSync(hF) ? (JSON.parse(fs.readFileSync(hF, 'utf8')).helm || []) : [];
@@ -138,6 +140,12 @@ export function mergedHelm(DATA, items) {
     if (items && !items.get(r.id)) continue;
     const x = place(r.type, r.z); (x.wikiItems || (x.wikiItems = [])).push(r.id); x.items.push(r.id); have.add(k + '|' + r.id); wikiItems++;
   }
+  // 用語辞典と BG-Wiki の両方にある品（src/ffofix.mjs）
+  for (const [type, z, ids] of HELM_ADD) for (const id of ids) {
+    const k = type + '|' + z + '|' + id; if (have.has(k)) { if (!helmTold.has(k)) { helmTold.add(k); console.log('採集の足しが要らなくなった（元データにある）：', k); } continue; }
+    if (items && !items.get(id)) continue;
+    const x = place(type, z); (x.wikiItems || (x.wikiItems = [])).push(id); x.items.push(id); have.add(k); wikiItems++;
+  }
   // エリアのページで採集ポイントがあると分かる場所（品は分からない物も）
   for (const k of Object.keys(load(DATA).zw.helm || {})) { const [type, z] = k.split('|'); place(type, Number(z)); }
   const T = ['HARVESTING', 'EXCAVATION', 'LOGGING', 'MINING', 'CLAMMING'];
@@ -146,6 +154,8 @@ export function mergedHelm(DATA, items) {
 }
 
 export const WIKI_SRC = '外のウィキ（<a href="https://ffxiclopedia.fandom.com/" rel="noopener" target="_blank">FFXIclopedia</a>・<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a>）';
+// 採集の※の元（FFXIclopedia と、src/ffofix.mjs の HELM_ADD）
+export const HELM_SRC = WIKI_SRC + 'の各アイテムの入手方法・エリアのページと、FF11用語辞典の採集の記事（BG-Wiki とも一致した物だけ）';
 
 // ウィキの店の種類（エリアのページの Type）→ 日本語の短い注記。分からない物は英語のまま
 const TYPE_JA = [[/guild/i, 'ギルドの店'], [/map/i, '地図の店'], [/imperial/i, '皇国軍戦績の店'], [/salvage/i, 'サルベージ'], [/bayld/i, 'ベヤルドの店'], [/gobbie mystery/i, 'ゴブリンの不思議箱'], [/outpost/i, 'アウトポストの店'], [/tenshodo/i, '天晶堂'], [/regional/i, '地方の店'], [/abyssite/i, 'アビサイトの店'], [/voidwatch/i, 'ヴォイドウォッチ'], [/coalition/i, '互助会の店'], [/skirmish/i, 'スカーム'], [/library/i, '図書館'], [/omen/i, 'オーメン'], [/boat|ticket/i, '乗船券'], [/rhapsod/i, 'よろず屋'], [/traveling/i, '旅の商人'], [/^(standard |npc )?(merchant|vendor)s?$/i, '']];
