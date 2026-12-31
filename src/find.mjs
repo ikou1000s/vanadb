@@ -290,7 +290,9 @@ export function writeFind(ctx) {
   }
   // zs：地図のページにある節の id（「クフィム島 天候」「バルクルム砂丘 隣」で、その節へ飛ばすため。find.js の areaTo。2026-12-31）
   const zs = {}; { const d = path.join(SITE, 'maps'); if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (/^\d+\.html$/.test(f)) zs[f.slice(0, -5)] = [...fs.readFileSync(path.join(d, f), 'utf8').matchAll(/<h3[^>]* id="([a-z]+)"/g)].map(m => m[1]).join(','); }
-  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length, st, zs }));
+  // fm：名声のページの「地域-ランク」ごとの件数（「サンドリア 名声 4」で、その行へ飛ばすため。find.js の fameTo。2026-12-31）
+  const fm = {}; { const f = path.join(SITE, 'fame.html'); if (fs.existsSync(f)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/ id="need(\d-\d)"><div class="c-n">ランク\d<br><small>(\d+)件/g)) fm[m[1]] = +m[2]; }
+  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length, st, zs, fm }));
   fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
   const total = rows.length + xrows.length;

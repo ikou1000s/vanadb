@@ -43,12 +43,12 @@ export function writeFame({ SITE, DATA, quests, head, foot, esc, BASE, ORIGIN, S
   const zId = n => { const z = [...zones.values()].find(z => z.ja === n && fs.existsSync(path.join(SITE, 'maps', z.id + '.html'))); if (!z) miss.push(n); return z?.id; };
   const zone = n => { const z = zId(n); return z == null ? esc(n) : `<a style="white-space:nowrap" href="${BASE}maps/${z}.html">${esc(n)}</a>`; };
   const npc = l => l.map(([z, g, n]) => `${zone(z)} <span class="grid">${esc(g)}</span> ${esc(n)}`).join('<br>');
-  const row = (l, b) => `<div class="r"><div class="c-n">${l}</div><div class="c-fx">${b}</div></div>`;
+  const row = (l, b, id) => `<div class="r"${id ? ` id="${id}"` : ''}><div class="c-n">${l}</div><div class="c-fx">${b}</div></div>`;
   const tbl = (a, b, rows) => `<div class="tbl simple2"><div class="r h"><div class="c-n">${a}</div><div class="c-fx">${b}</div></div>${rows.join('')}</div>`;
   const all = quests.flatMap(a => a.list.map(q => [a.key, q]));
   const qa = (k, q) => `<a style="white-space:nowrap" href="${BASE}quest/${k}.html#r-${encodeURIComponent(k + ':' + q.en)}">${esc(q.ja || q.en)}</a>`;
   const qByJa = n => { const h = all.find(([, q]) => q.ja === n); if (!h) { miss.push(n); return esc(n); } return qa(...h); };
-  // 名声が要るクエスト：地域 → ランク → クエスト（ランク2以上）
+  // 名声が要るクエスト：地域 → ランク → クエスト（ランク2以上）。行の id「need地域-ランク」は検索（find.js の fameTo）の飛び先
   const need = GROUP.map(() => new Map()); let n = 0;
   for (const [k, q] of all) { const f = fameOf(k, q); if (!f || f[1] < 2) continue; const m = need[f[0]]; if (!m.has(f[1])) m.set(f[1], []); m.get(f[1]).push(qa(k, q)); n++; }
   const title = `名声の上げ方と名声ランク｜確認NPC・必要な点数・くり返せるクエスト｜${SITE_SHORT}`;
@@ -69,7 +69,7 @@ ${tbl('上がる名声', 'クエスト（1回の点数）', REP.map(([a, l]) => 
 ${tbl('エリア', '確認NPC　／　クエストを全部受けるのに要るランク', ABY.map(([z, g, p, r]) => row(zone(z), `<span class="grid">${g}</span> ${esc(p)}　<small>ランク${r}</small>`)))}
 <h2 id="need" data-a="名声が必要なクエスト・必要名声">名声が要るクエスト <span class="cnt">${n}件</span></h2>
 <p>名声ランク2以上が要るクエストを、地域とランクの順に並べました。アビセアのクエストは<a href="${BASE}quest/abyssea.html">アビセアの一覧</a>で見られます。</p>
-${GROUP.map((g, i) => need[i].size ? `<h3>${esc(g)}</h3>${tbl('ランク', 'クエスト', [...need[i]].sort((a, b) => a[0] - b[0]).map(([r, l]) => row(`ランク${r}`, l.join('　'))))}` : '').join('\n')}
+${GROUP.map((g, i) => need[i].size ? `<h3 id="need${i}">${esc(g)}</h3>${tbl('ランク', 'クエスト', [...need[i]].sort((a, b) => a[0] - b[0]).map(([r, l]) => row(`ランク${r}<br><small>${l.length}件</small>`, l.join('　'), `need${i}-${r}`)))}` : '').join('\n')}
 <p class="same"><a href="${BASE}quest/index.html">クエストの一覧（チェックリスト）</a></p>
 <p class="note">名声の仕組み・確認NPC・点数は「FF11用語辞典」の 名声・名声ランク・品質管理・かばん拡張クエスト を参考にしています。点数は公式の発表ではなく、プレイヤーが調べた値です（2014年2月に、ランクに必要な点数が4分の1に下がった後の数字）。「名声が要るクエスト」は、このサイトのクエストの一覧の条件から拾っています。条件に「？」が付いている物や、どの地域の名声か分からない物は入れていません。公式では確かめていません。</p>
 </main>` + foot;

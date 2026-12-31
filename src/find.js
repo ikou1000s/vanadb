@@ -143,9 +143,19 @@
     const r = hd[0], z = r[1].slice(5, -5); if (!(data.zs[z] || '').split(',').includes(a[1])) return null;
     return [2, r[1] + '#' + a[1], `${r[2]}の${a[2]}`, `${r[2]}のページの「${a[2]}」`, r[4], ''];
   };
+  // 「名声 4」「サンドリア 名声4」「名声ランク5 ジュノ」「名声4で受けられるクエスト」：名声のページの、その地域・ランクの行へ（data.fm は src/find.mjs が作る。2026-12-31。前は0件だった）
+  const TOWN = [['サンドリア', /サンドリア|サンド/], ['バストゥーク', /バストゥーク|バス/], ['ウィンダス・マウラ・カザム', /ウィンダス|ウィン|マウラ|カザム/], ['ジュノ', /ジュノ/], ['セルビナ・ラバオ', /セルビナ|ラバオ/], ['ノーグ・天晶堂', /ノーグ|天晶堂|テンショドー/], ['アドゥリン', /アドゥリン/]];
+  const fameTo = q => {
+    const t = q.normalize('NFKC').replace(/で?受けられる|が?必要な?|以上|クエスト|クエ|[\s　の]/g, ''), m = data.fm && /^(\D*?)名声(?:ランク|レベル|lv\.?)?(\d)(\D*)$/i.exec(t); if (!m) return null;
+    const w = m[1] + m[3], g = w ? TOWN.findIndex(x => new RegExp('^(?:' + x[1].source + ')$').test(w)) : -1, ab = w === 'アビセア'; if (w && g < 0 && !ab) return null;
+    const pg = data.rows.find(r => r[1] === 'fame.html'); if (!pg) return null;
+    const l = TOWN.map((x, i) => [x[0], i, data.fm[i + '-' + m[2]]]).filter(x => !ab && x[2] && (g < 0 || x[1] === g));
+    return l.length ? l.map(([n, i, c]) => [2, `fame.html#need${i}-${m[2]}`, `${n}の名声${m[2]}が要るクエスト`, `${c}件`, pg[4], '']) : [[2, 'fame.html#' + (ab ? 'abyssea' : g < 0 ? 'rank' : 'need' + g), ab ? 'アビセアの名声' : g < 0 ? '名声ランクと必要な点数' : `${TOWN[g][0]}の名声が要るクエスト`, ab ? 'エリアごとの確認NPCとランク' : `名声${m[2]}が要るクエストは一覧に無いので、近い所を出しています`, pg[4], '']]; // その数のクエストが無い時
+  };
   const search = q => {
     q = q.replace(/^(サンド|バス|ウィン)(?=ミッション)/, m => ({ サンド: 'サンドリア', バス: 'バストゥーク', ウィン: 'ウィンダス' })[m]); // 「バスミッション」（2026-12-31）
     const cr = data && craft(q); if (cr) { near = ''; return [cr, ...exact(q).filter(r => r !== cr)]; }
+    const ft = data && fameTo(q); if (ft) { near = ''; return [...ft, ...exact(q)]; }
     const jt = data && jobTo(q); if (jt) { near = ''; return [jt, ...exact(q)]; }
     const mt = data && mobTo(q); if (mt) { near = ''; return [mt, ...exact(q)]; }
     const az = data && exact(q), ar = data && areaTo(q, az.length); if (ar) { near = ''; return [ar, ...az]; }
