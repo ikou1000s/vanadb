@@ -785,3 +785,12 @@ h1 .cnt{white-space:nowrap}
 .pi small{color:var(--sub);font-size:11.5px}
 .pi .hit{color:var(--gold);margin-left:8px}
 .pi span{display:block;color:var(--sub);font-size:12px;line-height:1.5}
+/* 幅861〜1240pxの窓：決まった幅の列の合計が箱を超え、右端の列（合成の「ほか」・クエストの「用語辞典」など）が切れていた → この幅だけ列を縮める（2026-12-31） */
+@media (min-width:861px) and (max-width:1240px){
+ .tbl.synth .r{grid-template-columns:52px minmax(150px,1.4fr) minmax(110px,1fr) 56px minmax(210px,2.4fr) minmax(100px,.9fr)}
+ .tbl.quests .r{grid-template-columns:minmax(170px,1.5fr) minmax(110px,1fr) minmax(100px,.9fr) minmax(120px,1.1fr) minmax(140px,1.3fr) 70px}
+ .tbl.aug .r{grid-template-columns:170px 110px minmax(200px,1.5fr) minmax(170px,1fr)}
+ .tbl.aug .c-fx,.tbl.aug .aug{white-space:normal}
+ .tbl.spells.blue .r{grid-template-columns:minmax(170px,2fr) 44px 50px 58px 44px 48px 54px minmax(90px,1fr) minmax(90px,1fr) minmax(80px,.9fr) minmax(74px,.7fr)}
+ .tbl.ws .r{grid-template-columns:50px minmax(170px,1.5fr) 180px minmax(84px,.8fr) minmax(130px,1.3fr) minmax(106px,.9fr) 60px}
+}

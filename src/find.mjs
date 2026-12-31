@@ -61,6 +61,8 @@ export function writeFind(ctx) {
     return out;
   };
   const blank = s => !s || /^[＿_.．\s]*$/.test(s);
+  // クエストの補足：依頼する人・受けるエリア・地域（「Sobane」「ジュノ港 クエスト」で出るように。2026-12-31）
+  const questSub = (h1, seg) => { const row = seg.split(/<div class="r"/)[0], f = c => txt((row.match(new RegExp('<div class="c-' + c + '">([\\s\\S]*?)</div>')) || [])[1] || '').replace(/[※—]/g, '').replace(/ [A-Z]-\d+\b/g, '').trim(); return [...new Set([f('npc'), f('loc'), h1])].filter(Boolean).join('・'); };
   for (const [dir, kind, sub] of LISTS) {
     const d = path.join(SITE, dir);
     if (!fs.existsSync(d)) continue;
@@ -73,7 +75,7 @@ export function writeFind(ctx) {
         if (r.id == null || blank(r.ja)) continue;
         // 同じ名前のだいじなもの（トラバーサー石など）は1件に。クエスト・ミッションは場所ごとに別
         const key = kind + '|' + r.ja + (dir === 'ki' ? '' : '|' + f); if (seen.has(key)) continue; seen.add(key);
-        rows.push([2, dir === 'ws' ? `ws/${r.id}.html` : `${dir}/${f}#r-${encodeURIComponent(r.id)}`, r.ja, r.small || (dir === 'ki' ? r.fx : ''), kindOf(kind), h1]);
+        rows.push([2, dir === 'ws' ? `ws/${r.id}.html` : `${dir}/${f}#r-${encodeURIComponent(r.id)}`, r.ja, r.small || (dir === 'ki' ? r.fx : ''), kindOf(kind), dir === 'quest' ? questSub(h1, r.seg) : h1]);
       }
     }
   }
@@ -286,7 +288,9 @@ export function writeFind(ctx) {
       st.push([slug, ja, k, (dir < 0) === !!meta.stats[i][2] ? '' : dir < 0 ? 'asc' : 'desc', [...new Set(names.flatMap(x => [x, x.replace(/(?:効果)?(?:装備|アップ|ダウン|ブースト)$/, '')]))].filter(Boolean).join('・'), m]);
     }
   }
-  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length, st }));
+  // zs：地図のページにある節の id（「クフィム島 天候」「バルクルム砂丘 隣」で、その節へ飛ばすため。find.js の areaTo。2026-12-31）
+  const zs = {}; { const d = path.join(SITE, 'maps'); if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (/^\d+\.html$/.test(f)) zs[f.slice(0, -5)] = [...fs.readFileSync(path.join(d, f), 'utf8').matchAll(/<h3[^>]* id="([a-z]+)"/g)].map(m => m[1]).join(','); }
+  fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length, st, zs }));
   fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows }));
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
   const total = rows.length + xrows.length;

@@ -30,7 +30,7 @@
     // 2026-12-31：釣りと合成の役で0件だった書き方（ゲーム内の名前は 恵比寿釣竿・複合素材の竿・グラスロッド・エボニー原木・龍の血・イワシダンゴ）
     エビス釣竿: '恵比寿釣竿', エビスノ釣竿: '恵比寿釣竿', ルーシャン釣竿: '太公望ノ釣竿', コンポジット釣竿: '複合素材ノ竿', グラスファイバー釣竿: 'グラスロッド', カーボン釣竿: 'カーボンロッド', 黒檀原木: 'エボニー原木', 黒檀材: 'エボニー材', 竜ノ血: '龍ノ血', クモノ網: '蜘蛛ノ網', イワシ団子: 'イワシダンゴ', エビ団子: 'エビダンゴ', マス団子: 'マスダンゴ', 虫団子: '虫ダンゴ', ミミズ: 'ワーム',
     // 2026-12-31：帰って来た人・ソロの人の役で0件だった略した言い方と言い間違い
-    マスレベ: 'マスターレベル', 連盟軍戦績: '連合軍戦績', 経験値リング: '専心', ハイレベルミッションbf: '上位ミッションbf', レムノ物語: 'レム物語', 真界スカーム: 'アルビオンスカーム' };
+    マスレベ: 'マスターレベル', 連盟軍戦績: '連合軍戦績', 経験値リング: '専心', ハイレベルミッションbf: '上位ミッションbf', レムノ物語: 'レム物語', 真界スカーム: 'アルビオンスカーム', テンショドー: '天晶堂' };
   // 「アトルガンクエスト」→「アトルガン クエスト」、「ギフト(青魔道士)」→「ギフト 青魔道士」のように、続けて書いた分類や括弧の所で語を分けて探し直す（0件の時だけ。2026-12-25）
   const split = q => q.normalize('NFKC').replace(/[()/【】『』「」]+/g, ' ').split(/\s+/).map(w => w.replace(/^サポ[戦モ白黒赤シナ暗獣吟狩侍忍竜召青コカか踊学風剣]$/, 'サポートジョブ').replace(/^(.{2,})(クエスト|ミッション|スキル上げ|スキル|レシピ|装備|地図|NM|打ち直し|連携)$/, '$1 $2')).filter(Boolean).join(' ');
   // 空白で区切った語をすべて含む物。分類の名前（「胴」「白魔法」など）にも当たる
@@ -133,11 +133,23 @@
     const [id, ja] = /^(?:リ|感|索|見)/.test(m[2]) ? ['detect', '見つかり方（感知）'] : /技/.test(m[2]) ? ['skill', '使う技'] : /^(?:生|狩|居)/.test(m[2]) ? ['mob', 'いるエリアとレベル'] : ['res', '弱点と耐性'];
     return [2, x[1] + '#' + id, `${x[2]}の${ja}`, `${x[2]}のページの「${ja}」`, x[4], ''];
   };
+  // 「クフィム島 天候」「バルクルム砂丘 隣」「ル・ルデの庭 NPC」：地図のページの、その節へ（節のあるエリアだけ。data.zs は src/find.mjs が作る。2026-12-31。前は0件だった）
+  const AREA = [[/^(?:隣|隣ノエリア|ツナガリ|繋ガリ|出口|出入リ口)$/, 'near', '隣のエリア'], [/^(?:天候|天気)$/, 'weather', '天候の出やすさ'], [/^(?:オ?店|買エル物|売ッテル物)$/, 'shops', 'お店で買える物'], [/^(?:クエスト|npc)$/, 'quests', 'クエスト'], [/^(?:nm|ノートリアスモンスター)$/, 'nms', 'NM'], [/^(?:敵|モンスター|雑魚|敵ノ?レベル)$/, 'mobs', '敵（レベル順）'], [/^(?:宝箱|カギ|鍵|箱)$/, 'chest', '宝箱'], [/^(?:ドロップ|落トス物|戦利品)$/, 'drops', '落とすアイテム'], [/^(?:ワープ|ホームポイント|hp|サバイバルガイド)$/, 'warp', 'ワープできる場所'], [/^(?:採掘|伐採|収穫)$/, 'helm', '採掘・伐採・収穫'], [/^(?:穴掘リ|チョコボ掘リ|チョコボノ穴掘リ)$/, 'dig', 'チョコボの穴掘り']];
+  const areaTo = (q, some) => {
+    const w = q.trim().split(/[\s　]+/).map(norm); if (w.length !== 2 || !data.zs) return null;
+    const a = AREA.find(x => x[0].test(w[1])), n = SAME[w[0]] || w[0]; if (!a || n.length < 2) return null;
+    const maps = data.rows.filter(r => r[0] === 2 && /^maps\/\d+\.html$/.test(r[1])), eq = maps.filter(r => r.k === n || r.g && r.g.includes(n)), now = maps.filter(r => !/s\W*$/.test(r.k)), st = now.filter(r => r.k.startsWith(n)), hd = eq.length || some ? eq : st.length ? st : now.filter(r => r.k.includes(n));
+    if (hd.length !== 1) return null; // 「ジュノ」のように何か所にも当たる時は、地域の一覧などに任せる
+    const r = hd[0], z = r[1].slice(5, -5); if (!(data.zs[z] || '').split(',').includes(a[1])) return null;
+    return [2, r[1] + '#' + a[1], `${r[2]}の${a[2]}`, `${r[2]}のページの「${a[2]}」`, r[4], ''];
+  };
   const search = q => {
     q = q.replace(/^(サンド|バス|ウィン)(?=ミッション)/, m => ({ サンド: 'サンドリア', バス: 'バストゥーク', ウィン: 'ウィンダス' })[m]); // 「バスミッション」（2026-12-31）
     const cr = data && craft(q); if (cr) { near = ''; return [cr, ...exact(q).filter(r => r !== cr)]; }
     const jt = data && jobTo(q); if (jt) { near = ''; return [jt, ...exact(q)]; }
     const mt = data && mobTo(q); if (mt) { near = ''; return [mt, ...exact(q)]; }
+    const az = data && exact(q), ar = data && areaTo(q, az.length); if (ar) { near = ''; return [ar, ...az]; }
+    const ql = data && /^(.+?)[\s　の]+クエスト$/.exec(q.trim()), qr = ql && data.rows.find(r => r.k === norm(ql[1]) + 'ノクエスト一覧'); if (qr) { near = ''; return [qr, ...az.filter(r => r !== qr)]; } // 「サンドリア クエスト」は、一覧を1番目に（2026-12-31）
     const wy = data && way(q); if (wy) { near = ''; return wy; }
     const q1 = q.trim().replace(/^([白黒赤青])(?=[\s　])/, '$1魔道士'); // 「黒 MB装備」のように、1文字のジョブと性能（空白で区切った時だけ）
     const s = data && withStat(q1); if (s) { near = ''; const b = exact(q); return !b.length ? [s] : /[\s　の]/.test(q.trim()) && s[1].includes('cat=') ? [s, ...b] : [b[0], s, ...b.slice(1)]; } // 続けて書いた語（「MPリング」など）と、ジョブと性能だけの時（「学者 リジェネ」など）は、名前に当たった物を先に
@@ -151,6 +163,7 @@
     const mi = q.trim().replace(/^(.*(?:ミッション|限界突破|限界クエ|星唄))[\s　]*(?:第?\d{1,2}(?:-\d{1,2})?(?:章|話|幕)?|順番)$/, '$1').replace(/^(?:おすすめ|オススメ)の?[\s　]*(?=.)/, ''); if (mi !== q.trim()) { b = exact(mi); if (b.length) { near = `同じ名前が無いので、「${mi}」で探した物を出しています。`; return b; } } // 「ジラートミッション 8」「おすすめミシック」（2026-12-31）
     const so = bare(q.trim()); if (so !== q.trim()) { b = exact(so); if (b.length) { near = `同じ名前が無いので、「${so}」で探した物を出しています。`; return b; } q = so; }
     const c = cut(split(q.normalize('NFKC').replace(/\([^)]*\)/g, ' ')) || q); if (c && c !== q.trim()) { b = exact(c); if (b.length) { near = `同じ名前が無いので、「${c}」で探した物を出しています。`; return b; } }
+    const nq = q.trim().replace(/(?<=.)(?:[\s　]+|の)クエスト$/, ''); if (nq !== q.trim()) { b = exact(nq); if (b.length) { near = `その名前のクエストは無いので、「${nq}」で探した物を出しています。クエストでもらえる物は、その品のページの「入手方法」にあります。`; return b; } } // 「デジョン クエスト」（2026-12-31）
     { const [w0, ...ws] = q.trim().split(/[\s　]+/), x = ws.length && mob(norm(w0)); if (x) { b = exact(ws.join(' ')); if (b.length) { near = `「${ws.join(' ')}」で探した物と、${x[2]}のページを出しています。`; return [...b, x]; } } } // 「モルボル 臭い息」（2026-12-31）
     b = searchNear(q); if (b.length) near = '同じ名前が無いので、近い読みの物を出しています。'; return b;
   };
