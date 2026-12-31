@@ -600,7 +600,9 @@ export function makeObtain(ctx) {
   // h＝訳した1行。名前の所だけを替え、後ろの条件（「of Swords」だけ など）は残す
   const famRow = (h, cat, show) => { const r = famOf(cat); if (!r) return h; const n = esc(show.replace(/\s*\([^()]*\)\s*$/, '')); if (!h.startsWith(n)) return h;
     const a = `<a href="${BASE}mob/${r.f}.html">${esc(famJa(r.f))}</a>`; return (r.ja ? `${esc(r.ja)}（${a}の系統）` : a) + h.slice(n.length).replace(/^\s*\(armored\)/, FAM_EN['(armored)']); };
-  const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? acqLeft(id, h) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
+  // 遊び方の説明がある入手先は、見出しか先頭の名前から説明へ（2027-01-01）
+  const guideLink = h => h.replace(/<(h4|li)>A\.M\.A\.N\. トローブ/g, `<$1><a href="${BASE}contents.html#trove">A.M.A.N. トローブ</a>`).replace('<h4>ハントの登録（Hunt Registry）</h4>', `<h4><a href="${BASE}synergy.html#hunt">ハントの登録（Hunt Registry）</a></h4>`);
+  const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? guideLink(acqLeft(id, h)) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
   const html0 = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id);
     const body = secs.map(([hd, ls]) => {

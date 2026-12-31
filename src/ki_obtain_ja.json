@@ -212,7 +212,7 @@
 "Purchased from {N1} (North Landing), {N2} (Central Landing), and {N3} (South Landing) in {N4} for {D1} gil.":"{N4}の{N1}（北の船着場）・{N2}（中央の船着場）・{N3}（南の船着場）から {D1}ギルで買う",
 "Can be bought from an {N1} in any of the {D1} {N2} zones for {D2} {N3}. Must have rank {D3} in {N4} to be able to buy this.":"{N2}の{D1}エリアのどこかの{N1}から {N3} {D2}で交換（{N4}のランク{D3}が必要）",
 "It is obtained by having a strong water elemental energy in your {N1} (which comes from furniture with water element). It is also obtained through these {N2}:":"モグハウスの水属性の力が強いと手に入る（水属性の調度品で強くなる）。次の調度品でも手に入る",
-"Put a {N1} in your mog house and add it to your layout, after ensuring no other furniture has an aura strength greater than {D1} If other furniture is also at {D2} then, as long as this piece is placed first, you will get the moglification.":"オーラの強さが{D1}を超える調度品がほかに無いようにして、{N1}をモグハウスに配置する",
+"Put a {N1} in your mog house and add it to your layout, after ensuring no other furniture has an aura strength greater than {D1} If other furniture is also at {D2} then, as long as this piece is placed first, you will get the moglification.":"属性値（オーラの強さ）が{D1}を超える調度品がほかに無いようにして、{N1}をモグハウスに配置する",
 "See {N1}.":"{N1}を参照",
 "Unobtainable":"入手できない",
 "{N1} L-{D1}":"{N1}（L-{D1}）",
