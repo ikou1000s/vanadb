@@ -38,3 +38,16 @@ export async function makeYomi(ROOT) {
   };
   return yomi;
 }
+
+// ページ・地図の呼び名（「箱のカギ」「裏ウィン」など）と、性能・ジョブ・部位の名前の読み（2027-01-01）。品名と違って読みが無く、ひらがなで打つと約3,300語が0件だった
+// 返す物は「読み\t元の言葉」を改行でつないだ字。find-x.json の al に入れ、src/find.js の kana が使う
+export function aliasYomi(all, kinds, st, yomi, findJs) {
+  const own = ['SAME', 'GJ', 'GP'].map(n => { const m = new RegExp(`^  const ${n} = ([\\s\\S]*?);\\r?$`, 'm').exec(findJs); if (!m) throw new Error('find.js の形が変わった：' + n); return new Function('return ' + m[1])(); });
+  const num = w => w.normalize('NFKC').replace(/(?<!\d)1人/g, 'ヒトリ').replace(/(?<!\d)2人/g, 'フタリ').replace(/(\d)月/g, '$1ガツ').replace(/4神/g, 'シジン'); // 辞書が「いちにん」「つき」と読む物
+  const flat = w => w.toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s・'’\-]/g, '');
+  const words = new Set([...Object.keys(own[0]), ...own[1].flat(), ...Object.values(own[2]).flat(), ...st.flatMap(s => s[4].split('・'))]);
+  for (const r of all) if (r[0] === 2 && /^(ページ|地図|エリア情報)$/.test(kinds[r[4]])) for (const w of String(r[3] || '').split('・')) words.add(w);
+  const out = [];
+  for (const w of words) { if (!w || w.length > 20 || !KANJI.test(w)) continue; const y = yomi(num(w)) || flat(num(w)); if (y && !KANJI.test(y)) out.push(y + '\t' + w); }
+  return [...new Set(out)].sort().join('\n');
+}

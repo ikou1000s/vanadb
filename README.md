@@ -95,6 +95,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 
 ## 名前で探すの点検（2026-12-25）
 
+- ページの呼び名（find.mjs の4つ目の欄）・性能・ジョブ・部位は、組み立ての時に src/yomi.mjs の aliasYomi が読みを作り、find-x.json の al に入れる。find.js の kana が、ひらがなで打った語を元の言葉に直して探す。読みを間違えた物は yomi_fix.json に足す（2027-01-01）。
 - `node tools/check/findtest.mjs 語の一覧.txt`（読むだけ）。0件の語を見つけたら、①ページに載っている名前なら src/find.mjs の XL か ALIAS に足す ②略した言い方なら src/find.js の SAME に足す。
 - 新しい一覧ページを作ったら、XL に1行足して、行の名前でも引けるようにする（印章BF・ENM・上位BF・花鳥風月・ヴォイドウォッチは、足し忘れていた）。
 - 「アンバス ソロ」「金策 99」「マクロ 書き方」のように2語目より後ろに付く添え言葉は、find.js の SOE に足す（0件の時だけ外して探し直す。2026-12-31）。

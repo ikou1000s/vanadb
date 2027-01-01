@@ -2,6 +2,7 @@
 // build.mjs の最後で writeFind(ctx) を呼ぶ。出来上がった site/item・site/spell のページの見出しから読むので、ほかの作り方に依存しない
 import { ROE_GONE } from './roegone.mjs';
 import { mi, AREA } from './mapimg.mjs';
+import { aliasYomi } from './yomi.mjs';
 import fs from 'node:fs'; import { STAT_PAGES } from './statpages.mjs'; import { PET_PAGES } from './petstat.mjs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
@@ -294,7 +295,7 @@ export function writeFind(ctx) {
   // fm：名声のページの「地域-ランク」ごとの件数（「サンドリア 名声 4」で、その行へ飛ばすため。find.js の fameTo。2026-12-31）
   const fm = {}; { const f = path.join(SITE, 'fame.html'); if (fs.existsSync(f)) for (const m of fs.readFileSync(f, 'utf8').matchAll(/ id="need(\d-\d)"><div class="c-n">ランク\d<br><small>(\d+)件/g)) fm[m[1]] = +m[2]; }
   fs.writeFileSync(path.join(SITE, 'find.json'), JSON.stringify({ kinds, rows, x: xrows.length, st, zs, fm }));
-  fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows }));
+  fs.writeFileSync(path.join(SITE, 'find-x.json'), JSON.stringify({ kinds, rows: xrows, al: ctx.yomi ? aliasYomi([...rows, ...xrows], kinds, st, ctx.yomi, fs.readFileSync(path.join(ctx.ROOT, 'src', 'find.js'), 'utf8')) : '' })); // al＝呼び名の読み（src/yomi.mjs の aliasYomi）
   fs.copyFileSync(path.join(ctx.ROOT, 'src', 'find.js'), path.join(SITE, 'find.js'));
   const total = rows.length + xrows.length;
 

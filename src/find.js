@@ -7,7 +7,7 @@
   const load = () => loading || (loading = fetch(BASE + 'find.json').then(r => r.json()).then(d => {
     prep(d); data = d;
     // 残りの項目は後から読んで足す（最初の結果を早く出すため。読めなくても find.json の分は使える）
-    if (d.x) fetch(BASE + 'find-x.json').then(r => r.json()).then(x => { prep(x); data.kinds = x.kinds; data.rows = data.rows.concat(x.rows); data.full = true; more.forEach(f => f()); }).catch(() => {});
+    if (d.x) fetch(BASE + 'find-x.json').then(r => r.json()).then(x => { prep(x); data.kinds = x.kinds; data.rows = data.rows.concat(x.rows); data.al = x.al; data.full = true; more.forEach(f => f()); }).catch(() => {});
     else data.full = true;
     return data;
   }));
@@ -152,7 +152,28 @@
     const l = TOWN.map((x, i) => [x[0], i, data.fm[i + '-' + m[2]]]).filter(x => !ab && x[2] && (g < 0 || x[1] === g));
     return l.length ? l.map(([n, i, c]) => [2, `fame.html#need${i}-${m[2]}`, `${n}の名声${m[2]}が要るクエスト`, `${c}件`, pg[4], '']) : [[2, 'fame.html#' + (ab ? 'abyssea' : g < 0 ? 'rank' : 'need' + g), ab ? 'アビセアの名声' : g < 0 ? '名声ランクと必要な点数' : `${TOWN[g][0]}の名声が要るクエスト`, ab ? 'エリアごとの確認NPCとランク' : `名声${m[2]}が要るクエストは一覧に無いので、近い所を出しています`, pg[4], '']]; // その数のクエストが無い時
   };
+  // 呼び名をひらがなで打った時（「はこのかぎ」→箱のカギ、「うらうぃん」→裏ウィン）。読みの一覧は find-x.json の al（作り方は src/yomi.mjs の aliasYomi。2027-01-01）
+  let al = null, alOf = null;
+  const kana = n => {
+    if (!data.al) return null; if (alOf !== data.al) { alOf = data.al; al = new Map(); for (const l of alOf.split('\n')) { const [y, w] = l.split('\t'), k = norm(y); al.has(k) ? al.get(k).push(w) : al.set(k, [w]); } }
+    return al.get(n) || null;
+  };
+  const KSUF = [['ソウビ', '装備'], ['イチラン', '一覧'], ['イキカタ', '行き方'], ['バショ', '場所'], ['チズ', '地図'], ['カセギ', '稼ぎ'], ['コウリャク', '攻略'], ['ススメカタ', '進め方'], ['ホウシュウ', '報酬'], ['ジョウケン', '条件']];
   const search = q => {
+    const a = data ? plain(q) : [], n = norm(q); if (!data || n.length < 2 || /[一-龠]/.test(n)) return a;
+    const was = near, hit = kana(n);
+    if (hit) { const b = hit.flatMap(w => plain(w).slice(0, a.length ? 1 : 50)).filter((r, i, l) => l.indexOf(r) === i); near = was; if (!b.length) return a;
+      if (!a.length || was) { near = `「${hit[0]}」で探した物を出しています。`; return b; }
+      const add = b.filter(r => !a.slice(0, 8).includes(r)); return add.length ? [a[0], ...add, ...a.slice(1).filter(r => !add.includes(r))] : a; } // 同じ読みの品がある時は、その次に
+    if (a.length && !was) return a;
+    const tr = []; // 空白で分けた語ごと・終わりの言葉ごとに、漢字へ直して探し直す
+    if (/[\s　]/.test(q.trim())) tr.push(q.trim().split(/[\s　]+/).map(w => (kana(norm(w)) || [(KSUF.find(x => x[0] === norm(w)) || [])[1] || w])[0]).join(' '));
+    else { const s = KSUF.find(x => n.length > x[0].length + 1 && n.endsWith(x[0])); if (s) { const h = n.slice(0, -s[0].length), w = (kana(h) || [h])[0]; tr.push(w + s[1], w + ' ' + s[1]); } }
+    if (n.length > 3 && al) { let best = ''; for (const [k, w] of al) if (k.startsWith(n) && (!best || w[0].length < best.length)) best = w[0]; if (best) tr.push(best); } // 打っている途中
+    for (const t of tr) { if (norm(t) === n) continue; const b = plain(t); if (b.length && !near) { near = `「${t}」で探した物を出しています。`; return b; } }
+    near = was; return a;
+  };
+  const plain = q => {
     q = q.replace(/^(サンド|バス|ウィン)(?=ミッション)/, m => ({ サンド: 'サンドリア', バス: 'バストゥーク', ウィン: 'ウィンダス' })[m]); // 「バスミッション」（2026-12-31）
     const cr = data && craft(q); if (cr) { near = ''; return [cr, ...exact(q).filter(r => r !== cr)]; }
     const ft = data && fameTo(q); if (ft) { near = ''; return [...ft, ...exact(q)]; }
