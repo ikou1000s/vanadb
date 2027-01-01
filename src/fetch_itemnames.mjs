@@ -8,7 +8,7 @@ const ELEM = ['none', 'fire', 'ice', 'wind', 'earth', 'thunder', 'water', 'light
 const AH = { woodworking: 'wood', smithing: 'smith', goldsmithing: 'gold', clothcraft: 'cloth', leathercraft: 'leather', bonecraft: 'bone', alchemy: 'alchemy', ingredients: 'cook', cursed_items: 'cursed' };
 let memo;
 function parse(t) {
-  const o = { names: [], sell: {}, flags: {}, ah: {}, look: {}, furn: [], puppet: [] };
+  const o = { names: [], sell: {}, flags: {}, ah: {}, look: {}, furn: [], puppet: [], jug: [], latent: [] };
   for (const b of t.split(/\r?\n(?=  [^\s:#]+:\s*\r?\n)/)) {
     const key = (/^  ([^\s:#]+):\s*$/m.exec(b) || [])[1], id = Number((/^    id:\s*(\d+)/m.exec(b) || [])[1]); if (!key || !id) continue;
     const one = (k, n = 4) => ((new RegExp('^ {' + n + '}' + k + ':\\s*(.+?)\\s*$', 'm').exec(b) || [])[1] || '').replace(/\s+#.*$/, '');
@@ -26,11 +26,14 @@ function parse(t) {
       // [品番, ストレージ, モグハンスの名前, 属性, 属性値, 置き方, 横, 奥, 高さ]
       o.furn.push([id, Number(one('storage', 6) || 0), one('moghancement', 6), e, Number(one('aura', 6) || 0), one('placement', 6) ? at(PLACE, one('placement', 6), '置き方') : 0, x, y, Number(one('height', 6) || 0)]);
     }
+    const jp = one('jug_pet', 6); if (jp) o.jug.push([id, jp]); // 壺 → 呼べるペットの名前（pets.yaml のキー）
+    // 潜在能力などの条件（名前のまま。番号に直すのは fetch_latent.mjs）。値の無い条件もある
+    const la = [...b.matchAll(/^        - condition:[ \t]*(\S+).*(?:\r?\n          param:[ \t]*(\S+))?/gm)].map(m => [m[1], m[2] ?? '']); if (la.length) o.latent.push([id, la]);
     if (/^    puppet:/m.test(b)) o.puppet.push([id, at(PUP, one('slot', 6), '部品の部位'), ...ELEM.slice(1).map(k => Number(one(k, 8) || 0))]);
   }
   // 歯止め：形がまた変わって読めなくなった時は止める
-  const n = [o.names.length, Object.keys(o.sell).length, Object.keys(o.flags).length, Object.keys(o.look).length, Object.keys(o.ah).length, o.furn.length, o.puppet.length];
-  if ([20000, 8000, 12000, 9000, 1400, 400, 100].some((m, i) => n[i] < m)) throw new Error('data/items.yaml の中身が少ない：' + n.join('・'));
+  const n = [o.names.length, Object.keys(o.sell).length, Object.keys(o.flags).length, Object.keys(o.look).length, Object.keys(o.ah).length, o.furn.length, o.puppet.length, o.jug.length, o.latent.length];
+  if ([20000, 8000, 12000, 9000, 1400, 400, 100, 80, 700].some((m, i) => n[i] < m)) throw new Error('data/items.yaml の中身が少ない：' + n.join('・'));
   return o;
 }
 const load = async () => { for (let i = 0; ; i++) { try { const r = await fetch(URL_); if (!r.ok) throw new Error(`data/items.yaml: ${r.status}`); return parse(await r.text()); } catch (e) { if (i >= 2) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };

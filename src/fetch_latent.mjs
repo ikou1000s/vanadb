@@ -10,13 +10,13 @@ const flat = async f => new Map([...(await get(`enums/${f}.yaml`)).split(/^value
 const nest = async (f, n) => new Map([...(await get(f)).matchAll(new RegExp(`^ {${n}}([a-z0-9_]+):\\s*\\r?\\n {${n + 2}}id:\\s*(\\d+)`, 'gm'))].map(m => [m[1], Number(m[2])]));
 const KIND = {
   status_effect_active: 'status', subjob: 'job', mainjob: 'job', job_in_party: 'job', zone: 'zone', time_of_day: 'time', moon_phase: 'moon', weather_element: 'element',
-  nation_citizen: 'nation', zone_home_nation: 'nation', nation_control: 'control', vs_ecosystem: 'eco', pet_id: 'pet', avatar_in_party: 'pet', food_active: 'item', synth_trainee: 'craft', equipped_in_slot: 'slot',
+  nation_citizen: 'nation', zone_home_nation: 'region', nation_control: 'control', vs_ecosystem: 'eco', pet_id: 'pet', avatar_in_party: 'pet', food_active: 'item', synth_trainee: 'craft', equipped_in_slot: 'slot',
 };
 export async function latentTable() {
   const { latent, names } = await itemTable();
-  const [cond, status, job, zone, time, moon, element, nation, control, eco, pet, craft] = await Promise.all([
-    flat('latent'), nest('status_effects.yaml', 2), flat('job'), flat('zone'), flat('time_of_day'), flat('moon_phase'), flat('element'), flat('nation'), flat('nation_control'), nest('ecosystems.yaml', 2), nest('pets.yaml', 6), flat('skill_type')]);
-  const T = { status, job, zone, time, moon, element, nation, control, eco, pet, craft, item: new Map(names), slot: new Map([['main', 0], ['sub', 1], ['ranged', 2], ['ammo', 3]]) };
+  const [cond, status, job, zone, time, moon, element, nation, control, eco, pet, craft, region] = await Promise.all([
+    flat('latent'), nest('status_effects.yaml', 2), flat('job'), flat('zone'), flat('time_of_day'), flat('moon_phase'), flat('element'), flat('nation'), flat('nation_control'), nest('ecosystems.yaml', 2), nest('pets.yaml', 6), flat('skill_type'), flat('region')]);
+  const T = { status, job, zone, time, moon, element, nation, control, eco, pet, craft, region, item: new Map(names), slot: new Map([['main', 0], ['sub', 1], ['ranged', 2], ['ammo', 3]]) };
   const lt = {}, bad = new Map();
   for (const [it, list] of latent) for (const [c, v] of list) {
     const id = cond.get(c), k = KIND[c];

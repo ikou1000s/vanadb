@@ -602,7 +602,10 @@ export function makeObtain(ctx) {
     const a = `<a href="${BASE}mob/${r.f}.html">${esc(famJa(r.f))}</a>`; return (r.ja ? `${esc(r.ja)}（${a}の系統）` : a) + h.slice(n.length).replace(/^\s*\(armored\)/, FAM_EN['(armored)']); };
   // 遊び方の説明がある入手先は、見出しか先頭の名前から説明へ（2027-01-01）
   const guideLink = h => h.replace(/<(h4|li)>A\.M\.A\.N\. トローブ/g, `<$1><a href="${BASE}contents.html#trove">A.M.A.N. トローブ</a>`).replace('<h4>ハントの登録（Hunt Registry）</h4>', `<h4><a href="${BASE}synergy.html#hunt">ハントの登録（Hunt Registry）</a></h4>`);
-  const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? guideLink(acqLeft(id, h)) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
+  // トローブの戦利品から外れた品（公式の2025年11月のバージョンアップ情報。forum.square-enix.com/ffxi/threads/63503）。ウィキの欄には残っている（2027-01-01）
+  const TROVE_OUT = new Set([6541, 6543, 6545, 6547, 6549, 6551, 6553, 6555, 6557, 6559, 6561, 6563]); // 袋【鋭い・細い・薄い・丸い × 白・緑・黒石+1】
+  const troveOut = (id, h) => TROVE_OUT.has(+id) ? h.replace(/(<li>(?:<a [^>]*>)?A\.M\.A\.N\. トローブ(?:<\/a>)?)([^<]*)/, '$1$2（2025年11月に戦利品から外れた）') : h;
+  const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? troveOut(id, guideLink(acqLeft(id, h))) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
   const html0 = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id);
     const body = secs.map(([hd, ls]) => {

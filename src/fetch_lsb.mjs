@@ -1,5 +1,6 @@
 // LandSandBoat（GPLv3）の表から：NPCへの売値・Rare/Ex/競売の印、釣り（魚・場所・エサ・竿）→ data/lsb.json
 import { itemTable } from './fetch_itemnames.mjs';
+import { latentTable } from './fetch_latent.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,9 +12,9 @@ const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/sql/';
 const retry = async g => { for (let i = 0; ; i++) { try { return await g(); } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 // 2026-12-27 に LandSandBoat がモンスターとNPCのSQLの表を消した（1acf88c9「Drop the mob and NPC tables」）。使っていた2つは、消える直前の版（1ab73d1）に固定して読む（2026-12-28）
 // 固定した後に増えた分：ふつうの敵の技の組は、data/zones/*/mobs.yaml から fetch_mobs.mjs が拾い、family.mjs が技の系統に足す
-// 2026-12-31 に品物の表（item_basic など）も消えて data/items.yaml に移った（0da2bd0・ced2672）。売値・印・分類・見た目は fetch_itemnames.mjs が items.yaml から作る。壺と潜在能力の2つだけ、消える直前の版（55e6676）に固定して読む（2027-01-01）
-const M = '1ab73d14874e89c0573639bae2693ca9929ed0ea', I = '55e667649a9e7155bb7eb21b689066db4f236df3';
-const LAST = { mob_pools: M, mob_resistances: M, item_weapon: I, item_latents: I };
+// 2026-12-31 に品物の表（item_basic など）も消えて data/items.yaml に移った（0da2bd0・ced2672）。売値・印・分類・見た目は fetch_itemnames.mjs が items.yaml から作る。壺と潜在能力の条件も items.yaml から作る（2027-01-01）
+const M = '1ab73d14874e89c0573639bae2693ca9929ed0ea';
+const LAST = { mob_pools: M, mob_resistances: M };
 const get = async f => { const r = await retry(() => fetch((LAST[f] ? RAW.replace('/base/', `/${LAST[f]}/`) : RAW) + f + '.sql')); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
 // INSERT INTO `t` VALUES (...); の行を配列に（'…' と数値と @記号の式）
 const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m => {
@@ -29,7 +30,7 @@ const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m
   return out;
 });
 
-const { sell, flags, ah, look } = await itemTable();
+const { sell, flags, ah, look, jug } = await itemTable();
 const out = { sell, flags, ah, fish: [], rods: [] };
 // 釣り
 const fishRows = rows(await get('fishing_fish'));
@@ -349,9 +350,9 @@ try {
   } catch (e) { console.log('クエスト・ミッションからの称号の組は取れず（名前の型で分ける）', e.message); }
 } catch (e) { console.log('称号の組の取り込みに失敗（分けずに出す）', e.message); }
 // 獣使いの呼び出しペット（sql/pet_list.sql・2026-11-29）：pets[ペットの番号] = [名前, 最低Lv, 最高Lv, 呼べる秒, 攻撃の種類（1突 2斬 3打 4格）]
-// 壺（矢弾の欄に付ける物）は sql/item_weapon.sql の skill 0・subskill＝ペットの番号（scripts/globals/job_utils/beastmaster.lua の getValidJugPetID で確かめた）→ jug[品番] = ペットの番号
+// 壺（矢弾の欄に付ける物）は items.yaml の jug_pet＝pets.yaml のペットのキー→ jug[品番] = ペットの番号
 try {
-  out.pets = {};
+  out.pets = {}; const petKey = new Map();
   // 12/16 LandSandBoat が sql/pet_list.sql を消して data/pets.yaml（type: jug_pet の組の pets:）に移した（24cbd1f）。12/18 の公開が guard で止まった → YAML を読む。
   // 1件：「      sheep_familiar:」の下に id・name・min_level・max_level（無ければ99）・duration・damage_type。前の pet_list.sql と98件とも一致を確かめた（12/18）
   const pr = await retry(() => fetch('https://raw.githubusercontent.com/LandSandBoat/server/base/data/pets.yaml')); if (!pr.ok) throw new Error(`pets.yaml: ${pr.status}`);
@@ -361,24 +362,19 @@ try {
     for (const b of g.split(/\n(?=      [a-z0-9_]+:\s*\n)/)) {
       const v = f => (new RegExp('^        ' + f + ':\\s*(\\S+)', 'm').exec(b) || [])[1];
       const id = v('id'), t = Number(v('duration') || 0); if (!id || !t) continue;
+      petKey.set((/^      ([a-z0-9_]+):/m.exec(b) || [])[1], Number(id));
       out.pets[Number(id)] = [String(v('name')), Number(v('min_level')), Number(v('max_level') ?? 99), t, DT[v('damage_type')] ?? 0];
     }
   }
   out.jug = {};
-  for (const r of rows(await get('item_weapon'))) { const it = Number(r[0]), sk = Number(r[2]), sub = Number(r[3]); if (sk === 0 && out.pets[sub]) out.jug[it] = sub; }
+  for (const [it, k] of jug) { if (petKey.has(k)) out.jug[it] = petKey.get(k); else console.log('壺のペットが pets.yaml に無い', it, k); }
   const noJug = Object.keys(out.pets).filter(p => !Object.values(out.jug).includes(Number(p))).length;
   console.log('呼び出しペット', Object.keys(out.pets).length, '壺', Object.keys(out.jug).length, '壺の無いペット', noJug);
   if (!Object.keys(out.jug).length) { delete out.pets; delete out.jug; }
 } catch (e) { console.log('呼び出しペットの取り込みに失敗（ペットの表は出さない）', e.message); delete out.pets; delete out.jug; }
-// 潜在能力などの効く条件（sql/item_latents.sql・2026-12-01）：latent[品番] = [[条件の番号, [値…]]]。効果の中身はゲームの説明文に任せ、条件だけを持つ（番号の意味は src/latent.mjs）
+// 潜在能力などの効く条件（items.yaml の latents。番号に直すのは fetch_latent.mjs）：latent[品番] = [[条件の番号, [値…]]]。効果の中身はゲームの説明文に任せ、条件だけを持つ（番号の意味は src/latent.mjs）
 try {
-  const lt = {};
-  for (const r of rows(await get('item_latents'))) {
-    const it = Number(r[0]), lid = Number(r[3]), p = Number(r[4]);
-    const a = (lt[it] ||= []); let e = a.find(x => x[0] === lid); if (!e) a.push((e = [lid, []]));
-    if (!e[1].includes(p)) e[1].push(p);
-  }
-  for (const a of Object.values(lt)) for (const e of a) e[1].sort((x, y) => x - y);
+  const lt = await latentTable();
   console.log('潜在能力の条件', Object.keys(lt).length, '品');
   if (Object.keys(lt).length > 300) out.latent = lt;
 } catch (e) { console.log('潜在能力の取り込みに失敗（条件は出さない）', e.message); }
