@@ -2,6 +2,7 @@
 // 2026-12-23 ボス「その他関係も上手く整理しといて　項目とかも足していいから」「候補を出して足す」。
 // どれも、今まで エリアのページ・アイテムのページに分かれて出ていた物を、1ページにまとめ直しただけ（新しいデータは足していない）。
 //   天候：data/weather.json（src/fetch_weather.mjs）／採集：mergedHelm（data/helm.json ＋ 外のウィキ）／栽培：data/garden.json（src/fetch_garden.mjs）
+import { ROE_GONE } from './roegone.mjs';
 import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -144,7 +145,7 @@ ${duo(["NM", "エリア", "Lv", "PH（倒して待つ敵）", "抽選", "出た�
   // ── エミネンス・レコードで倒すNM（Subjugation）：エリア・報酬
   if (Array.isArray(M.roe) && M.roe.length) {
     const UNM = JSON.parse(fs.readFileSync(new URL('./unitynm.json', import.meta.url), 'utf8')); // NM→どのユニティの目標か（用語辞典32202。2027-01-01）
-    const mk = uc => M.roe.filter(r => !!r[6] === uc && (r[2] || []).some(z => zja(z))).map(([no, name, zs, sp, xp, it]) => [`<b>${esc(mn(name))}</b>`, zs.filter(z => zja(z)).map(zlink).join('・'), sp ? String(sp) : '—', xp ? String(xp) : '—', uc ? UNM[name] || '—' : (it || []).map(ilink).filter(Boolean).join('・') || '—']);
+    const mk = uc => M.roe.filter(r => !ROE_GONE.has(r[1]) && !!r[6] === uc && (r[2] || []).some(z => zja(z))).map(([no, name, zs, sp, xp, it]) => [`<b>${esc(mn(name))}</b>`, zs.filter(z => zja(z)).map(zlink).join('・'), sp ? String(sp) : '—', xp ? String(xp) : '—', uc ? UNM[name] || '—' : (it || []).map(ilink).filter(Boolean).join('・') || '—']);
     const a = mk(false), b = mk(true);
     if (a.length + b.length) {
       const h = ['NM', 'エリア', 'スパーク', '経験値', '品'];

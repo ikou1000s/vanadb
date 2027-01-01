@@ -1,5 +1,6 @@
 // エリアごとのページ → maps/index.html・maps/<エリア番号>.html。ゲーム内の地図の画像は 2026-12-26 から出していない（切り替えは src/mapimg.mjs）
 // 絵は家PCのFF11の地図ファイルから書き出した物（src/maps/*.webp・src/maps.json＝[名前, エリア番号, 階]）。毎日の組み立てでは作り直さない。
+import { ROE_GONE } from './roegone.mjs';
 import { more20 } from './morelist.mjs';
 import { MAP_IMG, mi, AREA } from './mapimg.mjs';
 import { CELL_LINK } from './cells.mjs';
@@ -157,7 +158,7 @@ ${note}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot
   const nmZ = new Map(), roeZN = new Map(), wikiNm = new Set(), wikiKind = new Map();
   { const { mobsData, mobName } = ctx; const mn = n => (mobName ? mobName(n) : n);
     if (mobsData && mobsData.nms) for (const [z, l] of Object.entries(mobsData.nms)) nmZ.set(+z, [...new Set(l.map(mn))]);
-    if (mobsData && mobsData.roe) for (const [no, n, zs, sp, xp, it, uc] of mobsData.roe) for (const z of zs) { const k = z + '|' + mn(n); if (!roeZN.has(k)) roeZN.set(k, []); roeZN.get(k).push({ no, sp, xp, it: it || [], uc: !!uc }); const l = nmZ.get(z) || []; if (!l.includes(mn(n))) { l.push(mn(n)); nmZ.set(z, l); } }
+    if (mobsData && mobsData.roe) for (const [no, n, zs, sp, xp, it, uc] of mobsData.roe) if (!ROE_GONE.has(n)) for (const z of zs) { const k = z + '|' + mn(n); if (!roeZN.has(k)) roeZN.set(k, []); roeZN.get(k).push({ no, sp, xp, it: it || [], uc: !!uc }); const l = nmZ.get(z) || []; if (!l.includes(mn(n))) { l.push(mn(n)); nmZ.set(z, l); } }
     // ウィキ（FFXIclopedia）から足したNM（src/wikiNms.mjs・12/10）。※印を付け、分かる分の落とす物を足す
     if (mobsData && mobsData.nmWiki) for (const [k, ids] of Object.entries(mobsData.nmWiki)) {
       const i = k.indexOf('|'), z = +k.slice(0, i), n = mn(k.slice(i + 1)), kk = z + '|' + n; wikiNm.add(kk); if ((mobsData.nmWikiKind || {})[k]) wikiKind.set(kk, mobsData.nmWikiKind[k]);

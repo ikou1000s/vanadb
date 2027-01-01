@@ -1,5 +1,6 @@
 // 名前で探す：全ページ上の検索窓と find.html の元になる索引（find.json）を作る
 // build.mjs の最後で writeFind(ctx) を呼ぶ。出来上がった site/item・site/spell のページの見出しから読むので、ほかの作り方に依存しない
+import { ROE_GONE } from './roegone.mjs';
 import { mi, AREA } from './mapimg.mjs';
 import fs from 'node:fs'; import { STAT_PAGES } from './statpages.mjs'; import { PET_PAGES } from './petstat.mjs';
 import path from 'node:path';
@@ -89,7 +90,7 @@ export function writeFind(ctx) {
       const M = ctx.mobsData || JSON.parse(fs.readFileSync(mF, 'utf8')), Z = fs.existsSync(zF) ? readLua(zF) : new Map();
       const mn = ctx.mobName; // 名前の整え方は build.mjs の mobName と同じ物を使う（別々に持つと飛び先がずれる）
       const zja = z => { const x = Z.get(+z); return x && x.ja && x.ja !== 'unknown' ? x.ja : ''; };
-      const roe = new Map(); for (const [no, n, zs, , , , uc] of M.roe || []) for (const z of zs) { const k = z + '|' + mn(n); roe.set(k, (roe.get(k) || '') + (uc ? 'u' : 'r')); }
+      const roe = new Map(); for (const [no, n, zs, , , , uc] of M.roe || []) if (!ROE_GONE.has(n)) for (const z of zs) { const k = z + '|' + mn(n); roe.set(k, (roe.get(k) || '') + (uc ? 'u' : 'r')); }
       const all = new Map(); for (const [z, l] of Object.entries(M.nms || {})) for (const n of l) all.set(z + '|' + mn(n), [+z, mn(n)]);
       for (const [no, n, zs] of M.roe || []) for (const z of zs) if (!all.has(z + '|' + mn(n))) all.set(z + '|' + mn(n), [z, mn(n)]);
       for (const [k, [z, n]] of all) {
