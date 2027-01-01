@@ -14,7 +14,7 @@ export const WHOLE = [
   ["Paladin 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'], ["Paladin Level 50+, San d'Oria Rank", 'ナイトLv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'],
   ["Red Mage Level 50+, San d'Oria Rank 2, or Bastok/Windurst Mission", '赤魔道士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならミッション2-3）'], ["Red Mage Level 50+, San d'Oria Rank: 2", '赤魔道士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3）'],
   ["Dragoon 50+, San d'Oria Rank", '竜騎士Lv50以上・サンドリアのランク2（バストゥーク・ウィンダスならランク3かミッション2-3）'], ["White Mage Lv.50 , Access to Chateau", '白魔道士Lv50以上・ドラギーユ城に入れること（サンドリア所属はミッション1-3、バストゥークとウィンダス所属はミッション2-3）'],
-  ['Bastok Fame 1, Level 7+ WAR', 'バストゥーク 名声 1・クリアする時に戦士・赤魔道士・ナイト・獣使い・侍のどれかがLv7以上（受けるだけなら要らない）'], ['Bastok Fame 1, To complete:', 'バストゥーク 名声 1・クリアには2人以上のパーティが必要・全員がLv1〜15か、Lv10〜15の人がいてレベルシンクを使うこと'],
+  ['Bastok Fame 1, Level 7+ WAR', 'バストゥーク 名声 1・クリアする時に戦士・赤魔道士・ナイト・獣使い・侍のどれかがLv7以上（受けるだけなら要らない）'], ['Bastok Fame 1, To complete:', 'バストゥーク 名声 1・クリアには2人以上のパーティが必要（フェイスとフェローは数えない）・全員がLv1〜15か、Lv10〜15の人がいてレベルシンクを使うこと'],
   ['Level 5 for Naji', 'ナジはLv5以上、アヤメはランク3以上、フォルカーはランク6以上'], ['Level 5 for Excenmille', 'エグセニミルはLv5以上、クリルラはランク3以上、トリオンはランク6以上'],
   ["San d'Oria Fame 1 or, Windurst Fame 1 or, Bastok Fame 1", '三国のどれかの名声 1・飛空艇パス'], ['Champion of the Dawn completed *If', '{Champion of the Dawn}をクリア・クリアした直後は、日本時間の0時を過ぎてから'],
   ['Fame 2, Level 81+, Wearing Empyrean', '名声 2・Lv81以上・エンピリアン装束を着ていること'], ['Abyssea - Misareaux Fame Rank 4, or Cirein', 'アビセア-ミザレオ 名声 4（名声 1でも、キレイン・キロインを倒して{I Dream of Flowers}をクリアしていれば可）'],

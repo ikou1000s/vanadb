@@ -27,7 +27,7 @@ export function writeQuests(ctx) {
     for (const q of wa.list) if (!seen.has(qk(q.en))) { seen.add(qk(q.en)); a.list.push({ ...q, wiki: true }); }
   }
   // どちらの元にも無いクエスト（用語辞典 37915）：セイレーンの召喚契約
-  { const a = Q.quests.find(x => x.key === 'adoulin'); if (a && !seen.has(qk('The Silent Forest'))) a.list.push({ en: 'The Silent Forest', ja: '静かなる森', ffo: 37915, npc: 'Ploh Trishbahk', zone: 'Eastern Adoulin', loc: '(K-9)', req: 'アドゥリンミッション「若き指導者」と、星唄ミッション第3章「すべてが星の唄となる」を終えて、フェイス「アシェラ」を覚えていること', prereq: '', reward: "Ability to summon Siren or, Ligeia Scythe or, Ligeia Ring or, Ligeia Sash or, 10,000 bayld", rep: true }); }
+  { const a = Q.quests.find(x => x.key === 'adoulin'); if (a && !seen.has(qk('The Silent Forest'))) a.list.push({ en: 'The Silent Forest', ja: '静かなる森', ffo: 37915, npc: 'Levil', zone: 'Western Adoulin', loc: '(E-8)', req: 'アドゥリンミッション「若き指導者」と、星唄ミッション第3章「すべてが星の唄となる」を終えて、フェイス「アシェラ」を覚えていること', prereq: '', reward: "Ability to summon Siren or, Ligeia Scythe or, Ligeia Ring or, Ligeia Sash or, 10,000 bayld", rep: true }); }
   fixQuests({ quests: Q.quests }); { const have = new Set(Q.quests.flatMap(a => a.list.map(x => a.key + '|' + x.en))), no = Object.keys(JA_FIX).filter(k => !have.has(k)); if (no.length) console.log('題名の直し：見つからないクエスト', no.join('、')); }
   // 各クエストの欄を外のウィキ（FFXIclopedia の {{Quest}} の欄）から補う（src/quests_fill.json・tools/quests/fill.mjs。12/15 ボス「取り敢えず情報を増やしていく」）：
   // 持っていく物・もらえる称号・次のクエストと、元データで空だった条件・前提・報酬。補った欄には※
@@ -429,6 +429,9 @@ ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc
     rov: `レベル3以上で、三国のモグハウスの隣のエリアに入ると始まります。続きは、${la('maps/248.html', 'セルビナ')}か${la('maps/249.html', 'マウラ')}に入った時です。進めると${la('trust.html#slots', 'フェイスを呼べる数')}が増えます。`,
     tvr: `星唄ミッションを全部終えると始められます。${la('maps/234.html', 'バストゥーク鉱山区')}から${la('maps/172.html', 'ツェールン鉱山')}へ、歩いて入ります。アトルガンの秘宝とプロマシアの呪縛も、先に終えておくと安心です（途中で必要とする資料と、すすめるだけの資料があります）。`,
   };
+  // 蝕世のエンブリオの後日談（公式の告知 2023年7月・threads/60934。2027-01-01）
+  const zl = (id, n) => fs.existsSync(path.join(SITE, 'maps', id + '.html')) || zPage(id) ? la('maps/' + id + '.html', n) : n;
+  const TVR_AFTER = `<h2 id="after" data-a="蝕世のエンブリオの後日談・後日談・エンディングの後">後日談</h2><p>エンディングまで終えた後、次の7人と話すと、それぞれの後日談を見られます。終わった時の報酬を受け取っていない人は、受け取ってからです。</p><ul>${[[11, 'ムバルポロス旧市街', 'K-10', 'Tarnotik'], [153, 'ボヤーダ樹', 'F-4', 'Mandragora Warden'], [196, 'グスゲン鉱山', 'H-7', 'Hedrov'], [234, 'バストゥーク鉱山区', 'J-7', 'Gumbah'], [233, 'ドラギーユ城', 'I-9', 'Halver'], [239, 'ウィンダス石の区', 'K-7', 'Shantotto'], [247, 'ラバオ', 'G-6', 'Dancing Wolf（クエスト「誰そ彼そ」も終えていること）']].map(([id, z, p, n]) => `<li>${zl(id, z)}（${p}）：${n}</li>`).join('')}</ul><p class="note">後日談は、<a href="https://forum.square-enix.com/ffxi/threads/60934" rel="noopener" target="_blank">公式の告知</a>（2023年7月）が元です。</p>`;
   for (const m of Q.missions) {
     const isA = m.key === 'assault', isC = m.key === 'campaign', fill = x => (isA ? AS.row(x.no, msFill(m.key, x)) : (isC ? CP.row(x.no) : '') + msFill(m.key, x));
     const stN = m.list.filter(x => steps(m.key, x)).length, hj = stN ? 'の進め方と一覧' : isC && CP.n ? 'の任務一覧' : /ミッション$/.test(m.ja) ? 'の一覧' : 'のミッション一覧', al = ALIAS[m.key] ? `（${ALIAS[m.key]}）` : '';
@@ -437,7 +440,7 @@ ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc
       + `<main class="wide">${crumb(`<a href="${BASE}mission/index.html">ミッション</a>`, esc(m.ja))}<h1>${esc(m.ja)}${stN ? 'の進め方と一覧' : ''} <span class="cnt">${m.list.length}件</span></h1>${mNav(m.key)}${START[m.key] ? `<p class="lead"><b>始め方：</b>${START[m.key]}</p>` : ''}${isA ? AS.top : isC ? CP.top : ''}
 <div class="tbl missions" data-ck="ms"><div class="r h"><div class="c-no">番号</div><div class="c-n">ミッション</div><div class="c-x">用語辞典</div></div>
 ${m.list.map((x, i) => `<div class="r" data-id="${esc(m.key + ':' + x.no)}"><div class="c-no">${i + 1}</div><div class="c-n"><b>${esc(x.ja || x.en)}</b><small>${esc(x.en)}</small>${steps(m.key, x)}${fill(x)}${msGot(x, msFill(m.key, x).includes('<b>称号</b>'))}</div><div class="c-x"><a href="${(ST[m.key + ':' + x.no] || {}).n ? `https://wiki.ffo.jp/html/${ST[m.key + ':' + x.no].n}.html` : ffo(x.ja || x.en)}" rel="noopener" target="_blank">見る</a></div></div>`).join('')}</div>
-${stN ? stNote : ''}${credit}${isA ? AS.note : isC ? CP.note : ''}${m.list.some(x => msFill(m.key, x)) ? (isA ? mfNote.replace('「条件」', '「すすめのレベル」') : mfNote) : ''}${m.list.some(x => msGot(x)) ? gotNote.replace('◆の付いた「称号」', '「称号」') : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
+${m.key === 'tvr' ? TVR_AFTER : ''}${stN ? stNote : ''}${credit}${isA ? AS.note : isC ? CP.note : ''}${m.list.some(x => msFill(m.key, x)) ? (isA ? mfNote.replace('「条件」', '「すすめのレベル」') : mfNote) : ''}${m.list.some(x => msGot(x)) ? gotNote.replace('◆の付いた「称号」', '「称号」') : ''}</main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   }
   write('mission/index.html', head(`ミッションの一覧（${mTotal}件）｜ストーリーごとのチェックリスト｜${SITE_SHORT}`, `FF11のミッション${mTotal}件をストーリーごとに。三国ミッションから星唄・蝕世のエンブリオまで、行く場所と座標、話す相手、倒す敵、報酬を順番に。`, `${ORIGIN}/mission/index.html`)
     + `<main class="wide">${crumb('ミッション')}<h1>ミッション <span class="cnt">${mTotal}件</span></h1><p class="lead">どこで始まるか、どの順番で進めるかは <a href="#start">ミッションの始め方と、進める順番</a> へ。</p><div class="tiles">${Q.missions.map(m => tile(`${BASE}mission/${m.key}.html`, m.ja, m.list.length, m.ja[0], 'ms')).join('')}</div>
