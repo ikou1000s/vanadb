@@ -73,5 +73,13 @@ ${secs.join('\n')}
 </main>` + foot;
   if (miss.length) console.log('季節のイベント：ページの無い品', [...new Set(miss)].join('、'));
   fs.writeFileSync(path.join(SITE, rel), html);
-  return { urls: [`${ORIGIN}/${rel}`], count: EV.length };
+  // トップに出す「今のイベント」。NEXT（公式の告知で日にちを確かめた物）だけ。見る人の時計が期間の中（日本時間）の時だけ出るので、過ぎたら自動で消える
+  const now = EV.filter(([id]) => NEXT[id]).map(([id, , name]) => {
+    const m = /^(\d+)月(\d+)日〜(\d+)月(\d+)日$/.exec(NEXT[id][1]);
+    if (!m) throw new Error('season.mjs：NEXT の期間が「1月1日〜1月15日」の形でない ' + id);
+    const p = n => String(n).padStart(2, '0'), y = NEXT[id][0], y2 = +m[3] < +m[1] ? y + 1 : y;
+    return `<a href="${BASE}${rel}#${id}" data-s="${y}-${p(m[1])}-${p(m[2])}T00:00:00+09:00" data-e="${y2}-${p(m[3])}-${p(m[4])}T23:59:59+09:00" style="display:none">${esc(name)}（${+m[3]}/${+m[4]}まで）</a>`;
+  });
+  const home = now.length ? `<div class="hf-ex" id="evnow" style="display:none"><span>今のイベント：</span>${now.join('')}</div><script>(function(){var b=document.getElementById('evnow'),t=Date.now(),a=b.querySelectorAll('a'),i;for(i=0;i<a.length;i++)if(t>=Date.parse(a[i].getAttribute('data-s'))&&t<=Date.parse(a[i].getAttribute('data-e'))){a[i].style.display='';b.style.display=''}})()</script>` : '';
+  return { urls: [`${ORIGIN}/${rel}`], count: EV.length, home };
 }
