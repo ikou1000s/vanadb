@@ -20,6 +20,13 @@ const WFIX = r => { const fe = r.fe.join();
   if (r.result === 'Mekira-oto' && fe === '65,0,0,0,0,0,0,28') return { ...r, fe: [64, 0, 0, 0, 0, 0, 0, 28] };
   // 公式の告知と照らした直し（2027-01-01。18131・57116・7257・31309・48563。段とスキルの値は用語辞典 20034・38012・28208）：合成スキルの種類と、クアトリヘッドの羽根
   if (r.result === 'Artful Belt' && !r.ings.length) return { ...r, ings: [['Durium Chain', 1], ['Ruszor Leather', 1]] }; // 18131・用語辞典 25949
+  // 段と燃料（告知 48563・52968、用語辞典）、材料が空だった品（用語辞典。naosu3）。ブレイダクスは告知にも用語辞典にも錬成が無いので外す
+  if (r.result === 'Breidox' && !r.ings.length) return null;
+  if (r.result === "Weaver's Cuffs" && !r.ings.length) return { ...r, cap: '24', subs: [['Clothcraft', '30']], ings: [['Green Rock', 2], ['Karakul Cloth', 1], ['Ruszor Leather', 2]], fe: [0, 0, 43, 78, 0, 0, 0, 0] };
+  if (r.result === 'Meat Broth' && !r.ings.length) return { ...r, result: 'W. Meat Broth', cap: '26', subs: [['Cooking', '28']], ings: [['Gelatin', 1], ['Hare Meat', 1], ['Dhalmel Meat', 1], ['G. Sheep Meat', 1]], fe: [23, 0, 0, 0, 0, 36, 0, 0], yield: 2, hq: [], hqy: [4, 8, 12] };
+  if (r.result === 'Porxie Arrow') return { ...r, cap: 'Artisan', subs: WSUB[r.result] };
+  if (r.result === 'Beryllium Bolt') return { ...r, cap: 'Adept' };
+  if (r.result === 'Beryllium Arrow') return { ...r, cap: 'Adept', fe: r.fe.some(x => x) ? r.fe : [72, 0, 52, 0, 0, 0, 0, 0] };
   if (WSUB[r.result]) return { ...r, subs: WSUB[r.result] };
   if (r.result === 'Cuauhtli Headpiece') return { ...r, ings: r.ings.map(([n, q]) => [n === 'Hippogryph Tailfeather' ? "Hippogryph Feather" : n, q]) };
   return r.result === 'Brass Ingot' && r.cap === 'Apprentice' && r.ings.length === 1 && r.ings[0][0] === 'Decayed Ingot' ? null : r; };
@@ -123,6 +130,6 @@ ${dl('本のある町', '場所', [
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="syn" placeholder="できる物・素材の名前で絞る"></div>
 <nav class="bands">${groups.map(([b, l]) => `<a href="#sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b.replace(/（.*/, '')}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl syn" id="syn" data-ck="sy"><div class="r h"><div class="c-lv">錬成</div><div class="c-n">できる物</div><div class="c-fx">素材</div><div class="c-ex">フュエル</div><div class="c-sb">ほかに要るスキル</div><div class="c-hq">HQ</div></div>${groups.map(([b, l]) => `<div class="band" id="sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b} <span>${l.length}件</span></div>${l.map((r, k) => `<div class="r" data-id="syn-${esc(String(r.capTxt))}-${k}-${esc(r.res.replace(/ <span class="nl">.*$/, '').replace(/<[^>]+>/g, '').slice(0, 20))}"><div class="c-lv">${esc(String(r.capTxt || ''))}</div><div class="c-n">${r.res}</div><div class="c-fx">${r.ings}</div><div class="c-ex">${r.fe}</div><div class="c-sb">${r.subs}</div><div class="c-hq">${r.hq || '<span class="nl">—</span>'}</div></div>`).join('')}`).join('')}</div>
-<p class="note">${wiki.length ? 'レシピは FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Synergy" rel="noopener" target="_blank">Category:Synergy</a>）の各アイテムのページから集め、名前を日本語にした物です。そこに無い18件は、公式の告知の表とFF11用語辞典から足しました。この一覧は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。数値は参考です。' : '元データ：有志が公開しているデータ。数値は参考です。'}</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
+<p class="note">${wiki.length ? 'レシピは FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Synergy" rel="noopener" target="_blank">Category:Synergy</a>）の各アイテムのページから集め、名前を日本語にした物です。そこに無い80件は、公式の告知の表とFF11用語辞典から足しました。この一覧は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。数値は参考です。' : '元データ：有志が公開しているデータ。数値は参考です。'}</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   return { home: tile(`${BASE}${rel}`, '錬成', rows.length, '炉', 'ex'), urls: [`${ORIGIN}/${rel}`], count: rows.length };
 }
