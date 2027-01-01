@@ -6,7 +6,7 @@
 import { mi } from './mapimg.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ihenSection } from './event.mjs'; import { soloSection } from './solo.mjs';
+import { ihenSection } from './event.mjs'; import { soloSection } from './solo.mjs'; import { fitTables } from './fittable.mjs';
 import { contentNm, NMA } from './contentnm.mjs';
 
 // 公式の 2025.11.10・2025.12.10・2026.1.13 バージョンアップ情報から（2026-12-25）
@@ -228,6 +228,6 @@ ${secs.join('\n')}
 ${ihenSection(ctx)}
 <p class="note">各コンテンツの説明と名前の一覧は「FF11用語辞典」の各記事（${[...new Set(SECS.filter(s => C[s[0]]).flatMap(s => C[s[0]].titles || []))].map(esc).join('・')}）を参考に、ゲームのデータの名前と合った物だけを載せています。${mi('地図の', '')}ページが無いエリアは、名前だけを載せています。「ウォークオブエコーズ」「シニスターレイン」「インカージョン」「遠征軍」「コンフリクト」「モブリンズメイズモンガー」は、公式の告知や英語の資料とも照らして、合った物だけを載せています。「ガリスン」「ENM」「モンストロス」の元の資料は、それぞれの一覧のページに書いています。「ヴァナ・ディールの異変を再調査せよ」だけは、公式の告知が元です。</p>
 </main>` + foot;
-  fs.writeFileSync(path.join(SITE, rel), html);
+  fs.writeFileSync(path.join(SITE, rel), fitTables(html));
   return { urls: [`${ORIGIN}/${rel}`], count: secs.length, links };
 }
