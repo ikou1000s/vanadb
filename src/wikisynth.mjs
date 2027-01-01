@@ -32,6 +32,7 @@ export function loadSynth(DATA, items) {
   const have = new Set(lsb.map(key));
   const add = [];
   for (const r of wiki) {
+    if (r.result === 6468 && !r.ings.some(([i]) => i === 1652)) continue; // 特上スシ：2015年12月にライスビネガーが増える前の古いレシピ（公式の告知 49424・2027-01-01）
     const k = key(r); if (have.has(k)) continue; have.add(k);
     if (items && (!items.get(r.result) || r.ings.some(([i]) => !items.get(i)))) continue;
     add.push({ skills: r.skills, crystal: r.crystal, ings: r.ings, result: r.result, hq: r.hq, q: r.hqy ? fill(r) : [r.yield || 1, null, null, null], ...(kiOf(r.tool) ? { ki: kiOf(r.tool) } : {}), wiki: true });

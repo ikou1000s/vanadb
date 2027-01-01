@@ -14,9 +14,13 @@ const FE_FFO = { 'Seal of Seiryu': [0, 0, 65, 0, 0, 0, 0, 0] /* 23815 */, 'Ebon 
 const feOf = r => (r.fe.some(x => x) ? r.fe : FE_FFO[r.ings.map(x => x[0]).sort().join('+')] || r.fe);
 const fixRow = l => l.map(r => ({ ...r, fe: feOf(r), cap: /^expert$/i.test(String(r.cap || '').trim()) ? 'Veteran' : r.cap, result: FIX[String(r.result).toLowerCase()] || r.result, ings: r.ings.map(([n, q]) => [FIX[String(n).toLowerCase()] || n, q]), hq: r.hq.map(h => (/^\+\d$/.test(h) ? `${r.result} ${h}` : FIX[String(h).toLowerCase()] || h)) }));
 // 外のウィキの書き間違い（2026-12-27。用語辞典 11018・10866・650 で確かめた）：サンダーパールの燃料の少ない方は「フリギアピアス+1」を使うレシピ、迷企羅凰羽兜の炎は64、ブラスインゴットは2個できる
+const WSUB = { 'Fusion Bolt': [['Woodworking', 'Adept'], ['Goldsmithing', 'Recruit']], 'Zestful Sap': [['Woodworking', 'Expert']], 'Midrium Bullet': [['Alchemy', '71'], ['Smithing', '31']], 'Porxie Arrow': [['Woodworking', '??']] };
 const WFIX = r => { const fe = r.fe.join();
   if (r.result === 'Thunder Pearl' && fe === '0,0,0,34,52,11,0,0') return { ...r, ings: r.ings.map(([n, q]) => [n === 'Phrygian Earring' ? 'Phrygian Earring +1' : n, q]) };
   if (r.result === 'Mekira-oto' && fe === '65,0,0,0,0,0,0,28') return { ...r, fe: [64, 0, 0, 0, 0, 0, 0, 28] };
+  // 公式の告知と照らした直し（2027-01-01。18131・57116・7257・31309・48563。段とスキルの値は用語辞典 20034・38012・28208）：合成スキルの種類と、クアトリヘッドの羽根
+  if (WSUB[r.result]) return { ...r, subs: WSUB[r.result] };
+  if (r.result === 'Cuauhtli Headpiece') return { ...r, ings: r.ings.map(([n, q]) => [n === 'Hippogryph Tailfeather' ? "Hippogryph Feather" : n, q]) };
   return r.result === 'Brass Ingot' && r.cap === 'Apprentice' && r.ings.length === 1 && r.ings[0][0] === 'Decayed Ingot' ? null : r; };
 // 同じレシピの重なりを1つにする。NQ・HQ・素材の各ページから読むので同じ物が何度も来る。前は書いた字がそのまま同じ物だけを外していて、大文字小文字や、HQを「this」と書いた物が2件に数えられていた（2026-12-27）
 export const fixRows = l => { const by = new Map(), low = s => String(s ?? '').trim().toLowerCase();
