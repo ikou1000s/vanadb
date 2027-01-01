@@ -19,12 +19,16 @@ const WFIX = r => { const fe = r.fe.join();
   if (r.result === 'Thunder Pearl' && fe === '0,0,0,34,52,11,0,0') return { ...r, ings: r.ings.map(([n, q]) => [n === 'Phrygian Earring' ? 'Phrygian Earring +1' : n, q]) };
   if (r.result === 'Mekira-oto' && fe === '65,0,0,0,0,0,0,28') return { ...r, fe: [64, 0, 0, 0, 0, 0, 0, 28] };
   // 公式の告知と照らした直し（2027-01-01。18131・57116・7257・31309・48563。段とスキルの値は用語辞典 20034・38012・28208）：合成スキルの種類と、クアトリヘッドの羽根
+  if (r.result === 'Artful Belt' && !r.ings.length) return { ...r, ings: [['Durium Chain', 1], ['Ruszor Leather', 1]] }; // 18131・用語辞典 25949
   if (WSUB[r.result]) return { ...r, subs: WSUB[r.result] };
   if (r.result === 'Cuauhtli Headpiece') return { ...r, ings: r.ings.map(([n, q]) => [n === 'Hippogryph Tailfeather' ? "Hippogryph Feather" : n, q]) };
   return r.result === 'Brass Ingot' && r.cap === 'Apprentice' && r.ings.length === 1 && r.ings[0][0] === 'Decayed Ingot' ? null : r; };
 // 同じレシピの重なりを1つにする。NQ・HQ・素材の各ページから読むので同じ物が何度も来る。前は書いた字がそのまま同じ物だけを外していて、大文字小文字や、HQを「this」と書いた物が2件に数えられていた（2026-12-27）
+// 取り込みに無いレシピ（src/synergy_add.json・公式の告知とFF11用語辞典）。同じ品が取り込みに入っていれば足さない
+const ADD = JSON.parse(fs.readFileSync(new URL('./synergy_add.json', import.meta.url), 'utf8')).list;
+const withAdd = l => { const have = new Set(l.map(r => String(r.result).toLowerCase())); return l.length ? [...l, ...ADD.filter(r => !r.names.some(n => have.has(n))).map(({ names, src, ...r }) => ({ ...r, off: 1 }))] : l; };
 export const fixRows = l => { const by = new Map(), low = s => String(s ?? '').trim().toLowerCase();
-  for (const r of fixRow(l).map(WFIX)) { if (!r) continue; const k = low(JSON.stringify([r.result, r.cap, r.yield, r.subs, r.ings.map(x => x.join('x')).sort(), r.fe])), o = by.get(k), named = x => x.hq.filter(h => !/^this$/i.test(h)).length; if (!o || named(r) > named(o)) by.set(k, r); }
+  for (const r of fixRow(withAdd(l)).map(WFIX)) { if (!r) continue; const k = low(JSON.stringify([r.result, r.cap, r.yield, r.subs, r.ings.map(x => x.join('x')).sort(), r.fe])), o = by.get(k), named = x => x.hq.filter(h => !/^this$/i.test(h)).length; if (!o || named(r) > named(o)) by.set(k, r); }
   return [...by.values()]; };
 // できる数。0＝資料に「?」とあって分からない物（2026-12-27）
 export const yieldTxt = r => (r.yield > 1 ? ` ×${r.yield}` : r.yield === 0 || (r.yield === 1 && !r.hq.length && (r.hqy || []).some(n => n >= 10)) ? ' <span class="nl">（できる数は不明）</span>' : '');
@@ -119,6 +123,6 @@ ${dl('本のある町', '場所', [
 <div class="row"><label>名前</label><input type="search" class="tfilter" data-for="syn" placeholder="できる物・素材の名前で絞る"></div>
 <nav class="bands">${groups.map(([b, l]) => `<a href="#sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b.replace(/（.*/, '')}<span>${l.length}</span></a>`).join('')}</nav>
 <div class="tbl syn" id="syn" data-ck="sy"><div class="r h"><div class="c-lv">錬成</div><div class="c-n">できる物</div><div class="c-fx">素材</div><div class="c-ex">フュエル</div><div class="c-sb">ほかに要るスキル</div><div class="c-hq">HQ</div></div>${groups.map(([b, l]) => `<div class="band" id="sb-${BANDS.findIndex(x => x[1] === b)}" data-band="${b}">${b} <span>${l.length}件</span></div>${l.map((r, k) => `<div class="r" data-id="syn-${esc(String(r.capTxt))}-${k}-${esc(r.res.replace(/ <span class="nl">.*$/, '').replace(/<[^>]+>/g, '').slice(0, 20))}"><div class="c-lv">${esc(String(r.capTxt || ''))}</div><div class="c-n">${r.res}</div><div class="c-fx">${r.ings}</div><div class="c-ex">${r.fe}</div><div class="c-sb">${r.subs}</div><div class="c-hq">${r.hq || '<span class="nl">—</span>'}</div></div>`).join('')}`).join('')}</div>
-<p class="note">${wiki.length ? 'レシピは FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Synergy" rel="noopener" target="_blank">Category:Synergy</a>）の各アイテムのページから集め、名前を日本語にした物です。この一覧は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。数値は参考です。' : '元データ：有志が公開しているデータ。数値は参考です。'}</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
+<p class="note">${wiki.length ? 'レシピは FFXIclopedia（<a href="https://ffxiclopedia.fandom.com/wiki/Category:Synergy" rel="noopener" target="_blank">Category:Synergy</a>）の各アイテムのページから集め、名前を日本語にした物です。そこに無い18件は、公式の告知の表とFF11用語辞典から足しました。この一覧は <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja" rel="noopener" target="_blank">CC BY-SA 3.0</a> で使えます。数値は参考です。' : '元データ：有志が公開しているデータ。数値は参考です。'}</p></main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot);
   return { home: tile(`${BASE}${rel}`, '錬成', rows.length, '炉', 'ex'), urls: [`${ORIGIN}/${rel}`], count: rows.length };
 }
