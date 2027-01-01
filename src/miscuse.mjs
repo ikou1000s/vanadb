@@ -11,6 +11,12 @@ export function miscUse({ items, desc, hasPage, esc, BASE }) {
   for (const s of G.seed) { if (typeof s.id !== 'number') continue; cnt.種++; add(s.id, `<h2 id="moguse">使い道（モグガーデン）</h2><p>${a('moggarden.html#field', 'モグガーデンの畑')}に植えます。できるまで<b>${s.t}</b>${s.n > 1 ? `・${s.n}回とれる` : ''}${s.q ? `・1回に${s.q}個` : ''}。</p><p>とれる物：${s.get.map(il).filter(Boolean).join('・')}</p>`); }
   for (const [where, l] of Object.entries(FERT)) for (const [n, e, c] of l) { cnt.肥料++; if (!nm.has(n)) console.log('肥料：名前が無い', n); add(nm.get(n), `<h2 id="moguse">使い道（モグガーデン）</h2><p>${a('moggarden.html#fert', 'モグガーデンの肥料')}（${where}）：${e}。1つの場所に効くのは1種類だけで、採った時に効きます。</p><p>もらい方：${c}${/^同盟戦績/.test(c) ? '（西アドゥリン J-9 の Ceciliotte と交換）' : ''}</p>`); }
   for (const [n, s, t] of [['防戦', '鉄壁', '盾に加えて、ケアルも使う'], ['力戦', '猛攻', '攻撃に、ストアTPと命中の上昇が付く'], ['持久戦', '治癒', '減ったHPに合わせてケアルを選ぶ']]) { cnt.作戦書++; add(nm.get('作戦書：' + n), `<h2 id="feluse">使い道（フェロー）</h2><p>親密度65で、これを持ってランデブーポイントに行くと、フェローが戦い方「<b>${s}</b>」を覚えます（${t}）。</p><p>作戦書は、クエスト「カメレオンのまやかしを」で3つから1つ選べます。ほかの戦い方は${a('fellow.html#style', 'フェローの戦い方の種類')}に。</p>`); }
+  // 公式の告知から（2027-01-01）：失くした矢弾の入れ物・チョコボ試乗券・桃色輪舞曲
+  { const by = n => { const id = nm.get(n); if (id == null) console.log('公式から足す品：名前が無い', n); return id; };
+    for (const [q, w] of [['箙【与一】', '与一の弓'], ['箙【アルテミス】', 'ガーンデーヴァ'], ['箙【クロノ】', 'アキヌフォート'], ['矢筒【クェリング】', 'ガストラフェテス'], ['胴乱【エラデケト】', 'アナイアレイター'], ['胴乱【ライヴ】', 'デスペナルティ'], ['胴乱【デベステト】', 'アルマゲドン'], ['胴乱【クロノ】', 'フォーマルハウト']]) add(by(q), `<h2 id="reget">失くした時</h2><p>ジュノ港（E-6）の Munitions Moogle に、${il(by(w))}をトレードすると、1回だけもらい直せます。</p>`);
+    add(by('チョコボ試乗券'), '<h2 id="ride">乗れる時間</h2><p>15分です（2026年4月に、3分から延びました）。</p>');
+    add(by('インプの霧笛'), `<h2 id="bf">使い道（桃色輪舞曲）</h2><p>これを持って、アラパゴ暗礁域（H-8）の Cutter を調べ、「桃色輪舞曲」を選んで入ります。中で使うと戦いが始まります。3〜6人で、フェイスは呼べません。入れるのは地球時間で1日1回です。倒すと、${il(by('ギモーヴの肉'))}をもらえる事があります。</p>`);
+    add(by('ギモーヴの肉'), '<h2 id="bf">使い道（桃色輪舞曲）</h2><p>ナシュモ（H-6）の Shelu-Mapelu にトレードすると、品と交換してもらえます。</p>'); }
   const { G: IG, all } = instinctList({ items, desc }), rank = new Map();
   for (const [ja, re] of WANT) { const l = all.map(o => { const m = re.exec(o.fx); return m && o.cost < 255 ? [o, +m[1]] : null; }).filter(Boolean).sort((x, y) => y[1] - x[1] || x[0].cost - y[0].cost); if (l.length < 3) continue; for (const [o, v] of l) { if (!rank.has(o.id)) rank.set(o.id, []); rank.get(o.id).push(`${ja}+${v}：${l.length}件のうち${l.filter(x => x[1] > v).length + 1}番目に大きい`); } }
   for (const [b, l] of IG) for (const o of l) { cnt.知識++; const r = rank.get(o.id) || []; if (l.length < 2 && !r.length) continue;

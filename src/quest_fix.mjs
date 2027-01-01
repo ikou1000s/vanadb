@@ -121,6 +121,8 @@ export function fixQuests(Q) {
   for (const a of Q.quests || []) for (const x of a.list || []) { if (REP_FIX2.has(a.key + '|' + x.en)) x.rep = true; if (REP_OFF.has(a.key + '|' + x.en)) x.rep = false; }
   for (const a of Q.quests || []) for (const x of a.list || []) if (AF_REP.has(a.key + '|' + x.en) || /^Borghertz's .+ Hands$/.test(x.en)) { x.rep = true; x.af = true; }
   { let n = 0; for (const a of Q.quests || []) for (const x of a.list || []) if (REP_FIX.has(a.key + '|' + x.en)) { x.rep = true; n++; } if (n && n !== REP_FIX.size) console.log('くり返しの直し：見つからないクエスト', n, '/', REP_FIX.size); }
+  // 前提が要らない物：土と氷の試練。用語辞典（土）と FFXIclopedia（土・氷）は名声だけ。元データだけが「◯の試練・改」を前提にしている（2027-01-01）
+  for (const a of Q.quests || []) for (const x of a.list || []) if (/^Trial by (Earth|Ice)$/.test(x.en) && /^Trial-Size Trial by/.test(x.prereq)) x.prereq = '';
   for (const a of Q.quests || []) for (const x of a.list || []) { const p = PRE_FIX[a.key + '|' + x.en]; if (p) x.prereq = p; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_SET[a.key + '|' + x.en]; if (r) x.req = r; }
   for (const a of Q.quests || []) for (const x of a.list || []) { const r = REQ_ADD[a.key + '|' + x.en]; if (r && !String(x.req || '').includes(r)) x.req = [x.req, r].filter(Boolean).join(', '); }
