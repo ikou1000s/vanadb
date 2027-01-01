@@ -48,10 +48,15 @@ const ETC = [
 const dwNeed = (h, t) => Math.max(0, 100 - Math.floor(2000 / (100 - h) + 1e-9) - t);
 const DW = [[10, ''], [15, 'サポ踊'], [25, 'シーフLv99・サポ忍'], [30, '青・踊のLv99、シーフのギフト550'], [35, '忍Lv99、踊のギフト550、青のギフト100'], [40, '青のギフト1200']], DWH = [['なし', 25], ['ヘイスト', 40], ['ヘイストII', 55], ['上限', 68.75]];
 const DWL = [['1', '+10', '10', '20', '83', '80'], ['2', '+15', '25', '40', '90', '89'], ['3', '+25', '45', '60', '98', '99'], ['4', '+30', '65', '80', 'G550', '99'], ['5', '+35', '85', 'G550', '—', 'G100'], ['6', '+40', '—', '—', '—', 'G1200']];
+// レベル差補正が無くなった所。公式フォーラムのバージョンアップ情報の番号・時期・場所（2027-01-01）。始まりの2013年3月は31309
+const LVFREE = [[50255, '2016年4月', '#レギオン'], [58217, '2021年6月', 'ワジャーム樹林／ゼオルム火山／カダーバの浮沼'], [58579, '2021年9月', 'アラパゴ暗礁域／アルザダール海底遺跡群／ボスディン氷河／パルブロ鉱山'], [58926, '2021年12月', 'エジワ蘿洞'],
+  [59173, '2022年2月', '流砂洞'], [59263, '2022年3月', '西アルテパ砂漠／クロウラーの巣〔Ｓ〕'], [59452, '2022年5月', 'バタリア丘陵'], [59578, '2022年6月', 'クフィム島／エルディーム古墳〔Ｓ〕'], [59692, '2022年7月', 'バフラウ段丘'], [59916, '2022年9月', '龍王ランペールの墓'],
+  [60129, '2022年11月', 'ビビキー湾／2716号採石場'], [60224, '2022年12月', '王の間'], [60428, '2023年2月', 'ザルカバード／ムバルポロス新市街'], [60552, '2023年3月', '常花の石窟'], [61096, '2023年9月', '宿星の座'], [61296, '2023年12月', '#桃色輪舞曲'],
+  [61798, '2024年6月', 'アルザビ'], [62241, '2024年11月', 'マムーク／ハルブーン'], [62861, '2025年6月', 'テメナス／アポリオン'], [63828, '2026年2月', 'ボヤーダ樹／ル・オンの庭'], [64428, '2026年7月', '天輪の場']];
 // 隔による得TPの基本値（用語辞典8311）
 const TPB = [[180, 61, 180, 63], [540, 61, 180, 88], [630, 149, 540, 20], [720, 154, 630, 28], [900, 161, 720, 24], [999, 173, 900, 28]];
 const tpBase = d => { const [, b, o, k] = TPB.find(x => d <= x[0]); return Math.max(40, Math.floor(b + (d - o) * k / 360)); }, tpGet = (d, s) => Math.floor(tpBase(d) * (100 + s) / 100);
-export function writeCaps({ desc, items, hasPage, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT }) {
+export function writeCaps({ desc, items, hasPage, SITE, head, foot, esc, BASE, ORIGIN, SITE_SHORT, zones }) {
   const rel = 'caps.html', n = ATK.length + PDIF.length + MAG.length + DEF.length + ETC.length;
   const stats = JSON.parse(fs.readFileSync(path.join(SITE, 'items.json'), 'utf8')).meta.stats.map(x => x[0]), miss = [];
   const find = s => { if (!s) return ''; if (!stats.includes(s)) { miss.push(s); return ''; } const u = statUrl(s, /被/.test(s) ? -1 : 1); return `<br><a href="${BASE}${u || `search.html?stat=${encodeURIComponent(s)}`}">この性能の装備を探す</a>`; };
@@ -60,12 +65,21 @@ export function writeCaps({ desc, items, hasPage, SITE, head, foot, esc, BASE, O
   const list = l => tbl('能力', '上限　／　補足', l.map(([a, c, t, s]) => row(esc(a), `<b>${esc(c)}</b>${t ? `<br><small>${esc(t)}</small>` : ''}${find(s)}`)));
   const L = (u, t) => `<a href="${BASE}${u}">${t}</a>`, grid = (h, rows) => `<div class="tw"><table class="grid"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr><th>${r[0]}</th>${r.slice(1).map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
   for (const [i, n] of HASTE) { const f = path.join(SITE, 'spell', i + '.html'); if (!fs.existsSync(f) || !fs.readFileSync(f, 'utf8').includes(`<h1>${n}</h1>`)) throw new Error('能力の上限：魔法が合わない ' + i + n); }
+  const zid = new Map(); for (const [z, x] of zones) if (x.ja && !(zid.has(x.ja) && fs.existsSync(path.join(SITE, 'maps', zid.get(x.ja) + '.html')))) zid.set(x.ja, z);
+  const fo = (i, t) => `<a href="https://forum.square-enix.com/ffxi/threads/${i}" rel="noopener" target="_blank">${t}</a>`;
+  const lvAt = n => { if (n === '#レギオン') return L('legion.html', 'レギオン') + '（コンテンツ）'; if (n[0] === '#') return esc(n.slice(1)) + '（バトルフィールド）'; if (!zid.has(n)) throw new Error('レベル差補正：エリアが無い ' + n);
+    const z = zid.get(n); return fs.existsSync(path.join(SITE, 'maps', z + '.html')) ? L(`maps/${z}.html`, esc(n)) : /^(テメナス|アポリオン)$/.test(n) ? L('limbus.html', n) : esc(n); };
   const html = head(`命中・ヘイスト・被ダメージなどの上限（キャップ）一覧｜${SITE_SHORT}`, 'FF11の能力の上限（キャップ）の一覧。命中率、ヘイスト、攻防比、詠唱時間の短縮、マジックバーストダメージ、ケアル回復量、被ダメージ、モクシャ、敵対心、移動速度がどこまで効くかをまとめました。', `${ORIGIN}/${rel}`)
     + `<main class="wide"><p class="crumb"><a href="${BASE}">トップ</a> › 能力の上限</p><h1>能力の上限（キャップ）</h1>
 <p class="lead">装備や強化で能力を上げても、決まった所から先は効かなくなります。その上限をまとめました。上限に届いたら、残りの装備枠をほかの性能に回せます。</p>
-<p class="same"><a href="#attack">物理攻撃</a>　<a href="#haste">ヘイストの量</a>　<a href="#dw">二刀流の必要値</a>　<a href="#tp">得TPの計算</a>　<a href="#pdif">攻防比</a>　<a href="#magic">魔法</a>　<a href="#phalanx">ファランクス</a>　<a href="#defense">守り</a>　<a href="#other">敵対心・移動速度</a></p>
+<p class="same"><a href="#attack">物理攻撃</a>　<a href="#level">レベル差補正が無い所</a>　<a href="#haste">ヘイストの量</a>　<a href="#dw">二刀流の必要値</a>　<a href="#tp">得TPの計算</a>　<a href="#pdif">攻防比</a>　<a href="#magic">魔法</a>　<a href="#phalanx">ファランクス</a>　<a href="#defense">守り</a>　<a href="#other">敵対心・移動速度</a></p>
 <h2 id="attack" data-a="命中キャップ・命中上限・命中率95・命中率95%・命中率99・クリティカル上限・クリティカル率上限・クリティカルキャップ・装備ヘイスト上限・25%・連携ボーナス上限・命中率の上限・ヘイストキャップ・ヘイスト上限・二刀流キャップ・スナップショット上限・スナップショットキャップ・スナップショット70">物理攻撃の上限</h2>
 ${list(ATK)}
+<h2 id="level" data-a="レベル差補正・レベル差補正なし・レベル差補正撤廃・レベル差補正の撤廃・レベル補正・レベル補正なし・レベル差補正が無いエリア">レベル差補正が無くなった所</h2>
+<p>敵のレベルが自分より2以上高いと、「レベル差補正」がかかります。次の場所では、公式の告知で補正が無くなりました。どの能力がどれだけ変わるかは、告知に書かれていません。</p>
+${tbl('時期', '場所', LVFREE.map(([i, t, w]) => row(fo(i, t), w.split('／').map(lvAt).join('、'))))}
+<p>${fo(31309, '2013年3月')}の告知には、その後に足される敵には補正をかけないともあります。表に無い場所でも、補正が無い事があります。</p>
+<p class="note">公式の告知（2013年3月〜2026年7月）が元です。</p>
 <h2 id="haste" data-a="ヘイストの量・ヘイスト合計・ヘイスト計算・魔法ヘイスト・ヘイスト魔法枠・ヘイスト数値・マーチヘイスト・マーチ効果・マーチ数値・マーチの量・インデヘイスト効果・ヘイスト枠">魔法・歌・風水のヘイストの量</h2>
 <p>「魔法の枠」に入る物の量です。違う種類の物は足し算で、合計は43.75%（448/1024）で止まります。ただし、ヘイスト・ヘイストII・リフュエリング・鯨波・エラチックフラッターは同じ種類なので、効くのはどれか1つだけです。</p>
 ${tbl('名前', '攻撃間隔が短くなる量　／　条件', HASTE.map(([i, n, v, c, p]) => row(L(`spell/${i}.html`, esc(n)), `<b>約${hPct(v)}</b>（${v}/1024）${c || p ? `<br><small>${esc([c && c + '。', p].filter(Boolean).join(''))}</small>` : ''}`)))}
