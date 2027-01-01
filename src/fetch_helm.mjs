@@ -1,5 +1,6 @@
 // HELM（収穫・発掘・伐採・採掘）で取れる物（LandSandBoat scripts/globals/hobbies/helm/data.lua・GPLv3）→ data/helm.json
 // 元のデータには取れる重み（出やすさ）もあるが、遊んで確かめる物なので載せない。エリアと種類と品だけ
+import { itemEnumText } from './fetch_itemnames.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,7 @@ const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/';
 const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch(RAW + f); return r.ok ? await r.text() : ''; } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 
 const idByName = new Map();
-for (const m of (await get('scripts/enum/item.lua')).matchAll(/^\s*([A-Z0-9_]+)\s*=\s*(\d+)\s*,/gm)) idByName.set(m[1], Number(m[2]));
+for (const m of (await itemEnumText()).matchAll(/^\s*([A-Z0-9_]+)\s*=\s*(\d+)\s*,/gm)) idByName.set(m[1], Number(m[2]));
 // xi.zone.名前 → エリア番号（zone_settings.sql のフォルダ名を英数字だけにして突き合わせる）
 const zoneIdByKey = new Map();
 for (const m of (await get('sql/zone_settings.sql')).matchAll(/^INSERT INTO `zone_settings` VALUES \((\d+),'[^']*',\d+,'([^']+)'\)/gm)) zoneIdByKey.set(m[2].toLowerCase().replace(/[^a-z0-9]/g, ''), Number(m[1]));

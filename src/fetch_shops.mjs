@@ -1,6 +1,7 @@
 // お店で買える物（LandSandBoat scripts/zones/*/npcs/*.lua の stock・GPLv3）→ data/shops.json
 // 店のNPCのファイルの一覧は src/shop_npcs.json（GitHub のコード検索「xi.shop」で集めた物。2026-11-28）
 // 1行は { アイテム（番号か xi.item.名前）, 値段, 国の店なら順位 }。国の店（xi.shop.nation）は3つ目が「国の順位が◯位以内の時に買える」
+import { itemEnumText } from './fetch_itemnames.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,7 @@ const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch(RA
 const files = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'shop_npcs.json'), 'utf8'));
 // xi.item.名前 → アイテム番号
 const idByName = new Map();
-for (const m of (await get('scripts/enum/item.lua')).matchAll(/^\s*([A-Z0-9_]+)\s*=\s*(\d+)\s*,/gm)) idByName.set(m[1], Number(m[2]));
+for (const m of (await itemEnumText()).matchAll(/^\s*([A-Z0-9_]+)\s*=\s*(\d+)\s*,/gm)) idByName.set(m[1], Number(m[2]));
 // エリアのフォルダ名 → エリア番号
 const zoneIdByDir = new Map();
 for (const m of (await get('sql/zone_settings.sql')).matchAll(/^INSERT INTO `zone_settings` VALUES \((\d+),'[^']*',\d+,'([^']+)'\)/gm)) zoneIdByDir.set(m[2].toLowerCase().replace(/[^a-z0-9]/g, ''), Number(m[1]));

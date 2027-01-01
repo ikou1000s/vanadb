@@ -1,6 +1,7 @@
 // オーグメントの固定・幅の分：LandSandBoat（GPLv3）の魔法試練（magian_data.lua）とアビセアの箱（sturdypyxis/augmented_item.lua）→ data/aug.json
 // 値の出し方：augments.sql の「番号ごとの基本の値」に、付いた値 v を足す（基本が−なら引く。multiplier があればその刻み）。
 // 魔法試練の元データにある英語のコメント（例 "Attack +3"）と突き合わせて、出し方が合うかを毎回数える。
+import { itemEnumText } from './fetch_itemnames.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,7 @@ const retry = async g => { for (let i = 0; ; i++) { try { return await g(); } ca
 const get = async f => { const r = await retry(() => fetch(RAW + f)); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
 
 const [enumTxt, sqlTxt, magTxt, pyxTxt] = await Promise.all([
-  get('scripts/enum/item.lua'), get('sql/augments.sql'), get('scripts/globals/magian_data.lua'), get('scripts/globals/abyssea/sturdypyxis/augmented_item.lua'),
+  itemEnumText(), get('sql/augments.sql'), get('scripts/globals/magian_data.lua'), get('scripts/globals/abyssea/sturdypyxis/augmented_item.lua'),
 ]);
 
 // xi.item.NAME → 品番

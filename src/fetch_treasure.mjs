@@ -1,5 +1,6 @@
 // 宝箱（トレジャーチェスト・トレジャーカファー）のあるエリア・カギ・中身（LandSandBoat scripts/globals/treasure.lua・GPLv3）→ data/treasure.json（2026-12-25）
 // 元には出やすさ・開ける成功率もあるが、遊んで確かめる物なので持ってこない
+import { itemEnumText } from './fetch_itemnames.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,7 @@ const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/';
 const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch(RAW + f); if (!r.ok) throw new Error(`${f} ${r.status}`); return await r.text(); } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 const enumOf = t => new Map([...t.matchAll(/^\s*([A-Z0-9_]+)\s*=\s*(\d+)\s*,/gm)].map(m => [m[1], +m[2]]));
 // だいじなものの名前と番号は YAML（name: 番号）。名前は小文字
-const item = enumOf(await get('scripts/enum/item.lua')), ki = new Map([...(await get('data/enums/key_item.yaml')).matchAll(/^\s+([a-z0-9_]+):\s*(\d+)\s*$/gm)].map(m => [m[1].toUpperCase(), +m[2]]));
+const item = enumOf(await itemEnumText()), ki = new Map([...(await get('data/enums/key_item.yaml')).matchAll(/^\s+([a-z0-9_]+):\s*(\d+)\s*$/gm)].map(m => [m[1].toUpperCase(), +m[2]]));
 const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, ''), zid = new Map();
 for (const m of (await get('sql/zone_settings.sql')).matchAll(/^INSERT INTO `zone_settings` VALUES \((\d+),'[^']*',\d+,'([^']+)'\)/gm)) zid.set(key(m[2]), +m[1]);
 const src = await get('scripts/globals/treasure.lua');

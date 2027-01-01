@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
 const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/';
-const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch(RAW + f); return r.ok ? await r.text() : ''; } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
+// 品物のSQLの表は 2026-12-31 に取得元から消えたので、消える直前の版に固定して読む（2027-01-01・くわしくは fetch_lsb.mjs）
+const get = async f => { for (let i = 0; ; i++) { try { const r = await fetch((f === 'sql/item_furnishing.sql' ? RAW.replace('/base/', '/55e667649a9e7155bb7eb21b689066db4f236df3/') : RAW) + f); return r.ok ? await r.text() : ''; } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 
 const src = await get('sql/item_furnishing.sql');
 const vars = {};

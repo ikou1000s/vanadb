@@ -10,8 +10,10 @@ const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/sql/';
 const retry = async g => { for (let i = 0; ; i++) { try { return await g(); } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 // 2026-12-27 に LandSandBoat がモンスターとNPCのSQLの表を消した（1acf88c9「Drop the mob and NPC tables」）。使っていた2つは、消える直前の版（1ab73d1）に固定して読む（2026-12-28）
 // 固定した後に増えた分：ふつうの敵の技の組は、data/zones/*/mobs.yaml から fetch_mobs.mjs が拾い、family.mjs が技の系統に足す
-const LAST = { mob_pools: 1, mob_resistances: 1 }, RAW_LAST = 'https://raw.githubusercontent.com/LandSandBoat/server/1ab73d14874e89c0573639bae2693ca9929ed0ea/sql/';
-const get = async f => { const r = await retry(() => fetch((LAST[f] ? RAW_LAST : RAW) + f + '.sql')); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
+// 2026-12-31 に品物の表（item_basic など）も消えて data/items.yaml に移った（0da2bd0・ced2672）。同じように、消える直前の版（55e6676）に固定して読む（2027-01-01）。fetch_mobs・fetch_furnishing・fetch_puppet も同じ版
+const M = '1ab73d14874e89c0573639bae2693ca9929ed0ea', I = '55e667649a9e7155bb7eb21b689066db4f236df3';
+const LAST = { mob_pools: M, mob_resistances: M, item_basic: I, item_equipment: I, item_weapon: I, item_latents: I };
+const get = async f => { const r = await retry(() => fetch((LAST[f] ? RAW.replace('/base/', `/${LAST[f]}/`) : RAW) + f + '.sql')); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
 // INSERT INTO `t` VALUES (...); の行を配列に（'…' と数値と @記号の式）
 const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m => {
   const out = []; let cur = '', q = false;
