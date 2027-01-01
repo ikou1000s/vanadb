@@ -528,7 +528,7 @@ const foot = `<footer class="foot"><p>装備の名前と性能の文はゲーム
 <p class="cr">FINAL FANTASY XI © SQUARE ENIX CO., LTD. All Rights Reserved. このサイトは個人のファンサイトで、株式会社スクウェア・エニックスとは関係ありません。</p></footer></body></html>`;
 
 // Rare/Ex/競売不可・NPCへの売値のバッジ（LandSandBoat の item_basic）
-function rxBadges(id) { const f = lsb.flags[id] || ''; return (f.includes('R') ? '<span class="bd rx rare">Rare</span>' : '') + (f.includes('E') ? '<span class="bd rx exc">Ex</span>' : '') + (f.includes('N') ? '<span class="bd">競売不可</span>' : '') + (lsb.sell[id] ? `<span class="bd">NPC売値 ${lsb.sell[id].toLocaleString()}ギル</span>` : ''); }
+function rxBadges(id) { const f = lsb.flags[id] || ''; return (f.includes('R') ? '<span class="bd rx rare">Rare</span>' : '') + (f.includes('E') ? '<span class="bd rx exc">Ex</span>' : '') + (f.includes('A') ? '<span class="bd" title="Exでも、同じアカウント・同じワールドの別キャラへ宅配できる品（ゲーム内のヘルプの Alt の印）。オーグメントを付けた物は送れない品もある">別キャラへ宅配可（Alt）</span>' : '') + (f.includes('N') ? '<span class="bd">競売不可</span>' : '') + (lsb.sell[id] ? `<span class="bd">NPC売値 ${lsb.sell[id].toLocaleString()}ギル</span>` : ''); }
 // 見た目が同じ装備（LandSandBoat の item_equipment：同じ部位で同じモデル番号 MId）と、ほかの部位も覆う印
 const LOOK_SLOT = s => (s & 1 ? 'main' : s & 2 ? 'sub' : s & 4 ? 'range' : s & 16 ? 'head' : s & 32 ? 'body' : s & 64 ? 'hands' : s & 128 ? 'legs' : s & 256 ? 'feet' : '');
 const lookKey = id => { const l = (lsb.look || {})[id]; if (!l) return ''; const s = LOOK_SLOT(l[1]); return s ? `${s}|${l[0]}` : ''; };

@@ -6,6 +6,9 @@ const SLOT = { main: 1, sub: 2, ranged: 4, ammo: 8, head: 16, body: 32, hands: 6
 const ELEM = ['none', 'fire', 'ice', 'wind', 'earth', 'thunder', 'water', 'light', 'dark'], PLACE = { surface: 1, wall: 2, on_table: 3 }, PUP = { head: 1, frame: 2, attachment: 3 };
 // 競売の分類のうち、合成の素材の分だけ（合成素材の一覧を職人ごとに分ける・2026-12-31）
 const AH = { woodworking: 'wood', smithing: 'smith', goldsmithing: 'gold', clothcraft: 'cloth', leathercraft: 'leather', bonecraft: 'bone', alchemy: 'alchemy', ingredients: 'cook', cursed_items: 'cursed' };
+// 印の A ＝ Ex でも、同じアカウントの別キャラへ宅配できる（ゲーム内のヘルプの「Alt」）。2027-01-01 に公式の告知の約550品と照らし、違いは次の8品だけ
+// 元の表に印が無いが、公式の 2026-08-12 の「不具合修正」で宅配できるようになった8品（threads/64573）
+const ALT_ADD = new Set([21600, 21739, 22189, 22190, 22311, 24305, 24306, 24307]);
 let memo;
 function parse(t) {
   const o = { names: [], sell: {}, flags: {}, ah: {}, look: {}, furn: [], puppet: [], jug: [], latent: [] };
@@ -16,7 +19,7 @@ function parse(t) {
     const at = (m, v, w) => { if (!(v in m)) throw new Error(`items.yaml の知らない${w}：${v}（${key}）`); return m[v]; };
     o.names.push([key, id]);
     const s = Number(one('base_sell')); if (s > 0) o.sell[id] = s;
-    const fl = arr(one('flags')), f = (fl.includes('rare') ? 'R' : '') + (fl.includes('exclusive') ? 'E' : '') + (fl.includes('no_auction') ? 'N' : ''); if (f) o.flags[id] = f;
+    const fl = arr(one('flags')), f = (fl.includes('rare') ? 'R' : '') + (fl.includes('exclusive') ? 'E' : '') + (fl.includes('no_auction') ? 'N' : '') + (fl.includes('exclusive') && (fl.includes('can_send_account') || ALT_ADD.has(id)) ? 'A' : ''); if (f) o.flags[id] = f;
     const a = AH[one('auction')]; if (a) o.ah[id] = a;
     const mid = Number(one('model', 6)), mask = k => arr(one(k, 6)).reduce((n, x) => n | at(SLOT, x, '部位'), 0);
     if (mid > 0) o.look[id] = [mid, mask('slots'), mask('remove_slots')];
