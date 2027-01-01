@@ -31,6 +31,8 @@ const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m
 });
 
 const { sell, flags, ah, look, jug } = await itemTable();
+// テレポリングＨ・Ｍは、取得元では2015年12月の値下げの前の2,687ギルのまま。公式は6つとも268ギル（forum.square-enix.com/ffxi/threads/49424・2027-01-01）。取得元が直ったら何もしない
+for (const id of [14661, 14663]) if (sell[id] === 2687) sell[id] = 268;
 const out = { sell, flags, ah, fish: [], rods: [] };
 // 釣り
 const fishRows = rows(await get('fishing_fish'));
