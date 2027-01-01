@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 const s = fs.readFileSync('src/find.js', 'utf8'), at = x => { const i = s.indexOf(x); if (i < 0) throw new Error('find.js の形が変わった：' + x); return i; };
 const J = f => JSON.parse(fs.readFileSync('site/' + f, 'utf8'));
+globalThis.window ||= globalThis; // find.js が window に読みの道具を置くため（2027-01-01）
 const run = new Function('J', `let data=null;${s.slice(at('const norm ='), at('const tag ='))}\n${s.slice(at('const prep ='), at('const load ='))}
 data=J('find.json');prep(data);const x=J('find-x.json');prep(x);data.kinds=x.kinds;data.rows=data.rows.concat(x.rows);
 return q=>{const r=search(q);return [r.length,q,(near?'(近)':'')+r.slice(0,3).map(r=>r[2]+'['+data.kinds[r[4]]+']').join(' / ')].join('\\t')}`)(J);
