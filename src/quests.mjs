@@ -347,7 +347,7 @@ export function writeQuests(ctx) {
   // true＝手順の「渡す」品をそのまま足す／文＝この文にする（{品名}はリンク）／''＝足さない。表に無い物は出さず、組み立ての時に知らせる
   const oneOf = (...w) => w.map(x => '{' + x + '}').join('か');
   const GIVE = { "sandoria:A Sentry's Peril": '', 'sandoria:Waters of the Cheval': '', 'sandoria:The Pickpocket': '', 'windurst:All at Sea': '', 'windurst:Water Way to Go!': '', 'whitegate:Rat Race': '',
-    'bastok:Wish Upon a Star': true, 'jeuno:Scattered Into Shadow': true, 'windurst:Rock Racketeer': true, "other:Fisherman's Heart": true, 'outlands:Fish Favors the Bold': '自分で釣った伝説魚5種（{マツヤ}・{シンリュウノツカイ}・{ゴライアスホーン}・{コウリュウ}・{ナミニャミ}）・{恵比寿釣竿}', 'outlands:Thanks for All the Fish': true, 'adoulin:No Laughing Matter': '{炎のクリスタル}×3・{オリーブオイル}・{シナモン}',
+    'bastok:Wish Upon a Star': true, 'jeuno:Scattered Into Shadow': true, 'windurst:Rock Racketeer': true, "other:Fisherman's Heart": true, 'outlands:Fish Favors the Bold': '自分で釣った伝説魚5種（{マツヤ}・{シンリュウノツカイ}・{ゴライアスホーン}・{コウリュウ}・{ナミニャミ}）・{恵比寿釣竿}', 'outlands:Thanks for All the Fish': true, 'adoulin:The Ygnas Directive 3': true, 'adoulin:No Laughing Matter': '{炎のクリスタル}×3・{オリーブオイル}・{シナモン}',
     'bastok:Synergistic Support': '{スライムオイル}（「錬成指南」をクリア済みなら不要）', 'jeuno:The Road to Aht Urhgan': '下級の場合は{ガガンボの腹虫}・{陸ガニのふんどし}・{呪われたサレコウベ}・{野兎の尻尾}・{ダルメルの唾液}・{血染めの衣}（代わりに中級か上級の品、またはギルでもよい）',
     'other:In the Name of Science': '属性チップと、' + oneOf('銀の帯', 'ゴルゲット', 'シルバーピアス') + 'のどれか1つ', 'other:Monstrosity': oneOf('野兎の毛皮', 'トカゲの尻尾', 'マンドラゴラの双葉') + 'のどれか1つ',
     'other:Glittering Gals': '',

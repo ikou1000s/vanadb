@@ -138,6 +138,7 @@ for (const [title, [key, aja]] of pick) {
   const p = prev.get(en);
   const sp = await special(en);
   if (en === 'The Kind Cardian') f.zone = 'Lower Jeuno'; // ウィキのクエストのページだけが上層。人物のページと用語辞典は下層
+  if (en === 'In the Land of the Blind') f.loc = '(J-7)'; // 公式の告知（2015年9月）と用語辞典は J-7、ウィキは J-8
   if (sp) { ja = sp.ja; id = sp.ffo; if (sp.npc) f.npc = sp.npc; }
   else if (p && p.ja) { ja = p.ja; id = p.ffo || 0; }
   else {
@@ -152,6 +153,8 @@ for (const [title, [key, aja]] of pick) {
   out.get(key).list.push({ en, ja, ffo: id, ...f, ...(locked.has(title) ? { locked: true } : {}) });
   if (++n % 25 === 0) console.log(n, '件', en, '→', ja || '（英語のまま）');
 }
+// 手で足したクエスト（hand:1。エミネンス・レコードクエスト2の7件など、ウィキのクエストの区分に無い物）は残す
+if (fs.existsSync(OUT)) for (const a of JSON.parse(fs.readFileSync(OUT, 'utf8')).areas) for (const q of a.list) if (q.hand && out.has(a.key) && !out.get(a.key).list.some(x => x.en === q.en)) out.get(a.key).list.push(q);
 const areas = [...out.values()];
 fs.writeFileSync(OUT, JSON.stringify({ source: 'https://ffxiclopedia.fandom.com/', license: 'CC BY-SA 3.0', made: new Date().toISOString().slice(0, 10), areas }, null, 0).replace(/\{"en"/g, '\n{"en"') + '\n');
 console.log(areas.map(a => `${a.ja}${a.list.length}（日本語${a.list.filter(q => q.ja).length}）`).join(' '));
