@@ -425,7 +425,7 @@ ${[...byZone].map(([z, l]) => `<div class="band" id="${esc(z)}" data-band="${esc
     cop: `${la('maps/184.html', 'デルクフの塔下層')}（クフィム島から入る）に入ると始まります。続きは、${la('maps/244.html', 'ジュノ上層')}に入った時です。`,
     toau: `先に、アトルガンへ渡るための「渡航免状」を取ります（${la('travel.html#toau', '取り方')}）。着いたら、${la('maps/50.html', 'アトルガン白門')}（I-10）の Naja Salaheem と話します。`,
     wotg: `ロランベリー耕地（H-6）・バタリア丘陵（H-5）・ソロムグ原野（K-9）の「${la('travel.html#maw', '禁断の口')}」のどれかを調べると、過去へ飛んで始まります。続きへ進むには、過去の三国のクエスト「${la('quest/crystal.html#r-crystal%3AClaws%20of%20the%20Griffon', 'オーク軍団掃討作戦')}」「${la('quest/crystal.html#r-crystal%3AFires%20of%20Discontent', '静かなる警鐘')}」「${la('quest/crystal.html#r-crystal%3AThe%20Tigress%20Strikes', '禍つ闇、襲来')}」のどれか1つを終えます。`,
-    adoulin: `${la('maps/245.html', 'ジュノ下層')}（H-7）の Darcia と話して「ロゼッタ石」をもらいます。`,
+    adoulin: `${la('maps/245.html', 'ジュノ下層')}（H-7）の Darcia と話して「ロゼッタ石」をもらいます。最初のイベントを後回しにした人は、話す前に「Tales' Beginning」で見ておきます（${la('mission/index.html#start', '理由')}）。`,
     rov: `レベル3以上で、三国のモグハウスの隣のエリアに入ると始まります。続きは、${la('maps/248.html', 'セルビナ')}か${la('maps/249.html', 'マウラ')}に入った時です。進めると${la('trust.html#slots', 'フェイスを呼べる数')}が増えます。`,
     tvr: `星唄ミッションを全部終えると始められます。${la('maps/234.html', 'バストゥーク鉱山区')}から${la('maps/172.html', 'ツェールン鉱山')}へ、歩いて入ります。アトルガンの秘宝とプロマシアの呪縛も、先に終えておくと安心です（途中で必要とする資料と、すすめるだけの資料があります）。`,
   };
@@ -447,7 +447,12 @@ ${m.key === 'tvr' ? TVR_AFTER : ''}${stN ? stNote : ''}${credit}${isA ? AS.note 
 <h2 id="start" data-a="ミッションの始め方・ミッションの順番・ミッションを進める順番・ストーリーの順番・メインストーリー・ミッションの受け方・どのミッションから・ミッションの続き・ミッション 続き">ミッションの始め方と、進める順番</h2>
 <p>最初は、所属している国のミッションと、${la('mission/rov.html', '星唄')}を進めます。星唄は、途中でほかのミッションを決まった所まで進める必要があるので、止まったら、そこで要るミッションを進めて戻ります。${la('mission/tvr.html', '蝕世のエンブリオ')}は、星唄を全部終えてからです。</p>
 <div class="tbl simple2"><div class="r h"><div class="c-n">ミッション</div><div class="c-fx">始め方</div></div><div class="r"><div class="c-n"><b>三国のミッション</b></div><div class="c-fx">所属している国の街にいるガードと話して受けます。進めると国のランクが上がります。（${la('mission/sandy.html', 'サンドリア')}・${la('mission/bastok.html', 'バストゥーク')}・${la('mission/windurst.html', 'ウィンダス')}）</div></div>${['rov', 'roz', 'cop', 'toau', 'wotg', 'adoulin', 'tvr'].map(k => { const m = Q.missions.find(x => x.key === k); return `<div class="r"><div class="c-n"><a href="${BASE}mission/${k}.html">${esc(m.ja)}</a></div><div class="c-fx">${START[k]}</div></div>`; }).join('')}</div>
-<p>プロマシアの呪縛の最初のイベントを後回しにした時は、そのエリアの「Tales' Beginning」を調べると始められます。</p>
+<h3>最初のイベントを後回しにした時</h3>
+<p>次の物語は、最初のイベントを見るかどうかを選べます。見ない方を選ぶと、話は進みません。</p>
+<ul><li>ジラートの幻影・プロマシアの呪縛・アドゥリンの魔境・ヴァナ・ディールの星唄</li><li>石の見る夢・シャントット帝国の陰謀・禁断の地アビセア</li></ul>
+<p>後から始める時は、各地にある「Tales' Beginning」を調べます（プロマシアの呪縛は、始まるエリアにあります）。</p>
+<p>アドゥリンの魔境を後回しにしたまま、Darcia に開拓者を志願するか「アドゥリン渡航免状」を買うか、星唄の「流るる血」で「ロゼッタ石」をもらうと、Tales' Beginning では見られなくなります。その時は「記憶のウタイビト」で見ます。</p>
+<p class="note">公式の告知（2023年7月）が元です。</p>
 <h2 id="rank" data-a="国のランク・国ランク・ミッションランク・ランクポイント・ランク上げ・ランクの上げ方・国ランクの上げ方・ランク10・クリスタルを渡す・クリスタルの寄進">国のランクの上げ方</h2>
 <ul><li>国のランクは、決まったミッションを終えると上がります。どれで上がるかは、三国のミッションのページの「報酬」に「ランク2」「ランク3」のように書いてあります。</li>
 <li>ランクポイントが足りないと受けられないミッションがあります。ポイントを満タンにしただけでは、ランクは上がりません。</li>

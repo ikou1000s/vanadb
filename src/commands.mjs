@@ -106,7 +106,7 @@ const GROUPS = [
     ['/lockon', 'ターゲットに向きを合わせ続ける', ''],
     ['/mount ・ /dismount', 'マウントに乗る・降りる', '/mount ラプトル'],
     ['/names', '頭の上の名前を出す／消す', '/names off otherpc'],
-    ['/autotarget', '攻撃してきた相手に自動でターゲットを替えるかどうか', ''],
+    ['/autotarget', '攻撃してきた相手に自動でターゲットを替えるかどうか。自分かパーティリーダーのフェイス、自分のペットが殴られている時にも働く', ''],
     ['/macro', 'マクロのブック・セットを切り替える', '/macro book 3'],
     ['/checkparam', '自分・ペットの命中・攻撃などを見る', '/checkparam <me>'],
     ['/returntrust (/retr) ・ /returnfaith', 'フェイスを戻す（all で全員）', '/retr all'],
@@ -172,7 +172,7 @@ export function writeCommands(ctx) {
 ${GROUPS.map(([k, ja, note, l]) => `<div class="band" id="c-${k}" data-band="${ja}">${ja} <span>${l.length}件</span></div>${note ? `<div class="cnote">${esc(note)}</div>` : ''}${l.map(row).join('')}`).join('')}
 <div class="band" id="c-emote" data-band="感情表現">感情表現 <span>${emotes.length}件</span></div><div class="cnote">キャラが動きで気持ちを表します。後ろに「motion」を付けると文を出さずに動きだけ（ジョブエモーションでは使えません）、相手をターゲットしているとその人に向けて行います。</div>
 ${emotes.map(e => row([`/${e}`, EMO_JA[e] || emoJob(e), ''])).join('')}</div>
-<p class="note">コマンドの名前と働きは公式のゲームマニュアルを手本にしています（説明文はこのサイトでまとめた物）。外部ツールのコマンドは載せていません。</p>
+<p class="note">コマンドの名前と働きは公式のゲームマニュアルを手本にしています（説明文はこのサイトでまとめた物）。/autotarget がフェイスやペットにも働く事は、公式の告知（2024年11月）が元です。外部ツールのコマンドは載せていません。</p>
 </main><script src="${BASE}list.js?v=${VER['list.js']}"></script>` + foot;
   fs.writeFileSync(path.join(SITE, 'commands.html'), html);
   return { urls: [`${ORIGIN}/commands.html`], count: n };

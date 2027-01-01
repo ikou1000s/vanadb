@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readLua } from './lua.mjs';
-import { HELM_ADD } from './ffofix.mjs';
+import { HELM_ADD, fixShops } from './ffofix.mjs';
 
 const low = s => String(s || '').trim().toLowerCase();
 const znorm = s => low(s).replace(/_/g, ' ').replace(/\s*\(([usd])\)$/, ' [$1]').replace(/^the /, '').replace(/['’]/g, '').replace(/\s+/g, ' ');
@@ -105,7 +105,7 @@ export function wikiHelmRows(DATA) {
 // LSB のお店に、ウィキにしか無い（品・エリア）とNPCを足した一覧。同じエリアの同じ名前のNPCがLSBにあればその店に、無ければ新しい店（wiki: true）に
 export function mergedShops(DATA, items) {
   const sF = path.join(DATA, 'shops.json');
-  const shops = fs.existsSync(sF) ? (JSON.parse(fs.readFileSync(sF, 'utf8')).shops || []) : [];
+  const shops = fixShops(fs.existsSync(sF) ? (JSON.parse(fs.readFileSync(sF, 'utf8')).shops || []) : []); // 公式で値段が変わった物の直し：src/ffofix.mjs
   const lsbShops = shops.length, lsbItems = shops.reduce((s, x) => s + x.items.length, 0);
   const have = new Set(); for (const s of shops) for (const [id] of s.items) have.add(id + '|' + s.z);
   const byNpc = new Map(shops.map(s => [s.z + '|' + npcKey(s.npc), s]));

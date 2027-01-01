@@ -77,7 +77,12 @@ ${tbl('NM', '渡す品と手に入る物', G.GR.map((g, i) => { const l = G.l.fi
 
   // 上位バトルフィールド
   const H = J(ROOT, 'hightier.json'), S = J(ROOT, 'sealbf.json').filter(r => /^★/.test(r.ja)), low = r => /^(セルビナ)$/.test(r.zone);
-  const hrow = r => { const eq = r.loot.filter(wear), ot = r.loot.filter(x => !wear(x)); return `<div class="r" id="h-${slug(r.en)}"><div class="c-n"><b>★${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone) + (r.sub ? `（${esc(r.sub.replace(/ から$/, 'から'))}）` : ''))}${line('近いホームポイント', esc(r.hp.replace(/ #(\d)～#(\d)$/, 'の$1〜$2番').replace(/ #(\d)$/, 'の$1番')))}${line('要る物', `${kl(r.ki)}（メリットポイント${r.mp}）`)}${line('敵', r.boss.map(esc).join('・'))}${line('装備', IL(eq))}${line('そのほか', IL(ot))}${line('称号', esc(r.title))}</div></div>`; };
+  // 公式の告知にある、その部屋だけの決まり（★神竜＝2021.7.12 threads/58290、★勾玉の輝き＝2025.1.9 threads/62387）
+  const HMEMO = {
+    'The Wyrm God': ['クフィム島（F-7）の Transcendental Radiance。飛ぶには、10,000クルオとだいじなもの「トラバーサー石」が要る。「トラバーサー紅石」を持っていれば、クルオは減らない', 'テンポラリアイテムは使えない。掛かっている強化とアートマは消える'],
+    "The Orb's Radiance": ['醴泉島（K-9）の Etched Rock', 'イロハは一緒に戦わない'],
+  };
+  const hrow = r => { const eq = r.loot.filter(wear), ot = r.loot.filter(x => !wear(x)); return `<div class="r" id="h-${slug(r.en)}"><div class="c-n"><b>★${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone) + (r.sub ? `（${esc(r.sub.replace(/ から$/, 'から'))}）` : ''))}${line('近いホームポイント', esc(r.hp.replace(/ #(\d)～#(\d)$/, 'の$1〜$2番').replace(/ #(\d)$/, 'の$1番')))}${line('要る物', `${kl(r.ki)}（メリットポイント${r.mp}）`)}${line('敵', r.boss.map(esc).join('・'))}${HMEMO[r.en] ? line('入口', esc(HMEMO[r.en][0])) + line('決まり', esc(HMEMO[r.en][1])) : ''}${line('装備', IL(eq))}${line('そのほか', IL(ot))}${line('称号', esc(r.title))}</div></div>`; };
   const srow = r => `<div class="r"><div class="c-n"><b>${esc(r.ja)}</b><small>${esc(r.en)}</small></div><div class="c-fx">${line('場所', zone(r.zone))}${line('要る物', il(r.orb))}${line('装備など', IL(r.loot) || '未確認')}</div></div>`;
   const hs = [['mission', 'ミッションの上位版', H.filter(r => r.kind === 'ミッション'), hrow], ['avatar', '召喚獣の上位版', H.filter(r => r.kind === '召喚獣'), hrow], ['seal', '印章BFの上位版', S, srow]], tot = H.length + S.length;
   page('hightier.html', '上位バトルフィールドの一覧｜場所・要るだいじなもの・戦利品', `FF11の上位バトルフィールド（上位ミッションBF・召喚獣・印章BFの★の部屋）${tot}種類の一覧。場所、近いホームポイント、要るファントムクォーツとメリットポイント、敵、戦利品の装備をまとめました。`, '上位バトルフィールドの一覧', `${tot}種類`,
@@ -98,7 +103,7 @@ ${tbl('章と部位', 'もらえる上位バトルフィールド', [['一', '�
 ${filt('htl', '名前・場所・装備で絞る（例：マリグナス・海獅子の巣窟）')}
 <div class="tbl simple2" id="htl"><div class="r h"><div class="c-n">部屋</div><div class="c-fx">場所と手に入る物</div></div>${hs.map(([id, t, l, f]) => band(id, t, l.length) + l.map(f).join('')).join('')}</div>
 <p class="same">${a('gear/hightier.html', '上位バトルフィールドの装備を性能で見比べる')}${a('sealbf.html', '印章BFの一覧')}${a('contents.html#hightier', '上位バトルフィールドとは')}</p>
-<p class="note">部屋・場所・要る物・報酬の数は「FF11用語辞典」、戦利品は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の品のページが元です。戦利品には抜けがあるかもしれません。催しの時だけ出る物は外しました。敵の名前はゲームの中と同じ英語の表記です。公式では確かめていません。</p>`, '上位バトルフィールドの一覧（場所・戦利品）', '★');
+<p class="note">部屋・場所・要る物・報酬の数は「FF11用語辞典」、戦利品は外のウィキ（FFXIclopedia・CC BY-SA 3.0）の品のページが元です。戦利品には抜けがあるかもしれません。催しの時だけ出る物は外しました。敵の名前はゲームの中と同じ英語の表記です。★神竜と★勾玉の輝きの「入口」と「決まり」は、公式の告知（2021年7月・2025年1月）が元です。ほかは公式では確かめていません。</p>`, '上位バトルフィールドの一覧（場所・戦利品）', '★');
   if (miss.length) console.log('NMの一覧：見つからない名前', [...new Set(miss)].join('、'));
   return { urls, tile: out.join(''), count: [W.length, G.l.length, tot] };
 }

@@ -19,6 +19,20 @@ export function fixTraits(lsb) {
   }
   return lsb;
 }
+// お店の値段：[エリアの番号, 店のNPC, 品の番号, 今の値（0＝元データに無い）, 正しい値, 名前]。公式のバージョンアップ情報にある物だけ
+const SHOP_PRICE = [
+  [234, 'Odoba', 912, 40, 50, '蜂の巣のかけら'], // 公式 2026.9.10（threads/64685）：40ギル → 50ギル。売るのはこの2人
+  [280, 'Green Thumb Moogle', 912, 0, 50, '蜂の巣のかけら'],
+];
+const shopTold = new Set(); // 組み立ての間に何度も呼ばれるので、同じ知らせは1回だけ
+export function fixShops(shops) {
+  for (const [z, npc, id, was, now, name] of SHOP_PRICE) {
+    const s = shops.find(x => x.z === z && x.npc === npc), r = s && s.items.find(x => x[0] === id), k = z + npc + id;
+    if (!s || (r ? r[1] : 0) !== was) { if (!shopTold.has(k)) { shopTold.add(k); console.log(`お店の値段の直しが当たらない：${name}・${npc}（元データは ${!s ? '店が無い' : r ? r[1] + 'ギル' : '品が無い'}）`); } continue; }
+    if (r) r[1] = now; else s.items.push([id, now]);
+  }
+  return shops;
+}
 // 採集：[種類, エリアの番号, 足す品の番号]。用語辞典 伐採2150・採掘911・収穫1602 と、BG-Wiki の Logging・Mining・Harvesting の両方にある物
 export const HELM_ADD = [
   ['LOGGING', 260, [688, 689, 698, 700, 2761, 3926, 940, 5966]], // ヤッセの狩り場
