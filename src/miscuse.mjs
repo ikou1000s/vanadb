@@ -2,6 +2,8 @@
 // ・モグガーデンの種と肥料（元は src/moggarden.json と src/moggarden.mjs の FERT）・フェローの作戦書（元は src/fellow.mjs の「戦い方の種類」）・モンストロスの「◯◯の知識」（ゲーム内の説明文）
 import fs from 'node:fs';
 import { FERT } from './moggarden.mjs';
+import { vwCellUse } from './voidwatch.mjs';
+import { chipUse } from './contents.mjs';
 import { instinctList, WANT } from './instincts.mjs';
 export function miscUse({ items, desc, hasPage, esc, BASE }) {
   const M = new Map(), nm = new Map(), a = (h, t) => `<a href="${BASE}${h}">${t}</a>`, add = (id, h) => { if (id == null) return; if (!M.has(id)) M.set(id, ''); M.set(id, M.get(id) + h); };
@@ -11,6 +13,8 @@ export function miscUse({ items, desc, hasPage, esc, BASE }) {
   for (const s of G.seed) { if (typeof s.id !== 'number') continue; cnt.種++; add(s.id, `<h2 id="moguse">使い道（モグガーデン）</h2><p>${a('moggarden.html#field', 'モグガーデンの畑')}に植えます。できるまで<b>${s.t}</b>${s.n > 1 ? `・${s.n}回とれる` : ''}${s.q ? `・1回に${s.q}個` : ''}。</p><p>とれる物：${s.get.map(il).filter(Boolean).join('・')}</p>`); }
   for (const [where, l] of Object.entries(FERT)) for (const [n, e, c] of l) { cnt.肥料++; if (!nm.has(n)) console.log('肥料：名前が無い', n); add(nm.get(n), `<h2 id="moguse">使い道（モグガーデン）</h2><p>${a('moggarden.html#fert', 'モグガーデンの肥料')}（${where}）：${e}。1つの場所に効くのは1種類だけで、採った時に効きます。</p><p>もらい方：${c}${/^同盟戦績/.test(c) ? '（西アドゥリン J-9 の Ceciliotte と交換）' : ''}</p>`); }
   for (const [n, s, t] of [['防戦', '鉄壁', '盾に加えて、ケアルも使う'], ['力戦', '猛攻', '攻撃に、ストアTPと命中の上昇が付く'], ['持久戦', '治癒', '減ったHPに合わせてケアルを選ぶ']]) { cnt.作戦書++; add(nm.get('作戦書：' + n), `<h2 id="feluse">使い道（フェロー）</h2><p>親密度65で、これを持ってランデブーポイントに行くと、フェローが戦い方「<b>${s}</b>」を覚えます（${t}）。</p><p>作戦書は、クエスト「カメレオンのまやかしを」で3つから1つ選べます。ほかの戦い方は${a('fellow.html#style', 'フェローの戦い方の種類')}に。</p>`); }
+  for (const [id, h] of vwCellUse({ BASE })) add(id, h); // ヴォイドウォッチの真輝管（2027-01-01）
+  for (const [id, h] of chipUse(BASE)) add(id, h); // 謎の装置に渡すチップ（2027-01-01）
   // 公式の告知から（2027-01-01）：失くした矢弾の入れ物・チョコボ試乗券・桃色輪舞曲
   { const by = n => { const id = nm.get(n); if (id == null) console.log('公式から足す品：名前が無い', n); return id; };
     for (const [q, w] of [['箙【与一】', '与一の弓'], ['箙【アルテミス】', 'ガーンデーヴァ'], ['箙【クロノ】', 'アキヌフォート'], ['矢筒【クェリング】', 'ガストラフェテス'], ['胴乱【エラデケト】', 'アナイアレイター'], ['胴乱【ライヴ】', 'デスペナルティ'], ['胴乱【デベステト】', 'アルマゲドン'], ['胴乱【クロノ】', 'フォーマルハウト']]) add(by(q), `<h2 id="reget">失くした時</h2><p>ジュノ港（E-6）の Munitions Moogle に、${il(by(w))}をトレードすると、1回だけもらい直せます。</p>`);
