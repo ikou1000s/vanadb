@@ -1,4 +1,5 @@
 // LandSandBoat（GPLv3）の表から：NPCへの売値・Rare/Ex/競売の印、釣り（魚・場所・エサ・竿）→ data/lsb.json
+import { itemTable } from './fetch_itemnames.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +11,9 @@ const RAW = 'https://raw.githubusercontent.com/LandSandBoat/server/base/sql/';
 const retry = async g => { for (let i = 0; ; i++) { try { return await g(); } catch (e) { if (i >= 3) throw e; await new Promise(s => setTimeout(s, 2000 * (i + 1))); } } };
 // 2026-12-27 に LandSandBoat がモンスターとNPCのSQLの表を消した（1acf88c9「Drop the mob and NPC tables」）。使っていた2つは、消える直前の版（1ab73d1）に固定して読む（2026-12-28）
 // 固定した後に増えた分：ふつうの敵の技の組は、data/zones/*/mobs.yaml から fetch_mobs.mjs が拾い、family.mjs が技の系統に足す
-// 2026-12-31 に品物の表（item_basic など）も消えて data/items.yaml に移った（0da2bd0・ced2672）。同じように、消える直前の版（55e6676）に固定して読む（2027-01-01）。fetch_mobs・fetch_furnishing・fetch_puppet も同じ版
+// 2026-12-31 に品物の表（item_basic など）も消えて data/items.yaml に移った（0da2bd0・ced2672）。売値・印・分類・見た目は fetch_itemnames.mjs が items.yaml から作る。壺と潜在能力の2つだけ、消える直前の版（55e6676）に固定して読む（2027-01-01）
 const M = '1ab73d14874e89c0573639bae2693ca9929ed0ea', I = '55e667649a9e7155bb7eb21b689066db4f236df3';
-const LAST = { mob_pools: M, mob_resistances: M, item_basic: I, item_equipment: I, item_weapon: I, item_latents: I };
+const LAST = { mob_pools: M, mob_resistances: M, item_weapon: I, item_latents: I };
 const get = async f => { const r = await retry(() => fetch((LAST[f] ? RAW.replace('/base/', `/${LAST[f]}/`) : RAW) + f + '.sql')); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.text(); };
 // INSERT INTO `t` VALUES (...); の行を配列に（'…' と数値と @記号の式）
 const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m => {
@@ -28,16 +29,8 @@ const rows = t => [...t.matchAll(/^INSERT INTO `\w+` VALUES \((.*)\);/gm)].map(m
   return out;
 });
 
-const out = { sell: {}, flags: {}, ah: {}, fish: [], rods: [] };
-// 競売の分類のうち、合成の素材の分だけ（合成素材の一覧を職人ごとに分ける・2026-12-31）
-const AH = { WOODWORKING: 'wood', SMITHING: 'smith', GOLDSMITHING: 'gold', CLOTHCRAFT: 'cloth', LEATHERCRAFT: 'leather', BONECRAFT: 'bone', ALCHEMY: 'alchemy', INGREDIENTS: 'cook', CURSED_ITEMS: 'cursed' };
-for (const r of rows(await get('item_basic'))) {
-  const id = Number(r[0]); const fl = r[7] || ''; const sell = Number(r[9]);
-  if (sell > 0) out.sell[id] = sell;
-  const ah = AH[(r[8] || '').replace('@', '')]; if (ah) out.ah[id] = ah;
-  const f = (fl.includes('FLAG_RARE') ? 'R' : '') + (fl.includes('FLAG_EX') ? 'E' : '') + (fl.includes('FLAG_NOAUCTION') ? 'N' : '');
-  if (f) out.flags[id] = f;
-}
+const { sell, flags, ah, look } = await itemTable();
+const out = { sell, flags, ah, fish: [], rods: [] };
 // 釣り
 const fishRows = rows(await get('fishing_fish'));
 const groups = new Map(); for (const [g, fish, rar] of rows(await get('fishing_group'))) { if (!groups.has(g)) groups.set(g, []); groups.get(g).push([Number(fish), Number(rar)]); }
@@ -86,8 +79,7 @@ out.blue = {}; out.blueMods = {}; out.blueTraits = {}; // blueTraits：特性の
 // ギルドの納品（ギルド・アイテム・ランク・ポイント・上限・日替わりの型）
 out.guild = rows(await get('guild_item_points')).map(r => r.slice(0, 6).map(Number));
 // 装備の見た目（モデル番号）：[MId, 部位, ほかに覆う部位]
-out.look = {};
-for (const r of rows(await get('item_equipment'))) { const mid = Number(r[5]); if (mid > 0) out.look[Number(r[0])] = [mid, Number(r[8]), Number(r[9])]; }
+out.look = look;
 // アビリティ：[ジョブ, 取得Lv, 再使用の秒, 取り方の印]（印：1メリポ 2アストラルフロー中 4メインのみ 8習得 16白のグリモア 32黒のグリモア 64呼び出し 128あやつる 256召喚獣 512オートマトン）
 out.abil = {};
 // 5つ目は再使用の番号（recastId）。チャージ制のアビリティ（abilities_charges）と結ぶ（2026-11-29）

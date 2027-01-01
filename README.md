@@ -682,7 +682,7 @@ py -m http.server 8791 --bind 127.0.0.1 --directory site   # 手元で見る →
 - 合成に関わる品（作り方・作れる物・合成分解がある品）は craftJump が別に付ける（736ページ・2026-12-31）。外部リンクの列の下に、作り方→作れる物→入手方法→分解の順。中身1,200字以上・節3つ以上だけ。300ページを切ると組み立てが止まる。
 
 ## 合成素材の組分け（2026-12-31〜）
-- items/material*.html は、競売の分類（lsb.json の ah＝LandSandBoat の item_basic の aH。取るのは src/fetch_lsb.mjs）で職人ごとに分ける。組の名前と検索の呼び名は src/more.mjs の MAT_GROUPS。ah が1,000件以下の時は、組に分けず前の名前順で出す。
+- items/material*.html は、競売の分類（lsb.json の ah＝LandSandBoat の data/items.yaml の auction。作るのは src/fetch_itemnames.mjs（2026-12-31 に item_basic などのSQLの表と item.lua が消えたため））で職人ごとに分ける。組の名前と検索の呼び名は src/more.mjs の MAT_GROUPS。ah が1,000件以下の時は、組に分けず前の名前順で出す。
 - 組の帯は h2 ではないので、検索への登録は src/find.mjs の「合成素材の組の帯」がする（2ページ目以降も読む）。
 - モーグリの応援（調度品）の決まりと数字は用語辞典5555（src/furnishing.mjs・src/more.mjs の rule）。
 
