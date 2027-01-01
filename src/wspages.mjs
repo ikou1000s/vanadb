@@ -90,6 +90,8 @@ export function writeWsPages(ctx) {
   const sets = new Map(); for (const us of (blogUses || new Map()).values()) for (const u of us) sets.set(u.key, u);
   const n = { gear: gear.size, blog: 0 };
 
+  const NOTE = JSON.parse(fs.readFileSync(new URL('./ws_tp.json', import.meta.url), 'utf8'))._note; // 公式の告知から足す注記（2027-01-01）
+  for (const ja of [...NOTE.all14, ...NOTE.all19]) if (!byJa.has(ja)) throw new Error('全段のWSの名前が無い：' + ja);
   const row = (l, b) => `<div class="r"><div class="c-n">${l}</div><div class="c-fx">${b}</div></div>`;
   const tbl = (x, y, rows, cls = 'simple2') => `<div class="tbl ${cls}"><div class="r h"><div class="c-n">${x}</div><div class="c-fx">${y}</div></div>${rows.join('')}</div>`;
   const chainTbl = list => { // [相手のWS, 出来る連携]
@@ -140,7 +142,7 @@ export function writeWsPages(ctx) {
 <div class="badges"><a class="bd cat" href="${BASE}ws/index.html#${wsKey(k)}">${esc(k)}のWS</a>${h[0] ? `<span class="bd">スキル ${h[0]}</span>` : ''}${wsTag(h)}${scCell(w)}</div>
 <div class="jobsrow"><span class="lbl">${wMask ? '対応する武器を装備できるジョブ' : '使えるジョブ'}</span>${jobGrid(mask || wMask)}</div></section>
 <div class="extl"><a href="${ffo(w.ja)}" rel="noopener" target="_blank">FF11用語辞典で見る</a><a href="https://www.bg-wiki.com/ffxi/${encodeURIComponent((w.en || '').replace(/ /g, '_'))}" rel="noopener" target="_blank">BG-Wiki（英語）</a></div>
-${tbl('項目', '内容', [row('覚え方', how + (x && x[2] && h[0] ? 'メインジョブの時だけ使えます。' : '') + own), row('修正', `<span class="c-wm">${wsMod(w)}</span>`), row('TP補正<small>TP1000 / 2000 / 3000</small>', `<span class="c-tp">${wsTp(w)}</span>`), row('連携属性<small>先に書いた属性ほど優先</small>', p.length ? p.map(chip).join(' ') : 'なし')])}
+${tbl('項目', '内容', [row('覚え方', how + (x && x[2] && h[0] ? 'メインジョブの時だけ使えます。' : '') + own), row('修正', `<span class="c-wm">${wsMod(w)}</span>${NOTE.mod[w.id] ? `<br>${NOTE.mod[w.id]}` : ''}`), row('TP補正<small>TP1000 / 2000 / 3000</small>', `<span class="c-tp">${wsTp(w)}</span>`), ...(NOTE.all19.includes(w.ja) ? [row('2発目以降', '2019年10月のバージョンアップから、1発目だけに効いていたTPのダメージ補正や一部の装備の上乗せが、全部の攻撃に効きます。')] : NOTE.all14.includes(w.ja) ? [row('2発目以降', '2014年12月のバージョンアップから、1発目だけに効いていたボーナスの一部が、全部の攻撃に効きます（どのボーナスかは公式に書かれていません）。')] : []), row('連携属性<small>先に書いた属性ほど優先</small>', p.length ? p.map(chip).join(' ') : 'なし')])}
 ${chain}
 ${gearHtml}${trustUsers(w)}${blog}${reach}
 <h2 id="same">${esc(k)}のほかのウェポンスキル <span class="cnt">${sib.length}件</span></h2><p class="same">${sib.map(a).join('')}</p>
