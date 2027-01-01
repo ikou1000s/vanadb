@@ -107,6 +107,7 @@
 
   // 絞り込みの語と名前を同じ形にそろえる：ひらがな→カタカナ、全角英数→半角、大文字→小文字、空白・中黒は無視。空白で区切った語は全部を含む物（2026-12-26。名前で探す find.js の norm と同じ考え）
   const nrm = s => (s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s・'’]/g, '');
+  const ymi = n => window.vdbY ? window.vdbY.of(n) : ''; // 漢字の名前の読み（find.js の vdbY。ひらがなで打たれた時だけ読み込む。2027-01-01）
   const wordsOf = q => q.split(/[\s　]+/).map(nrm).filter(Boolean);
   let shown = 0, result = [];
   const byId = new Map(items.map(it => [it.id, it]));
@@ -126,13 +127,13 @@
     state.dir = $('dir').value; state.il = $('il').checked; state.all = $('alljob').checked; state.q = $('q').value.trim();
     state.lvmin = Number($('lvmin').value) || 1; state.lvmax = Number($('lvmax').value) || 99; state.pet = Number($('pet').value) || 0;
     const jm = [...state.jobs].reduce((a, j) => a | (1 << Number(j)), 0);
-    const q = wordsOf(state.q);
+    const q = wordsOf(state.q); if (window.vdbY) window.vdbY.need(state.q, () => { items.forEach(it => { it.nq = ''; }); render(true); });
     const sk = state.stat; $('dir').disabled = sk === '';
     // skip＝その条件だけ外して数える時の名前（0件の時の案内で使う）
     const match = (it, skip) =>
       (skip === 'job' || !jm || it.jobs & jm) && (skip === 'cat' || !state.cats.size || state.cats.has(it.cat)) &&
       (skip === 'lv' || (it.lv >= state.lvmin && it.lv <= state.lvmax)) && (skip === 'il' || !state.il || it.il) && (skip === 'all' || !state.all || (it.jobs & ALLJ) === ALLJ) &&
-      (skip === 'q' || !q.length || (it.nq = it.nq || nrm(it.name) + '|' + nrm(it.en), q.every(w => it.nq.includes(w)))) && (skip === 'stat' || sk === '' || sk in it.st) &&
+      (skip === 'q' || !q.length || (it.nq = it.nq || nrm(it.name) + '|' + nrm(it.en) + '|' + ymi(it.name), q.every(w => it.nq.includes(w)))) && (skip === 'stat' || sk === '' || sk in it.st) &&
       state.also.every(k => skip === 'with' + k || k in it.st) && (skip === 'pet' || !state.pet || it.pet & state.pet);
     result = items.filter(it => match(it, ''));
     const asc = state.dir === 'asc';
@@ -163,7 +164,7 @@
     const s = STATS[k][0], n = s === '敵対心' ? s + (state.dir === 'asc' ? '-' : '+') : [s, pretty(s), AUGN[s]].find(x => x && best[x]); if (!n || !best[n]) return;
     const jm = [...state.jobs].reduce((a, j) => a | (1 << Number(j)), 0), q = wordsOf(state.q), sign = n === '詠唱中断率ダウン' ? -1 : 1;
     const l = best[n].split(',').map(x => x.split(':').map(Number)).map(([id, v]) => [byId.get(id), v * sign]).filter(([it]) => it && (!jm || it.jobs & jm) && (!state.cats.size || state.cats.has(it.cat)) && it.lv >= state.lvmin && it.lv <= state.lvmax
-      && (!state.il || it.il) && (!state.all || (it.jobs & ALLJ) === ALLJ) && (!q.length || q.every(w => (nrm(it.name) + '|' + nrm(it.en)).includes(w)))).map(([it, v]) => [it, v, v + (it.st[k] || 0)]);
+      && (!state.il || it.il) && (!state.all || (it.jobs & ALLJ) === ALLJ) && (!q.length || q.every(w => (nrm(it.name) + '|' + nrm(it.en) + '|' + ymi(it.name)).includes(w)))).map(([it, v]) => [it, v, v + (it.st[k] || 0)]);
     if (!l.length) return;
     l.sort((a, b) => (state.dir === 'asc' ? a[2] - b[2] : b[2] - a[2]) || b[0].il - a[0].il || b[0].lv - a[0].lv);
     const u = new URLSearchParams({ stat: n, sort: 'sum' }); if (state.jobs.size) u.set('job', [...state.jobs].join(',')); if (state.cats.size === 1) u.set('cat', [...state.cats][0]); if (state.il) u.set('il', '1'); if (state.q) u.set('q', state.q);

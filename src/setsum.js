@@ -85,14 +85,16 @@
   $('sbar').onclick = () => $('sum').previousElementSibling.scrollIntoView({ block: 'start' });
   // ── 装備を選ぶ画面
   const nrm = s => (s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60)).replace(/[\s・'’]/g, '');
+  const ymi = n => window.vdbY ? window.vdbY.of(n) : ''; // 漢字の名前の読み（find.js の vdbY。ひらがなで打たれた時だけ読み込む。2027-01-01）
   const dlg = $('pick');
   function best(it, slot, k, lower) { // その性能が一番よくなる型（0＝オーグメントなし）
     if (capes.has(it.id)) { const r = MATS.map(([, o]) => { let b = 0, bv = 0; o.forEach((q, n) => { const w = q.st.get(k) || 0; if (lower ? w < bv : w > bv) { bv = w; b = n + 1; } }); return [b, bv]; }), s = r.reduce((z, q) => z + q[1], 0), v0 = it.st.get(k); return s || v0 !== undefined ? [(v0 || 0) + s, s ? r.map(q => q[0]) : 0] : null; }
     let v = it.st.get(k), a = 0; (augs.get(it.id) || []).forEach((x, i) => { if (!x.st.has(k) || !augOk(x, slot)) return; const w = (it.st.get(k) || 0) + x.st.get(k); if (v === undefined || (lower ? w < v : w > v)) { v = w; a = i + 1; } }); return v === undefined ? null : [v, a];
   }
   function list() {
+    if (window.vdbY) window.vdbY.need(S.q, () => { for (const it of items.values()) it.nq = ''; list(); });
     const [key, , mask] = SLOTS.find(s => s[0] === S.slot), q = S.q.split(/[\s　]+/).map(nrm).filter(Boolean), jm = S.job ? 1 << Number(S.job) : 0, k = S.sort === '' ? -1 : parseInt(S.sort, 10), low0 = k >= 0 && (/[+-]$/.test(S.sort) ? S.sort.endsWith('-') : !!STATS[k][2]), l = [];
-    for (const it of items.values()) { if (!(it.slots & mask) || (jm && !(it.jobs & jm))) continue; if (q.length) { it.nq = it.nq || nrm(it.name) + '|' + nrm(it.en); if (!q.every(w => it.nq.includes(w))) continue; } const b = k < 0 ? [0, 0] : best(it, key, k, low0); if (b) l.push([it, b]); }
+    for (const it of items.values()) { if (!(it.slots & mask) || (jm && !(it.jobs & jm))) continue; if (q.length) { it.nq = it.nq || nrm(it.name) + '|' + nrm(it.en) + '|' + ymi(it.name); if (!q.every(w => it.nq.includes(w))) continue; } const b = k < 0 ? [0, 0] : best(it, key, k, low0); if (b) l.push([it, b]); }
     const low = low0 ? 1 : -1; l.sort((a, b) => (a[1][0] - b[1][0]) * low || b[0].il - a[0].il || b[0].lv - a[0].lv || b[0].id - a[0].id);
     $('pn').textContent = l.length.toLocaleString() + '件';
     $('pl').innerHTML = l.slice(0, S.lim).map(([it, [v, a]]) => { const ag = Array.isArray(a) ? { lab: '素材' } : a ? augs.get(it.id)[a - 1] : null; return `<button type="button" class="pi" data-id="${it.id}" data-a="${Array.isArray(a) ? a.join('-') : a}"><b>${esc(it.name)}</b> <small>${it.il ? 'IL' + it.il : 'Lv' + it.lv}</small>${k >= 0 ? `<b class="hit">${esc(pretty(k))}${sg(v, k)}</b>${ag ? `<small>（${esc(ag.lab)}のオーグメント込み）</small>` : ''}` : ''}<span>${[...it.st].map(([n, x]) => esc(pretty(n)) + sg(x, n)).join(' ')}</span></button>`; }).join('') + (l.length > S.lim ? '<button type="button" class="chip" id="pm">もっと見る</button>' : l.length ? '' : '<p class="note">合う装備がありません。</p>');

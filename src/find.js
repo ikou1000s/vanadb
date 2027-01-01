@@ -158,6 +158,12 @@
     if (!data.al) return null; if (alOf !== data.al) { alOf = data.al; al = new Map(); for (const l of alOf.split('\n')) { const [y, w] = l.split('\t'), k = norm(y); al.has(k) ? al.get(k).push(w) : al.set(k, [w]); } }
     return al.get(n) || null;
   };
+  // ほかの欄（装備の検索・一覧の絞り込みなど）からも、漢字の名前の読みを使えるようにする（2027-01-01）。need＝ひらがなで打たれた時だけ読み込み、済んだら f を呼ぶ。of＝名前の読み（読み込む前は ''）
+  let ym = null, yl = null;
+  window.vdbY = {
+    of: n => (ym && ym.get(norm(n))) || '',
+    need: (q, f) => { if (ym || !/[ぁ-ゖ]/.test(q)) return; (yl = yl || load().then(() => new Promise(ok => (data.full ? ok() : more.push(ok)))).then(() => { const m = new Map(); data.rows.forEach(r => { if (r.y && !m.has(r.k)) m.set(r.k, r.y); }); ym = m; })).then(f).catch(() => {}); },
+  };
   const KSUF = [['ソウビ', '装備'], ['イチラン', '一覧'], ['イキカタ', '行き方'], ['バショ', '場所'], ['チズ', '地図'], ['カセギ', '稼ぎ'], ['コウリャク', '攻略'], ['ススメカタ', '進め方'], ['ホウシュウ', '報酬'], ['ジョウケン', '条件']];
   const search = q => {
     const a = data ? plain(q) : [], n = norm(q); if (!data || n.length < 2 || /[一-龠]/.test(n)) return a;

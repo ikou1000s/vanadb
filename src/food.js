@@ -27,13 +27,15 @@
   if (p.get('q')) $('fq').value = p.get('q');
   $('fq').addEventListener('input', render);
 
+  const ymi = n => window.vdbY ? window.vdbY.of(n) : ''; // 漢字の名前の読み（find.js の vdbY。ひらがなで打たれた時だけ読み込む。2027-01-01）
   function render() {
+    if (window.vdbY) window.vdbY.need($('fq').value, function () { F.foods.forEach(function (f) { f.q = ''; }); render(); });
     var q = $('fq').value.trim(), ql = q.split(/[\s　]+/).map(nrm).filter(Boolean), k = cur.k, pet = cur.pet;
     // 何も選んでいない時は、下の「効果ごとの上位」を見せる（全品を名前の順に並べても探せないため）
     var idle = !k && !q; $('ftop').hidden = !idle; $('flist').hidden = idle; if (idle) { $('fcount').textContent = ''; $('flist').innerHTML = ''; History.prototype.replaceState.call(history, null, '', location.pathname + location.hash); return; }
     var list = F.foods.filter(function (f) {
       var m = pet ? f.p : f.s;
-      return (!k || m[k]) && (!q || (f.q = f.q || nrm(f.n) + '|' + nrm(f.e), ql.every(function (w) { return f.q.indexOf(w) >= 0; })));
+      return (!k || m[k]) && (!q || (f.q = f.q || nrm(f.n) + '|' + nrm(f.e) + '|' + ymi(f.n), ql.every(function (w) { return f.q.indexOf(w) >= 0; })));
     });
     if (k) list.sort(function (a, b) {
       var x = (pet ? a.p : a.s)[k], y = (pet ? b.p : b.s)[k];
