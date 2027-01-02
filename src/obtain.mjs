@@ -605,7 +605,12 @@ export function makeObtain(ctx) {
   // トローブの戦利品から外れた品（公式の2025年11月のバージョンアップ情報。forum.square-enix.com/ffxi/threads/63503）。ウィキの欄には残っている（2027-01-01）
   const TROVE_OUT = new Set([6541, 6543, 6545, 6547, 6549, 6551, 6553, 6555, 6557, 6559, 6561, 6563]); // 袋【鋭い・細い・薄い・丸い × 白・緑・黒石+1】
   const troveOut = (id, h) => TROVE_OUT.has(+id) ? h.replace(/(<li>(?:<a [^>]*>)?A\.M\.A\.N\. トローブ(?:<\/a>)?)([^<]*)/, '$1$2（2025年11月に戦利品から外れた）') : h;
-  const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? troveOut(id, guideLink(acqLeft(id, h))) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
+  // 催しの品の交換（Curator Moogle）の「第14回」だけでは、いつの事か分からないので年月を足す（2027-01-02）。元は公式トピックス：第4回 22778・第12回 40374・第13回 40409・第14回 40446・第15回 40481。ほかの回は、ウィキの各品の欄にある期間
+  const CUR_YM = { 1: '2025年6〜7月', 2: '2025年8〜9月', 3: '2025年9〜10月', 4: '2025年10〜11月', 5: '2025年11〜12月', 6: '2025年12月〜2026年1月', 7: '2026年2〜3月', 8: '2026年3〜4月', 9: '2026年3〜4月', 10: '2026年6〜7月', 11: '2026年7〜8月', 12: '2026年8〜9月', 13: '2026年9〜10月', 14: '2026年10〜11月', 15: '2026年11〜12月' };
+  // バルクルム・クフィムの弱体アイテム6品は、ウィキでは第3回だが、公式（22778）では第4回から（第3回はブブリムの品）
+  const CUR_4 = new Set([5895, 5896, 5897, 5903, 5904, 5905]);
+  const curRound = (id, h) => h.replace(/(<h4>催しの品の交換（Curator Moogle）<\/h4><ul[^>]*>)([\s\S]*?)(<\/ul>)/, (m, a, b, c) => a + b.replace(/第\d+回(?:(?:, and |, | and )第\d+回)+/g, x => x.replace(/, and |, | and /g, '・')).replace(/第(\d+)回(?!：?（\d)/g, (x, n) => { const k = CUR_4.has(+id) && n === '3' ? 4 : +n; return CUR_YM[k] ? `第${k}回（${CUR_YM[k]}）` : x; }) + c);
+  const html = (id, hasOwn) => { qLinkOn = true; try { const h = tidy(html0(id, hasOwn)); return typeof h === 'string' ? curRound(id, troveOut(id, guideLink(acqLeft(id, h)))) : h; } finally { qLinkOn = false; } }; // クエストへのリンクは品のページだけ
   const html0 = (id, hasOwn) => {
     const secs = data[id]; if (!secs) return ''; const rf = pieces(items).get(+id);
     const body = secs.map(([hd, ls]) => {
